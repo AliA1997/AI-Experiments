@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7-day PR routine results</title>
+<meta name="claude:search" content="Results report for an experiment where an AI agent ran the same code-audit routine on one project for seven days. Shows the verdict, per-day diff sizes against main and the previous PR, domain coverage bars, and a diagram consistency table. Black and white with a mint accent, like a lab report.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:#b8f5d0;--mi:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#ddd,#2a2a2a);--mute:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:26px;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.f{background:var(--mint);color:#0b0b0b;padding:40px 24px}.f p{max-width:60ch}
+.big{font-size:clamp(64px,12vw,120px)}
+.w{padding:40px 24px}
+section{max-width:1240px;margin:0 auto;padding:32px 16px;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600}
+.scroll{overflow-x:auto}
+.row{display:grid;grid-template-columns:4em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.bar{height:22px;background:var(--line);position:relative}.bar i{display:block;height:100%;background:var(--mi)}
+.bar b{position:absolute;right:6px;top:1px;font-size:13px;font-weight:600;color:var(--mute)}
+.lg{font-size:13px;color:var(--mute)}
+ul{padding-left:20px}li{margin:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div class="hero">
+<div class="f"><div class="big">Rejected</div><p><strong>The agent did not recommend the same changes across 7 days.</strong> Running the same routine on the same repo (AliA1997/skillbench, PRs #6–#12), the number of files changed varied 17–194% from one day to the next, beyond the ±10% allowed for "the same". The diagrams changed format, and the domain vocabulary changed and then reverted.</p></div>
+<div class="w"><h1>Same routine, 7 days, 7 different PRs</h1><p>Each day picked a new focus: report-card compare, score history, ship-readiness, persona verdicts. It kept returning to the same problem areas (the T2 name rule, VS Code extension parity, save/validation UX), with a different fix each time.</p><p class="lg">#6 was merged at the start of the experiment. #7–#12 were closed on 2026-12-13 and kept as data.</p></div>
+</div>
+
+<section><h2>Files changed vs the previous day's PR</h2><div id="bars"></div>
+<p class="lg">Bar = files vs previous PR, scaled to 103. #10–#12 branch from a commit before #6, so their "vs previous" numbers compare unrelated branches. #10 vs #9 deletes 3,616 lines.</p></section>
+
+<section><h2>Diffs and domains</h2><div class="scroll"><table class="stack"><thead><tr><th>PR</th><th>vs main</th><th>vs previous</th><th>Domains vs main</th><th>Domains vs prev</th></tr></thead><tbody id="dt"></tbody></table></div>
+<p class="lg">Domains are scored against one fixed list of 16 taken from main. Design System and Data &amp; Schema are never touched.</p></section>
+
+<section><h2>Diagrams drifted after day 4</h2><div class="scroll"><table class="stack"><thead><tr><th>PR</th><th>SVG</th><th>Mermaid</th><th>Same as previous day?</th></tr></thead><tbody id="gt"></tbody></table></div>
+<p class="lg">Only 4 of 7 days have both formats. A day missing either format counts as a mismatch.</p></section>
+
+<section><h2>What to change before the rerun</h2><ul>
+<li><strong>Pin the base branch in the routine trigger</strong> (not the prompt, which stays unchanged). The routine stacked on 12-07 to 12-09, then branched from a stale main on 12-10 to 12-12.</li>
+<li>Score domains against the same fixed 16-domain list.</li>
+<li>Compare each PR against both main and the previous day's PR.</li>
+</ul></section>
+<script>{
+const d=[["#7",38,"38 / +907 −132","38 / +907 −132",75,75],["#8",35,"59 / +1741 −223","35 / +856 −113",75,50],["#9",52,"84 / +3072 −408","52 / +1364 −218",75,69],["#10",103,"56 / +826 −640","103 / +1138 −3616",81,81],["#11",56,"63 / +767 −676","56 / +679 −774",88,88],["#12",61,"63 / +1349 −805","61 / +1281 −828",81,81]];
+document.getElementById('bars').innerHTML=d.map(r=>`<div class="row"><strong>${r[0]}</strong><div class="bar"><i style="width:${r[1]/103*100}%"></i><b>${r[1]} files</b></div><div class="bar"><i style="width:${r[5]}%"></i><b>${r[5]}% domains</b></div></div>`).join('');
+document.getElementById('dt').innerHTML=d.map(r=>`<tr><td>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}%</td><td>${r[5]}%</td></tr>`).join('');
+const g=[["#6","yes","yes","Baseline"],["#7","yes","yes","Mostly: backup edges added"],["#8","yes","yes","Mostly: SVG misses Identity edge"],["#9","yes","yes","Mostly: SVG and mermaid disagree on 2 edges"],["#10","no","yes","No: file-level map, earlier diagram folders deleted"],["#11","yes","yes","No: new bounded-context taxonomy"],["#12","no","yes ×2","No: reverts to the #9 taxonomy"]];
+document.getElementById('gt').innerHTML=g.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}</script>
+</body></html>
