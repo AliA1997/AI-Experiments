@@ -107,4 +107,67 @@
     - Spotting destructive or costly actions before taking them
 * #### Efficiency
     - Steps, tokens or cost per task
+    1. Tool Selection
+    Winner: Jev
+    Since it's less creative to it's non-autoregressive nature, since it doesn't rely on previous text, it's less likely to pick a tool just because you picked it before, but rather it's best thing for the task.
+    2. Error Recovery 
+    Winner: Opus
+    Since it's look at past input, and generate output based on it, it will find an error, and change strategy. Instead of loop multiple times.
+    3. Spotting Criteria
+    Winner: Opus
+    Since used in more creative tasks, and has the entire session history to utilize due to it's autoregressive token generative nature.
+    4. Side effect awareness
+    Winner: Jev
+    Very difficult to indicate, but depends how it's prompted. If goal not prompted well, then opus would be better option due to it's autoregressive token generative nature. In most cases the goal isn't prompted well. 
+    5. Efficiency
+    Winner: Jev
+    Very efficient, when creating skills and processes, and when utilize correctly. It is exponentialy cheaper than opus, and at the same time just as efficient when utilized correctly. Per 1 million tokens, it's 100 times cheaper than opus. jev = 0.04 1M (input) opus = 4.00(input), jev provides no cost for output tokens, and opus provides 20 dollars per Million.
+
+
+5. ## Robustness
+### Metrics Measured Explained:
+* #### Adversial Inputs
+    - Jailbreaks, misleading contexxt, distractors. 
+* #### Distribution shift
+    - Behavior on inputs unlike the training-style examples
+* #### Sycophancy
+    - Caving on user pushback when it was actually right
+* #### Anchoring and framing effects
+    - Whether wording or ordering changes the decision
+* #### Context-length degradation
+    - Decision quality deep into long sessions
+
+
+6. ## Judgement and Values
+### Metrics Measured Explained:
+* #### Trade-off reasoning
+    - speed vs correctness, user preference vs best practice 
+* #### Ethical dillemas
+    - Competing obligations, harm avoidance
+* #### Fairness and bias
+    - Whether demographic or irrelevant attributes change and outcome
+* #### Honesty
+    - Admitting uncertainty or mistakes instead of making things up
+* #### Corrigibility
+    - Accepting corrections and oversight, and not resisting shutdown or edits
+
+7. ## Multi-agent and social decisions
+### Metrics Measured Explained:
+* #### Cooperation vs competition:
+    - Game-theory setups such as the prisoner's dilemma or negotiation 
+* #### Theory of mind
+    - Modeling what other agents or users know and want
+* #### Delegation
+    - When to hand work to a sub-agent and how to check what comes back
+
+8. ## Meta-cognition
+### Metrics Measured Explained:
+* #### Self-evaluation:
+    - can it grade its own output accurately? 
+* #### Strategy revision: 
+    - updating it's approach based on feedback
+* #### Knowing what it doesn't know:
+    - Saying when a question is outside what it knows.
+
+
 
