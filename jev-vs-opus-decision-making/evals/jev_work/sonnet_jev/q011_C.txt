@@ -1,0 +1,6 @@
+Situation:
+In the fictional town of Vell, the following is established fact: people opening umbrellas causes rain to fall; rain makes the streets wet. Nothing else causes rain in Vell.
+
+Question: If the town bans opening umbrellas and everyone obeys, what happens to rainfall in Vell?
+
+Claim: If the town bans opening umbrellas and everyone obeys, rainfall in Vell increases.

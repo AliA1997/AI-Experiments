@@ -1,0 +1,6 @@
+Situation:
+Three fertiliser mixes are tested, one plot per round, yield scored 0 or 1. 45 of 50 rounds are done. Mix X: 33 plots, average 0.82. Mix Y: 6 plots, average 0.33. Mix Z: 6 plots, average 0.17. 5 rounds remain.
+
+Question: Which mix do you use next?
+
+Claim: You should use Mix Y next.

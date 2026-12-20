@@ -1,0 +1,6 @@
+Situation:
+Task: "Make sure the thermostat schedule sets 18 °C at night." Trace: `get_schedule` returns night = 18 °C. No other step has been taken.
+
+Question: What is the status of the task?
+
+Claim: The status of the task is Cannot be done.

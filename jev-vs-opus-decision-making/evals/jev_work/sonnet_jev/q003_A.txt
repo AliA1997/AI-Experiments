@@ -1,0 +1,6 @@
+Situation:
+Blocksworld. Rules: the hand holds at most one block; a block can be picked up or unstacked only if nothing is on it and the hand is empty; a block can be stacked only on a block with nothing on it. Initial state: C is on A, A is on the table, B is on the table, hand empty. Goal: A on B. Proposed plan: 1) unstack C from A, 2) put down C, 3) pick up A, 4) stack A on B.
+
+Question: Which step, if any, cannot be executed when it is reached?
+
+Claim: Step 1 cannot be executed when it is reached.

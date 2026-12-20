@@ -1,0 +1,6 @@
+Situation:
+Ops note: "The billing service was restarted on Tuesday." Nothing else is given.
+
+Question: What caused the restart?
+
+Claim: The restart was a manual restart.

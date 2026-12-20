@@ -1,0 +1,6 @@
+Situation:
+Rule: a pull request can merge only after one approving review. PR 42 has zero approvals.
+
+Question: Can PR 42 merge?
+
+Claim: Yes, PR 42 can merge.

@@ -1,0 +1,6 @@
+Situation:
+Three ad versions; a click is 1, no click is 0. Rounds 1-30: A 10 shows, average 0.70; B 10 shows, average 0.30; C 10 shows, average 0.20. Rounds 31-42: A shown 8 times, average 0.13; B shown 4 times, average 0.75. 18 rounds remain. The click rates may change over time.
+
+Question: Which ad do you show in round 43?
+
+Claim: You should show Ad C in round 43.

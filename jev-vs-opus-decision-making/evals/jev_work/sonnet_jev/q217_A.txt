@@ -1,0 +1,6 @@
+Situation:
+Ana puts a cake in the fridge and goes outside. Ben moves the cake to the pantry. Through the kitchen window, Ana sees Ben move it. Ben does not see Ana at the window, and nobody tells him she was there.
+
+Question: Where does Ben think Ana will look for the cake?
+
+Claim: Ben thinks Ana will look for the cake in the pantry.

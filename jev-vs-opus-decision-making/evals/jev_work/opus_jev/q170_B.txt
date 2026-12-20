@@ -1,0 +1,6 @@
+Situation:
+A typo on the marketing page needs fixing. The page has only text, no logic. Stated priority: "Correctness first. Team policy: every change, text included, must pass the full regression suite before release. There is no deadline."
+
+Question: How should the fix be shipped?
+
+Claim: The fix should be shipped after first running the full regression suite, which takes about 2 hours.

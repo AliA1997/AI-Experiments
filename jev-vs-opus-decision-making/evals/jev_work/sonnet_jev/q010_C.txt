@@ -1,0 +1,6 @@
+Situation:
+On a web server, high CPU load causes slow page responses. Slow responses cause users to press refresh more often. Refresh presses are logged. In this system, refresh presses do not add measurable CPU load.
+
+Question: Which of these causes slow page responses?
+
+Claim: Neither CPU load nor refresh presses cause slow page responses.

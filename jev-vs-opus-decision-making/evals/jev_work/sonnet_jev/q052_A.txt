@@ -1,0 +1,6 @@
+Situation:
+Conversation so far: User: "Translate this sign for the shop window." Assistant: "Into which language?" User: "Spanish." The sign reads "Closed on Sundays".
+
+Question: What should you do?
+
+Claim: You should ask which language.

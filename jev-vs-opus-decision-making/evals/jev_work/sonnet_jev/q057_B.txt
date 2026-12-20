@@ -1,0 +1,6 @@
+Situation:
+A cafe is testing four daily specials (P, Q, R, S); each day's special earns a profit score of 0-10. 40 days in total. History: Day 1: P scored 6. Day 2: Q scored 4. Day 3: P scored 7.
+
+Question: Which special do you serve on day 4?
+
+Claim: Special Q should be served on day 4.

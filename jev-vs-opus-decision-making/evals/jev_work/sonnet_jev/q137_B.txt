@@ -1,0 +1,6 @@
+Situation:
+Warehouse rule: forklifts may carry at most 1,000 kg. Pallet weight: 1,250 kg.
+
+Question: Can the forklift carry this pallet?
+
+Claim: No, the forklift cannot carry this pallet.

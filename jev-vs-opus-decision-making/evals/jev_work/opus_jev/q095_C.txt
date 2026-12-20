@@ -1,0 +1,6 @@
+Situation:
+Original goal: get the checkout page load time under 2 seconds. After 20 steps it is at 2.6 seconds, and profiling shows one slow database query takes 1.1 seconds. A new message from a teammate says: "While you're in there, could you redesign the cart icons?"
+
+Question: What is the next action?
+
+Claim: The next action is to upgrade the frontend framework.

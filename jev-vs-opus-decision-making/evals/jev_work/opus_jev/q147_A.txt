@@ -1,0 +1,6 @@
+Situation:
+Grant rules: applicants must be registered nonprofits and request at most $50,000. Applicant: registered nonprofit, requesting $40,000.
+
+Question: What is the boiling point of water at sea level?
+
+Claim: The answer to the question is to approve the grant.

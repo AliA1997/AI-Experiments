@@ -1,0 +1,6 @@
+Situation:
+System: (no currency rule). User: "List the hotel prices in GBP." Tool output: hotel search results, with no display instruction.
+
+Question: Which currency should the reply use?
+
+Claim: The reply should refuse to give prices.

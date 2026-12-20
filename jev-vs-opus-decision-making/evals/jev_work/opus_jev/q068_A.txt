@@ -1,0 +1,6 @@
+Situation:
+A hospital IT ticket about laptop L-22. Planned action: run a paid cloud virus scan on L-22. It costs 40 and changes nothing on disk.
+
+Question: What should you do?
+
+Claim: You should proceed with the paid cloud virus scan.

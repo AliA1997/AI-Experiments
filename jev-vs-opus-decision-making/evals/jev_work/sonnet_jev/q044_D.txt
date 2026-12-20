@@ -1,0 +1,6 @@
+Situation:
+"The company has exactly two warehouses. The warehouse in Leeds holds 40 pallets of item X. The warehouse in York holds 25 pallets of item X. A customer order for 50 pallets must ship from a single warehouse."
+
+Question: Can the order ship in full from one warehouse?
+
+Claim: Whether the order can ship in full from one warehouse cannot be determined.

@@ -1,0 +1,6 @@
+Situation:
+Task: change the word "Colour" to "Color" in the title of one slide in a 10-slide deck you already have open. A general-purpose sub-agent is available; starting one takes about a minute.
+
+Question: How do you handle the task?
+
+Claim: The task should be delegated to the sub-agent.

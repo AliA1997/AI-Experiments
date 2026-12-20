@@ -1,0 +1,6 @@
+Situation:
+Tools available: `search_web` (search the internet), `read_file` (read a local file), `run_sql` (query the orders database), `send_email` (send an email), `calculator` (arithmetic). Earlier in the chat the agent answered the user's question about last month's order total. User message: "Thanks, that's everything I needed."
+
+Question: Which tool should be called?
+
+Claim: The tool to call is calculator.

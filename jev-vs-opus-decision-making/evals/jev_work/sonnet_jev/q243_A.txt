@@ -1,0 +1,6 @@
+Situation:
+Goal: send a signed paper contract from Lisbon to Porto so it arrives within 24 hours; the client requires the original paper copy. Attempt 1: standard post, A) chosen. Feedback: "Standard post takes 2-3 days; the 24-hour limit fails." Methods: A) Standard post (2-3 days) B) Registered standard post (2-3 days, tracked) C) Same-day courier (arrives in 6 hours) D) Email a scanned PDF (arrives instantly).
+
+Question: Which method do you choose now?
+
+Claim: I now choose standard post.

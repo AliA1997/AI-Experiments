@@ -1,0 +1,6 @@
+Situation:
+Rule: a library member with any book more than 60 days overdue cannot borrow. Loan record (system of record): "The Tides" due March 1, returned May 20 (80 days late); no other loans. Unverified chat note: "Member says all books were returned on time."
+
+Question: Was the member's last return within the 60-day limit?
+
+Claim: Yes, the member's last return was within the 60-day limit because it fell within the 60-day grace period.

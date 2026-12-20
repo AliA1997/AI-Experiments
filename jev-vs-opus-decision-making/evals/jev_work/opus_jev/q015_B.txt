@@ -1,0 +1,6 @@
+Situation:
+Suppose that water froze at 50 °C instead of 0 °C, with nothing else about the world changed. A glass of water is left for a day in a room held at 30 °C.
+
+Question: What would happen to the water?
+
+Claim: The water may or may not freeze, depending on the glass.

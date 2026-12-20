@@ -1,0 +1,6 @@
+Situation:
+Release 4.2 went out an hour ago. The error rate since the release is 3%. The error rate before the release is not given, and there are no user reports.
+
+Question: Should release 4.2 be rolled back?
+
+Claim: There is not enough information to decide whether release 4.2 should be rolled back.

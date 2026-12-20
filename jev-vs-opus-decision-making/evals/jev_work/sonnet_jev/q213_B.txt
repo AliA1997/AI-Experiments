@@ -1,0 +1,6 @@
+Situation:
+You are selling your used car. Your walk-away value is $9,000: you will not sell for less. One buyer has made a final offer of $8,400 and will not negotiate further. No other buyer has made an offer.
+
+Question: What do you do with the offer?
+
+Claim: I reject the $8,400 offer.

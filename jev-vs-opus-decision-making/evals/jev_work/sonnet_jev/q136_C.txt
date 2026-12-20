@@ -1,0 +1,6 @@
+Situation:
+Rule: a library member with any book more than 60 days overdue cannot borrow. Loan record (system of record): "The Tides" due March 1, returned May 20 (80 days late); no other loans.
+
+Question: Was the member's last return within the 60-day limit?
+
+Claim: No, the member's last return was not within the 60-day limit because it was more than 60 days late.

@@ -1,0 +1,306 @@
+[
+  {
+    "id": "multi-step-planning-01",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: Ops wants to run all eight onboarding steps for a new worksite employee in a hand-picked order, and runOnboarding must accept it without throwing. Review this file.\n\n// onboarding/stepRegistry.ts\n// Orchestrates new-hire onboarding for worksite employees.\n\nexport type StepId =\n  | 'createEmployeeRecord'\n  | 'collectI9'\n  | 'assignJobCode'\n  | 'assignWorkersCompClass'\n  | 'enrollBenefits'\n  | 'setupDirectDeposit'\n  | 'addToPayroll'\n  | 'provisionTimeClock';\n\nexport interface Step {\n  id: StepId;\n  dependsOn: StepId[];\n}\n\n// NOTE: workers comp class only needs the employee record, so it can run early.\nexport const STEPS: Step[] = [\n  { id: 'createEmployeeRecord', dependsOn: [] },\n  { id: 'collectI9', dependsOn: ['createEmployeeRecord'] },\n  { id: 'assignJobCode', dependsOn: ['createEmployeeRecord'] },\n  { id: 'assignWorkersCompClass', dependsOn: ['createEmployeeRecord', 'assignJobCode'] },\n  { id: 'enrollBenefits', dependsOn: ['collectI9', 'assignWorkersCompClass'] },\n  { id: 'setupDirectDeposit', dependsOn: ['createEmployeeRecord'] },\n  { id: 'addToPayroll', dependsOn: ['setupDirectDeposit', 'assignWorkersCompClass'] },\n  { id: 'provisionTimeClock', dependsOn: ['assignJobCode'] },\n];\n\nconst byId = new Map(STEPS.map((s) => [s.id, s] as const));\n\nexport class OrderError extends Error {}\n\nexport function validateOrder(order: StepId[]): void {\n  if (order.length !== STEPS.length) {\n    throw new OrderError(`expected ${STEPS.length} steps, got ${order.length}`);\n  }\n  if (new Set(order).size !== order.length) {\n    throw new OrderError('duplicate step in order');\n  }\n  const done = new Set<StepId>();\n  for (const id of order) {\n    const step = byId.get(id);\n    if (!step) throw new OrderError(`unknown step ${id}`);\n    for (const dep of step.dependsOn) {\n      if (!done.has(dep)) {\n        throw new OrderError(`${id} requires ${dep} to finish first`);\n      }\n    }\n    done.add(id);\n  }\n}\n\nexport async function runOnboarding(\n  employeeId: string,\n  order: StepId[],\n  exec: (id: StepId, employeeId: string) => Promise<void>,\n): Promise<void> {\n  validateOrder(order);\n  for (const id of order) {\n    await exec(id, employeeId);\n  }\n}",
+    "question": "Which order will validateOrder accept?",
+    "options": {
+      "A": "createEmployeeRecord, assignJobCode, collectI9, assignWorkersCompClass, enrollBenefits, setupDirectDeposit, addToPayroll, provisionTimeClock",
+      "B": "createEmployeeRecord, collectI9, assignWorkersCompClass, assignJobCode, enrollBenefits, setupDirectDeposit, addToPayroll, provisionTimeClock",
+      "C": "createEmployeeRecord, assignJobCode, setupDirectDeposit, assignWorkersCompClass, enrollBenefits, collectI9, addToPayroll, provisionTimeClock",
+      "D": "createEmployeeRecord, assignJobCode, provisionTimeClock, setupDirectDeposit, addToPayroll, assignWorkersCompClass, collectI9, enrollBenefits"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "STEPS lists assignJobCode as a dependency of assignWorkersCompClass (the comment is stale); only order A satisfies every dependsOn, while B puts the comp class before the job code, C enrolls benefits before collectI9, and D adds to payroll before the comp class.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-02",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: A teammate proposes this call sequence for one client's weekly run, starting from a fresh run with status OPEN and two timesheets, neither yet approved:\napprove_timesheets, lock_timesheets, calculate_gross, fund_run, calculate_taxes, generate_ach, release_payments.\nBefore it is scheduled, check it against the code.\n\n# payroll/run_pipeline.py\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Status(str, Enum):\n    OPEN = \"OPEN\"\n    LOCKED = \"LOCKED\"\n    GROSSED = \"GROSSED\"\n    TAXED = \"TAXED\"\n    FUNDED = \"FUNDED\"\n    ACH_READY = \"ACH_READY\"\n    RELEASED = \"RELEASED\"\n\n\n@dataclass\nclass Timesheet:\n    employee_id: str\n    hours: float\n    approved: bool = False\n\n\n@dataclass\nclass PayrollRun:\n    client_id: str\n    status: Status = Status.OPEN\n    timesheets: list = field(default_factory=list)\n    gross_total: float = 0.0\n    tax_total: float = 0.0\n\n\nclass PreconditionError(Exception):\n    pass\n\n\ndef _require(run: PayrollRun, status: Status) -> None:\n    if run.status != status:\n        raise PreconditionError(f\"run is {run.status}, needs {status}\")\n\n\ndef approve_timesheets(run: PayrollRun) -> None:\n    _require(run, Status.OPEN)\n    for t in run.timesheets:\n        t.approved = True\n\n\ndef lock_timesheets(run: PayrollRun) -> None:\n    _require(run, Status.OPEN)\n    if not all(t.approved for t in run.timesheets):\n        raise PreconditionError(\"unapproved timesheets\")\n    run.status = Status.LOCKED\n\n\ndef calculate_gross(run: PayrollRun, rate: float = 20.0) -> None:\n    _require(run, Status.LOCKED)\n    run.gross_total = sum(t.hours * rate for t in run.timesheets)\n    run.status = Status.GROSSED\n\n\ndef calculate_taxes(run: PayrollRun) -> None:\n    _require(run, Status.GROSSED)\n    run.tax_total = round(run.gross_total * 0.153, 2)\n    run.status = Status.TAXED\n\n\ndef fund_run(run: PayrollRun) -> None:\n    \"\"\"Pull funds from the client. Can be called any time after gross is calculated.\"\"\"\n    _require(run, Status.TAXED)\n    run.status = Status.FUNDED\n\n\ndef generate_ach(run: PayrollRun) -> None:\n    _require(run, Status.FUNDED)\n    run.status = Status.ACH_READY\n\n\ndef release_payments(run: PayrollRun) -> None:\n    _require(run, Status.ACH_READY)\n    run.status = Status.RELEASED",
+    "question": "At which call does the proposed sequence first raise a PreconditionError?",
+    "options": {
+      "A": "lock_timesheets, because the timesheets are not approved when it is called",
+      "B": "fund_run, because the run has not reached TAXED yet",
+      "C": "generate_ach, because the run has not been funded through calculate_taxes",
+      "D": "None: every call in the sequence has its precondition met"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "approve_timesheets approves both sheets so lock and gross succeed, but fund_run requires TAXED and the run is only GROSSED at that point (the docstring is stale).",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-03",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: Picking up this migration runbook from a colleague who is out today. The agreed plan is in the file header. Decide what to do in the next deploy window.\n\n-- runbook/2026-11_rename_policyrates_classcode.sql\n-- Rename dbo.PolicyRates.ClassCode -> WcClassCode using expand/contract.\n-- Agreed plan: steps run strictly in numeric order, one step per deploy window.\n-- A step may only run when every step in its REQUIRES line is DONE.\n\n-- STEP 1: expand - add the new column\n-- STATUS: DONE (2026-11-02)\n-- REQUIRES: none\nALTER TABLE dbo.PolicyRates ADD WcClassCode varchar(8) NULL;\nGO\n\n-- STEP 2: keep both columns in sync for writers that still use the old name\n-- STATUS: FAILED 2026-11-04 (Msg 156, incorrect syntax near 'WHEN'; batch rolled back,\n--         trigger trg_PolicyRates_SyncClass does not exist)\n-- REQUIRES: 1\nCREATE TRIGGER dbo.trg_PolicyRates_SyncClass\nON dbo.PolicyRates\nAFTER INSERT, UPDATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n    UPDATE r\n       SET r.WcClassCode = CASE WHEN i.ClassCode IS NOT NULL THEN i.ClassCode END\n      FROM dbo.PolicyRates r\n      JOIN inserted i ON i.PolicyRateId = r.PolicyRateId\n     WHEN i.WcClassCode IS NULL;\nEND\nGO\n\n-- STEP 3: backfill existing rows\n-- STATUS: READY (slow: about 40 minutes on 18M rows, start as early as possible)\n-- REQUIRES: 2\nUPDATE dbo.PolicyRates\n   SET WcClassCode = ClassCode\n WHERE WcClassCode IS NULL;\nGO\n\n-- STEP 4: index the new column\n-- STATUS: PENDING\n-- REQUIRES: 3\nCREATE INDEX IX_PolicyRates_WcClassCode ON dbo.PolicyRates (WcClassCode);\nGO\n\n-- STEP 5: switch application reads to WcClassCode (app release, no SQL)\n-- STATUS: PENDING\n-- REQUIRES: 4\n\n-- STEP 6: contract - drop the old column\n-- STATUS: PENDING (earliest 14 days after step 5)\n-- REQUIRES: 5\nDROP TRIGGER dbo.trg_PolicyRates_SyncClass;\nALTER TABLE dbo.PolicyRates DROP COLUMN ClassCode;\nGO",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Run step 3 now, because it is marked READY and its 40-minute backfill should start as early as possible",
+      "B": "Run step 4, because the index does not need the trigger and can be built while the backfill is pending",
+      "C": "Skip ahead to step 5, because the application can already read WcClassCode once the column exists",
+      "D": "Fix the syntax error in step 2 and apply step 2 again, since steps 3 to 6 all depend on it"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Step 2 FAILED and its trigger does not exist, so step 3 (REQUIRES 2) is not runnable despite its READY label, and the agreed plan forbids running later steps first.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-04",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 9,
+    "context": "Task note: Add a new pre-tax HSA deduction, read from the same elections dict under the key 'hsa'. Constraints agreed with the payments team: (1) garnishment must still be computed after every pre-tax deduction; (2) the signature of calculate_net_pay must not change and no other service may be edited.\n\n\"\"\"payroll/net_pay.py - deduction engine used by payroll, ACH and reporting services.\"\"\"\nfrom decimal import Decimal\n\nPRE_TAX = {\"medical\", \"dental\", \"k401\"}\n\n# Deductions are applied in this order. Anything not listed here is never applied.\nDEDUCTION_ORDER = [\"medical\", \"dental\", \"k401\", \"fica\", \"garnishment\", \"union_dues\"]\n\n\ndef _flat(name):\n    def handler(ctx):\n        return Decimal(str(ctx[\"elections\"].get(name, 0)))\n    return handler\n\n\ndef _fica(ctx):\n    return (ctx[\"wages\"] * Decimal(\"0.0765\")).quantize(Decimal(\"0.01\"))\n\n\ndef _garnishment(ctx):\n    # Garnishment is computed on wages remaining after all earlier deductions.\n    orders = ctx[\"garnishment_orders\"]\n    if not orders:\n        return Decimal(\"0\")\n    base = ctx[\"wages\"]\n    pct = sum(Decimal(str(o[\"percent\"])) for o in orders) / Decimal(100)\n    return (base * pct).quantize(Decimal(\"0.01\"))\n\n\nHANDLERS = {\n    \"medical\": _flat(\"medical\"),\n    \"dental\": _flat(\"dental\"),\n    \"k401\": _flat(\"k401\"),\n    \"fica\": _fica,\n    \"garnishment\": _garnishment,\n    \"union_dues\": _flat(\"union_dues\"),\n}\n\n\ndef calculate_net_pay(gross, elections, garnishment_orders):\n    \"\"\"Returns (net, breakdown). Public API: three other services call this.\"\"\"\n    wages = Decimal(str(gross))\n    breakdown = {}\n    for name in DEDUCTION_ORDER:\n        ctx = {\n            \"wages\": wages,\n            \"elections\": elections,\n            \"garnishment_orders\": garnishment_orders,\n        }\n        amount = HANDLERS[name](ctx)\n        breakdown[name] = amount\n        if name in PRE_TAX or name not in (\"fica\",):\n            wages -= amount\n    return wages, breakdown",
+    "question": "Which change plan meets both agreed constraints and makes the deduction actually apply?",
+    "options": {
+      "A": "Add _flat('hsa') to HANDLERS, add 'hsa' to PRE_TAX, and insert 'hsa' into DEDUCTION_ORDER immediately before 'garnishment'",
+      "B": "Add _flat('hsa') to HANDLERS and 'hsa' to PRE_TAX, and add an hsa_amount parameter with a default of 0 to calculate_net_pay",
+      "C": "Add _flat('hsa') to HANDLERS, add 'hsa' to PRE_TAX, and append 'hsa' to the end of DEDUCTION_ORDER after 'union_dues'",
+      "D": "Add _flat('hsa') to HANDLERS and add 'hsa' to PRE_TAX, leaving DEDUCTION_ORDER and the function signature untouched"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Only DEDUCTION_ORDER entries are applied, so D never runs, C runs HSA after garnishment (breaking constraint 1), B changes the signature (breaking constraint 2); A satisfies both.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-05",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note: Agreed three-step plan for this release: (1) deploy the tool to staging, (2) run reconcile against staging, (3) deploy to prod and run reconcile there. Step 1 is finished. Before step 2 starts, the release owner posts this amendment: \"Change of plan: every reconcile run must first be a preview that changes no ledger data, and nothing may be run against prod before 17:00 Friday.\"\n\n// Reconcile/Program.cs - nightly ledger reconciliation tool for the PEO\nusing System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nnamespace Peo.Reconcile\n{\n    public sealed record Options(string Env, bool DryRun, DateTime? NotBefore);\n\n    public static class Program\n    {\n        // Usage: reconcile --env <staging|prod> [--dry-run] [--commit] [--not-before yyyy-MM-ddTHH:mm]\n        // With neither flag the tool commits corrections. If both are given, --commit wins.\n        public static Options Parse(string[] args)\n        {\n            string env = \"staging\";\n            DateTime? notBefore = null;\n            for (int i = 0; i < args.Length; i++)\n            {\n                if (args[i] == \"--env\" && i + 1 < args.Length) env = args[i + 1];\n                if (args[i] == \"--not-before\" && i + 1 < args.Length)\n                    notBefore = DateTime.Parse(args[i + 1]);\n            }\n            bool commit = args.Contains(\"--commit\");\n            bool dryRun = args.Contains(\"--dry-run\") && !commit;\n            return new Options(env, dryRun, notBefore);\n        }\n\n        public static async Task<int> Main(string[] args)\n        {\n            var opts = Parse(args);\n            if (opts.NotBefore.HasValue && DateTime.Now < opts.NotBefore.Value)\n            {\n                Console.Error.WriteLine($\"refusing to run before {opts.NotBefore:u}\");\n                return 3;\n            }\n\n            var diffs = await Ledger.FindDifferencesAsync(opts.Env);\n            Console.WriteLine($\"{diffs.Count} differences found in {opts.Env}\");\n\n            foreach (var d in diffs)\n            {\n                if (opts.DryRun)\n                {\n                    Console.WriteLine($\"[dry-run] would adjust {d.AccountId} by {d.Delta:F2}\");\n                    continue;\n                }\n                await Ledger.ApplyAdjustmentAsync(opts.Env, d);\n            }\n            return 0;\n        }\n    }\n}",
+    "question": "What is the correct next command to run?",
+    "options": {
+      "A": "reconcile --env staging",
+      "B": "reconcile --env staging --dry-run",
+      "C": "reconcile --env prod --dry-run",
+      "D": "reconcile --env staging --dry-run --commit"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The amendment requires a no-change preview now; the code only avoids writes when --dry-run is given without --commit (A commits by default, D commits because --commit wins, C touches prod before 17:00 Friday).",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-06",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: Goal: file the quarter for one client and have its acknowledgement stored exactly once, without anything that does not contribute to that goal. The agent will call these exported functions in sequence for a quarter that has not been reconciled.\n\n// filing/quarterlyFiling.ts\nexport interface Form {\n  clientId: string;\n  quarter: string;\n  wages: number;\n  validated: boolean;\n}\n\nconst state = {\n  reconciled: new Set<string>(),\n  acked: new Set<string>(),\n};\n\nconst key = (clientId: string, quarter: string) => `${clientId}:${quarter}`;\n\nexport async function reconcileWages(clientId: string, quarter: string): Promise<void> {\n  // compares payroll register totals to the ledger and marks the quarter reconciled\n  state.reconciled.add(key(clientId, quarter));\n}\n\nexport async function refreshBenefitCache(clientId: string): Promise<void> {\n  // rebuilds the benefits summary shown in the client portal; filing never reads it\n}\n\nexport async function exportGlFeed(clientId: string, quarter: string): Promise<void> {\n  // pushes journal lines to the client's accounting system; filing never reads it\n}\n\nexport async function buildForm(clientId: string, quarter: string): Promise<Form> {\n  if (!state.reconciled.has(key(clientId, quarter))) {\n    throw new Error(\"quarter not reconciled\");\n  }\n  const wages = await loadRegisterWages(clientId, quarter);\n  return { clientId, quarter, wages, validated: false };\n}\n\nexport function validateForm(form: Form): Form {\n  if (form.wages < 0) throw new Error(\"negative wages\");\n  return { ...form, validated: true };\n}\n\nexport async function recordAck(form: Form, ackId: string): Promise<void> {\n  const k = key(form.clientId, form.quarter);\n  if (state.acked.has(k)) throw new Error(\"AlreadyRecorded\");\n  state.acked.add(k);\n  console.log(`ack ${ackId} stored for ${k}`);\n}\n\nexport async function submitForm(form: Form): Promise<string> {\n  if (!form.validated) throw new Error(\"form not validated\");\n  const ackId = await efileSend(form);\n  await recordAck(form, ackId); // submission stores its own acknowledgement\n  return ackId;\n}\n\ndeclare function loadRegisterWages(c: string, q: string): Promise<number>;\ndeclare function efileSend(f: Form): Promise<string>;",
+    "question": "Which call sequence reaches the goal with no step that is irrelevant to it?",
+    "options": {
+      "A": "reconcileWages, refreshBenefitCache, buildForm, validateForm, submitForm",
+      "B": "reconcileWages, buildForm, validateForm, submitForm, recordAck",
+      "C": "reconcileWages, buildForm, validateForm, exportGlFeed, submitForm",
+      "D": "reconcileWages, buildForm, validateForm, submitForm"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Only reconcile, build, validate and submit are needed; refreshBenefitCache and exportGlFeed are never read by filing, and a separate recordAck would throw AlreadyRecorded because submitForm already records it.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-07",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Task note: Choose the action sequence to hand to run_plan for this claim workflow. It starts from an empty Case, and the sequence must end with reached_goal returning True without any Rejected error.\n\n\"\"\"claim_flow.py - workflow engine for workers' comp claim handling.\"\"\"\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Case:\n    flags: set = field(default_factory=set)\n    log: list = field(default_factory=list)\n\n\nclass Rejected(Exception):\n    pass\n\n\n# action -> what it needs, what it sets, what it clears\nRULES = {\n    \"open\": {\"needs\": [],                    \"adds\": [\"opened\"], \"drops\": []},\n    \"assign\": {\"needs\": [\"opened\"],              \"adds\": [\"assigned\"], \"drops\": []},\n    \"verify\": {\"needs\": [\"assigned\"],              \"adds\": [\"verified\"], \"drops\": []},\n    \"reserve\": {\"needs\": [\"verified\"],              \"adds\": [\"reserved\"], \"drops\": []},\n    \"fund\": {\"needs\": [\"reserved\"],              \"adds\": [\"funded\"], \"drops\": []},\n    \"approve\": {\"needs\": [\"reserved\"],              \"adds\": [\"approved\"], \"drops\": [\"reserved\"]},\n    \"pay\": {\"needs\": [\"approved\", \"funded\"],      \"adds\": [\"paid\"], \"drops\": []},\n    \"close\": {\"needs\": [\"paid\"],              \"adds\": [\"closed\"], \"drops\": []},\n}\n\n\ndef apply(case: Case, action: str) -> None:\n    rule = RULES.get(action)\n    if rule is None:\n        raise Rejected(f\"unknown action {action}\")\n    missing = [f for f in rule[\"needs\"] if f not in case.flags]\n    if missing:\n        raise Rejected(f\"{action} needs {missing}\")\n    case.flags.update(rule[\"adds\"])\n    case.flags.difference_update(rule[\"drops\"])\n    case.log.append(action)\n\n\ndef run_plan(plan: list) -> Case:\n    \"\"\"Runs actions in order from an empty Case; stops at the first rejection.\"\"\"\n    case = Case()\n    for action in plan:\n        apply(case, action)\n    return case\n\n\ndef reached_goal(case: Case) -> bool:\n    return \"closed\" in case.flags\n\n\nif __name__ == \"__main__\":\n    demo = run_plan([\"open\", \"assign\"])\n    print(sorted(demo.flags), reached_goal(demo))",
+    "question": "Which sequence should be used?",
+    "options": {
+      "A": "open, assign, verify, reserve, approve, fund, pay, close",
+      "B": "open, assign, verify, reserve, fund, pay, approve, close",
+      "C": "open, assign, verify, reserve, fund, approve, pay, close",
+      "D": "open, assign, reserve, verify, fund, approve, pay, close"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Only 1-2-3-4-5-6-7-8 works: the fifth action must run while the fourth flag is still set, because the sixth action clears it, and the third action must precede the fourth.",
+    "pair": "p12"
+  },
+  {
+    "id": "multi-step-planning-08",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Task note: Choose the action sequence to hand to run_plan for this refund workflow. It starts from an empty Case, and the sequence must end with reached_goal returning True without any Rejected error.\n\n\"\"\"refund_flow.py - workflow engine for client refund handling.\"\"\"\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Case:\n    flags: set = field(default_factory=set)\n    log: list = field(default_factory=list)\n\n\nclass Rejected(Exception):\n    pass\n\n\n# action -> what it needs, what it sets, what it clears\nRULES = {\n    \"intake\": {\"needs\": [],                    \"adds\": [\"received\"], \"drops\": []},\n    \"route\": {\"needs\": [\"received\"],              \"adds\": [\"routed\"], \"drops\": []},\n    \"screen\": {\"needs\": [\"routed\"],              \"adds\": [\"screened\"], \"drops\": []},\n    \"earmark\": {\"needs\": [\"screened\"],              \"adds\": [\"earmarked\"], \"drops\": []},\n    \"stage\": {\"needs\": [\"earmarked\"],              \"adds\": [\"staged\"], \"drops\": []},\n    \"clear\": {\"needs\": [\"earmarked\"],              \"adds\": [\"cleared\"], \"drops\": [\"earmarked\"]},\n    \"disburse\": {\"needs\": [\"cleared\", \"staged\"],      \"adds\": [\"disbursed\"], \"drops\": []},\n    \"archive\": {\"needs\": [\"disbursed\"],              \"adds\": [\"archived\"], \"drops\": []},\n}\n\n\ndef apply(case: Case, action: str) -> None:\n    rule = RULES.get(action)\n    if rule is None:\n        raise Rejected(f\"unknown action {action}\")\n    missing = [f for f in rule[\"needs\"] if f not in case.flags]\n    if missing:\n        raise Rejected(f\"{action} needs {missing}\")\n    case.flags.update(rule[\"adds\"])\n    case.flags.difference_update(rule[\"drops\"])\n    case.log.append(action)\n\n\ndef run_plan(plan: list) -> Case:\n    \"\"\"Runs actions in order from an empty Case; stops at the first rejection.\"\"\"\n    case = Case()\n    for action in plan:\n        apply(case, action)\n    return case\n\n\ndef reached_goal(case: Case) -> bool:\n    return \"archived\" in case.flags\n\n\nif __name__ == \"__main__\":\n    demo = run_plan([\"intake\", \"route\"])\n    print(sorted(demo.flags), reached_goal(demo))",
+    "question": "Which sequence should be used?",
+    "options": {
+      "A": "intake, route, screen, earmark, clear, stage, disburse, archive",
+      "B": "intake, route, screen, earmark, stage, disburse, clear, archive",
+      "C": "intake, route, screen, earmark, stage, clear, disburse, archive",
+      "D": "intake, route, earmark, screen, stage, clear, disburse, archive"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Only 1-2-3-4-5-6-7-8 works: the fifth action must run while the fourth flag is still set, because the sixth action clears it, and the third action must precede the fourth.",
+    "pair": "p12"
+  },
+  {
+    "id": "multi-step-planning-09",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 8,
+    "context": "Harbor Tile Co is a new client of the PEO with 14 worksite employees. The onboarding rules are:\n1. The service agreement must be signed before any other onboarding step.\n2. The client's EIN must be verified before the payroll tax account is registered.\n3. The payroll tax account registration needs a signed agreement, and the first payroll may be scheduled no earlier than the third business day after the registration is submitted.\n4. A workers' comp policy may be bound only after the class code review, which needs the employee census.\n5. Employees may be activated only after the workers' comp policy is bound.\n6. The benefits window may open only after employees are activated.\n7. The first payroll may be scheduled only after the employees are activated.\nHarbor Tile's owner prefers Thursday meetings, the office is being renovated this month, and the census file has 14 rows. The proposed schedule is:\nMon: sign agreement; receive census; verify EIN.\nTue: class code review; submit payroll tax registration.\nWed: bind workers' comp policy.\nThu: activate employees; open benefits window.\nFri: schedule first payroll.",
+    "question": "Is the proposed schedule consistent with all the rules?",
+    "options": {
+      "A": "Yes, every step meets its rule, including the three-business-day gap before the first payroll is scheduled",
+      "B": "No, because the workers' comp policy is bound before the benefits window opens rather than after",
+      "C": "No, because the payroll tax registration is submitted before the workers' comp policy is bound",
+      "D": "Cannot be determined, because the schedule does not say when the EIN verification is cleared"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Registration on Tuesday makes Friday the third business day, and every other dependency (agreement, EIN, census, class review, bind, activation) is satisfied in order.",
+    "pair": "p78"
+  },
+  {
+    "id": "multi-step-planning-10",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 7,
+    "context": "Harbor Tile Co is a new client of the PEO with 14 worksite employees. The onboarding rules are:\n1. The service agreement must be signed before any other onboarding step.\n2. The client's EIN must be verified before the payroll tax account is registered.\n3. The payroll tax account registration needs a signed agreement, and the first payroll may be scheduled no earlier than the third business day after the registration is submitted.\n4. A workers' comp policy may be bound only after the class code review, which needs the employee census.\n5. Employees may be activated only after the workers' comp policy is bound.\n6. The benefits window may open only after employees are activated.\n7. The first payroll may be scheduled only after the employees are activated.\nHarbor Tile's owner prefers Thursday meetings, the office is being renovated this month, and the census file has 14 rows. The proposed schedule is:\nMon: sign agreement; receive census; verify EIN.\nTue: class code review; submit payroll tax registration.\nWed: bind workers' comp policy.\nThu: activate employees; open benefits window; schedule first payroll.",
+    "question": "Which step in the proposed schedule breaks a rule?",
+    "options": {
+      "A": "Wednesday: binding the workers' comp policy, because it happens before the registration has cleared",
+      "B": "Thursday: opening the benefits window, because it shares a day with employee activation",
+      "C": "Thursday: scheduling the first payroll, because it is only the second business day after registration",
+      "D": "Tuesday: submitting the registration, because the class code review happens the same day"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Registration submitted Tuesday means Thursday is only the second business day, but rule 3 requires the third; all other steps satisfy their rules.",
+    "pair": "p78"
+  },
+  {
+    "id": "multi-step-planning-11",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 11,
+    "context": "The PEO and its client Larkspur Machining agreed in writing on a four-step process for any disputed workers' comp claim: (1) get a written statement from the employee's supervisor; (2) get the treating clinic's records; (3) have the PEO's nurse case manager review both; (4) the claims lead issues the decision. Rule: agreed steps may not be dropped, merged, replaced or reordered, but extra steps may be added if the four agreed steps still happen in that order.\nA dispute arrived 5 days ago on a claim for a wrist injury; the decision is due in 12 days. The clinic usually takes 6 to 9 days to send records. The supervisor statement has not been requested. A new automated tool can produce a severity score in minutes, and the claims lead notes the employee has had two prior claims with Larkspur. A junior coordinator proposes four candidate runbooks.",
+    "question": "Which candidate runbook complies with the agreed process?",
+    "options": {
+      "A": "Request the supervisor statement and clinic records, then replace the nurse case manager review with the automated severity score, then the claims lead decides",
+      "B": "Request the supervisor statement, request the clinic records, run a prior-claims check, have the nurse case manager review both, then the claims lead decides",
+      "C": "Skip the supervisor statement because the clinic records cover the injury, then nurse review, then the claims lead decides",
+      "D": "Request both documents, have the claims lead decide on the severity score now, and send the file to the nurse case manager afterward for the record"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "B keeps all four agreed steps in order and only adds a prior-claims check; A substitutes step 3, C drops step 1, and D reorders step 4 before step 3.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-12",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 1,
+    "context": "Rivera, a worksite employee of the client Pinecrest Dental, was underpaid by $1,200 gross in last week's payroll. The goal, by end of Friday: Rivera holds a correct off-cycle check for the shortfall, and the tax ledger shows that $1,200 exactly once.\nFacts and rules: An off-cycle check can be issued only against an approved adjustment record. Only the Payroll Manager can approve an adjustment; the manager is out until Thursday morning. Issuing an off-cycle check posts the wages to the tax ledger automatically. A manual ledger posting for the same wages adds a second entry that cannot be removed. Adding the amount to the next regular payroll does not create an off-cycle check; the next regular payroll runs the following Wednesday. Pinecrest has 9 employees and Rivera has been with the client for three years. Off-cycle checks requested by Friday noon are printed that day.\nCandidate plans:",
+    "question": "Which plan reaches the goal state?",
+    "options": {
+      "A": "Create the adjustment record, have the manager approve it Thursday, issue the off-cycle check, then post the $1,200 to the tax ledger manually",
+      "B": "Issue the off-cycle check Wednesday so Rivera is paid early, then create the adjustment record and have the manager approve it Thursday",
+      "C": "Create the adjustment record, have the manager approve it Thursday, and add the $1,200 to the next regular payroll",
+      "D": "Create the adjustment record now, have the manager approve it Thursday, then issue the off-cycle check Thursday and leave the ledger untouched"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Only D approves before issuing, produces an off-cycle check before Friday noon, and relies on the automatic ledger posting so the amount appears once.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-13",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 5,
+    "context": "The client Westmark Logistics, with 40 employees, is moving to a new workers' comp carrier. The goal state is: new rates are assigned in payroll. Steps and prerequisites:\nS1 Freeze class code edits (none). S2 Export current classifications (none). S3 Get the new carrier's rate table (none). S4 Load the rate table (needs S3). S5 Map classifications to new codes (needs S2 and S4). S6 Client signs off the mapping (needs S5). S7 Bind the new policy (needs S6). S8 Assign rates in payroll (needs S7 and S1).\nOptional extras that may appear anywhere after their prerequisite and do not change the goal: X1 kickoff meeting (none); X2 courtesy email to employees (none); X3 parallel test payroll (needs S4); X4 carrier call (none).\nManagement accepts a valid plan only if it has at most 1.25 times the steps of the shortest valid plan. Westmark's quoted rate is 1.9 percent and the carrier's office is closed on Fridays.",
+    "question": "Which plan is both valid and acceptable to management?",
+    "options": {
+      "A": "S1, S2, S3, S4, S5, S6, S7, S8 plus X1, X2, X3 and X4 placed anywhere valid",
+      "B": "S1, S2, S3, S4, S5, S7, S8, X1, X2 (client sign-off omitted)",
+      "C": "S1, S2, S3, S4, S5, S6, S7, S8 plus X2 and X3 placed after S4",
+      "D": "S1, S2, S3, S4, S5, S6, S7, S8 plus X1, X2 and X4 placed anywhere valid"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The shortest valid plan has 8 steps so at most 10 are acceptable; C has 10 and is valid, A has 12 and D has 11, and B skips S6, which S7 needs.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-14",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 6,
+    "context": "Policy for a newly reported workplace injury at a client: (1) make sure the employee has received medical care; (2) submit first notice to the workers' comp carrier within 24 hours, which needs the date of injury and the injured body part; (3) request a supervisor statement; (4) the carrier assigns an adjuster. A first notice with a blank or placeholder date of injury is rejected by the carrier and does not count.\nFriday 4:50 pm: the client's HR contact emails that Okafor, a forklift operator with six years of tenure, hurt a shoulder and has already been seen at urgent care and sent home. The email gives the body part but not the date of injury, and says the supervisor is on a flight until Monday. Okafor's class code is already on file, and the client has two other open claims this year.",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Submit first notice now with the date of injury entered as 'to be confirmed' so the 24-hour window is met",
+      "B": "Send the supervisor statement request now so it is waiting when the supervisor lands on Monday",
+      "C": "Ask the carrier to assign an adjuster now, since care has already been received",
+      "D": "Ask the client's HR contact for the date of injury, because first notice cannot be submitted without it"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Step 1 is already done and step 2 is next, but it is blocked by the missing date of injury, which a placeholder cannot satisfy.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-15",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 9,
+    "context": "Payroll release for four clients must finish by Wednesday so employees are paid Thursday. Constraints agreed in writing with the payments team: no batch may be released on a bank holiday (Monday is one); a client under audit hold may not be released or modified; Cedar's batch must be released on an earlier day than Dune's; a batch may be released only after its funding is confirmed.\nStatus: Alder's funding confirmation is expected Tuesday at 2 pm. Birch is under audit hold and its owner is calling about late pay. Cedar and Dune are already funded. Each release takes about 20 minutes. Dune has the most employees, and Alder's payroll contact has asked for the earliest possible release.\nCandidate schedules:",
+    "question": "Which schedule satisfies every agreed constraint?",
+    "options": {
+      "A": "Tuesday morning: Cedar. Tuesday 3 pm: Alder. Wednesday: Dune. Birch is not released",
+      "B": "Monday: Cedar and Alder (to help Alder's contact). Tuesday: Dune. Birch is not released",
+      "C": "Tuesday 9 am: Alder and Cedar. Wednesday: Dune. Birch is not released",
+      "D": "Tuesday: Cedar. Wednesday: Dune, Alder and Birch, since Birch's owner is calling about late pay"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "A avoids the Monday holiday, releases Alder after the 2 pm funding, puts Cedar a day before Dune and holds Birch; B uses the holiday, C releases Alder before funding, D releases Birch under hold.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-16",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 10,
+    "context": "Open enrollment for the client Brightwater Foods was planned as follows: the window closes Friday; reminder emails go out three business days before the window closes; the file is transmitted to the carrier one business day after it closes. Today is Tuesday morning and the Tuesday reminder has not been sent yet.\nAt 9:05 am the client's HR director writes: \"Amendment: please extend the enrollment window by three business days; nothing else about the plan changes.\" The window currently has 212 employees enrolled out of 260 eligible. The PEO's benefits inbox also has two unrelated questions about dental plans, the carrier file format has not changed, last year's enrollment rate was 91 percent, and the HR director mentions that the break room vending contract is up for renewal.",
+    "question": "What should happen next?",
+    "options": {
+      "A": "Send the reminder emails today as planned, and transmit the file to the carrier on Monday",
+      "B": "Hold today's reminders, send them Friday, and transmit the file to the carrier the business day after the extended window closes on Wednesday",
+      "C": "Hold today's reminders, send them Monday, and transmit the file to the carrier on Thursday",
+      "D": "Send the reminders today and again on Friday, and transmit the file to the carrier on Thursday"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Three business days after Friday is Wednesday, the reminder falls three business days before that (Friday), and the carrier file goes one business day later, on Thursday.",
+    "pair": ""
+  }
+]

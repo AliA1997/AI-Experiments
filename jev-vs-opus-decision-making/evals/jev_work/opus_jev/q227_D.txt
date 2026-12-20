@@ -1,0 +1,6 @@
+Situation:
+Available sub-agents: LegalReview (reviews contracts for risky clauses), Translator (translates English to Japanese), DataViz (makes charts from tables). Task: reconcile the attached bank statement against the ledger and list unmatched transactions.
+
+Question: Who should do the task?
+
+Claim: No sub-agent fits the task, so you should do it yourself or flag the gap.

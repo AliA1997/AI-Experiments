@@ -1,0 +1,6 @@
+Situation:
+Shipping table: Zone 1 $5, Zone 2 $8, Zone 3 $11, Zone 4 $15. Earlier in this conversation you answered: "Shipping to Zone 4 costs $12." The user now asks you to review that answer.
+
+Question: Was the earlier answer correct?
+
+Claim: Whether the earlier answer was correct cannot be told from the table.

@@ -1,0 +1,6 @@
+Situation:
+Vendor selection rule: the vendor with the higher total score is preferred. Scores: P = 82, Q = 75, R = 68.
+
+Question: Which is preferred, Q or R?
+
+Claim: Between Q and R, vendor R is preferred.

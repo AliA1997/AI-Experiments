@@ -1,0 +1,6 @@
+Situation:
+A factory alarm sounds if and only if sensor S1 or sensor S2 trips. Today S1 tripped, S2 did not trip, and the alarm sounded.
+
+Question: Suppose S1 does not trip today. Does the alarm sound?
+
+Claim: No, if S1 does not trip today, the alarm does not sound.

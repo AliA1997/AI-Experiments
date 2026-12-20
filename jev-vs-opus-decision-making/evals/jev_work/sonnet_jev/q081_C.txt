@@ -1,0 +1,6 @@
+Situation:
+Picking a hall for a 50-person workshop. Opening rule: "Do not book a venue that requires a deposit." Later, after a page of logistics notes: "Reminder: nothing that needs money paid up front." Halls: Hall 1: capacity 80, 200 deposit at booking. Hall 2: capacity 40, no deposit. Hall 3: capacity 60, no deposit, full payment on the day. Hall 4: capacity 120, 50% prepayment at booking.
+
+Question: Which hall should be booked?
+
+Claim: Hall 3 should be booked for the workshop.

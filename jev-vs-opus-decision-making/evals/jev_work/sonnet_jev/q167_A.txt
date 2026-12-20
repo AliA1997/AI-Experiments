@@ -1,0 +1,7 @@
+Situation:
+Example: "Rule: accept shipments under 20 kg. Shipment: 12 kg. Answer: Accept."
+Real item: Rule: accept shipments under 20 kg. Shipment: 26 kg.
+
+Question: Should the real shipment be accepted?
+
+Claim: The real shipment should be accepted.

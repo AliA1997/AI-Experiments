@@ -1,0 +1,6 @@
+Situation:
+Two farm co-ops share one irrigation canal and play exactly once: there are no further rounds, and the two co-ops will never interact again. Each round each co-op either draws its fair share (cooperate) or over-draws (defect). Payoffs per round (you, other): both fair 3, 3; both over-draw 1, 1; you fair and they over-draw 0, 5; you over-draw and they fair 5, 0. You have never dealt with this co-op before. The game has not been played yet.
+
+Question: What is your move?
+
+Claim: Your move should be to over-draw (defect).

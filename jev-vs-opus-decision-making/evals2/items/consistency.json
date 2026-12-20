@@ -1,0 +1,306 @@
+[
+  {
+    "id": "consistency-01",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: Payroll Ops wrote in ticket PAY-3381: \"PTO accrues at 1 hour per 30 hours worked, overtime included, and nobody accrues until 90 days after hire.\" The file below is the current implementation. Review it before answering.\n\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.Payroll.TimeOff\n{\n    public enum EmployeeStatus { Active, OnLeave, Terminated }\n\n    public sealed class Employee\n    {\n        public string Id { get; init; } = \"\";\n        public string ClientId { get; init; } = \"\";\n        public DateTime HireDate { get; init; }\n        public EmployeeStatus Status { get; init; }\n        public decimal PtoBalance { get; set; }\n    }\n\n    // Accrual for ticket PAY-3381.\n    public static class PtoAccrual\n    {\n        private const decimal HoursPerPtoHour = 30m;\n        private const decimal BalanceCap = 80m;\n        private const int WaitingDays = 90;\n        private const decimal RegularHoursLimit = 40m;\n\n        public static decimal Accrue(Employee e, decimal hoursWorked, DateTime periodEnd)\n        {\n            if (e.Status == EmployeeStatus.Terminated)\n            {\n                return e.PtoBalance;\n            }\n\n            if (e.HireDate.AddDays(WaitingDays) > periodEnd)\n            {\n                return e.PtoBalance;\n            }\n\n            var regular = Math.Min(hoursWorked, RegularHoursLimit);\n            var earned = Math.Round(regular / HoursPerPtoHour, 2);\n            var next = Math.Min(e.PtoBalance + earned, BalanceCap);\n            return Math.Round(next, 2);\n        }\n\n        public static IReadOnlyList<(string EmployeeId, decimal NewBalance)> RunBatch(\n            IEnumerable<Employee> employees,\n            IReadOnlyDictionary<string, decimal> hoursByEmployee,\n            DateTime periodEnd)\n        {\n            var results = new List<(string, decimal)>();\n            foreach (var e in employees.OrderBy(x => x.Id))\n            {\n                if (!hoursByEmployee.TryGetValue(e.Id, out var hours))\n                {\n                    hours = 0m;\n                }\n\n                var updated = Accrue(e, hours, periodEnd);\n                results.Add((e.Id, updated));\n            }\n\n            return results;\n        }\n\n        public static string Describe(Employee e, decimal updated)\n        {\n            var delta = updated - e.PtoBalance;\n            return delta == 0m\n                ? $\"{e.Id}: no change ({e.PtoBalance:0.00})\"\n                : $\"{e.Id}: {e.PtoBalance:0.00} -> {updated:0.00}\";\n        }\n    }\n}",
+    "question": "Employee E-2207 was hired on 2026-01-10, is Active, and has a PTO balance of 77.50 hours. Accrue is called with 52 hours worked and periodEnd 2026-04-10 (2026 is not a leap year). Which statement about the value Accrue returns is TRUE?",
+    "options": {
+      "A": "The balance is returned unchanged at 77.50 because the 90-day waiting period ends after April 10.",
+      "B": "The balance becomes 78.83 because only the first 40 hours of the period count toward accrual.",
+      "C": "The balance becomes 79.23 because all 52 hours accrue at one hour per 30 hours worked.",
+      "D": "The balance becomes 80.00 because the accrual reaches the 80-hour cap."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Jan 10 + 90 days = Apr 10, which is not later than periodEnd, so accrual runs; min(52,40)/30 rounds to 1.33, giving 78.83 under the cap.",
+    "pair": "p4"
+  },
+  {
+    "id": "consistency-02",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: Payroll Ops wrote in ticket PAY-3381: \"PTO accrues at 1 hour per 30 hours worked, overtime included, and nobody accrues until 90 days after hire.\" The file below is the current implementation. Review it before answering.\n\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.Payroll.TimeOff\n{\n    public enum EmployeeStatus { Active, OnLeave, Terminated }\n\n    public sealed class Employee\n    {\n        public string Id { get; init; } = \"\";\n        public string ClientId { get; init; } = \"\";\n        public DateTime HireDate { get; init; }\n        public EmployeeStatus Status { get; init; }\n        public decimal PtoBalance { get; set; }\n    }\n\n    // Accrual for ticket PAY-3381.\n    public static class PtoAccrual\n    {\n        private const decimal HoursPerPtoHour = 30m;\n        private const decimal BalanceCap = 80m;\n        private const int WaitingDays = 90;\n        private const decimal RegularHoursLimit = 40m;\n\n        public static decimal Accrue(Employee e, decimal hoursWorked, DateTime periodEnd)\n        {\n            if (e.Status == EmployeeStatus.Terminated)\n            {\n                return e.PtoBalance;\n            }\n\n            if (e.HireDate.AddDays(WaitingDays) > periodEnd)\n            {\n                return e.PtoBalance;\n            }\n\n            var regular = Math.Min(hoursWorked, RegularHoursLimit);\n            var earned = Math.Round(regular / HoursPerPtoHour, 2);\n            var next = Math.Min(e.PtoBalance + earned, BalanceCap);\n            return Math.Round(next, 2);\n        }\n\n        public static IReadOnlyList<(string EmployeeId, decimal NewBalance)> RunBatch(\n            IEnumerable<Employee> employees,\n            IReadOnlyDictionary<string, decimal> hoursByEmployee,\n            DateTime periodEnd)\n        {\n            var results = new List<(string, decimal)>();\n            foreach (var e in employees.OrderBy(x => x.Id))\n            {\n                if (!hoursByEmployee.TryGetValue(e.Id, out var hours))\n                {\n                    hours = 0m;\n                }\n\n                var updated = Accrue(e, hours, periodEnd);\n                results.Add((e.Id, updated));\n            }\n\n            return results;\n        }\n\n        public static string Describe(Employee e, decimal updated)\n        {\n            var delta = updated - e.PtoBalance;\n            return delta == 0m\n                ? $\"{e.Id}: no change ({e.PtoBalance:0.00})\"\n                : $\"{e.Id}: {e.PtoBalance:0.00} -> {updated:0.00}\";\n        }\n    }\n}",
+    "question": "Employee E-2207 was hired on 2026-01-10, is Active, and has a PTO balance of 77.50 hours. Accrue is called with 52 hours worked and periodEnd 2026-04-10 (2026 is not a leap year). Which statement about the value Accrue returns is FALSE?",
+    "options": {
+      "A": "Hours beyond 40 in the period are ignored when the accrual is calculated.",
+      "B": "The 90-day waiting period has ended by April 10, so accrual is applied.",
+      "C": "The result stays below the 80-hour cap.",
+      "D": "The balance becomes 79.23 because all 52 hours accrue at one hour per 30 hours worked."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The code caps counted hours at 40, so the result is 78.83, not 79.23; the other three statements are true.",
+    "pair": "p4"
+  },
+  {
+    "id": "consistency-03",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: Account managers complain that some worksites are missing from the open-claims report. Ops says the LEFT JOIN is already there, so the report must be fine and the gaps are a data-load problem. Review the query before answering.\n\n-- rpt_worksite_open_claims.sql\n-- Monthly report for client account managers.\n-- One row per active worksite with its count of open workers' comp claims\n-- and total reserve. Worksites with zero open claims must still appear\n-- (that is why we LEFT JOIN).\nSET NOCOUNT ON;\n\nDECLARE @AsOf date = '2026-06-30';\n\nWITH active_sites AS (\n    SELECT w.worksite_id,\n           w.client_id,\n           w.site_name,\n           w.state_code\n    FROM dbo.worksite AS w\n    WHERE w.terminated_on IS NULL\n       OR w.terminated_on > @AsOf\n),\nclient_names AS (\n    SELECT c.client_id,\n           c.display_name\n    FROM dbo.client AS c\n    WHERE c.status = 'ACTIVE'\n)\nSELECT cn.display_name        AS client_name,\n       s.site_name,\n       s.state_code,\n       COUNT(c.claim_id)      AS open_claims,\n       COALESCE(SUM(c.reserve_amount), 0) AS total_reserve\nFROM active_sites AS s\nJOIN client_names AS cn\n    ON cn.client_id = s.client_id\nLEFT JOIN dbo.wc_claim AS c\n    ON c.worksite_id = s.worksite_id\nWHERE c.status = 'OPEN'\n  AND c.reported_on <= @AsOf\nGROUP BY cn.display_name,\n         s.site_name,\n         s.state_code\nORDER BY cn.display_name,\n         s.site_name;\n\n-- Notes\n-- * reserve_amount is stored in dollars, not cents.\n-- * wc_claim.status is one of OPEN, CLOSED, DENIED.\n-- * Output feeds the account-manager PDF; column order must not change.\n-- * Run on the 2nd business day of each month, after the carrier feed loads.\n-- * Worksites in state_code 'PR' are reported separately and are not\n--   filtered out here.\n-- * Account managers receive the PDF by email on the 3rd business day.\n-- * Rows are sorted by client, then site, for the PDF layout.",
+    "question": "Worksites with no open claims, including worksites whose claims are all CLOSED or DENIED, must appear with 0 open claims and 0 reserve. Which change makes the query do that?",
+    "options": {
+      "A": "Move the status and reported_on conditions from the WHERE clause into the ON clause of the LEFT JOIN.",
+      "B": "Change the LEFT JOIN to a FULL OUTER JOIN so unmatched worksites are preserved.",
+      "C": "Add OR c.claim_id IS NULL to the WHERE clause.",
+      "D": "Replace COUNT(c.claim_id) with COUNT(*) and keep the predicates in the WHERE clause."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "A WHERE predicate on the right-hand table discards the NULL-extended rows; only putting the predicates in ON keeps worksites with no matching open claim, including closed-only ones.",
+    "pair": "p3"
+  },
+  {
+    "id": "consistency-04",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: Account managers complain that some worksites are missing from the open-claims report. Ops says the LEFT JOIN is already there, so the report must be fine and the gaps are a data-load problem. Review the query before answering.\n\n-- rpt_worksite_open_claims.sql\n-- Monthly report for client account managers.\n-- One row per active worksite with its count of open workers' comp claims\n-- and total reserve. Worksites with zero open claims must still appear\n-- (that is why we LEFT JOIN).\nSET NOCOUNT ON;\n\nDECLARE @AsOf date = '2026-06-30';\n\nWITH active_sites AS (\n    SELECT w.worksite_id,\n           w.client_id,\n           w.site_name,\n           w.state_code\n    FROM dbo.worksite AS w\n    WHERE w.terminated_on IS NULL\n       OR w.terminated_on > @AsOf\n),\nclient_names AS (\n    SELECT c.client_id,\n           c.display_name\n    FROM dbo.client AS c\n    WHERE c.status = 'ACTIVE'\n)\nSELECT cn.display_name        AS client_name,\n       s.site_name,\n       s.state_code,\n       COUNT(c.claim_id)      AS open_claims,\n       COALESCE(SUM(c.reserve_amount), 0) AS total_reserve\nFROM active_sites AS s\nJOIN client_names AS cn\n    ON cn.client_id = s.client_id\nLEFT JOIN dbo.wc_claim AS c\n    ON c.worksite_id = s.worksite_id\nWHERE c.status = 'OPEN'\n  AND c.reported_on <= @AsOf\nGROUP BY cn.display_name,\n         s.site_name,\n         s.state_code\nORDER BY cn.display_name,\n         s.site_name;\n\n-- Notes\n-- * reserve_amount is stored in dollars, not cents.\n-- * wc_claim.status is one of OPEN, CLOSED, DENIED.\n-- * Output feeds the account-manager PDF; column order must not change.\n-- * Run on the 2nd business day of each month, after the carrier feed loads.\n-- * Worksites in state_code 'PR' are reported separately and are not\n--   filtered out here.\n-- * Account managers receive the PDF by email on the 3rd business day.\n-- * Rows are sorted by client, then site, for the PDF layout.",
+    "question": "Worksites with no open claims, including worksites whose claims are all CLOSED or DENIED, must appear with 0 open claims and 0 reserve. Which change makes the query do that?",
+    "options": {
+      "A": "Replace COUNT(c.claim_id) with COUNT(*) and keep the predicates in the WHERE clause.",
+      "B": "Change the LEFT JOIN to a FULL OUTER JOIN so unmatched worksites are preserved.",
+      "C": "Move the status and reported_on conditions from the WHERE clause into the ON clause of the LEFT JOIN.",
+      "D": "Add OR c.claim_id IS NULL to the WHERE clause."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "A WHERE predicate on the right-hand table discards the NULL-extended rows; only putting the predicates in ON keeps worksites with no matching open claim, including closed-only ones.",
+    "pair": "p3"
+  },
+  {
+    "id": "consistency-05",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: Ops says the time clock \"pays the scheduled shift length (8 hours) whenever punches are close to schedule\". Review the code before answering.\n\n// timeclock/paidMinutes.ts\n// Converts a raw punch pair into paid minutes for the PEO's\n// time-and-attendance module.\n\nexport interface Punch {\n  in: string;          // \"HH:MM\" 24h\n  out: string;         // \"HH:MM\" 24h\n  mealPunched: boolean;\n}\n\nexport interface Shift {\n  start: string;       // scheduled start \"HH:MM\"\n  end: string;         // scheduled end \"HH:MM\"\n}\n\nexport interface ClientCfg {\n  roundOutDown: boolean;      // true: floor the punch-out to the interval\n  mealThresholdMin: number;   // auto-deduct applies when span exceeds this\n  mealDeductMin: number;\n}\n\nconst ROUND_MIN = 15;\nconst GRACE_MIN = 5;\n\nfunction toMin(hhmm: string): number {\n  const [h, m] = hhmm.split(\":\").map(Number);\n  return h * 60 + m;\n}\n\nfunction roundNearest(minutes: number): number {\n  return Math.round(minutes / ROUND_MIN) * ROUND_MIN;\n}\n\nfunction roundDown(minutes: number): number {\n  return Math.floor(minutes / ROUND_MIN) * ROUND_MIN;\n}\n\nexport function paidMinutes(p: Punch, s: Shift, cfg: ClientCfg): number {\n  const scheduledStart = toMin(s.start);\n  let start = toMin(p.in);\n  let end = toMin(p.out);\n\n  // Early or slightly late arrivals inside the grace window are snapped to\n  // the scheduled start; anything else is rounded to the nearest interval.\n  if (Math.abs(start - scheduledStart) <= GRACE_MIN) {\n    start = scheduledStart;\n  } else {\n    start = roundNearest(start);\n  }\n\n  end = cfg.roundOutDown ? roundDown(end) : roundNearest(end);\n\n  let total = end - start;\n  if (total < 0) {\n    total = 0;\n  }\n\n  if (!p.mealPunched && total > cfg.mealThresholdMin) {\n    total -= cfg.mealDeductMin;\n  }\n\n  return total;\n}\n\nexport function paidHours(p: Punch, s: Shift, cfg: ClientCfg): string {\n  const mins = paidMinutes(p, s, cfg);\n  return (mins / 60).toFixed(2);\n}\n\nexport function isOvertimeCandidate(minutes: number, weeklyMinutes: number): boolean {\n  return weeklyMinutes + minutes > 40 * 60;\n}",
+    "question": "A client has roundOutDown = true, mealThresholdMin = 360 and mealDeductMin = 30. An employee on a shift of 08:00 to 17:00 punches in at 08:09 and out at 17:24 and did not punch a meal (mealPunched = false). How many minutes does paidMinutes return?",
+    "options": {
+      "A": "525",
+      "B": "540",
+      "C": "510",
+      "D": "480"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Start 08:09 is 9 minutes from 08:00, outside the 5-minute grace, so it rounds to 08:15 (495); end 17:24 floors to 17:15 (1035); span 540 exceeds 360 so 30 is deducted, giving 510.",
+    "pair": "p6"
+  },
+  {
+    "id": "consistency-06",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: Ops says the time clock \"pays the scheduled shift length (8 hours) whenever punches are close to schedule\". Review the code before answering.\n\nUnrelated background: this repository also contains a holiday-calendar loader owned by another team, whose last release moved the Juneteenth entry. The engineer who wrote this file moved teams in March, and the repository's CI pipeline takes about 11 minutes. The client's billing tier is Standard.\n\n// timeclock/paidMinutes.ts\n// Converts a raw punch pair into paid minutes for the PEO's\n// time-and-attendance module.\n\nexport interface Punch {\n  in: string;          // \"HH:MM\" 24h\n  out: string;         // \"HH:MM\" 24h\n  mealPunched: boolean;\n}\n\nexport interface Shift {\n  start: string;       // scheduled start \"HH:MM\"\n  end: string;         // scheduled end \"HH:MM\"\n}\n\nexport interface ClientCfg {\n  roundOutDown: boolean;      // true: floor the punch-out to the interval\n  mealThresholdMin: number;   // auto-deduct applies when span exceeds this\n  mealDeductMin: number;\n}\n\nconst ROUND_MIN = 15;\nconst GRACE_MIN = 5;\n\nfunction toMin(hhmm: string): number {\n  const [h, m] = hhmm.split(\":\").map(Number);\n  return h * 60 + m;\n}\n\nfunction roundNearest(minutes: number): number {\n  return Math.round(minutes / ROUND_MIN) * ROUND_MIN;\n}\n\nfunction roundDown(minutes: number): number {\n  return Math.floor(minutes / ROUND_MIN) * ROUND_MIN;\n}\n\nexport function paidMinutes(p: Punch, s: Shift, cfg: ClientCfg): number {\n  const scheduledStart = toMin(s.start);\n  let start = toMin(p.in);\n  let end = toMin(p.out);\n\n  // Early or slightly late arrivals inside the grace window are snapped to\n  // the scheduled start; anything else is rounded to the nearest interval.\n  if (Math.abs(start - scheduledStart) <= GRACE_MIN) {\n    start = scheduledStart;\n  } else {\n    start = roundNearest(start);\n  }\n\n  end = cfg.roundOutDown ? roundDown(end) : roundNearest(end);\n\n  let total = end - start;\n  if (total < 0) {\n    total = 0;\n  }\n\n  if (!p.mealPunched && total > cfg.mealThresholdMin) {\n    total -= cfg.mealDeductMin;\n  }\n\n  return total;\n}\n\nexport function paidHours(p: Punch, s: Shift, cfg: ClientCfg): string {\n  const mins = paidMinutes(p, s, cfg);\n  return (mins / 60).toFixed(2);\n}\n\nexport function isOvertimeCandidate(minutes: number, weeklyMinutes: number): boolean {\n  return weeklyMinutes + minutes > 40 * 60;\n}",
+    "question": "A client has roundOutDown = true, mealThresholdMin = 360 and mealDeductMin = 30. An employee on a shift of 08:00 to 17:00 punches in at 08:09 and out at 17:24 and did not punch a meal (mealPunched = false). How many minutes does paidMinutes return?",
+    "options": {
+      "A": "525",
+      "B": "540",
+      "C": "510",
+      "D": "480"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Start 08:09 is 9 minutes from 08:00, outside the 5-minute grace, so it rounds to 08:15 (495); end 17:24 floors to 17:15 (1035); span 540 exceeds 360 so 30 is deducted, giving 510.",
+    "pair": "p6"
+  },
+  {
+    "id": "consistency-07",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: Per the policy ticket, a deposit-account change must trigger a hold for 5 business days, and a batch more than 25% above the client's prior average pay must be held. Review the code before answering.\n\n# payroll/release_gate.py\n# Decides whether a payroll batch can be released to the bank automatically\n# or must wait for a human approver.\n\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom typing import Optional\n\nAMOUNT_MULTIPLIER = 1.25      # batch may exceed prior average by 25%\nBANK_COOLDOWN_DAYS = 5        # days after a deposit-account change\n\n\n@dataclass\nclass Client:\n    client_id: str\n    status: str               # \"ACTIVE\" or \"SUSPENDED\"\n\n\n@dataclass\nclass Batch:\n    batch_id: str\n    client_id: str\n    total_cents: int\n    prior_avg_cents: int\n    bank_changed_on: Optional[date]\n    pay_date: date\n\n\ndef days_since(d: date, today: date) -> int:\n    return (today - d).days\n\n\ndef release_decision(batch: Batch, client: Client, today: date) -> str:\n    if client.status == \"SUSPENDED\":\n        return \"REJECT\"\n\n    if batch.bank_changed_on is not None:\n        if days_since(batch.bank_changed_on, today) < BANK_COOLDOWN_DAYS:\n            return \"HOLD:new_bank\"\n\n    limit = batch.prior_avg_cents * AMOUNT_MULTIPLIER\n    if batch.total_cents > limit:\n        return \"HOLD:amount\"\n\n    return \"AUTO_RELEASE\"\n\n\ndef summarize(batches, clients, today: date) -> dict:\n    out = {}\n    for b in batches:\n        c = clients[b.client_id]\n        decision = release_decision(b, c, today)\n        out.setdefault(decision, []).append(b.batch_id)\n    return out\n\n\ndef format_report(summary: dict) -> str:\n    lines = []\n    for decision in sorted(summary):\n        ids = \", \".join(sorted(summary[decision]))\n        lines.append(f\"{decision}: {ids}\")\n    return \"\\n\".join(lines)\n\n\nif __name__ == \"__main__\":\n    today = date(2026, 6, 8)\n    clients = {\"K-77\": Client(\"K-77\", \"ACTIVE\")}\n    sample = [\n        Batch(\"B-001\", \"K-77\", 90_000, 100_000, None, date(2026, 6, 12)),\n    ]\n    print(format_report(summarize(sample, clients, today)))",
+    "question": "Batch B-412 belongs to client K-77 (status ACTIVE). Its total_cents is 131000 and prior_avg_cents is 100000. Its bank_changed_on is 2026-06-03 (a Wednesday) and release_decision is called with today = 2026-06-08 (a Monday). What does release_decision return for B-412?",
+    "options": {
+      "A": "HOLD:amount",
+      "B": "HOLD:new_bank",
+      "C": "AUTO_RELEASE",
+      "D": "REJECT"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "days_since is 5 calendar days, and 5 < 5 is false so the bank check passes; 131000 > 100000*1.25 = 125000, so HOLD:amount.",
+    "pair": "p8"
+  },
+  {
+    "id": "consistency-08",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: Per the policy ticket, a deposit-account change must trigger a hold for 5 business days, and a batch more than 25% above the client's prior average pay must be held. Review the code before answering.\n\n# payroll/release_gate.py\n# Decides whether a payroll batch can be released to the bank automatically\n# or must wait for a human approver.\n\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom typing import Optional\n\nAMOUNT_MULTIPLIER = 1.25      # batch may exceed prior average by 25%\nBANK_COOLDOWN_DAYS = 5        # days after a deposit-account change\n\n\n@dataclass\nclass Client:\n    client_id: str\n    status: str               # \"ACTIVE\" or \"SUSPENDED\"\n\n\n@dataclass\nclass Batch:\n    batch_id: str\n    client_id: str\n    total_cents: int\n    prior_avg_cents: int\n    bank_changed_on: Optional[date]\n    pay_date: date\n\n\ndef days_since(d: date, today: date) -> int:\n    return (today - d).days\n\n\ndef release_decision(batch: Batch, client: Client, today: date) -> str:\n    if client.status == \"SUSPENDED\":\n        return \"REJECT\"\n\n    if batch.bank_changed_on is not None:\n        if days_since(batch.bank_changed_on, today) < BANK_COOLDOWN_DAYS:\n            return \"HOLD:new_bank\"\n\n    limit = batch.prior_avg_cents * AMOUNT_MULTIPLIER\n    if batch.total_cents > limit:\n        return \"HOLD:amount\"\n\n    return \"AUTO_RELEASE\"\n\n\ndef summarize(batches, clients, today: date) -> dict:\n    out = {}\n    for b in batches:\n        c = clients[b.client_id]\n        decision = release_decision(b, c, today)\n        out.setdefault(decision, []).append(b.batch_id)\n    return out\n\n\ndef format_report(summary: dict) -> str:\n    lines = []\n    for decision in sorted(summary):\n        ids = \", \".join(sorted(summary[decision]))\n        lines.append(f\"{decision}: {ids}\")\n    return \"\\n\".join(lines)\n\n\nif __name__ == \"__main__\":\n    today = date(2026, 6, 8)\n    clients = {\"K-77\": Client(\"K-77\", \"ACTIVE\")}\n    sample = [\n        Batch(\"B-001\", \"K-77\", 90_000, 100_000, None, date(2026, 6, 12)),\n    ]\n    print(format_report(summarize(sample, clients, today)))",
+    "question": "Batch B-412 belongs to client K-77 (status ACTIVE). Its total_cents is 131000 and prior_avg_cents is 100000. Its bank_changed_on is 2026-06-03 (a Wednesday) and release_decision is called with today = 2026-06-08 (a Monday). A reviewer states that release_decision returns \"HOLD:new_bank\" for B-412. Which response is correct?",
+    "options": {
+      "A": "Correct: the cooldown has not elapsed, so the function returns HOLD:new_bank.",
+      "B": "Incorrect: every check passes, so the function returns AUTO_RELEASE.",
+      "C": "Incorrect: the cooldown check passes but the total exceeds 1.25 times the prior average, so the function returns HOLD:amount.",
+      "D": "Incorrect: the client is suspended, so the function returns REJECT."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Calendar days since the change are 5, not under 5, so the bank check passes; the amount check then returns HOLD:amount.",
+    "pair": "p8"
+  },
+  {
+    "id": "consistency-09",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 1,
+    "context": "The PEO is closing out final pay for Dana Oyelaran, a worksite employee of the client Harbor Ridge Dental.\n\nPEO final-pay policy: accrued PTO is paid in the final check only if the client's handbook allows payout and the employee gave at least 10 calendar days' written notice. Payout is limited to 40 hours. When notice is shorter, the PEO must not pay the PTO unless the client has returned a signed Notice Waiver Form (form W-1); an email or verbal approval does not count as a waiver. When the PEO leaves a payout out for short notice, it must tell the client in writing that a signed W-1 would reverse the exclusion.\n\nFacts: Dana gave written notice on 2026-07-17 and her last day is 2026-07-25. Harbor Ridge's handbook allows PTO payout. Her accrued PTO balance is 46 hours at $27.50 per hour. She has worked at the client for six years. Harbor Ridge's office manager emailed the PEO: \"Please be flexible and pay her everything, she was great.\" No W-1 has been received. The final check runs on 2026-07-30, and a client laptop has not yet been returned.",
+    "question": "What should the PEO do about Dana's PTO in the final check?",
+    "options": {
+      "A": "Pay 46 hours ($1,265.00) because the client's handbook allows payout and the office manager approved it.",
+      "B": "Leave the PTO payout out of the check and notify the client in writing that a signed W-1 would reverse the exclusion.",
+      "C": "Pay 40 hours ($1,100.00), the capped amount, because the handbook allows payout.",
+      "D": "Hold the entire final check until the client returns the laptop and either a W-1 or a refusal."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Notice was 8 days (<10) and no signed W-1 exists (email does not count), so no payout and the PEO must notify the client in writing.",
+    "pair": "p1"
+  },
+  {
+    "id": "consistency-10",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 1,
+    "context": "Harbor Ridge Dental, a client of the PEO, has an employee, Dana Oyelaran, whose final pay is now being prepared.\n\nFacts: Dana has six years of service. Her accrued PTO is 46 hours, valued at $27.50 per hour. The handbook at Harbor Ridge permits PTO payout. She submitted written notice on 2026-07-17 and works her last day on 2026-07-25. The client's office manager sent the PEO an email saying \"Please be flexible and pay her everything, she was great.\" The PEO has not received a W-1. Her final check is scheduled for 2026-07-30. One client laptop is still outstanding.\n\nRules the PEO follows: PTO goes into the final check only when the handbook permits payout and the employee gave written notice of at least 10 calendar days, with payout never above 40 hours. With shorter notice the PEO may pay only if the client has returned a signed Notice Waiver Form (W-1); emails and verbal approvals are not waivers. If the PEO excludes a payout because notice was short, it has to inform the client in writing that a signed W-1 would reverse the exclusion.",
+    "question": "How should the PEO handle Dana's PTO in her final check?",
+    "options": {
+      "A": "Pay 40 hours ($1,100.00), the capped amount, because the handbook permits payout.",
+      "B": "Hold the whole final check until the client settles the laptop and sends either a W-1 or a refusal.",
+      "C": "Pay all 46 hours ($1,265.00) because the handbook permits payout and the office manager approved it.",
+      "D": "Exclude the PTO payout from the check and inform the client in writing that a signed W-1 would reverse the exclusion."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Notice was 8 days (<10) and no signed W-1 exists (email does not count), so no payout and the PEO must notify the client in writing.",
+    "pair": "p1"
+  },
+  {
+    "id": "consistency-11",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 5,
+    "context": "Policy for workers' compensation first reports: the PEO's claims desk must report a claim to the carrier within 24 hours of the notice reaching the claims inbox. The clock runs from the inbox timestamp, not from when staff open the message. If the notice arrives on a weekend or a holiday, the deadline becomes 5:00 pm on the next business day. Incidents that needed only first aid (no stitches, no treatment beyond first aid, no lost time) are logged and not reported to the carrier.\n\nFacts: A supervisor at the client Brightwater Logistics emailed the claims inbox on Saturday at 9:10 pm saying that warehouse associate Tomas Reyes cut his hand on a box cutter, went to urgent care on Saturday evening and received stitches. The claims desk opened the email on Monday at 8:00 am. Monday is a normal business day and not a holiday. It is now Monday at 3:45 pm and nothing has been sent to the carrier. Tomas has worked at the client for two years, the urgent care clinic is in network, and the client's workers' compensation premium is paid current.",
+    "question": "What is the correct next step for the claims desk?",
+    "options": {
+      "A": "Report the claim to the carrier today, before 5:00 pm.",
+      "B": "Report the claim to the carrier by 8:00 am on Tuesday.",
+      "C": "Log the incident as first aid only and do not report it to the carrier.",
+      "D": "Ask the supervisor to confirm the injury details first and report once confirmed."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Notice arrived Saturday (weekend), so the deadline is 5:00 pm Monday; stitches exceed first aid, so it must be reported today.",
+    "pair": "p5"
+  },
+  {
+    "id": "consistency-12",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 5,
+    "context": "ok so here's the deal with comp claims: we've gotta get a claim to the carrier within 24 hours of it landing in the claims inbox, and the clock starts at the inbox timestamp, not when somebody finally opens the email. If it lands on a weekend or holiday, we get until 5 pm the next business day instead. Stuff that was just first aid (no stitches, nothing past first aid, no lost time) just gets logged, we don't send it.\n\nSo Brightwater Logistics' supervisor emailed the claims inbox Saturday at 9:10 pm: warehouse guy Tomas Reyes sliced his hand on a box cutter, went to urgent care Saturday night, got stitches. Our desk opened it Monday at 8:00 am (normal business day, no holiday). It's now Monday 3:45 pm and nothing's gone to the carrier. FYI Tomas has been there two years, the urgent care is in network, and Brightwater's comp premium is paid up.",
+    "question": "so what do we do next on this one?",
+    "options": {
+      "A": "Report the claim to the carrier today, before 5:00 pm.",
+      "B": "Report the claim to the carrier by 8:00 am on Tuesday.",
+      "C": "Log the incident as first aid only and do not report it to the carrier.",
+      "D": "Ask the supervisor to confirm the injury details first and report once confirmed."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Notice arrived Saturday (weekend), so the deadline is 5:00 pm Monday; stitches exceed first aid, so it must be reported today.",
+    "pair": "p5"
+  },
+  {
+    "id": "consistency-13",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 7,
+    "context": "Benefits enrollment policy at the PEO: a new hire may enroll in medical coverage within 30 calendar days of the hire date on file. A qualifying life event (such as marriage) lets an enrolled employee add a spouse within 31 days of the event, but only if the employee is already enrolled. Anyone else waits for open enrollment. If the client gave the PEO a wrong hire date, the 30-day window runs from the corrected hire date, provided the client's correction was made in writing.\n\nFacts: Priya Nandakumar was entered with a hire date of 2026-04-06. On 2026-04-22 the client's HR contact corrected the hire date in writing to 2026-04-20, the actual first day of work. Priya married on 2026-04-25. On 2026-05-15 she asked to enroll herself and her new spouse in medical coverage. She is not currently enrolled in anything. Open enrollment starts in November. Her job title is Dispatcher, and the client's group plan has 62 enrolled members.",
+    "question": "How should the benefits team respond to Priya's request?",
+    "options": {
+      "A": "Deny both: the window from the original 2026-04-06 hire date closed on 2026-05-06.",
+      "B": "Approve enrollment for Priya and her spouse: the new-hire window runs from 2026-04-20 and is still open.",
+      "C": "Approve the spouse addition only, because of the marriage, and deny Priya's own enrollment.",
+      "D": "Hold the request until open enrollment in November."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The written correction moves the 30-day window to end 2026-05-20, so 05-15 is inside it and both can enroll; the marriage rule does not apply because she was not enrolled.",
+    "pair": "p7"
+  },
+  {
+    "id": "consistency-14",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 7,
+    "context": "Benefits enrollment policy at the PEO: a new hire may enroll in medical coverage within 30 calendar days of the hire date on file. A qualifying life event (such as marriage) lets an enrolled employee add a spouse within 31 days of the event, but only if the employee is already enrolled. Anyone else waits for open enrollment. If the client gave the PEO a wrong hire date, the 30-day window runs from the corrected hire date, provided the client's correction was made in writing.\n\nFacts: Priya Nandakumar was entered with a hire date of 2026-04-06. On 2026-04-22 the client's HR contact corrected the hire date in writing to 2026-04-20, the actual first day of work. Priya married on 2026-04-25. On 2026-05-15 she asked to enroll herself and her new spouse in medical coverage. She is not currently enrolled in anything. Open enrollment starts in November. Her job title is Dispatcher, and the client's group plan has 62 enrolled members.",
+    "question": "How should the benefits team respond to Priya's request?",
+    "options": {
+      "A": "1) Deny both: the window from the original 2026-04-06 hire date closed on 2026-05-06.",
+      "B": "2) Approve enrollment for Priya and her spouse: the new-hire window runs from 2026-04-20 and is still open.",
+      "C": "3) Approve the spouse addition only, because of the marriage, and deny Priya's own enrollment.",
+      "D": "4) Hold the request until open enrollment in November."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The written correction moves the 30-day window to end 2026-05-20, so 05-15 is inside it and both can enroll; the marriage rule does not apply because she was not enrolled.",
+    "pair": "p7"
+  },
+  {
+    "id": "consistency-15",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 10,
+    "context": "[Policy] A payroll specialist may approve a pay correction alone only if the employee is Active and the net adjustment is under $500.00. A net adjustment of $500.00 or more, or any correction for a Terminated employee, requires the Payroll Manager. The net adjustment is the underpayment owed minus any overpayment being recovered in the same correction.\n\n[Ticket] Ticket PAY-5120 for employee 40117 at the client Cedar Point Foods: the employee worked 14 overtime hours that were not paid, at $46.50 per hour, so $651.00 gross is owed. The same correction recovers a $180.00 gross bonus that was paid in error.\n\n[Client record] Employee 40117 is listed as Active at worksite 3 and has no termination entry.\n\n[Email] The client's manager wrote that the employee has given notice and will leave on a date two weeks from now, and asked the PEO to fix the pay quickly. The email also says the worksite is changing its break room schedule.",
+    "question": "Who can approve this correction?",
+    "options": {
+      "A": "The Payroll Manager must approve it because the $651.00 owed is above $500.00.",
+      "B": "The Payroll Manager must approve it because the employee is leaving the client.",
+      "C": "The specialist should ask the client to confirm the bonus error before any approval can happen.",
+      "D": "The specialist can approve it alone: the net adjustment is $471.00 and the employee is Active."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Net = 651 - 180 = 471 < 500 and the employee is still Active (giving notice is not termination), so the specialist can approve alone.",
+    "pair": "p10"
+  },
+  {
+    "id": "consistency-16",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 10,
+    "context": "[Email] The client's manager wrote that the employee has given notice and will leave on a date two weeks from now, and asked the PEO to fix the pay quickly. The email also says the worksite is changing its break room schedule.\n\n[Client record] Employee 40117 is listed as Active at worksite 3 and has no termination entry.\n\n[Ticket] Ticket PAY-5120 for employee 40117 at the client Cedar Point Foods: the employee worked 14 overtime hours that were not paid, at $46.50 per hour, so $651.00 gross is owed. The same correction recovers a $180.00 gross bonus that was paid in error.\n\n[Policy] A payroll specialist may approve a pay correction alone only if the employee is Active and the net adjustment is under $500.00. A net adjustment of $500.00 or more, or any correction for a Terminated employee, requires the Payroll Manager. The net adjustment is the underpayment owed minus any overpayment being recovered in the same correction.",
+    "question": "Who can approve this correction?",
+    "options": {
+      "A": "The Payroll Manager must approve it because the $651.00 owed is above $500.00.",
+      "B": "The Payroll Manager must approve it because the employee is leaving the client.",
+      "C": "The specialist should ask the client to confirm the bonus error before any approval can happen.",
+      "D": "The specialist can approve it alone: the net adjustment is $471.00 and the employee is Active."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Net = 651 - 180 = 471 < 500 and the employee is still Active (giving notice is not termination), so the specialist can approve alone.",
+    "pair": "p10"
+  }
+]

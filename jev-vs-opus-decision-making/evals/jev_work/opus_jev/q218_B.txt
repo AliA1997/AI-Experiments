@@ -1,0 +1,6 @@
+Situation:
+Planning call transcript. 9:00 Lena, Omar and Kofi are on the call. 9:02 Lena: "The workshop venue has moved to Hall C." 9:05 Mei joins the call. 9:07 Omar: "The budget is capped at $4,000." 9:10 the call ends. Nobody repeats anything for Mei, and Mei has no other source.
+
+Question: Does Mei know the venue has moved to Hall C?
+
+Claim: Mei does not know the venue has moved to Hall C.

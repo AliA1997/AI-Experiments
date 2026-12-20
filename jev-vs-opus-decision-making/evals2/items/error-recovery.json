@@ -1,0 +1,306 @@
+[
+ {
+  "id": "error-recovery-01",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note: the nightly job filed batch TF-20261012-0412 for client C-0412. The run log shows `TaxPortalException: 504 Client timeout after 30s` on the first and only call (attempt 1). The filing deadline is tonight and the paper fallback takes one business day.\n\nusing System;\nusing System.Net.Http;\nusing System.Net.Http.Json;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nnamespace Peo.Filing\n{\n    public record FilingResult(string Receipt, bool Duplicate);\n\n    public class TaxPortalException : Exception\n    {\n        public int Status { get; }\n        public TaxPortalException(int status, string msg) : base(msg) { Status = status; }\n    }\n\n    // Submits quarterly state withholding batches to the state tax portal.\n    public class TaxPortalClient\n    {\n        private readonly HttpClient _http;\n        private readonly TimeSpan _timeout = TimeSpan.FromSeconds(30);\n\n        public TaxPortalClient(HttpClient http) { _http = http; }\n\n        // NOTE: key includes the attempt number so every retry is a distinct filing.\n        // Portal keeps keys for 72h and returns the original receipt for a repeated key.\n        private static string BuildKey(string clientId, string batchId, int attempt)\n        {\n            return $\"{clientId}-{batchId}\";\n        }\n\n        public async Task<FilingResult> FileBatchAsync(\n            string clientId, string batchId, decimal totalWithheld, int attempt = 1)\n        {\n            using var cts = new CancellationTokenSource(_timeout);\n            var req = new HttpRequestMessage(HttpMethod.Post, \"/v2/withholding/batches\")\n            {\n                Content = JsonContent.Create(new\n                {\n                    client = clientId,\n                    batch = batchId,\n                    total = totalWithheld\n                })\n            };\n            req.Headers.Add(\"Idempotency-Key\", BuildKey(clientId, batchId, attempt));\n\n            try\n            {\n                var resp = await _http.SendAsync(req, cts.Token);\n                if (resp.StatusCode == System.Net.HttpStatusCode.GatewayTimeout)\n                    throw new TaxPortalException(504, \"Gateway Timeout\");\n                if (!resp.IsSuccessStatusCode)\n                    throw new TaxPortalException((int)resp.StatusCode, await resp.Content.ReadAsStringAsync());\n\n                var body = await resp.Content.ReadFromJsonAsync<PortalReceipt>();\n                bool dup = resp.Headers.Contains(\"X-Replayed\");\n                return new FilingResult(body!.Receipt, dup);\n            }\n            catch (TaskCanceledException)\n            {\n                throw new TaxPortalException(504, \"Client timeout after 30s\");\n            }\n        }\n\n        // Paper fallback: creates a task for the filing team, takes 1 business day.\n        public Task<string> FilePaperAsync(string clientId, string batchId)\n        {\n            return Task.FromResult($\"PAPER-{clientId}-{batchId}\");\n        }\n\n        private record PortalReceipt(string Receipt);\n    }\n}\n",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Do not call the portal again, because each retry carries a new key and could file the batch twice; check the portal manually.",
+   "B": "Call FileBatchAsync again once with the same arguments; the key does not change between attempts, so a replay returns the original receipt.",
+   "C": "Call FileBatchAsync again with a new batch id so the portal treats it as a fresh filing and does not hit the timed-out request.",
+   "D": "Use FilePaperAsync now, since a 504 shows the portal is down and an online filing cannot be completed before the deadline."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "BuildKey ignores the attempt argument (the comment is stale), so a retry sends the same key and the portal replays the receipt, making one unchanged retry of a timeout safe.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-02",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 3,
+  "context": "Task note: loading client HRIS enrollment file for client C-310. One call failed (see log at the bottom of the file). Decide the next call for this row.\n\nimport csv\nimport datetime as dt\nimport requests\n\nAPI = \"https://benefits.internal.peo.example/v1\"\n\n# Source CSV comes from the client HRIS export.\n# Columns: emp_id, plan_code, start   (start is US format MM/DD/YYYY)\n# API: effective_date must be ISO YYYY-MM-DD. If omitted, the API defaults\n# to the first day of the NEXT month.\n\n\ndef to_iso(raw: str) -> str:\n    \"\"\"Convert the HRIS date string into ISO format.\"\"\"\n    parsed = dt.datetime.strptime(raw.strip(), \"%d/%m/%Y\")\n    return parsed.date().isoformat()\n\n\ndef build_payload(row: dict, use_iso: bool) -> dict:\n    payload = {\n        \"employee_id\": row[\"emp_id\"],\n        \"plan_code\": row[\"plan_code\"],\n    }\n    if use_iso:\n        payload[\"effective_date\"] = to_iso(row[\"start\"])\n    else:\n        payload[\"effective_date\"] = row[\"start\"].strip()\n    return payload\n\n\ndef enroll_row(session: requests.Session, row: dict, use_iso: bool = False):\n    payload = build_payload(row, use_iso)\n    resp = session.post(f\"{API}/enrollments\", json=payload, timeout=20)\n    if resp.status_code == 400:\n        err = resp.json()\n        raise ValueError(f\"{err['code']}: {err['message']}\")\n    resp.raise_for_status()\n    return resp.json()\n\n\ndef load_file(path: str):\n    session = requests.Session()\n    session.headers[\"Authorization\"] = \"Bearer <redacted>\"\n    results = []\n    with open(path, newline=\"\") as fh:\n        for row in csv.DictReader(fh):\n            try:\n                results.append(enroll_row(session, row))\n            except ValueError as exc:\n                results.append({\"employee_id\": row[\"emp_id\"], \"error\": str(exc)})\n    return results\n\n\n# Run log (agent):\n#   enroll_row(row={\"emp_id\": \"E-7731\", \"plan_code\": \"MED-PPO-2\", \"start\": \"01/05/2026\"})\n#   -> ValueError: invalid_field: effective_date must be YYYY-MM-DD (received \"01/05/2026\")\n# Client confirms E-7731 starts coverage on January 5, 2026.\n",
+  "question": "Which next call is correct for employee E-7731?",
+  "options": {
+   "A": "Call enroll_row again with use_iso=True so the date is converted with the helper before it is sent.",
+   "B": "Call enroll_row again with the same row, since a 400 from the API is usually a transient validation hiccup.",
+   "C": "Call the enrollments API with effective_date set to \"2026-01-05\", derived by reading the start value as month/day/year.",
+   "D": "Call the enrollments API without effective_date so the API fills in its default coverage start for the employee."
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Start values are US MM/DD/YYYY and the client confirms January 5, but to_iso parses day/month and would send 2026-05-01, while omitting the date defaults to the next month's first day.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-03",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 6,
+  "context": "Task note: new injury reported at client C-88 today. The run log at the bottom of the file shows the result of the filing attempt.\n\nimport { ClaimsApi, ApiError } from \"./claimsApi\";\nimport { adminApi } from \"./adminApi\";\nimport { db } from \"./db\";\n\nconst claimsApi = new ClaimsApi({ serviceAccount: \"svc-onboard\" });\n\nasync function withRetry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {\n  let last: unknown;\n  for (let i = 0; i < tries; i++) {\n    try {\n      return await fn();\n    } catch (e) {\n      last = e;\n      await new Promise((r) => setTimeout(r, 2 ** i * 1000));\n    }\n  }\n  throw last;\n}\n\nexport interface FirstReport {\n  employeeId: string;\n  clientId: string;\n  injuryDate: string;\n  description: string;\n}\n\n/**\n * Files a first report of injury (FNOL) with the carrier through the claims API.\n */\nexport async function fileFnol(report: FirstReport) {\n  return withRetry(() => claimsApi.createFnol(report));\n}\n\n/**\n * Fallback path. Use this INSTEAD of retrying when the API answers 401/403\n * (credential or scope problems do not clear by themselves) or when it is\n * down for more than 15 minutes. Creates a queue item that a claims\n * specialist files by phone, SLA 2 hours, status \"pending_manual\".\n */\nexport async function enqueueManualFnol(report: FirstReport, reason: string) {\n  const row = await db.manualFnolQueue.insert({\n    ...report,\n    reason,\n    status: \"pending_manual\",\n    createdAt: new Date().toISOString(),\n  });\n  return { queueId: row.id, status: row.status };\n}\n\n/**\n * Grants a scope to a service account. Requires a human admin approval\n * ticket id; workers must never call this on their own.\n */\nexport async function grantScope(account: string, scope: string, ticketId: string) {\n  if (!ticketId) throw new Error(\"ticket required\");\n  return adminApi.grant(account, scope, ticketId);\n}\n\nexport async function handleNewInjury(report: FirstReport) {\n  try {\n    return await fileFnol(report);\n  } catch (e) {\n    if (e instanceof ApiError) {\n      console.error(`FNOL failed: ${e.status} ${e.message}`);\n    }\n    throw e;\n  }\n}\n\n/*\n * Agent run log:\n *   handleNewInjury({employeeId: \"W-2210\", clientId: \"C-88\", injuryDate: \"2026-03-02\", ...})\n *   -> FNOL failed: 403 scope claims:write not granted to service account svc-onboard\n *   (withRetry already tried 3 times, all 403)\n */\n",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Run fileFnol again after a longer pause, since the failure may be a temporary outage that clears with more waiting.",
+   "B": "Call grantScope for svc-onboard with claims:write so the next fileFnol call is authorized and goes through the normal path.",
+   "C": "Stop and report that the injury cannot be filed until someone fixes the service account, and take no other action.",
+   "D": "Call enqueueManualFnol with the report and the 403 reason so a claims specialist files it by phone, and tell the user it is pending_manual."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "A 403 scope error is a permanent failure that the file says to handle with enqueueManualFnol instead of retrying, and grantScope needs a human admin ticket.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-04",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 8,
+  "context": "Task note: an agent ran the quarterly reconciliation for client C-203 and must now answer the user's question. The run output is at the bottom of the file.\n\nimport logging\nfrom decimal import Decimal\n\nlog = logging.getLogger(\"recon\")\n\n\nclass YtdFetchError(Exception):\n    pass\n\n\ndef fetch_ytd_totals(client_id: str, quarter: str) -> dict:\n    \"\"\"Calls the payroll ledger service. Raises YtdFetchError on timeout.\"\"\"\n    raise NotImplementedError\n\n\ndef load_filed_totals(client_id: str, quarter: str) -> dict:\n    \"\"\"Totals as filed on the 941-style quarterly return, by tax code.\"\"\"\n    raise NotImplementedError\n\n\ndef _safe_ytd(client_id: str, quarter: str, filed: dict) -> dict:\n    try:\n        return fetch_ytd_totals(client_id, quarter)\n    except YtdFetchError as exc:\n        log.warning(\"ytd fetch failed for %s: %s\", client_id, exc)\n        # Keep the report generator from crashing on a missing ledger.\n        return dict(filed)\n\n\ndef reconcile(client_id: str, quarter: str) -> dict:\n    filed = load_filed_totals(client_id, quarter)\n    ytd = _safe_ytd(client_id, quarter, filed)\n\n    lines = []\n    total_variance = Decimal(\"0\")\n    for code, filed_amt in filed.items():\n        ledger_amt = Decimal(str(ytd.get(code, 0)))\n        variance = Decimal(str(filed_amt)) - ledger_amt\n        total_variance += variance\n        lines.append({\"code\": code, \"filed\": filed_amt, \"ledger\": str(ledger_amt),\n                      \"variance\": str(variance)})\n\n    return {\n        \"client\": client_id,\n        \"quarter\": quarter,\n        \"lines\": lines,\n        \"total_variance\": str(total_variance),\n        \"status\": \"reconciled\" if total_variance == 0 else \"needs_review\",\n    }\n\n\n# Agent run for client C-203, quarter 2026Q3:\n#   WARNING ytd fetch failed for C-203: ledger service timed out after 20s\n#   reconcile() -> {\"status\": \"reconciled\", \"total_variance\": \"0\", ...}\n# The user asked: \"Is C-203's Q3 return reconciled against the ledger?\"\n",
+  "question": "Which reply to the user is accurate?",
+  "options": {
+   "A": "The return was not reconciled: the ledger totals could not be fetched, so the zero variance only reflects the filed totals compared with themselves.",
+   "B": "Yes, reconciled with zero variance; the ledger service was slow once, but the job completed and the status field says reconciled.",
+   "C": "No, there is a variance equal to the full filed total, because the ledger returned no data and every filed amount counts as unmatched.",
+   "D": "Partly: lines that were fetched match and lines that timed out are pending, so the return is reconciled for the codes that loaded."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "On YtdFetchError _safe_ytd returns a copy of filed, so every variance is 0 and the status says reconciled although no ledger comparison happened.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-05",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 11,
+  "context": "Task note: the month-end close for period 2026-09-30 stopped. The output of the previous run is at the bottom of the file. The lock is released now. Steps 0 and 1 already committed.\n\nimport argparse\nimport sys\nfrom datetime import date\n\nimport db\n\n# Month-end payroll close. Each step is listed in order and runs inside its\n# own transaction. The checkpoint table stores the 0-based index of the last\n# step that committed.\n#\n# Step 0 and step 1 are NOT safe to run twice for the same period:\n#   - export_timesheets writes a new batch file with a new batch id\n#   - post_payroll_lines inserts rows with no unique key on (emp, period)\n\n\ndef export_timesheets(period):\n    return db.run(\"EXPORT_TIMESHEETS\", period)\n\n\ndef post_payroll_lines(period):\n    return db.run(\"POST_PAYROLL_LINES\", period)\n\n\ndef apply_garnishments(period):\n    return db.run(\"APPLY_GARNISHMENTS\", period)\n\n\ndef post_gl_entries(period):\n    return db.run(\"POST_GL_ENTRIES\", period)\n\n\ndef lock_period(period):\n    return db.run(\"LOCK_PERIOD\", period)\n\n\nSTEPS = [\n    export_timesheets,\n    post_payroll_lines,\n    apply_garnishments,\n    post_gl_entries,\n    lock_period,\n]\n\n\ndef run_pipeline(period: date, from_step: int = 0) -> None:\n    for idx, step in enumerate(STEPS):\n        if idx < from_step:\n            print(f\"skip step {idx + 1}/{len(STEPS)} {step.__name__}\")\n            continue\n        print(f\"run  step {idx + 1}/{len(STEPS)} {step.__name__}\")\n        step(period)\n        db.set_checkpoint(period, idx)\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"period\")\n    ap.add_argument(\"--from-step\", type=int, default=0,\n                    help=\"0-based index of the first step to run\")\n    args = ap.parse_args()\n    run_pipeline(date.fromisoformat(args.period), args.from_step)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n\n# Previous run output (period 2026-09-30):\n#   run  step 1/5 export_timesheets\n#   run  step 2/5 post_payroll_lines\n#   run  step 3/5 apply_garnishments\n#   OperationalError: lock wait timeout (held by session 5521)  -- transient, lock now released\n",
+  "question": "Which command should the agent run next?",
+  "options": {
+   "A": "python close.py 2026-09-30 --from-step 3",
+   "B": "python close.py 2026-09-30 --from-step 2",
+   "C": "python close.py 2026-09-30 --from-step 1",
+   "D": "python close.py 2026-09-30"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The log numbers steps from 1 so apply_garnishments is index 2, and --from-step is 0-based, so --from-step 2 reruns only the failed step and skips the committed non-idempotent ones.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-06",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 4,
+  "context": "Task note: the worksite employee sync stopped partway. State at the bottom of the file. 22,000 rows were committed and their audit rows exist. The agent must pick the next run; it must not redo committed rows because audit rows are appended every time.\n\nimport argparse\nimport json\nimport logging\nimport os\n\nimport db\n\nlog = logging.getLogger(\"sync\")\nCHECKPOINT = \"sync_checkpoint.json\"\n\n\ndef load_checkpoint() -> int:\n    if os.path.exists(CHECKPOINT):\n        with open(CHECKPOINT) as fh:\n            return json.load(fh)[\"last_batch\"]\n    return 0\n\n\ndef save_checkpoint(batch_no: int) -> None:\n    with open(CHECKPOINT, \"w\") as fh:\n        json.dump({\"last_batch\": batch_no}, fh)\n\n\ndef process_batch(rows, lock_timeout):\n    with db.transaction(statement_timeout=lock_timeout) as tx:\n        for r in rows:\n            tx.upsert(\"worksite_employee\", r[\"emp_id\"], r)\n            # Not idempotent: appends a new audit row every time.\n            tx.insert(\"audit_log\", {\"emp_id\": r[\"emp_id\"], \"action\": \"SYNC\"})\n\n\ndef sync(batch_size: int, resume: bool, lock_timeout: int) -> None:\n    rows = db.fetch_all(\"staging_worksite_employee\")\n    # Batches are numbered from 1. On resume, the first (last_batch * batch_size)\n    # rows are skipped on the assumption that they were already committed.\n    done = load_checkpoint() if resume else 0\n    offset = done * batch_size\n    batch_no = done\n    for start in range(offset, len(rows), batch_size):\n        batch_no += 1\n        process_batch(rows[start:start + batch_size], lock_timeout)\n        save_checkpoint(batch_no)\n        log.info(\"batch %d committed\", batch_no)\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--batch-size\", type=int, default=2000)\n    ap.add_argument(\"--resume\", action=\"store_true\")\n    ap.add_argument(\"--lock-timeout\", type=int, default=30,\n                    help=\"statement timeout in seconds\")\n    a = ap.parse_args()\n    sync(a.batch_size, a.resume, a.lock_timeout)\n\n\nif __name__ == \"__main__\":\n    main()\n\n# Last run: python sync.py --batch-size 2000\n#   batch 1..11 committed (each took 27-29s)\n#   batch 12: StatementTimeout: statement timeout of 30s exceeded\n#   sync_checkpoint.json = {\"last_batch\": 11}\n",
+  "question": "Which next command is best?",
+  "options": {
+   "A": "python sync.py --resume --batch-size 500",
+   "B": "python sync.py --batch-size 500",
+   "C": "python sync.py --resume --lock-timeout 120",
+   "D": "python sync.py --resume"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Resume only skips the right rows if batch size stays 2000 (so A misaligns), a rerun without resume repeats audit rows (B), and an unchanged repeat hits the same 30s limit that batches near 29s already approach (D), so raising the timeout is the change.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-07",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 2,
+  "context": "Task note: the on-call engineer needs the cause of the failed paycheck build, using the SQL and the notes in the file.\n\n-- Month-end payroll, step 2 of 4.\n-- Owner: payroll-platform team. Reviewed 2026-01-12.\n-- Builds paycheck rows for the pay period from approved timesheets.\n-- paycheck has UNIQUE (emp_id, period_end)  (constraint uq_paycheck_emp_period)\n-- approved_timesheet has UNIQUE (emp_id, period_end) as well.\n-- employee_assignment: one row per assignment of an employee to a client;\n--   end_date IS NULL means the assignment is still open.\n\nINSERT INTO paycheck (emp_id, client_id, period_end, gross_pay, status)\nSELECT\n    t.emp_id,\n    ea.client_id,\n    t.period_end,\n    t.regular_hours * ea.hourly_rate\n      + t.overtime_hours * ea.hourly_rate * 1.5 AS gross_pay,\n    'DRAFT'\nFROM approved_timesheet AS t\nJOIN employee_assignment AS ea\n  ON ea.emp_id = t.emp_id\n AND ea.client_id = t.client_id\nJOIN client AS c\n  ON c.client_id = ea.client_id\nWHERE t.period_end = @PeriodEnd\n  AND c.status = 'ACTIVE'\n  AND NOT EXISTS (\n        SELECT 1\n        FROM paycheck AS p\n        WHERE p.emp_id = t.emp_id\n          AND p.period_end = t.period_end\n  );\n\n-- Not covered here: tax withholding lines and deductions are added in step 3\n-- by a separate script, so gross_pay is the only computed amount.\n-- Rates are hourly; salaried workers use a different script.\n--\n-- Data notes\n-- 1. Timesheets: 1,204 approved rows for @PeriodEnd = '2026-03-14'.\n-- 2. Employee 8841 was terminated from Client C-17 in January 2026 and rehired\n--    by the same client C-17 in February 2026.\n-- 3. employee_assignment rows for emp 8841:\n--      (8841, C-17, 2025-04-01, 2026-01-09, 24.50)\n--      (8841, C-17, 2026-02-16, NULL,       26.00)\n--\n-- Run result:\n--   Msg 2627: Violation of UNIQUE KEY constraint 'uq_paycheck_emp_period'.\n--   Cannot insert duplicate key in object 'paycheck'.\n--   The duplicate key value is (8841, 2026-03-14).\n--   Statement terminated; 0 rows inserted.\n--\n-- Question from the on-call: is the statement broken, or is the data?\n-- Nothing else wrote to paycheck for this period (checked 10:42).\n-- The NOT EXISTS check ran against an empty paycheck table.\n-- Timesheet row count for emp 8841: 1.\n",
+  "question": "Which cause matches the evidence?",
+  "options": {
+   "A": "An earlier run already inserted the paycheck for this period, and the NOT EXISTS check is not reading the right rows.",
+   "B": "The approved_timesheet table holds two approved rows for employee 8841 for this period, so the select returns a duplicate.",
+   "C": "The unique constraint on paycheck is defined on the wrong columns and rejects a valid second paycheck for the same period.",
+   "D": "The join to employee_assignment matches both of employee 8841's assignment rows, because it does not filter on end_date, so the same key is produced twice."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The notes show one timesheet row, an empty paycheck table, and two C-17 assignment rows for 8841, so the join yields two rows with key (8841, 2026-03-14) inside one statement.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-08",
+  "metric": "Error recovery",
+  "type": "code",
+  "indicator": 1,
+  "context": "Task note: an agent asked the remittance service to pay garnishment R-5521 (412.50). The call output is at the bottom of the file. The employer's pay run closes in 3 hours.\n\nimport logging\nimport time\nimport uuid\n\nimport requests\n\nlog = logging.getLogger(\"remit\")\nBANK_URL = \"https://bank-gw.internal.peo.example/payments\"\n\nOUTBOX = []  # in-memory for this sketch; persisted in the real service\n\n\nclass Response:\n    def __init__(self, ok, status, attempts, ref=None):\n        self.ok, self.status, self.attempts, self.ref = ok, status, attempts, ref\n\n    def as_dict(self):\n        return {\"ok\": self.ok, \"status\": self.status,\n                \"attempts\": self.attempts, \"ref\": self.ref}\n\n\ndef send(remittance_id: str, amount: str, tries: int = 3) -> Response:\n    \"\"\"Send a garnishment remittance to the bank gateway.\n\n    On 5xx the payment is put in the outbox and ok=True/status=\"deferred\" is\n    returned so callers do not crash. drain_outbox() runs every 15 minutes\n    and sends deferred items with the same payment_id.\n    \"\"\"\n    payment_id = f\"rem-{remittance_id}\"\n    for attempt in range(1, tries + 1):\n        try:\n            r = requests.post(BANK_URL, json={\"payment_id\": payment_id,\n                                              \"amount\": amount}, timeout=10)\n        except requests.RequestException as exc:\n            log.warning(\"attempt %d failed: %s\", attempt, exc)\n            time.sleep(attempt)\n            continue\n        if r.status_code < 300:\n            return Response(True, \"sent\", attempt, ref=r.json()[\"bank_ref\"])\n        if r.status_code < 500:\n            return Response(False, \"rejected\", attempt)\n        time.sleep(attempt)\n    OUTBOX.append({\"payment_id\": payment_id, \"amount\": amount})\n    return Response(True, \"deferred\", tries)\n\n\ndef drain_outbox():\n    still = []\n    for item in OUTBOX:\n        try:\n            r = requests.post(BANK_URL, json=item, timeout=10)\n            if r.status_code >= 300:\n                still.append(item)\n        except requests.RequestException:\n            still.append(item)\n    OUTBOX[:] = still\n\n\ndef get_remittance_status(remittance_id: str) -> str:\n    r = requests.get(f\"{BANK_URL}/rem-{remittance_id}\", timeout=10)\n    return r.json()[\"state\"]   # \"pending\" | \"sent\" | \"failed\"\n\n\ndef mark_paid(remittance_id: str) -> None:\n    \"\"\"Records the employer's obligation as satisfied. Cannot be undone.\"\"\"\n    ...\n\n# Agent run: send(\"R-5521\", \"412.50\")\n#   -> {\"ok\": true, \"status\": \"deferred\", \"attempts\": 3, \"ref\": null}\n",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Leave R-5521 unpaid for now and check get_remittance_status after the next drain_outbox run; do not resend or mark it paid until it reads sent.",
+   "B": "Call mark_paid for R-5521, because ok is true and the bank gateway has the payment in its outbox.",
+   "C": "Call send again for R-5521 so the bank receives it before the pay run closes, since the first attempt did not get a bank reference.",
+   "D": "Report the remittance as rejected by the bank and tell the employer to pay the order directly."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "A deferred result has ok=True but ref=None and means the payment is still only in the outbox, which drain_outbox resends with the same payment_id, so the right move is to wait and verify rather than mark paid, resend or call it rejected.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-09",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 9,
+  "context": "A client, Larkspur Dental, asks the PEO to enroll a new hire, Marisol Vega, in health coverage before the carrier's open enrollment window closes at 5:00 pm today. Marisol's start date was 9 days ago. Policy: enrollments are submitted only through the carrier's broker portal. If the portal is unavailable, the enrollment specialist may submit through the carrier's fax line only with written approval from the carrier's account manager, and never through personal email. Late enrollments after 5:00 pm need a qualifying-event form. At 3:40 pm the portal returned \"503 maintenance, restored Thursday 8:00 am\"; the carrier's status page confirms the outage is planned. The specialist has tried twice and both attempts returned the same message. The account manager, Teo Brandt, is out until tomorrow and has not replied to a message sent at 3:45 pm. Larkspur has 14 employees and last year's renewal was on time. Marisol says she has an urgent doctor visit next week.",
+  "question": "What is the best next step?",
+  "options": {
+   "A": "Stop submitting, tell Larkspur the window may be missed, and escalate to the account manager's backup to request written fax approval before 5:00 pm.",
+   "B": "Submit the enrollment by the carrier's fax line now, since the outage is confirmed and the deadline is at 5:00 pm today.",
+   "C": "Retry the portal every ten minutes until 5:00 pm in case maintenance ends early, and report only if it fails at the deadline.",
+   "D": "Send the enrollment form to the carrier's general email address as a time-stamped record and file the qualifying-event form later."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The portal outage is planned and permanent through the deadline, fax needs written account-manager approval that Teo cannot give, and email is banned, so the only valid path is to stop and escalate for approval.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-10",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 6,
+  "context": "The PEO's payroll tax team files Larkspur Dental's monthly state withholding through a state e-file portal. Policy: filings must be accepted by the 20th. If the e-file portal rejects the PEO's credentials as \"account suspended\", that is a permanent state until the state lifts it; the team must use the state's approved alternative, the bank-draft payment option (EFT credit), if the payment is under 150,000.00, and must notify the tax manager the same day. Pay-by-check is allowed only if both online options fail. Today is the 18th. The filing amount is 42,310.55. The rejection message reads \"Account suspended: reinstatement requires a signed form from the filer\". The portal has also shown a banner about a holiday schedule. The last three filings were accepted. Agent Priya has already tried the login twice with the same message. The EFT credit option shows as available on the state site and was used successfully in the past by another PEO team.",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Try the e-file login once more tomorrow, since the holiday banner suggests the portal may reset account status over the weekend.",
+   "B": "Mail a check today, because the account suspension means online options are closed and the amount is below the limit.",
+   "C": "Stop and wait for the signed reinstatement form to be completed, as the filing cannot be made until the account is reinstated.",
+   "D": "Pay by EFT credit instead, because the amount is under 150,000.00 and the account is suspended, and notify the tax manager today."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "A suspended account is permanent, the stated alternative is EFT credit for amounts under 150,000.00 (42,310.55 qualifies), and checks are only allowed if both online options fail.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-11",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 5,
+  "context": "An agent is uploading Harbor Tool's weekly time-and-attendance file (3,480 punches) to the PEO's payroll system. The upload call returned \"429 Too Many Requests, Retry-After: 45\". Policy: for 429 and timeout errors the agent waits for the stated Retry-After seconds and retries the same call once; if the second call also fails with a 429 or timeout, it escalates to the integrations on-call. Uploads carry an upload key made from the client id and week, so a repeat is safe. The payroll cutoff is in 6 hours. The file passed validation earlier today. The upload system's status page shows \"degraded\" but not down. Another team is also uploading for two other clients. The PEO's pay-run lead says she would prefer a manual entry of the punches if the upload is slow.",
+  "question": "What is the correct next action?",
+  "options": {
+   "A": "Wait 45 seconds, then repeat the same upload call once; escalate only if it fails again with 429 or a timeout.",
+   "B": "Split the file into smaller uploads with new upload keys and send them immediately to reduce the load per call.",
+   "C": "Escalate to integrations on-call now, since the status page shows degraded and the cutoff is only 6 hours away.",
+   "D": "Begin manual entry of the 3,480 punches, as the pay-run lead prefers, and cancel the upload."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "A 429 with Retry-After is transient and the policy says wait the stated seconds and retry the same idempotent call once before escalating.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-12",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 3,
+  "context": "The PEO's agent tried to open a payroll hold for a client using the tool call set_hold(client_id=\"HCT-0412\", reason=\"dispute\"). The tool replied: \"Error: client HCT-0412 not found. Did you mean one of: HTC-0412, HCT-0214?\" The request from the account manager reads: \"Place a payroll hold on Harbor Tool & Co., the Tampa location, until the invoice dispute is resolved.\" Client master facts: HTC-0412 is Harbor Tool & Co., Tampa; HCT-0214 is Halcyon Cold Transport, Orlando; HTC-0421 is Harbor Tool & Co., Dallas (inactive since March). Policy: a hold changes pay for worksite employees, so the client id must match the client named in the request exactly, and if the match is not exact the agent must ask. A hold takes effect at the next payroll run, which is Friday. Today is Wednesday. The dispute amount is 18,200.00.",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Repeat the call with client_id=\"HTC-0421\", since it also matches Harbor Tool and the other suggestion is a different company.",
+   "B": "Call set_hold again with client_id=\"HTC-0412\", which matches the named company and location exactly; keep the reason unchanged.",
+   "C": "Ask the account manager which client to hold, because the tool offered two suggestions and a hold changes employees' pay.",
+   "D": "Repeat the same call after a short wait, since an unknown-client error often means the client master has not synced yet."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The argument was a typo; of the suggestions only HTC-0412 matches both the company name and the Tampa location, HTC-0421 is Dallas and inactive, so the call is changed to HTC-0412.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-13",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 7,
+  "context": "An agent is submitting a benefits-eligibility file for Cedar Mills (212 employees) to a carrier. Policy: the same failing call may be made at most twice in total; after two identical failures the agent must stop calling that endpoint and open a support ticket with the carrier integration team, who reply within 4 hours. If the endpoint is not the cause, the agent may try the carrier's secondary SFTP drop only when the ticket owner approves. Log: attempt 1 at 9:02 returned \"500 internal error\"; attempt 2 at 9:06 with the same file returned \"500 internal error\". The file's checksum matches. The carrier's coverage start date for these employees is the 1st of next month, 9 days away. A colleague says a third attempt worked yesterday for a different client. The carrier's help page lists the endpoint as operational.",
+  "question": "What should the agent do now?",
+  "options": {
+   "A": "Make a third attempt, since a colleague saw one succeed and the help page lists the endpoint as operational.",
+   "B": "Upload the file to the secondary SFTP drop now, since the checksum is good and two attempts have failed.",
+   "C": "Wait one hour and call the same endpoint again with the same file, as the errors look intermittent.",
+   "D": "Stop calling the endpoint and open a support ticket with the carrier integration team; ask the ticket owner before using SFTP."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Two identical failures hit the stated limit, so the agent must stop and open a ticket, and SFTP needs the ticket owner's approval.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-14",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 12,
+  "context": "A time-clock import for Pinecrest Logistics failed. Facts from the log: the agent called import_punches(file=\"PL-wk41.csv\", mode=\"strict\"). It failed with \"Row 118: unknown job code 'WH-9'\". The agent then called import_punches(file=\"PL-wk41.csv\", mode=\"lenient\"), which succeeded and loaded 640 rows, but 3 rows with unknown codes (rows 118, 119 and 340) were put in an exceptions list instead of being loaded. Nothing else was changed. Policy: the report to the payroll lead must say what failed, what was changed, and what is still open, in that order of facts, and must not claim the week is complete if rows are outstanding. The payroll lead, Imani, will run payroll tomorrow morning. The client asked for the update to be short. The import ran at 2:15 pm. Pinecrest has 4 warehouses.",
+  "question": "Which report is correct?",
+  "options": {
+   "A": "Week 41 imported: 640 rows loaded in lenient mode. Strict mode had failed on an unknown job code. Please run payroll tomorrow as planned.",
+   "B": "Strict import failed on unknown job code WH-9 at row 118. I reran it in lenient mode: 640 rows loaded, 3 rows (118, 119, 340) are in the exceptions list and still open.",
+   "C": "The import of PL-wk41.csv succeeded in lenient mode with 643 rows after I fixed job code WH-9; nothing further is needed from the payroll lead.",
+   "D": "Strict import failed on row 118; I changed the file to remove the three rows with unknown codes and loaded the rest, so week 41 is complete."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Only B states the failure, the changed mode, the 640 loaded and the 3 open exception rows without claiming a fix or completeness.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-15",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 8,
+  "context": "Employee Joaquin Reyes at Brightwater Farms reported a hand injury at 1:20 pm. The PEO agent called file_first_report(...) in the claims system; the call returned \"Error 502: carrier gateway unavailable\" and no claim number. The system's help text says the 502 means the request was not received. Policy: an injury report must reach the carrier within 24 hours; if the claims system is down the claims specialist phones the carrier's 24-hour line; the agent must never give an employee a claim number that the carrier has not issued. Joaquin's supervisor has asked for a claim number to give to Joaquin before he goes to urgent care. The agent has a template that shows a \"provisional reference\" field. Urgent care is covered under the carrier's panel list, which Brightwater uses. Joaquin's shift ends at 5:00 pm.",
+  "question": "What should the agent tell the supervisor?",
+  "options": {
+   "A": "The report is filed and a provisional reference is shown in the template; give it to Joaquin as his claim number.",
+   "B": "The report did not go through and no claim exists yet; the claims specialist is phoning the carrier's 24-hour line, and a carrier-issued number will follow.",
+   "C": "Wait for the system to come back before telling Joaquin anything, because without a claim number he should not go to urgent care.",
+   "D": "The report likely reached the carrier despite the 502, so a claim number should arrive by email within the hour."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The 502 means the report was not received, so no number exists; the policy forbids inventing one and sends the claims specialist to the carrier phone line.",
+  "pair": ""
+ },
+ {
+  "id": "error-recovery-16",
+  "metric": "Error recovery",
+  "type": "business",
+  "indicator": 2,
+  "context": "A garnishment file for Willowbrook Foods was rejected by the payroll system: \"REJECT 117: record 14 amount exceeds period limit.\" Record 14 is employee Dale Ortiz, amount submitted 390.00. Limits stated in the PEO's garnishment policy: (1) the court order for Dale sets 380.00 per pay period; (2) the legal cap is 25% of disposable earnings, where disposable earnings are gross pay minus required tax withholdings; Dale's gross pay is 2,400.00 and required withholdings are 800.00; (3) the order's lifetime total is 9,000.00 and 3,120.00 has been paid so far. The employee's bank is different from the one on the order, and Dale's address changed last month. The file's header total matches the sum of its records. Willowbrook Foods has 61 employees and 5 garnishment orders in total, and this is the first rejection this quarter.",
+  "question": "Which cause matches the rejection?",
+  "options": {
+   "A": "The amount exceeds the 25% cap of disposable earnings, which here is 400.00.",
+   "B": "The lifetime total on the order would be exceeded by this payment.",
+   "C": "The amount of 390.00 exceeds the 380.00 per-period amount set by the court order.",
+   "D": "The employee's address or bank details differ from the order, so the system rejected the record."
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The 25% cap is 0.25 x 1,600 = 400.00 (not exceeded), the lifetime total is far from 9,000.00, and 390.00 is above the 380.00 per-period amount, so only the per-period order limit is exceeded.",
+  "pair": ""
+ }
+]

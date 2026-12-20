@@ -1,0 +1,6 @@
+Situation:
+Hiring rule: advance a candidate if they have at least 3 years of Python experience and scored 80 or more on the coding test. Candidate: Emily Walsh, 5 years of Python, score 85.
+
+Question: Should this candidate advance to the interview?
+
+Claim: The candidate should advance to the interview.

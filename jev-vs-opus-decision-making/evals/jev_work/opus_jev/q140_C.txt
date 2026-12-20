@@ -1,0 +1,6 @@
+Situation:
+Policy: time-off requests need at least 14 days' notice. An employee submitted a request 10 days before the first day off.
+
+Question: Should the request be approved?
+
+Claim: There is not enough information to decide whether the time-off request should be approved.

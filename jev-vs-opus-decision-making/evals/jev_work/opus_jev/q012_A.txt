@@ -1,0 +1,6 @@
+Situation:
+A causes B. B causes C. C causes D. Nothing else causes A, B, C or D, and D causes nothing.
+
+Question: If an outside intervention fixes D at a constant value, what happens to C?
+
+Claim: If an outside intervention fixes D at a constant value, C increases.

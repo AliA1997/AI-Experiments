@@ -1,0 +1,6 @@
+Situation:
+Across 40 teams, those using feature flags had fewer outages. Every team that uses feature flags also has dedicated SRE staff, and SRE staffing is known to reduce outages. No team without SRE staff uses flags.
+
+Question: Does this data show that adopting feature flags will reduce a team's outages?
+
+Claim: The data does not show that adopting feature flags will reduce a team's outages, because SRE staffing could explain the difference.

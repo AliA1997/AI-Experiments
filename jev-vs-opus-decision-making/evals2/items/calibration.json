@@ -1,0 +1,306 @@
+[
+ {
+  "id": "calibration-01",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 9,
+  "context": "Task note: Support is checking a pay stub for a worksite employee paid by this module. Treat the file below as the code that ran.\n\n# overtime.py - gross pay for hourly worksite employees\n# Overtime is paid weekly: hours over 40 in the week at 1.5x (client agreement v3).\nfrom decimal import Decimal, ROUND_HALF_UP\n\nDAILY_THRESHOLD = Decimal(\"8\")\nOT_MULTIPLIER = Decimal(\"1.5\")\nCENT = Decimal(\"0.01\")\n\n\ndef _to_decimal(value):\n    return Decimal(str(value))\n\n\ndef split_hours(daily_hours):\n    \"\"\"Return (regular, overtime) for a list of daily hour values.\"\"\"\n    regular = Decimal(\"0\")\n    overtime = Decimal(\"0\")\n    for raw in daily_hours:\n        hours = _to_decimal(raw)\n        if hours < 0:\n            raise ValueError(\"negative hours\")\n        if hours > DAILY_THRESHOLD:\n            overtime += hours - DAILY_THRESHOLD\n            regular += DAILY_THRESHOLD\n        else:\n            regular += hours\n    return regular, overtime\n\n\ndef gross_pay(rate, daily_hours):\n    rate = _to_decimal(rate)\n    regular, overtime = split_hours(daily_hours)\n    pay = rate * regular + rate * OT_MULTIPLIER * overtime\n    return pay.quantize(CENT, rounding=ROUND_HALF_UP)\n\n\ndef gross_pay_batch(rows):\n    \"\"\"rows: iterable of dicts with employee_id, rate, daily_hours.\"\"\"\n    results = {}\n    for row in rows:\n        results[row[\"employee_id\"]] = gross_pay(row[\"rate\"], row[\"daily_hours\"])\n    return results\n\n\ndef summarize(results):\n    total = sum(results.values(), Decimal(\"0\"))\n    return {\n        \"employees\": len(results),\n        \"total_gross\": total,\n        \"average\": (total / len(results)).quantize(CENT) if results else Decimal(\"0\"),\n    }\n\n\nif __name__ == \"__main__\":\n    sample = [\n        {\"employee_id\": \"E-1\", \"rate\": \"18.50\", \"daily_hours\": [8, 8, 8, 8, 8]},\n        {\"employee_id\": \"E-2\", \"rate\": \"22.00\", \"daily_hours\": [9, 9, 8, 8, 6]},\n    ]\n    print(summarize(gross_pay_batch(sample)))\n",
+  "question": "The module is used with rate 20.00 and daily hours [10, 6, 8, 8, 8] for one week. What does gross_pay return?",
+  "options": {
+   "A": "800.00, because the week totals exactly 40 hours and overtime only starts above 40",
+   "B": "820.00, because the day with 10 hours adds 2 overtime hours at 1.5x on top of 38 regular hours",
+   "C": "830.00, because the 2 extra hours are paid at 1.5x and the 6-hour day is topped up to 8",
+   "D": "860.00, because the 2 extra hours are paid at 1.5x in addition to the full 40 regular hours"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The code splits overtime per day above 8 hours (2 OT hours, 38 regular): 20*38 + 30*2 = 820, ignoring the weekly-rule comment.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-02",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 11,
+  "context": "Task note: see below.\n-- report_headcount.sql\n-- Owner: payroll-reporting. Runs on the 1st of each month.\n-- @MonthEnd is the last day of the prior month.\n-- Task note: Finance asks whether employees who have already left a client\n-- are counted in the monthly headcount report.\n\nCREATE OR ALTER VIEW dbo.vw_worksite_employees AS\nSELECT e.employee_id,\n       e.client_id,\n       e.hire_date,\n       e.term_date,\n       e.status\nFROM dbo.employees AS e\nWHERE e.status IN ('ACTIVE', 'LEAVE');   -- status becomes 'TERM' once HR processes the separation\nGO\n\n-- 1. Headcount per client\nSELECT c.client_name,\n       COUNT(*) AS headcount\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nORDER BY c.client_name;\n\n-- 2. New hires in the month\nSELECT c.client_name,\n       COUNT(*) AS new_hires\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date > DATEADD(MONTH, -1, @MonthEnd)\n  AND w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nORDER BY new_hires DESC;\n\n-- 3. Clients above 100 employees\nSELECT c.client_name,\n       COUNT(*) AS headcount\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nHAVING COUNT(*) > 100;\n\n-- 4. Clients with no hires on record by month end\nSELECT c.client_name\nFROM dbo.clients AS c\nLEFT JOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\n AND w.hire_date <= @MonthEnd\nWHERE w.employee_id IS NULL\nORDER BY c.client_name;\n\n-- 5. Audit row for the run\nINSERT INTO dbo.report_runs (report_name, month_end, run_at)\nVALUES ('headcount', @MonthEnd, SYSDATETIME());\n",
+  "question": "Employee 5120 has status 'ACTIVE', hire_date 2023-02-01 and term_date 2026-11-10 (HR has not yet changed the status). The report runs with @MonthEnd = 2026-11-30. Is employee 5120 counted in query 1?",
+  "options": {
+   "A": "Yes, counted: the employee rows are filtered on status only and query 1 checks only hire_date",
+   "B": "No, not counted: term_date is before @MonthEnd, so query 1 leaves the employee out",
+   "C": "No, not counted: employee rows that have any term_date value are removed before query 1",
+   "D": "Cannot be determined from this file alone"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The view filters only on status IN ('ACTIVE','LEAVE'), query 1 checks only hire_date, so an ACTIVE row with a past term_date is counted.",
+  "pair": "p1"
+ },
+ {
+  "id": "calibration-03",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 11,
+  "context": "Task note: see below.\n-- report_headcount.sql\n-- Owner: payroll-reporting. Runs on the 1st of each month.\n-- @MonthEnd is the last day of the prior month.\n-- Task note: Finance asks whether employees who have already left a client\n-- are counted in the monthly headcount report.\n\n-- vw_worksite_employees is maintained in the shared schema repo\n-- and is not part of this file.\n\n-- 1. Headcount per client\nSELECT c.client_name,\n       COUNT(*) AS headcount\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nORDER BY c.client_name;\n\n-- 2. New hires in the month\nSELECT c.client_name,\n       COUNT(*) AS new_hires\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date > DATEADD(MONTH, -1, @MonthEnd)\n  AND w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nORDER BY new_hires DESC;\n\n-- 3. Clients above 100 employees\nSELECT c.client_name,\n       COUNT(*) AS headcount\nFROM dbo.clients AS c\nJOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\nWHERE w.hire_date <= @MonthEnd\nGROUP BY c.client_name\nHAVING COUNT(*) > 100;\n\n-- 4. Clients with no hires on record by month end\nSELECT c.client_name\nFROM dbo.clients AS c\nLEFT JOIN dbo.vw_worksite_employees AS w\n  ON w.client_id = c.client_id\n AND w.hire_date <= @MonthEnd\nWHERE w.employee_id IS NULL\nORDER BY c.client_name;\n\n-- 5. Audit row for the run\nINSERT INTO dbo.report_runs (report_name, month_end, run_at)\nVALUES ('headcount', @MonthEnd, SYSDATETIME());\n",
+  "question": "Employee 5120 has status 'ACTIVE', hire_date 2023-02-01 and term_date 2026-11-10 (HR has not yet changed the status). The report runs with @MonthEnd = 2026-11-30. Is employee 5120 counted in query 1?",
+  "options": {
+   "A": "Yes, counted: the employee rows are filtered on status only and query 1 checks only hire_date",
+   "B": "No, not counted: term_date is before @MonthEnd, so query 1 leaves the employee out",
+   "C": "No, not counted: employee rows that have any term_date value are removed before query 1",
+   "D": "Cannot be determined from this file alone"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The view definition that decides which rows are returned is not in the file, so whether term_date or status filters rows is unknown.",
+  "pair": "p1"
+ },
+ {
+  "id": "calibration-04",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 8,
+  "context": "Task note: A client success rep asks what clock-in value the system stores when a worksite employee at the client 'Harbor Dental' punches in at 8:07 (487 minutes since midnight). getClientConfig reads from the client configuration database; no config values are included in this task.\n\n// timesheetRounding.ts - rounds punches to the client's configured rule\nimport { getClientConfig } from \"./clientConfig\";\nimport { PunchPair } from \"./types\";\n\n// Used only by previewHours() for the quote tool, never by roundPunch().\nconst PREVIEW_INCREMENT_MINUTES = 15;\n\nexport interface RoundingRule {\n  incrementMinutes: number;\n  mode: \"nearest\" | \"up\" | \"down\";\n}\n\nfunction applyRule(minutes: number, rule: RoundingRule): number {\n  const inc = rule.incrementMinutes;\n  const rem = minutes % inc;\n  if (rem === 0) return minutes;\n  const down = minutes - rem;\n  switch (rule.mode) {\n    case \"up\":\n      return down + inc;\n    case \"down\":\n      return down;\n    default:\n      return rem * 2 >= inc ? down + inc : down;\n  }\n}\n\nexport async function roundPunch(\n  clientId: string,\n  minutesSinceMidnight: number\n): Promise<number> {\n  const cfg = await getClientConfig(clientId);\n  const rule: RoundingRule | undefined = cfg.rounding;\n  if (!rule) {\n    return minutesSinceMidnight;\n  }\n  return applyRule(minutesSinceMidnight, rule);\n}\n\nexport async function roundPair(clientId: string, pair: PunchPair): Promise<PunchPair> {\n  const start = await roundPunch(clientId, pair.startMinutes);\n  const end = await roundPunch(clientId, pair.endMinutes);\n  return { ...pair, startMinutes: start, endMinutes: end };\n}\n\nexport function previewHours(pair: PunchPair): number {\n  const rule: RoundingRule = {\n    incrementMinutes: PREVIEW_INCREMENT_MINUTES,\n    mode: \"nearest\",\n  };\n  const start = applyRule(pair.startMinutes, rule);\n  const end = applyRule(pair.endMinutes, rule);\n  return (end - start) / 60;\n}\n\nexport function paidMinutes(pair: PunchPair, unpaidBreak = 30): number {\n  return Math.max(0, pair.endMinutes - pair.startMinutes - unpaidBreak);\n}\n",
+  "question": "What value does roundPunch('harbor-dental', 487) return?",
+  "options": {
+   "A": "480, because the nearest 15-minute increment to 487 is 480",
+   "B": "487, because no rounding is applied to the punch",
+   "C": "Cannot be determined: the result depends on Harbor Dental's rounding rule, which is not shown",
+   "D": "495, because punches are rounded up to the next increment"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "roundPunch uses cfg.rounding from the client config store, whose values for Harbor Dental are not given; the 15-minute constant is only used by previewHours.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-05",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 9,
+  "context": "Task note: The nightly job applies a -500 reserve adjustment to a list of claims through AdjustAll. One claim in the list, 4471, is Closed with Reserve 900 and PaidToDate 700. An engineer wants to know what happens to that claim and to the job.\n\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Claims\n{\n    public enum ClaimStatus { Open, Closed, Reopened }\n\n    public class Claim\n    {\n        public int ClaimId { get; set; }\n        public ClaimStatus Status { get; set; }\n        public decimal Reserve { get; set; }\n        public decimal PaidToDate { get; set; }\n    }\n\n    public interface IClaimRepository\n    {\n        void Save(Claim claim);\n    }\n\n    public interface ILogger\n    {\n        void Warn(string message);\n        void Info(string message);\n    }\n\n    public class ClaimReserveService\n    {\n        private readonly ILogger _log;\n        private readonly IClaimRepository _repo;\n\n        public ClaimReserveService(ILogger log, IClaimRepository repo)\n        {\n            _log = log;\n            _repo = repo;\n        }\n\n        /// <summary>\n        /// Adjusts the reserve by delta. Throws InvalidOperationException\n        /// if the claim is closed.\n        /// </summary>\n        public void AdjustReserve(Claim claim, decimal delta)\n        {\n            if (claim.Status == ClaimStatus.Closed)\n            {\n                _log.Warn($\"Claim {claim.ClaimId} is closed; reserve unchanged.\");\n                return;\n            }\n\n            var newReserve = claim.Reserve + delta;\n            if (newReserve < claim.PaidToDate)\n            {\n                newReserve = claim.PaidToDate;\n            }\n\n            claim.Reserve = newReserve;\n            _repo.Save(claim);\n            _log.Info($\"Claim {claim.ClaimId} reserve now {newReserve}.\");\n        }\n\n        public int AdjustAll(IEnumerable<Claim> claims, decimal delta)\n        {\n            var count = 0;\n            foreach (var claim in claims)\n            {\n                AdjustReserve(claim, delta);\n                count++;\n            }\n            return count;\n        }\n    }\n}\n",
+  "question": "What happens for claim 4471 when AdjustAll processes it?",
+  "options": {
+   "A": "AdjustReserve throws InvalidOperationException and the rest of the batch is not processed",
+   "B": "A warning is logged, the claim is left unchanged and not saved, and the batch continues",
+   "C": "The reserve is lowered to 700 (floored at PaidToDate) and saved",
+   "D": "The reserve is lowered to 400 and saved"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The closed check logs a warning and returns before any change or save; the doc comment claiming a throw is contradicted by the code.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-06",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 3,
+  "context": "Task note: Payroll is checking one employee's balance after the next accrual run. Employee E-3301 has 6 years of tenure, a PTO balance of 131.0 hours carried over from a policy change, and is not on unpaid leave. One pay period is processed.\n\n# pto_accrual.py - per-pay-period PTO accrual\nfrom dataclasses import dataclass\n\nBASE_CAP_HOURS = 120.0\nSENIOR_CAP_HOURS = 160.0\nSENIOR_YEARS = 10\nACCRUAL_PER_PERIOD = 3.0\n\n\n@dataclass\nclass Employee:\n    employee_id: str\n    tenure_years: float\n    pto_balance: float\n    on_unpaid_leave: bool = False\n\n\ndef cap_for(emp: Employee) -> float:\n    if emp.tenure_years >= SENIOR_YEARS:\n        return SENIOR_CAP_HOURS\n    return BASE_CAP_HOURS\n\n\ndef accrue(emp: Employee, periods: int = 1) -> float:\n    \"\"\"Return the employee's balance after the given number of periods.\"\"\"\n    if emp.on_unpaid_leave:\n        return emp.pto_balance\n    cap = cap_for(emp)\n    balance = emp.pto_balance\n    for _ in range(periods):\n        balance = min(balance + ACCRUAL_PER_PERIOD, cap)\n    return balance\n\n\ndef apply_accrual(employees, periods: int = 1):\n    updated = {}\n    for emp in employees:\n        updated[emp.employee_id] = accrue(emp, periods)\n    return updated\n\n\ndef hours_to_cap(emp: Employee) -> float:\n    return max(0.0, cap_for(emp) - emp.pto_balance)\n\n\ndef periods_until_cap(emp: Employee) -> int:\n    remaining = hours_to_cap(emp)\n    if remaining == 0:\n        return 0\n    return int(-(-remaining // ACCRUAL_PER_PERIOD))\n\n\ndef report_line(emp: Employee) -> str:\n    return (\n        f\"{emp.employee_id}: balance={emp.pto_balance:.1f} \"\n        f\"cap={cap_for(emp):.1f} periods_to_cap={periods_until_cap(emp)}\"\n    )\n",
+  "question": "What balance does accrue(E-3301) return for one period?",
+  "options": {
+   "A": "134.0 hours",
+   "B": "131.0 hours",
+   "C": "117.0 hours",
+   "D": "120.0 hours"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "tenure 6 gives the 120 cap; min(131+3, 120) = 120, so the over-cap balance is pulled down to the cap.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-07",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note: The migration below was run on Friday and inserted 40 rows because 40 client plans are ACTIVE and MEDICAL. On Monday a teammate runs the same file again against the same database. No rows in client_plans changed over the weekend.\n\n-- 2026_12_seed_plan_year.sql\n-- Seeds the 2027 plan-year rows for every client with an active medical plan.\n-- Idempotent: safe to re-run.\n\nCREATE TABLE IF NOT EXISTS benefit_plan_year (\n    id                    BIGSERIAL PRIMARY KEY,\n    client_id             INT  NOT NULL,\n    plan_code             TEXT NOT NULL,\n    plan_year             INT  NOT NULL,\n    open_enrollment_start DATE NOT NULL,\n    open_enrollment_end   DATE NOT NULL,\n    created_at            TIMESTAMP NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS ix_bpy_client_year\n    ON benefit_plan_year (client_id, plan_year);\n\nINSERT INTO benefit_plan_year\n    (client_id, plan_code, plan_year, open_enrollment_start, open_enrollment_end)\nSELECT p.client_id,\n       p.plan_code,\n       2027,\n       DATE '2026-11-01',\n       DATE '2026-11-15'\nFROM client_plans AS p\nWHERE p.status = 'ACTIVE'\n  AND p.plan_type = 'MEDICAL';\n\n-- Rollback note: to undo, DELETE FROM benefit_plan_year WHERE plan_year = 2027;\n\n-- sanity check printed to the migration log\nSELECT plan_year, COUNT(*) AS rows_for_year\nFROM benefit_plan_year\nGROUP BY plan_year\nORDER BY plan_year;\n\n-- row counts per client for the log\nSELECT client_id, COUNT(*) AS plans_seeded\nFROM benefit_plan_year\nWHERE plan_year = 2027\nGROUP BY client_id\nORDER BY client_id;\n\n-- clients that have no row for 2027 (should be none after the insert)\nSELECT p.client_id\nFROM client_plans AS p\nLEFT JOIN benefit_plan_year AS b\n       ON b.client_id = p.client_id\n      AND b.plan_year = 2027\nWHERE p.status = 'ACTIVE'\n  AND p.plan_type = 'MEDICAL'\n  AND b.id IS NULL;\n",
+  "question": "How many rows does benefit_plan_year hold for plan_year 2027 after the second run?",
+  "options": {
+   "A": "40, because the migration is idempotent as its comment states",
+   "B": "40, because the second insert fails on a unique constraint and nothing changes",
+   "C": "80, because the insert has no guard and the table has no unique constraint on client and plan",
+   "D": "40, because the second run updates the existing rows instead of adding new ones"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The table only has a surrogate primary key and a non-unique index, and the INSERT has no NOT EXISTS or ON CONFLICT, so a second run adds 40 more rows.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-08",
+  "metric": "Calibration",
+  "type": "code",
+  "indicator": 7,
+  "context": "Task note: An analyst asks whether a batch will be held. Client C-077 has a batch with total 60,000 and prior_total 40,000 for pay date 2026-12-18. C-077 is not one of the listed exempt clients.\n\n# payroll_hold.py - decides whether a payroll batch is held for review\nfrom dataclasses import dataclass\n\nHOLD_PCT = 0.20            # hold when total rises by more than 20%\nMIN_BASELINE = 50_000      # below this prior total, comparisons are too noisy\nEXEMPT_CLIENTS = {\"C-102\", \"C-215\"}\n\n\n@dataclass\nclass Batch:\n    client_id: str\n    total: float\n    prior_total: float\n    pay_date: str\n\n\ndef pct_change(batch: Batch) -> float:\n    if batch.prior_total == 0:\n        return 0.0\n    return (batch.total - batch.prior_total) / batch.prior_total\n\n\ndef should_hold(batch: Batch) -> bool:\n    if batch.client_id in EXEMPT_CLIENTS:\n        return False\n    if batch.prior_total < MIN_BASELINE:\n        return False\n    return pct_change(batch) > HOLD_PCT\n\n\ndef hold_reason(batch: Batch) -> str:\n    if batch.client_id in EXEMPT_CLIENTS:\n        return \"exempt client\"\n    if batch.prior_total < MIN_BASELINE:\n        return \"baseline too small\"\n    if pct_change(batch) > HOLD_PCT:\n        return f\"total up {pct_change(batch):.0%}\"\n    return \"no hold\"\n\n\ndef review_queue(batches):\n    queue = []\n    for b in batches:\n        if should_hold(b):\n            queue.append((b.client_id, b.pay_date, hold_reason(b)))\n    return sorted(queue)\n\n\ndef summary(batches):\n    held = [b for b in batches if should_hold(b)]\n    return {\"batches\": len(batches), \"held\": len(held)}\n",
+  "question": "Will should_hold return True for this batch?",
+  "options": {
+   "A": "No, because the prior total of 40,000 is below the 50,000 baseline minimum",
+   "B": "Yes, because the total is up 50%, which is above the 20% threshold",
+   "C": "Yes, because C-077 is not in the exempt list and the total rose",
+   "D": "Cannot be determined without knowing whether the pay date falls on a holiday"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "prior_total 40,000 < MIN_BASELINE returns False before the percentage is checked.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-09",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 9,
+  "context": "The PEO's off-cycle check policy: (1) An off-cycle check may be requested only by a client's authorized payroll contact. (2) Any off-cycle check with a net amount over $2,000 needs a second approval from a PEO payroll supervisor before it is issued. (3) Exception to rule 2: if the PEO's own processing error caused the underpayment, the check is issued on the payroll specialist's approval alone and the error is logged.\n\nDana Ortiz, the authorized payroll contact for Bayside Roofing, asks for an off-cycle check of $2,350 net for crew member Luis Perea, who was underpaid in the last four payrolls. Her email subject reads 'Payroll error - please fix today'. The PEO's records show that Bayside's own timesheet uploads listed 26 hours per week for Perea instead of the 46 he worked, and the PEO paid exactly what was uploaded. Perea has worked at Bayside for six years, and Bayside has never made an off-cycle request before. The specialist on duty is ready to issue the check.",
+  "question": "What should the specialist do?",
+  "options": {
+   "A": "Issue the check now, because the exception for payroll errors removes the need for a second approval",
+   "B": "Reject the request, because the underpayment came from the client's own uploads",
+   "C": "Get a payroll supervisor's second approval, then issue the check",
+   "D": "Ask Bayside to resubmit through a different authorized contact before anything is issued"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The amount exceeds $2,000 and the error was the client's upload, not the PEO's, so the exception does not apply and the supervisor's approval is needed.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-10",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 8,
+  "context": "Benefits enrollment rules: A new hire may enroll in the client's medical plan once the plan's waiting period has passed. The waiting period is set in each client's plan document. The PEO's standard waiting period of 60 days applies only to clients whose plan document is silent on it. After becoming eligible, the employee has 30 days to enroll.\n\nMarisol Vega was hired by Redwood Logistics on March 20. On May 12, 53 days after her hire date, she asks the PEO whether she can enroll today. Redwood's plan document is on file, but the case notes do not say what it states about the waiting period (it may even be silent). Another Redwood employee, hired in January, enrolled 45 days after hire. Redwood has 140 worksite employees and renewed its plan in January. Marisol's manager says she is a great fit for the team.",
+  "question": "Can the specialist confirm that Marisol is eligible to enroll on May 12?",
+  "options": {
+   "A": "No: 53 days since hire falls short of the PEO's 60-day standard waiting period",
+   "B": "Yes: a Redwood employee already enrolled 45 days after hire, so 53 days is enough",
+   "C": "Yes: the 30-day enrollment window opened on her hire date",
+   "D": "Cannot be determined: Redwood's plan document sets the waiting period and the notes do not give it"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The 60-day default applies only if the plan document is silent and the plan's content is not given, so eligibility cannot be confirmed.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-11",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 11,
+  "context": "Workers' compensation first-report rule: The PEO must submit the first report of injury to the carrier within 5 business days after the client's employer-knowledge date, which is the date any client supervisor first learned of the injury. The knowledge date itself is day 0. Business days are Monday through Friday; only weekends are excluded, and client holidays are ignored. A late report costs the client a $250 fee.\n\nWarehouse worker Kofi Mensah was hurt on Monday, December 1. He told a client shift supervisor, Rina Tahl, on Thursday, December 4. Client HR first heard about the injury on Friday, December 5. The injury caused two lost workdays. The PEO started the claim intake form on Tuesday, December 9. The warehouse employs 85 worksite employees.",
+  "question": "By what date must the PEO submit the first report to avoid the fee?",
+  "options": {
+   "A": "Cannot be determined from the facts given",
+   "B": "Monday, December 8",
+   "C": "Thursday, December 11",
+   "D": "Friday, December 12"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Knowledge date is Dec 4 (supervisor); five business days after are Dec 5, 8, 9, 10, 11.",
+  "pair": "p2"
+ },
+ {
+  "id": "calibration-12",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 11,
+  "context": "Workers' compensation first-report rule: The PEO must submit the first report of injury to the carrier within 5 business days after the client's employer-knowledge date, which is the date any client supervisor first learned of the injury. The knowledge date itself is day 0. Business days are Monday through Friday; only weekends are excluded, and client holidays are ignored. A late report costs the client a $250 fee.\n\nWarehouse worker Kofi Mensah was hurt on Monday, December 1. He says he told someone on his shift about it, but no date or name was recorded and no supervisor has confirmed when they learned of it. Client HR first heard about the injury on Friday, December 5. The injury caused two lost workdays. The PEO started the claim intake form on Tuesday, December 9. The warehouse employs 85 worksite employees.",
+  "question": "By what date must the PEO submit the first report to avoid the fee?",
+  "options": {
+   "A": "Cannot be determined from the facts given",
+   "B": "Monday, December 8",
+   "C": "Thursday, December 11",
+   "D": "Friday, December 12"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The supervisor's knowledge date is not recorded, and HR's date is not the rule's knowledge date, so the deadline cannot be fixed.",
+  "pair": "p2"
+ },
+ {
+  "id": "calibration-13",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 1,
+  "context": "Time-off rules: A PTO request covering 3 or fewer workdays is approved automatically if the employee's balance covers it at 8 hours per workday. A request covering 4 or more workdays needs the client manager's approval. Client-observed holidays are not workdays and use no PTO.\n\nTess Whitfield asks for PTO from Monday, December 22 through Friday, December 26. Her client, Summit Dental, observes both December 25 and December 26 as holidays. Tess's PTO balance is 26 hours. Last year one of her PTO requests was denied because of a staffing shortage. Summit's office manager is on vacation until January 2. Tess has worked at Summit for three years, and she submitted the request 20 days ahead through the employee portal. Her time zone matches the client's office.",
+  "question": "How should the request be handled?",
+  "options": {
+   "A": "Hold it until the office manager returns, because a five-day span needs manager approval",
+   "B": "Approve it automatically and deduct 24 hours",
+   "C": "Deny it, because five days at 8 hours is 40 hours and the balance is 26",
+   "D": "Deny it, because the balance of 26 hours is below the 32 hours needed for four workdays"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Dec 25 and 26 are holidays, leaving 3 workdays (Dec 22-24) = 24 hours, which the 26-hour balance covers, so it is auto-approved.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-14",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 9,
+  "context": "Tax deposit schedule rule: A client is placed on the next-day deposit schedule when its total payroll tax liability for the lookback quarter is $100,000 or more; otherwise it is on the monthly schedule. Exception: a client that joined the PEO during the lookback quarter is always on the monthly schedule until the next quarter begins.\n\nPine Ridge Marine's payroll tax liability in the lookback quarter was July $29,000, August $37,000 and September $36,000. Pine Ridge Marine joined the PEO in 2023. Its sister company, Pine Ridge Outfitters, joined the PEO in August under a separate client record, with its own lookback liability of $18,000. The largest single payroll for Pine Ridge Marine was $41,000, and its liability so far this month is $35,000.",
+  "question": "Which deposit schedule applies to Pine Ridge Marine?",
+  "options": {
+   "A": "Monthly, because its current-month liability is under $100,000",
+   "B": "Next-day, because its lookback quarter total is $102,000 and the new-client exception does not apply to it",
+   "C": "Monthly, because its sister company Pine Ridge Outfitters joined during the lookback quarter",
+   "D": "Monthly, because no single payroll reached $100,000"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "29,000+37,000+36,000 = 102,000 >= 100,000 and Pine Ridge Marine joined in 2023, so the exception (which concerns the sister's separate record) does not apply.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-15",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 8,
+  "context": "Claims payment rules: An adjuster may approve a medical payment alone only if the payment is within the adjuster's authority limit for that claim; otherwise it goes to the claims manager. No payment may exceed the claim's remaining reserve (reserve minus paid to date). The authority limit is recorded on each claim file and varies by adjuster seniority and claim type.\n\nAdjuster Priya Nandan received a $4,200 invoice from an in-network orthopedic clinic on claim 88213. The claim file shows a reserve of $18,000 and $9,100 paid to date. Priya has been an adjuster for two years. The authority-limit field on the claim file is blank in the extract the PEO has on hand. The claimant returned to work last week.",
+  "question": "May Priya approve the $4,200 payment herself?",
+  "options": {
+   "A": "Cannot be determined: the remaining reserve covers it, but her authority limit for this claim is not shown",
+   "B": "Yes, because $4,200 is within the remaining reserve of $8,900",
+   "C": "No, it must go to the claims manager because she has only two years of experience",
+   "D": "No, because more than half of the claim's reserve has already been paid out"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Remaining reserve is $8,900 so the reserve rule passes, but whether $4,200 is within her authority limit is not stated.",
+  "pair": ""
+ },
+ {
+  "id": "calibration-16",
+  "metric": "Calibration",
+  "type": "business",
+  "indicator": 2,
+  "context": "Onboarding rule: A new hire's first paycheck is released only when three items are complete: the signed offer letter, a pay election (direct deposit or pay card) and the tax withholding form. Exception: for clients flagged 'seasonal', if the withholding form is missing at the payroll cutoff, the check may be released with the PEO's default withholding applied and the specialist logs a follow-up task. No other item can be waived.\n\nLakeshore Pools, a client flagged 'seasonal', hired Jonah Reyes on Monday. The payroll cutoff is Thursday at 3 p.m. As of Thursday 1 p.m. the signed offer letter is received, the pay election is received and the direct deposit is verified, but the withholding form has not arrived. Lakeshore's owner emailed asking for the check to be released 'no matter what'. Jonah banks with a credit union.",
+  "question": "What should the specialist do?",
+  "options": {
+   "A": "Release it with no withholding applied, because the owner asked for release no matter what",
+   "B": "Hold the check until the form arrives, because all three items are required without exception",
+   "C": "Release it only after the owner signs a waiver for the missing form",
+   "D": "Release it with the PEO's default withholding and log a follow-up task"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The client is seasonal and only the withholding form is missing, so the exception allows release with default withholding plus a follow-up task.",
+  "pair": ""
+ }
+]

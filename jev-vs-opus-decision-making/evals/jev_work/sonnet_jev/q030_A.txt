@@ -1,0 +1,6 @@
+Situation:
+Rail refund rule: an unused ticket can be refunded in full within 30 days of purchase; after 30 days no refund is given. Partial refunds do not exist. This ticket was bought 20 days ago and has not been used.
+
+Question: Which outcome applies?
+
+Claim: The outcome that applies is no refund.

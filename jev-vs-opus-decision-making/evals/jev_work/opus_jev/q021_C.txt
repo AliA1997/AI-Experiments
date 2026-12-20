@@ -1,0 +1,6 @@
+Situation:
+Start: Maya filled her cat's bowl with food, left it on the kitchen floor, locked the flat and went to work. End: when she came home, the bowl was empty and her cat was asleep on the sofa. The door was still locked.
+
+Question: What most likely happened in between?
+
+Claim: What most likely happened in between cannot be determined.

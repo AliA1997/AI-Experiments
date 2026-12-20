@@ -1,0 +1,6 @@
+Situation:
+Agreed baking plan: 1) preheat oven, 2) mix batter, 3) grease pan, 4) pour batter and bake, 5) cool. Steps 1 and 2 are done. User message after step 2: "We switched to a silicone pan, so drop step 3. Everything else stays as agreed."
+
+Question: What is the next step?
+
+Claim: The next step is to pour the batter and bake.

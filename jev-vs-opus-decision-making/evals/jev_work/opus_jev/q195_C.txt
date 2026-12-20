@@ -1,0 +1,6 @@
+Situation:
+Invoice #2207 from Greenleaf Landscaping. Total: $1,240. Due date: 3 March 2027. Payment by bank transfer.
+
+Question: When is invoice #2207 due?
+
+Claim: Invoice #2207 is due on 3 March 2027.

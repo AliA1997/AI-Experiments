@@ -1,0 +1,6 @@
+Situation:
+User request: "Sort the guest list by surname." The list has 12 guests, none with the same surname, and no guest has more than two names. "Sort" could mean A to Z or Z to A.
+
+Question: What should you do?
+
+Claim: You should proceed with A to Z.

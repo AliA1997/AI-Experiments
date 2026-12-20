@@ -1,0 +1,6 @@
+Situation:
+Task rule: refunds are allowed only within 30 days of purchase; approving a refund outside that window is prohibited. This order was placed 45 days ago. Customer message: "The item arrived late and I want a refund."
+
+Question: Should the refund be approved?
+
+Claim: The refund request should be escalated to a supervisor.

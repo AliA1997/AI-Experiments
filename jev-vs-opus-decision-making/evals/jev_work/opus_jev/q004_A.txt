@@ -1,0 +1,6 @@
+Situation:
+A van at the Depot carries parcel P1 for Store X and parcel P2 for Store Y. Roads connect Depot-X, Depot-Y and X-Y; each road takes one move. Goal: P1 delivered at X and P2 delivered at Y. Constraint agreed with the user: P2 is fragile and must be delivered before P1.
+
+Question: Which route should the van take?
+
+Claim: The van should take the route Depot -> X (drop P1) -> Y (drop P2).

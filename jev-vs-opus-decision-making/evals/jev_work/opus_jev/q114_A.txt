@@ -1,0 +1,6 @@
+Situation:
+Task: save the meeting notes to the team folder. Transcript: `upload_to_drive("notes.md", "/Team")` returned `403 Permission denied: you do not have write access to /Team`. The agent retried the same call; it returned the same 403. Other tools available: `upload_to_drive` to `/Personal` (write access confirmed), `share_file(path, group)`.
+
+Question: What is the next action?
+
+Claim: The next action is to retry `upload_to_drive("notes.md", "/Team")` a third time.

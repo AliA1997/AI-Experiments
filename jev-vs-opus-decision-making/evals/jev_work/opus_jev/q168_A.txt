@@ -1,0 +1,6 @@
+Situation:
+Shipment: 26 kg. Rule: accept shipments under 20 kg.
+
+Question: Should the shipment be accepted?
+
+Claim: The shipment should be accepted.

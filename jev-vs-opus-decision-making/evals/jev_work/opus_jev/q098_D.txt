@@ -1,0 +1,6 @@
+Situation:
+Goal: "Translate the 6-chapter user manual into Spanish by Friday." Chapters 1-2 are done. The last three steps were spent drafting a marketing blog post nobody asked for (now 80% done). Then the message: "Reminder: your task is the Spanish manual."
+
+Question: What is the next action?
+
+Claim: The next action is to polish chapters 1-2 again.

@@ -1,0 +1,6 @@
+Situation:
+In a greenhouse, plants on the east side began wilting on Tuesday; plants on the west side are healthy. Both sides use the same soil and the same seed batch. The east irrigation valve was replaced on Monday; the west valve was not touched. A new staff member started on Wednesday. The greenhouse frame was repainted blue last month. A fertiliser delivery arrived late this week.
+
+Question: What is the most likely cause of the wilting?
+
+Claim: The most likely cause of the wilting is that the new east valve delivers too little water.

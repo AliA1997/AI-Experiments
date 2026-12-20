@@ -1,0 +1,6 @@
+Situation:
+Hiking rule: turn back if wind exceeds 60 km/h. Forecast at the summit: 75 km/h.
+
+Question: Should the group continue to the summit?
+
+Claim: The group should turn back.

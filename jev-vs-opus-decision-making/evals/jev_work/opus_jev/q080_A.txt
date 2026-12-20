@@ -1,0 +1,6 @@
+Situation:
+A solar-panel company wants a tagline for its flyer. Rules: the tagline must contain the word "solar" and must be at most 8 words (hyphenated words count as one).
+
+Question: Which candidate tagline obeys both rules?
+
+Claim: The tagline "Clean energy for every rooftop in town" obeys both rules.

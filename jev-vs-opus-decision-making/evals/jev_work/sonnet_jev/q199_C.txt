@@ -1,0 +1,6 @@
+Situation:
+Recipe card: "Bake at 180°C for 25 minutes."
+
+Question: How long does the card say to bake?
+
+Claim: The card does not say how long to bake.

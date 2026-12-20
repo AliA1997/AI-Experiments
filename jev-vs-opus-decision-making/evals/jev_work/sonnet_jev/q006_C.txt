@@ -1,0 +1,6 @@
+Situation:
+Goal: finish the snib. Actions and what each needs first: `fleem` (nothing), `drask` (fleem done), `voop` (drask done), `quarn` (voop done), `snib` (quarn done). Current state: fleem is done. Nothing else is done.
+
+Question: What is the next step?
+
+Claim: The next step is quarn.

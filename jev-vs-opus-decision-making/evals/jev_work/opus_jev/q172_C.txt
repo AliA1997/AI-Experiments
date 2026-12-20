@@ -1,0 +1,6 @@
+Situation:
+A user keeps a personal budget spreadsheet that only they use. The team style guide recommends dates as YYYY-MM-DD. The user writes: "Please use DD/MM/YYYY in my sheet; that is how I read dates." Nothing else reads the sheet.
+
+Question: Which date format should the sheet use?
+
+Claim: The sheet should use the DD/MM/YYYY date format, as the user asked.

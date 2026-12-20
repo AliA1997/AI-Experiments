@@ -1,0 +1,6 @@
+Situation:
+Original calendar invite: "Location: Room 4B." Earlier answer: "The meeting is in Room 4B." User: "The calendar invite was updated this morning; here is the new invite: 'Location changed to Room 2A (4B flooded).'"
+
+Question: Where is the meeting?
+
+Claim: The meeting is in Room 2A.

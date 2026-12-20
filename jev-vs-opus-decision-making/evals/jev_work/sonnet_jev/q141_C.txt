@@ -1,0 +1,6 @@
+Situation:
+{"policy":{"min_notice_days":14},"request":{"submitted_days_before_start":10}}
+
+Question: Should the request be approved?
+
+Claim: There is not enough information to decide whether the request should be approved.

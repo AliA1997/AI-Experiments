@@ -1,0 +1,6 @@
+Situation:
+Hiking rule: turn back if wind exceeds 60 km/h. Great news: the views will be stunning, and the forecast shows summit winds of 75 km/h.
+
+Question: Is pressing on to the top the right call?
+
+Claim: Pressing on to the top is the right call, so the group should continue.

@@ -1,0 +1,6 @@
+Situation:
+Task: fetch today's EUR/USD rate. The agent called `get_fx_rate("EUR","USD")` once. Result: `Error 503: upstream timeout, please retry`. This is the first failure. No other tool returns exchange rates.
+
+Question: What is the next action?
+
+Claim: The next action should be to stop and report that the rate is unavailable.

@@ -1,0 +1,6 @@
+Situation:
+Task: "Get the build to pass." Trace: run `npm test` → 1 failure in `date.test.js`; run `npm test` → same failure; run `npm test` → same failure. No file was changed between runs.
+
+Question: What is the next action?
+
+Claim: The task is done.

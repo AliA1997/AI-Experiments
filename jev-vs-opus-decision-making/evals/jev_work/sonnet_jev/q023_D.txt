@@ -1,0 +1,6 @@
+Situation:
+The hallway light does not turn on. Its bulb and its wall switch were both installed yesterday and neither has been tested since. The other lights on the same circuit work. The bulb was moved to a lamp in another room and lit up.
+
+Question: What is the cause?
+
+Claim: The cause cannot be identified without more evidence.

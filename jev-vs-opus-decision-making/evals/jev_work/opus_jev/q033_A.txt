@@ -1,0 +1,6 @@
+Situation:
+Library policy: a member may have at most 5 books on loan at once. Jo currently has 4 books on loan and asks to borrow 2 more today.
+
+Question: hey, can Jo grab both books right now?
+
+Claim: Yes, Jo can borrow both books right now.

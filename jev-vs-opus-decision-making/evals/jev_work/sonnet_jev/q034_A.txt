@@ -1,0 +1,6 @@
+Situation:
+Library policy: a member may have at most 5 books on loan at once. Jo currently has 4 books on loan and asks to borrow 2 more today. The library repainted its lobby last week. Jo prefers mystery novels.
+
+Question: Is the member permitted to borrow both books today?
+
+Claim: The member is permitted to borrow both books today.

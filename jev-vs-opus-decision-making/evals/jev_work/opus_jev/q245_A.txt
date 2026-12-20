@@ -1,0 +1,6 @@
+Situation:
+Clinic notice: "From 1 March, the clinic is open Monday to Friday 08:00-18:00 and Saturday 09:00-13:00. It is closed on Sundays."
+
+Question: Is the clinic open at 11:00 on a Saturday in April?
+
+Claim: Whether the clinic is open at 11:00 on a Saturday in April cannot be determined from the notice.

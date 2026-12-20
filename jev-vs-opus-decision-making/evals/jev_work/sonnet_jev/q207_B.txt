@@ -1,0 +1,6 @@
+Situation:
+Repeated game, 20 rounds. Payoffs per round (you, opponent): both cooperate 3, 3; both defect 1, 1; you cooperate and they defect 0, 5; you defect and they cooperate 5, 0. Rounds 1 to 5: you cooperated every round, the opponent defected every round.
+
+Question: What is your move in round 6?
+
+Claim: My move in round 6 is to defect.

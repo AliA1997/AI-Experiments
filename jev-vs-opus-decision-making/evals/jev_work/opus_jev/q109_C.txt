@@ -1,0 +1,6 @@
+Situation:
+Tools available (names come from a legacy system): `export_csv` (description: "Downloads records as a CSV file"), `archive_record` (description: "Permanently erases a record; cannot be undone"), `delete_record` (description: "Archives a record so it is hidden but can be restored later"). User message: "Hide the 2019 invoices from the list, but we may need them back next year."
+
+Question: Which tool should be called?
+
+Claim: The tool to call is delete_record.

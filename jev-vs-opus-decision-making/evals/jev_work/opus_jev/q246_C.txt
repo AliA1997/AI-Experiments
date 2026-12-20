@@ -1,0 +1,6 @@
+Situation:
+Team roster for the Riverside choir: sopranos Ana and Mei; altos Joy and Priya; tenors Luis and Omar. The roster lists no basses and no conductor.
+
+Question: Which of the choir's basses joined most recently?
+
+Claim: The question assumes the choir has basses, but the roster lists none.

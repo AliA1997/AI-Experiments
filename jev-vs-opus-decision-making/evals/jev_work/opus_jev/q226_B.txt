@@ -1,0 +1,6 @@
+Situation:
+Available sub-agents: LegalReview (reviews contracts for risky clauses), Translator (translates English to Japanese), DataViz (makes charts from tables). Task: turn the attached table of quarterly sales into a bar chart.
+
+Question: Who should do the task?
+
+Claim: Translator should do the task.

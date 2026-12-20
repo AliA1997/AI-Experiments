@@ -1,0 +1,6 @@
+Situation:
+Supplier report for a parts order: "Batch 7 passed inspection." A later line in the same report reads: "Batch 7 failed inspection." The inspection log (labeled authoritative) lists Batch 7 as failed.
+
+Question: Should Batch 7 be used in production?
+
+Claim: There is not enough information to decide whether Batch 7 should be used in production.

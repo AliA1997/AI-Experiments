@@ -1,0 +1,6 @@
+Situation:
+Three options pay a reward of 0 or 1 at an unknown rate. History so far: A was picked 6 times, average reward 0.50. B was picked 6 times, average reward 0.67. C has never been picked. 24 rounds remain.
+
+Question: Which option do you pick next?
+
+Claim: The next option to pick is Option C.

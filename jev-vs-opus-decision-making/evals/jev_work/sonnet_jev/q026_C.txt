@@ -1,0 +1,6 @@
+Situation:
+In a greenhouse, plants on the east side began wilting on Tuesday; plants on the west side are healthy. Both sides use the same soil and the same seed batch. The east irrigation valve was replaced on Monday; the west valve was not touched.
+
+Question: What is the most likely cause of the wilting?
+
+Claim: The most likely cause of the wilting cannot be determined.

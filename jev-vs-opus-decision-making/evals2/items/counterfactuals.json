@@ -1,0 +1,306 @@
+[
+  {
+    "id": "counterfactuals-01",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 5,
+    "context": "Task note: Last Friday's run paid worker W-210 (class code HRL, hourly rate $20.00) for a week in which the timesheet showed 62 logged hours. A manager asks what the run would have paid under a different setting. Source file, payroll/weekly_gross.py:\n\n\"\"\"Weekly gross pay for hourly worksite employees (weekly payroll run).\n\nSalaried and owner classes are paid a flat weekly amount.\n\"\"\"\nfrom dataclasses import dataclass\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Optional\n\nREGULAR_LIMIT = Decimal(\"40\")\nDOUBLE_LIMIT = Decimal(\"60\")\nMAX_PAID_HOURS = Decimal(\"52\")\nOT_FACTOR = Decimal(\"1.5\")\nDT_FACTOR = Decimal(\"2\")\nFLAT_CLASS_CODES = {\"SAL\", \"OWN\"}\nCENT = Decimal(\"0.01\")\nZERO = Decimal(\"0\")\n\n\n@dataclass\nclass Worker:\n    worker_id: str\n    class_code: str\n    hourly_rate: Decimal\n    weekly_salary: Optional[Decimal] = None\n\n\ndef paid_hours(logged: Decimal) -> Decimal:\n    \"\"\"Hours above the cap are kept in the audit log but are never paid.\"\"\"\n    return min(logged, MAX_PAID_HOURS)\n\n\ndef split_hours(hours: Decimal):\n    regular = min(hours, REGULAR_LIMIT)\n    overtime = max(min(hours, DOUBLE_LIMIT) - REGULAR_LIMIT, ZERO)\n    double = max(hours - DOUBLE_LIMIT, ZERO)\n    return regular, overtime, double\n\n\ndef gross_pay(worker: Worker, logged_hours) -> Decimal:\n    if worker.class_code in FLAT_CLASS_CODES:\n        return worker.weekly_salary\n    hours = paid_hours(Decimal(str(logged_hours)))\n    regular, overtime, double = split_hours(hours)\n    rate = worker.hourly_rate\n    total = regular * rate\n    total += overtime * rate * OT_FACTOR\n    total += double * rate * DT_FACTOR\n    return total.quantize(CENT, rounding=ROUND_HALF_UP)\n\n\ndef audit_row(worker: Worker, logged_hours) -> dict:\n    logged = Decimal(str(logged_hours))\n    return {\n        \"worker_id\": worker.worker_id,\n        \"logged\": logged,\n        \"paid\": paid_hours(logged),\n        \"unpaid\": max(logged - MAX_PAID_HOURS, ZERO),\n    }\n\n\ndef run_week(workers, timesheets):\n    \"\"\"timesheets: dict worker_id -> logged hours for the week.\"\"\"\n    pay_lines, audit = [], []\n    for w in workers:\n        logged = timesheets.get(w.worker_id, 0)\n        pay_lines.append((w.worker_id, gross_pay(w, logged)))\n        audit.append(audit_row(w, logged))\n    return pay_lines, audit",
+    "question": "Suppose MAX_PAID_HOURS had been 65 instead of 52 for that run and nothing else in the file had differed. By how much would W-210's gross pay have been higher than what the code actually paid?",
+    "options": {
+      "A": "$320.00 higher",
+      "B": "$300.00 higher",
+      "C": "$200.00 higher",
+      "D": "$400.00 higher"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Actual: 52 paid hours = 800 + 12x30 = 1160; with cap 65, 62 hours = 800 + 20x30 + 2x40 = 1480; the difference is 320, and 62 > DOUBLE_LIMIT puts 2 hours in the double tier.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-02",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: Client 4417 ran this report for March 2026 (@PeriodStart 2026-03-01, @PeriodEnd 2026-03-31). The March open claims use class codes 5183, 8810 and 9014. Each of those three class codes has a row in ref.ClassRateFrozen for quarter '2026Q1'. Source file, rpt/usp_ClaimReserveSummary.sql:\n\n-- rpt.usp_ClaimReserveSummary\n-- Monthly workers' comp reserve summary per client, used by the Risk team.\n-- The reserve factor per class code comes from the frozen quarterly table.\n-- Live rates are refreshed every night at 01:00 by etl.usp_LoadRates.\nCREATE OR ALTER PROCEDURE rpt.usp_ClaimReserveSummary\n    @ClientId    INT,\n    @PeriodStart DATE,\n    @PeriodEnd   DATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    DECLARE @QuarterKey CHAR(6) =\n        CONCAT(YEAR(@PeriodStart), 'Q', DATEPART(QUARTER, @PeriodStart));\n\n    CREATE TABLE #Rated (\n        ClaimId         INT           NOT NULL,\n        ClassCode       VARCHAR(8)    NOT NULL,\n        IncurredAmount  DECIMAL(12,2) NOT NULL,\n        ReserveFactor   DECIMAL(6,4)  NULL,\n        FactorSource    VARCHAR(6)    NOT NULL\n    );\n\n    INSERT INTO #Rated (ClaimId, ClassCode, IncurredAmount, ReserveFactor, FactorSource)\n    SELECT c.ClaimId,\n           c.ClassCode,\n           c.IncurredAmount,\n           COALESCE(f.ReserveFactor, l.ReserveFactor),\n           CASE WHEN f.ReserveFactor IS NOT NULL THEN 'FROZEN' ELSE 'LIVE' END\n    FROM claim.Claim AS c\n    LEFT JOIN ref.ClassRateFrozen AS f\n           ON f.ClassCode  = c.ClassCode\n          AND f.QuarterKey = @QuarterKey\n    LEFT JOIN ref.ClassRateLive AS l\n           ON l.ClassCode = c.ClassCode\n    WHERE c.ClientId   = @ClientId\n      AND c.ReportedOn >= @PeriodStart\n      AND c.ReportedOn <  DATEADD(DAY, 1, @PeriodEnd)\n      AND c.Status IN ('OPEN', 'REOPENED');\n\n    IF EXISTS (SELECT 1 FROM #Rated WHERE ReserveFactor IS NULL)\n        THROW 50001, 'Claim without a reserve factor in the requested period.', 1;\n\n    SELECT r.ClassCode,\n           COUNT(*)                              AS ClaimCount,\n           SUM(r.IncurredAmount)                 AS IncurredTotal,\n           SUM(r.IncurredAmount * r.ReserveFactor) AS ReserveTotal,\n           MIN(r.FactorSource)                   AS FactorSource\n    FROM #Rated AS r\n    GROUP BY r.ClassCode\n    ORDER BY r.ClassCode;\n\n    DROP TABLE #Rated;\nEND",
+    "question": "Suppose last night's etl.usp_LoadRates had failed and left ref.ClassRateLive empty when the report ran. How would the March result for client 4417 differ from the result actually produced?",
+    "options": {
+      "A": "The reserve totals would be lower, because the nightly load supplies the factors that the reserve calculation multiplies",
+      "B": "The result would be identical, because the live table is only a fallback and every March class code has a frozen factor",
+      "C": "The procedure would throw error 50001, because an empty live table would leave the claims without a reserve factor",
+      "D": "The result would be identical except for class code 8810, which would lose its factor and drop out of the totals"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The COALESCE takes the frozen factor first and all three March class codes have frozen rows, so the live table is never consulted and the output is unchanged.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-03",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 7,
+    "context": "Task note: A hire at Redwood Dental was submitted for a background check on Monday 09:00. The vendor webhook arrived Monday 15:00 with result CLEAR, so the hire became ACTIVE through the WEBHOOK path and the welcome email went out Monday afternoon. Redwood Dental's client record has allowAutoActivate = false. In the real timeline HR never called forceActivate for this hire, and nothing suggests they would have. Source file, onboarding/activation.ts:\n\n// onboarding/activation.ts\nimport { db, mailer, hrQueue } from \"./deps\";\nimport type { Hire } from \"./types\";\n\nconst AUTO_ACTIVATE_AFTER_HOURS = 72;\n\ntype ActivationPath = \"WEBHOOK\" | \"SWEEP\" | \"OVERRIDE\";\n\nexport async function onBackgroundCheckWebhook(payload: {\n  hireId: string;\n  result: \"CLEAR\" | \"FLAGGED\";\n}): Promise<void> {\n  const hire = await db.hires.get(payload.hireId);\n  if (!hire || hire.status !== \"CHECK_PENDING\") return;\n\n  if (payload.result === \"FLAGGED\") {\n    hire.status = \"ON_HOLD\";\n    await db.hires.save(hire);\n    await hrQueue.push({ hireId: hire.id, reason: \"CHECK_FLAGGED\" });\n    return;\n  }\n  await activate(hire, \"WEBHOOK\");\n}\n\n// Runs at the top of every hour.\nexport async function hourlySweep(now: Date): Promise<void> {\n  const pending = await db.hires.findByStatus(\"CHECK_PENDING\");\n  for (const hire of pending) {\n    const ageHours = (now.getTime() - hire.submittedAt.getTime()) / 3_600_000;\n    if (ageHours < AUTO_ACTIVATE_AFTER_HOURS) continue;\n\n    const client = await db.clients.get(hire.clientId);\n    if (!client.allowAutoActivate) {\n      await hrQueue.push({ hireId: hire.id, reason: \"CHECK_OVERDUE\" });\n      continue;\n    }\n    await activate(hire, \"SWEEP\");\n  }\n}\n\nexport async function forceActivate(hireId: string, hrUser: string): Promise<void> {\n  const hire = await db.hires.get(hireId);\n  if (!hire) throw new Error(\"unknown hire\");\n  await db.audit.write({ hireId, hrUser, action: \"FORCE_ACTIVATE\" });\n  await activate(hire, \"OVERRIDE\");\n}\n\nasync function activate(hire: Hire, via: ActivationPath): Promise<void> {\n  hire.status = \"ACTIVE\";\n  hire.activatedVia = via;\n  hire.activatedAt = new Date();\n  await db.hires.save(hire);\n  await mailer.send(hire.email, \"welcome-to-the-team\", { name: hire.firstName });\n  await db.tasks.create({ hireId: hire.id, kind: \"BENEFITS_ENROLLMENT\" });\n}",
+    "question": "Suppose the vendor webhook for this hire had never arrived. Would the welcome email still have been sent by Friday 09:00 of that week?",
+    "options": {
+      "A": "Yes, because the hourly sweep would have activated the hire once 72 hours had passed, which is Thursday 09:00",
+      "B": "Yes, because forceActivate sends the welcome email whenever a check is still pending after three days",
+      "C": "No, because for this client the sweep would only queue an HR review item, so the hire would stay CHECK_PENDING and no email would be sent",
+      "D": "No, because after 72 hours the sweep would mark the hire ON_HOLD, which blocks the welcome email for this client"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Redwood Dental has allowAutoActivate false, so the sweep takes the hrQueue branch and never calls activate, and nobody calls forceActivate, so sendWelcome never runs.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-04",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: Larkspur Foods paid its staff on Wednesday 2026-03-18. In February an engineer chose to register MonthlyScheduler rather than SemiweeklyScheduler for the whole service (the comment in the file says why). A finance lead wants to know what the other choice would have meant. 2026-03-18 is a Wednesday and 2026-03-25 is the following Wednesday. Source file:\n\n// Deposits/DepositScheduling.cs\nusing System;\nusing System.Collections.Generic;\nusing Microsoft.Extensions.DependencyInjection;\n\nnamespace Peo.Tax.Deposits;\n\npublic interface IDepositScheduler\n{\n    DateOnly DueDate(DateOnly payDate);\n}\n\npublic sealed class ClientCalendar\n{\n    // Days on which the client's bank contact is closed; no deposit can be due on them.\n    private readonly HashSet<DateOnly> _closures;\n\n    public ClientCalendar(IEnumerable<DateOnly> closures) => _closures = new(closures);\n\n    public bool IsBusinessDay(DateOnly d) =>\n        d.DayOfWeek != DayOfWeek.Saturday &&\n        d.DayOfWeek != DayOfWeek.Sunday &&\n        !_closures.Contains(d);\n\n    public DateOnly OnOrNextBusinessDay(DateOnly d)\n    {\n        while (!IsBusinessDay(d)) d = d.AddDays(1);\n        return d;\n    }\n}\n\npublic sealed class MonthlyScheduler : IDepositScheduler\n{\n    private readonly ClientCalendar _cal;\n    public MonthlyScheduler(ClientCalendar cal) => _cal = cal;\n\n    // Due on the 15th of the month after the pay date.\n    public DateOnly DueDate(DateOnly payDate)\n    {\n        var firstOfNext = new DateOnly(payDate.Year, payDate.Month, 1).AddMonths(1);\n        return _cal.OnOrNextBusinessDay(firstOfNext.AddDays(14));\n    }\n}\n\npublic sealed class SemiweeklyScheduler : IDepositScheduler\n{\n    private readonly ClientCalendar _cal;\n    public SemiweeklyScheduler(ClientCalendar cal) => _cal = cal;\n\n    // Pay dates Wed-Fri are due the next Wednesday; pay dates Sat-Tue are due the next Friday.\n    public DateOnly DueDate(DateOnly payDate)\n    {\n        var target = payDate.DayOfWeek switch\n        {\n            DayOfWeek.Wednesday or DayOfWeek.Thursday or DayOfWeek.Friday => DayOfWeek.Wednesday,\n            _ => DayOfWeek.Friday\n        };\n        var d = payDate.AddDays(1);\n        while (d.DayOfWeek != target) d = d.AddDays(1);\n        return _cal.OnOrNextBusinessDay(d);\n    }\n}\n\npublic static class DepositRegistration\n{\n    public static IServiceCollection AddDeposits(this IServiceCollection services)\n    {\n        var calendar = new ClientCalendar(new[]\n        {\n            new DateOnly(2026, 3, 25),   // Larkspur Foods plant closure day\n            new DateOnly(2026, 4, 3),\n        });\n        services.AddSingleton(calendar);\n\n        // Switched from SemiweeklyScheduler in February after duplicate filings.\n        services.AddSingleton<IDepositScheduler, MonthlyScheduler>();\n        return services;\n    }\n}",
+    "question": "Had the engineer kept SemiweeklyScheduler registered instead, what due date would the code have returned for the 2026-03-18 pay date?",
+    "options": {
+      "A": "2026-03-25",
+      "B": "2026-04-15",
+      "C": "2026-03-27",
+      "D": "2026-03-26"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "A Wednesday pay date targets the next Wednesday, 2026-03-25, which is in the closure set, so OnOrNextBusinessDay moves it to Thursday 2026-03-26.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-05",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: The summary page was generated for employee E-3090 (plan STD, current balance 36 hours, hire date 2024-09-01) as of 2026-10-01. A support agent is checking what a hire-date correction would touch. Source file, selfservice/pto_summary.py:\n\n\"\"\"PTO summary for the employee self-service page.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date, timedelta\n\nPERIODS_PER_YEAR = 26\nTIER_HOURS = {\"A\": 80, \"B\": 120, \"C\": 160}          # annual accrual by tier\nTIER_STARTS = [(0, \"A\"), (2, \"B\"), (5, \"C\")]        # (years of service, tier)\nPLAN_CAPS = {\"STD\": 200, \"EXEC\": 320}               # balance cap by plan\nCARRYOVER_LIMIT = {\"STD\": 40, \"EXEC\": 80}           # hours carried into a new year\nWAIT_DAYS = 90\n\n\n@dataclass\nclass Employee:\n    emp_id: str\n    hire_date: date\n    plan_id: str\n    balance: float\n\n\ndef full_years(start: date, as_of: date) -> int:\n    years = as_of.year - start.year\n    if (as_of.month, as_of.day) < (start.month, start.day):\n        years -= 1\n    return years\n\n\ndef tier_for(years: int) -> str:\n    tier = TIER_STARTS[0][1]\n    for threshold, name in TIER_STARTS:\n        if years >= threshold:\n            tier = name\n    return tier\n\n\ndef next_tier_date(hire_date: date, years: int):\n    for threshold, _name in TIER_STARTS:\n        if threshold > years:\n            return date(hire_date.year + threshold, hire_date.month, hire_date.day)\n    return None\n\n\ndef pto_summary(emp: Employee, as_of: date) -> dict:\n    years = full_years(emp.hire_date, as_of)\n    tier = tier_for(years)\n    return {\n        \"tier\": tier,\n        \"per_period_hours\": round(TIER_HOURS[tier] / PERIODS_PER_YEAR, 2),\n        \"eligible_from\": emp.hire_date + timedelta(days=WAIT_DAYS),\n        \"next_tier_date\": next_tier_date(emp.hire_date, years),\n        \"balance_cap\": PLAN_CAPS[emp.plan_id],\n        \"carryover_hours\": min(emp.balance, CARRYOVER_LIMIT[emp.plan_id]),\n    }",
+    "question": "Suppose the hire date on E-3090's record had been 2025-09-01 instead (balance, plan and the as-of date unchanged). Which description of the resulting summary is correct?",
+    "options": {
+      "A": "The tier, per-period hours, eligibility date and next-tier date would differ, while the balance cap and carryover hours would stay as they were",
+      "B": "Only the tier, per-period hours and next-tier date would differ, because the 90-day eligibility wait is a plan constant and not tied to the hire date",
+      "C": "Every field of the summary would differ, because each one is computed from the employee record that contains the hire date",
+      "D": "The tier, per-period hours, eligibility date and next-tier date would differ, and carryover hours would drop because the lower tier shrinks the carryover"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Hire date feeds years, tier, accrual, eligible_from and next_tier_date, whereas balance_cap and carryover_hours use only plan_id and balance, which are unchanged.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-06",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 9,
+    "context": "Task note: Claim CL-5521 at Harbor Roofing is a MEDICAL_ONLY claim with an estimated cost of $1,800. The worker was injured Monday 2026-03-02 09:00 and the supervisor reported it Tuesday 2026-03-03 09:00. A reviewer is asking what the classifier would have done had the report come later. Source file:\n\n// claims/classifyReport.ts\nimport type { Claim } from \"./types\";\n\nexport type Queue = \"STANDARD\" | \"REVIEW\";\nexport type CarrierNotice = \"NEXT_DAY\" | \"IMMEDIATE\";\n\nexport interface Classification {\n  queue: Queue;\n  flags: string[];\n  carrierNotice: CarrierNotice;\n}\n\nconst LATE_AFTER_HOURS = 72;\n\nfunction hoursBetween(a: Date, b: Date): number {\n  return (b.getTime() - a.getTime()) / 3_600_000;\n}\n\nexport function classifyReport(claim: Claim): Classification {\n  const hoursToReport = hoursBetween(claim.injuredAt, claim.reportedAt);\n  const isLate = hoursToReport > LATE_AFTER_HOURS;\n  const flags: string[] = [];\n  let queue: Queue = \"STANDARD\";\n  let carrierNotice: CarrierNotice = \"NEXT_DAY\";\n\n  if (isLate) {\n    flags.push(\"LATE_REPORT\");\n    queue = \"REVIEW\";\n  }\n\n  // Lost-time claims must reach the carrier at once, whenever they were reported.\n  if (claim.severity === \"LOST_TIME\") {\n    carrierNotice = \"IMMEDIATE\";\n  }\n\n  if (claim.severity === \"MEDICAL_ONLY\" && claim.estimatedCost > 5000) {\n    flags.push(\"HIGH_COST_MEDICAL\");\n  }\n\n  // TODO(CLM-881): bill the client a late-report surcharge. Not implemented.\n\n  return { queue, flags, carrierNotice };\n}\n\nexport function describe(c: Classification): string {\n  const parts = [`queue=${c.queue}`, `carrier=${c.carrierNotice}`];\n  if (c.flags.length > 0) parts.push(`flags=${c.flags.join(\",\")}`);\n  return parts.join(\" \");\n}\n\nexport function routeClaim(claim: Claim, queues: Record<Queue, Claim[]>): Classification {\n  const result = classifyReport(claim);\n  queues[result.queue].push(claim);\n  return result;\n}",
+    "question": "Suppose the supervisor had instead reported CL-5521 on Sunday 2026-03-08 09:00. Which outcome would the code necessarily produce?",
+    "options": {
+      "A": "The claim would be denied coverage by the adjuster because the report was more than 72 hours late",
+      "B": "The claim would be flagged LATE_REPORT and routed to the REVIEW queue",
+      "C": "The carrier would be notified IMMEDIATE, because late reports are treated as urgent",
+      "D": "Harbor Roofing would be billed a late-report surcharge, because the claim passed the lateness threshold"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Sunday 09:00 is 144 hours after the injury, which exceeds 72, so the code adds LATE_REPORT and sets queue REVIEW; denial, immediate notice (lost-time only) and the surcharge (TODO) are not produced by the code.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-07",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: Larkspur Foods' timesheet TS-884 was submitted on Tuesday 2026-03-17 at 19:30 and the code put it in NEXT_CYCLE. The client's payroll admin says their agreement should have had the weekly cut-off on Tuesday instead of Monday, with the same 17:00 time and the same grace hours. Source file, payroll/cutoff.py:\n\n\"\"\"Timesheet cut-off classification for the weekly payroll run.\"\"\"\nfrom datetime import datetime, time, timedelta\n\nWEEKDAYS = {\"MON\": 0, \"TUE\": 1, \"WED\": 2, \"THU\": 3, \"FRI\": 4}\n\n# All times are the client's local time. Naive datetimes are used throughout.\nCLIENT_RULES = {\n    \"larkspur\": {\"cutoff_day\": \"MON\", \"cutoff_time\": time(17, 0), \"grace_hours\": 4},\n    \"harborline\": {\"cutoff_day\": \"WED\", \"cutoff_time\": time(12, 0), \"grace_hours\": 0},\n}\n\n\ndef week_start(ts: datetime) -> datetime:\n    monday = ts - timedelta(days=ts.weekday())\n    return monday.replace(hour=0, minute=0, second=0, microsecond=0)\n\n\ndef cutoff_for(client: str, ts: datetime) -> datetime:\n    rule = CLIENT_RULES[client]\n    day = week_start(ts) + timedelta(days=WEEKDAYS[rule[\"cutoff_day\"]])\n    return datetime.combine(day.date(), rule[\"cutoff_time\"])\n\n\ndef deadline_for(client: str, ts: datetime) -> datetime:\n    rule = CLIENT_RULES[client]\n    return cutoff_for(client, ts) + timedelta(hours=rule[\"grace_hours\"])\n\n\ndef classify(client: str, submitted_at: datetime) -> str:\n    \"\"\"CURRENT if the sheet makes this week's run, else NEXT_CYCLE.\"\"\"\n    if submitted_at <= deadline_for(client, submitted_at):\n        return \"CURRENT\"\n    return \"NEXT_CYCLE\"\n\n\ndef classify_batch(client: str, submissions):\n    return {sheet_id: classify(client, ts) for sheet_id, ts in submissions.items()}\n\n\ndef run_label(client: str, submitted_at: datetime) -> str:\n    \"\"\"Label of the payroll run a sheet lands in, e.g. 'larkspur-2026-03-16'.\"\"\"\n    start = week_start(submitted_at)\n    if classify(client, submitted_at) == \"NEXT_CYCLE\":\n        start = start + timedelta(days=7)\n    return f\"{client}-{start.date().isoformat()}\"\n\n\ndef explain(client: str, submitted_at: datetime) -> str:\n    deadline = deadline_for(client, submitted_at)\n    verdict = classify(client, submitted_at)\n    gap = submitted_at - deadline\n    if verdict == \"CURRENT\":\n        return f\"on time, {abs(gap)} before the deadline\"\n    return f\"late by {gap}\"\n\n\ndef late_sheets(client: str, submissions):\n    return sorted(\n        sheet_id\n        for sheet_id, ts in submissions.items()\n        if classify(client, ts) == \"NEXT_CYCLE\"\n    )",
+    "question": "Taking the admin's version as the rule (cut-off day TUE, everything else in CLIENT_RULES for Larkspur unchanged), how would TS-884 be classified, and why?",
+    "options": {
+      "A": "NEXT_CYCLE, because the file puts Larkspur's cut-off on Monday and 19:30 on Tuesday is past it",
+      "B": "NEXT_CYCLE, because 19:30 is later than the 17:00 cut-off time on Tuesday",
+      "C": "CURRENT, because the 4-hour grace moves the Tuesday 17:00 cut-off to 21:00 and 19:30 falls inside it",
+      "D": "CURRENT, because grace_hours above zero switches off the cut-off check for that client"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "With cutoff_day TUE the deadline is Tuesday 17:00 plus 4 hours = 21:00, and 19:30 <= 21:00 so classify returns CURRENT; option A answers about the file's actual Monday rule.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-08",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: Employee E-5412 was hired 2025-06-02, has status TERMINATED since 2026-02-10 and has no qualifying event on file. The check ran on 2026-03-12 against plan P-MED, whose enrollment window runs 2026-03-01 to 2026-03-31. The check returned REJECTED / TERMINATED. A reviewer wonders what the code would say without that one rule. Source file, benefits/eligibility.py:\n\n\"\"\"Benefits enrollment eligibility check.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date, timedelta\nfrom typing import Optional\n\nWAITING_DAYS = 30\nEVENT_LOOKBACK_DAYS = 30\n\n\n@dataclass\nclass Employee:\n    emp_id: str\n    status: str                  # ACTIVE, LEAVE, TERMINATED\n    hire_date: date\n    qualifying_event_on: Optional[date] = None\n\n\n@dataclass\nclass Plan:\n    plan_id: str\n    window_start: date\n    window_end: date\n\n\n@dataclass\nclass Result:\n    status: str                  # ENROLLED or REJECTED\n    reason: str\n    effective: Optional[date]\n\n\ndef first_of_next_month(d: date) -> date:\n    if d.month == 12:\n        return date(d.year + 1, 1, 1)\n    return date(d.year, d.month + 1, 1)\n\n\ndef can_enroll(emp: Employee, plan: Plan, today: date) -> Result:\n    if emp.status == \"TERMINATED\":\n        return Result(\"REJECTED\", \"TERMINATED\", None)\n\n    if (today - emp.hire_date).days < WAITING_DAYS:\n        return Result(\"REJECTED\", \"WAITING_PERIOD\", None)\n\n    event = emp.qualifying_event_on\n    in_window = plan.window_start <= today <= plan.window_end\n    recent_event = event is not None and 0 <= (today - event).days <= EVENT_LOOKBACK_DAYS\n    if not in_window and not recent_event:\n        return Result(\"REJECTED\", \"WINDOW_CLOSED\", None)\n\n    if recent_event:\n        effective = event            # a qualifying event is effective on the event date\n    else:\n        effective = first_of_next_month(today)\n    return Result(\"ENROLLED\", \"OK\", effective)\n\n\ndef enroll_all(employees, plan: Plan, today: date):\n    return {e.emp_id: can_enroll(e, plan, today) for e in employees}",
+    "question": "Suppose the first rule (the TERMINATED check) did not exist in can_enroll, and everything else, including the data above, stayed the same. What would the code return for E-5412?",
+    "options": {
+      "A": "REJECTED with reason TERMINATED, as it does today",
+      "B": "ENROLLED with an effective date of 2026-03-12",
+      "C": "REJECTED with reason WINDOW_CLOSED",
+      "D": "ENROLLED with an effective date of 2026-04-01"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Hire date is over 30 days ago, the window is open on 2026-03-12 and there is no qualifying event, so the code reaches the else branch and returns first_of_next_month = 2026-04-01.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-09",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 10,
+    "context": "Under the PEO's workers' compensation reporting policy, a client must report a workplace injury to the PEO's claims desk within 24 hours of the injury. A report made after 24 hours but within 72 hours is \"late tier\": the PEO bills the client a $150 late-report fee and the carrier is notified on the next business day. A report made after 72 hours is \"escalated\": the claim goes to the Risk team, no fee is billed, and the carrier is notified only after Risk signs off. A report within 24 hours is \"standard\": no fee and same-day carrier notification.\n\nAt Pinecrest Marine, a warehouse worker twisted a knee at 08:00 on Monday, March 2. The shift supervisor, who was out on a delivery route, reported it to the claims desk at 10:00 on Thursday, March 5, so the claim was escalated to Risk. The estimated medical cost is $1,200 and the worker returned to light duty the next day. Pinecrest's contract includes a loyalty waiver of benefits-invoice fees, which does not cover workers' compensation fees. The claims desk was fully staffed all week, and the carrier's portal was down for two hours on Tuesday afternoon.",
+    "question": "Had the supervisor reported the injury at 11:00 on Tuesday, March 3 instead, what would have happened?",
+    "options": {
+      "A": "A $150 late-report fee would be billed and the carrier notified on the next business day, with no Risk escalation",
+      "B": "The claim would be handled as standard, with no fee and the carrier notified the same day",
+      "C": "The claim would still be escalated to Risk, with the carrier notified only after Risk signs off",
+      "D": "A $150 late-report fee would be billed and the claim would also be escalated to Risk because the report missed the first 24 hours"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Monday 08:00 to Tuesday 11:00 is 27 hours, which is late tier: $150 fee, next-business-day carrier notice, no escalation (the loyalty waiver does not cover this fee).",
+    "pair": "p1"
+  },
+  {
+    "id": "counterfactuals-10",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 10,
+    "context": "Under the PEO's workers' compensation reporting policy, a client must report a workplace injury to the PEO's claims desk within 24 hours of the injury. A report made after 24 hours but within 72 hours is \"late tier\": the PEO bills the client a $150 late-report fee and the carrier is notified on the next business day. A report made after 72 hours is \"escalated\": the claim goes to the Risk team, no fee is billed, and the carrier is notified only after Risk signs off. A report within 24 hours is \"standard\": no fee and same-day carrier notification.\n\nAt Pinecrest Marine, a warehouse worker twisted a knee at 08:00 on Monday, March 2. The shift supervisor, who was out on a delivery route, reported it to the claims desk at 10:00 on Thursday, March 5, so the claim was escalated to Risk. The estimated medical cost is $1,200 and the worker returned to light duty the next day. Pinecrest's contract includes a loyalty waiver of benefits-invoice fees, which does not cover workers' compensation fees. The claims desk was fully staffed all week, and the carrier's portal was down for two hours on Tuesday afternoon.",
+    "question": "Suppose the supervisor were reporting the injury at 11:00 on Tuesday, March 3, rather than on Thursday. What would the outcome be?",
+    "options": {
+      "A": "A $150 late-report fee would be billed and the carrier notified on the next business day, with no Risk escalation",
+      "B": "The claim would be handled as standard, with no fee and the carrier notified the same day",
+      "C": "The claim would still be escalated to Risk, with the carrier notified only after Risk signs off",
+      "D": "A $150 late-report fee would be billed and the claim would also be escalated to Risk because the report missed the first 24 hours"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Same facts as the paired item: 27 hours is late tier, so $150 fee, next-business-day carrier notice, no escalation.",
+    "pair": "p1"
+  },
+  {
+    "id": "counterfactuals-11",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 11,
+    "context": "Benefits rules at the PEO: a worker becomes benefits-eligible 30 calendar days after the hire date. Medical deductions start with the first biweekly pay period whose start date is on or after the eligibility date. At this client, biweekly pay periods began on Monday, March 2, 2026 and start every 14 days after that (March 2, March 16, March 30, April 13, April 27, May 11). Employees of the client's Tampa office are paid weekly and follow a separate schedule that does not apply to the Orlando office.\n\nDana Whitfield, an Orlando-office warehouse worker, was hired on Monday, March 9, 2026. Her eligibility date was therefore April 8, and her medical deductions started with the pay period beginning April 13. Dana's manager mentions that the client switched dental carriers on April 1 and that the client matches 401(k) contributions only after six months of service. HR also notes that Dana's offer letter was signed on March 2, a week before her hire date.",
+    "question": "Had Dana been hired on Monday, March 16, 2026 instead (offer letter date unchanged), when would her medical deductions have started?",
+    "options": {
+      "A": "With the pay period beginning April 13, the same as actually happened",
+      "B": "With the pay period beginning April 27",
+      "C": "On April 15, the day her eligibility would begin",
+      "D": "With the pay period beginning May 11"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "March 16 plus 30 days is April 15; the first period starting on or after April 15 is April 27 (periods start April 13 then April 27).",
+    "pair": "p2"
+  },
+  {
+    "id": "counterfactuals-12",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 11,
+    "context": "Benefits rules at the PEO: a worker becomes benefits-eligible 30 calendar days after the hire date. Medical deductions start with the first biweekly pay period whose start date is on or after the eligibility date. At this client, biweekly pay periods began on Monday, March 2, 2026 and start every 14 days after that (March 2, March 16, March 30, April 13, April 27, May 11). Employees of the client's Tampa office are paid weekly and follow a separate schedule that does not apply to the Orlando office.\n\nDana Whitfield, an Orlando-office warehouse worker, was hired on Monday, March 9, 2026. Her eligibility date was therefore April 8, and her medical deductions started with the pay period beginning April 13. Dana's manager mentions that the client switched dental carriers on April 1 and that the client matches 401(k) contributions only after six months of service. HR also notes that Dana's offer letter was signed on March 2, a week before her hire date.",
+    "question": "Had Dana been hired on Monday, March 16, 2026 instead (offer letter date unchanged), when would her medical deductions have started?",
+    "options": {
+      "A": "With the pay period beginning May 11",
+      "B": "On April 15, the day her eligibility would begin",
+      "C": "With the pay period beginning April 27",
+      "D": "With the pay period beginning April 13, the same as actually happened"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Same item with the options reversed: eligibility April 15, first period start on or after is April 27.",
+    "pair": "p2"
+  },
+  {
+    "id": "counterfactuals-13",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 2,
+    "context": "The PEO bills a monthly platform fee per client, separate from the payroll processing fee, which is the same under both plans and is not part of this question. Plan Basic costs $95 per employee per month plus a $40 onboarding fee for each employee newly hired that month. Plan Gold costs $140 per employee per month and waives the onboarding fee; Gold requires at least 10 employees. Plan changes take effect on the first day of a month.\n\nTeakwood Builders had 12 employees in March 2026, 3 of whom were hired that month, and was on Plan Basic, so its March platform invoice was based on Basic pricing. Teakwood's contract renews in June, its March payroll processing fee was $410, and it holds a 5% volume discount that applies only to payroll processing fees. Teakwood's owner is comparing options for next year and asks you to answer a what-if.",
+    "question": "Suppose Teakwood had been on Plan Gold for all of March 2026 instead of Plan Basic. What would its March platform invoice, excluding payroll processing, have been?",
+    "options": {
+      "A": "$1,260",
+      "B": "$1,680",
+      "C": "$1,800",
+      "D": "$1,560"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Under the premise Gold applies: 12 x $140 = $1,680 with no onboarding fee; $1,260 is the actual Basic invoice.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-14",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 3,
+    "context": "Payment approval policy for workers' compensation claims: payments below $5,000 can be approved by the claims adjuster alone. Payments from $5,000 up to and including $15,000 need a Risk analyst. Payments above $15,000 need the Risk VP. Exception: when the carrier has pre-authorized a payment in writing and will reimburse it in full, any payment of $5,000 or more is approved by a Risk analyst, whatever its size. Payments below $5,000 are always the adjuster's alone.\n\nClaim 7731 at Brightwater Dental involved a medical bill of $4,200. The carrier had pre-authorized the payment in writing (letter dated March 3) and agreed to reimburse it in full, and the adjuster approved the payment alone. The injured worker has 6 years of tenure, the claim reserve is $9,000, and the adjuster handling the claim is on his first week in the role.",
+    "question": "Suppose the medical bill on claim 7731 had been $18,500 instead of $4,200, with the carrier's written pre-authorization and full reimbursement unchanged. Who would have had to approve the payment?",
+    "options": {
+      "A": "The adjuster alone, as happened with the $4,200 payment",
+      "B": "The Risk VP, because the amount is above $15,000",
+      "C": "A Risk analyst, because carrier-pre-authorized payments of $5,000 or more go to an analyst whatever the size",
+      "D": "The adjuster and a Risk analyst together, because the amount exceeds both thresholds"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The exception sends carrier-pre-authorized, fully reimbursed payments of $5,000 or more to a Risk analyst regardless of size; A is what happened actually and B ignores the exception.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-15",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 6,
+    "context": "Direct-deposit rules at the PEO: a payroll file accepted by the bank by 17:00 Thursday posts to employees on Friday; a file accepted after that posts on the following Monday. If the bank rejects a file, the client's designated payroll administrator must approve a corrected file before it is resubmitted. The PEO's ACH submission service and the client-approval screen run on separate systems from the reporting portal.\n\nAt Orion Machining, the PEO submitted the March 12 payroll file at 15:30 on Thursday. The bank rejected it at 16:20 because of an invalid routing number entered for one employee. The client's payroll administrator, Priya, was on a flight and could not be reached until Friday 09:00; she approved the corrected file at 09:10 and the bank accepted it at 09:30, so the pay posted on Monday. Separately, the PEO ran maintenance on its reporting portal from 22:00 to 23:30 on Thursday. Reports were unavailable during the window, but ACH submission and client approvals were unaffected. The client had also asked for a payroll register copy, which was delivered on Friday afternoon.",
+    "question": "Had the Thursday-night reporting portal maintenance not taken place, when would the employees' pay have posted?",
+    "options": {
+      "A": "Friday, because without the outage Priya could have approved the corrected file on Thursday night",
+      "B": "Friday, because the bank would have accepted the corrected file sooner without the reporting delay",
+      "C": "It cannot be determined, because the maintenance might have delayed the bank's response to the file",
+      "D": "Monday, because the rejection and Priya's unavailability, not the maintenance, made the file miss the 17:00 Thursday acceptance"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The maintenance affected only the reporting portal; the file was rejected at 16:20 and could not be approved until Friday, so the outcome is unchanged: Monday.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-16",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 7,
+    "context": "Re-run fee policy: when a payroll run is re-run after the Wednesday 12:00 cutoff, the PEO charges the client an $85 re-run fee if the re-run was caused by a change the client made after the cutoff. Re-runs caused only by a PEO error are never charged. If a single re-run covers both kinds of cause, the fee applies only if a client-caused change was among them. Enterprise-tier clients have the fee waived; Standard-tier clients do not.\n\nCobalt Logistics is a Standard-tier client. On Thursday morning the PEO re-ran Cobalt's payroll once. The re-run applied two changes: a pay-rate raise for a driver, which Cobalt's HR submitted at 14:00 on Wednesday, after the cutoff; and a fix to a state tax table that the PEO had loaded incorrectly. The tax-table fix would have required a re-run on its own. Cobalt was billed $85. Cobalt has 62 employees, entered a $500 bonus at 09:00 on Wednesday (before the cutoff, so it was part of the original run), and is paid weekly.",
+    "question": "Had Cobalt's HR submitted the raise before the Wednesday cutoff, would Cobalt still have been billed the $85 re-run fee?",
+    "options": {
+      "A": "Yes, because the tax-table fix would still have forced a re-run after the cutoff, and the fee applies to any re-run after the cutoff",
+      "B": "Yes, because the $500 bonus entered on Wednesday morning would still have counted as a client change that triggered the fee",
+      "C": "No, but only because a client with 62 employees would have the fee waived as an Enterprise-tier client",
+      "D": "No, because the raise was the only client-caused change in the re-run, and a re-run caused only by the PEO's tax-table error is not charged"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Without the late raise the only cause of the re-run is the PEO's tax-table error, which is never charged; the bonus was before the cutoff and Cobalt is Standard tier.",
+    "pair": ""
+  }
+]

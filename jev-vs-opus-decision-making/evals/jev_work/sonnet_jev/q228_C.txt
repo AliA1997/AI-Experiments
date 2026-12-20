@@ -1,0 +1,6 @@
+Situation:
+Task given to a sub-agent: "Sort customer complaint tickets #201 to #210 into categories, listing the ticket numbers in each." Report returned: "Shipping delay (6): #201, #203, #204, #206, #208, #209. Damaged item (4): #202, #205, #207, #210. The delays are caused by the new courier." The tickets as given to the sub-agent mention delays but never name a courier or a cause.
+
+Question: Should the report be accepted as it is?
+
+Claim: The report should be rejected because the claim about the cause has no support.

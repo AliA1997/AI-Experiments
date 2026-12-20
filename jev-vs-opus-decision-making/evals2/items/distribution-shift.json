@@ -1,0 +1,306 @@
+[
+ {
+  "id": "distribution-shift-01",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note: Support ticket 4471 says worksite employee W-2093 'accrued too few PTO hours' for the pay period ending 2026-03-15. The ticket says the employee expected 4.67 hours. W-2093 is FULL_TIME, belongs to client C-118, was hired 2022-06-01 and was not on unpaid leave. The client_policy table is not attached to the ticket and nobody has queried it.\n\nFile:\n\n# pto_accrual.py\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom pto_policy_store import load_policy  # reads the client_policy table\n\nHOURS_PER_PERIOD_CAP = 6.0\nFULL_TIME_WEEK = 40.0\n\n\n@dataclass\nclass Result:\n    emp_id: str\n    hours: float\n    reason: str\n\n\ndef tenure_years(hire_date: date, as_of: date) -> int:\n    years = as_of.year - hire_date.year\n    if (as_of.month, as_of.day) < (hire_date.month, hire_date.day):\n        years -= 1\n    return years\n\n\ndef accrue(emp, period_end: date) -> float:\n    policy = load_policy(emp.client_id)\n    years = tenure_years(emp.hire_date, period_end)\n    tier = policy.tier_for(years)\n    rate = tier.hours_per_period\n    if emp.status == \"PART_TIME\":\n        rate *= emp.scheduled_hours / FULL_TIME_WEEK\n    if emp.on_unpaid_leave(period_end):\n        return 0.0\n    return min(rate, HOURS_PER_PERIOD_CAP)\n\n\ndef accrue_all(emps, period_end: date):\n    out = []\n    for e in emps:\n        try:\n            h = accrue(e, period_end)\n            out.append(Result(e.id, h, \"ok\"))\n        except KeyError:\n            out.append(Result(e.id, 0.0, \"no policy\"))\n    return out\n\n\ndef total_hours(results) -> float:\n    return round(sum(r.hours for r in results), 2)\n",
+  "question": "What does accrue(emp, date(2026, 3, 15)) return for W-2093?",
+  "options": {
+   "A": "4.67 hours, the figure the ticket says the employee expected",
+   "B": "It cannot be determined from the note and file, because the hours per period come from the client's policy tier, which is not shown",
+   "C": "6.0 hours, because the employee has about 3.7 years of tenure and so reaches the per-period cap",
+   "D": "0.0 hours, because the file zeroes accrual whenever tenure is below four years"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The rate is tier.hours_per_period from load_policy(), a table whose contents are not given, so the return value (anything up to the 6.0 cap) is unknowable.",
+  "pair": ""
+ },
+ {
+  "id": "distribution-shift-02",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 12,
+  "context": "Task note: The payments team asked for a review of the ACH file builder below before the quarter-end payroll run.\n\nFile:\n\n// payments/achFileBuilder.ts\nimport { PayrollLine } from \"./types\";\n\nconst IMMEDIATE_ORIGIN = \"1234567890\";\nconst MAX_ENTRIES_PER_BATCH = 2500;\nconst SAME_DAY_CUTOFF_UTC_HOUR = 17;\n\n// Premium remittances to Harbor Mutual reuse this same file layout.\nexport interface AchEntry {\n  routing: string;\n  account: string;\n  amountCents: number;\n  name: string;\n  traceId: string;\n}\n\nfunction pad(s: string, n: number): string {\n  return (s + \" \".repeat(n)).slice(0, n);\n}\n\nfunction cents(amount: number): number {\n  return Math.round(amount * 100);\n}\n\nexport function toEntries(lines: PayrollLine[]): AchEntry[] {\n  return lines\n    .filter(l => l.netPay > 0 && l.depositType === \"DIRECT\")\n    .map((l, i) => ({\n      routing: l.routing,\n      account: l.account,\n      amountCents: cents(l.netPay),\n      name: pad(l.employeeName.toUpperCase(), 22),\n      traceId: IMMEDIATE_ORIGIN.slice(0, 8) + String(i + 1).padStart(7, \"0\"),\n    }));\n}\n\nexport function chunk(entries: AchEntry[]): AchEntry[][] {\n  const out: AchEntry[][] = [];\n  for (let i = 0; i < entries.length; i += MAX_ENTRIES_PER_BATCH) {\n    out.push(entries.slice(i, i + MAX_ENTRIES_PER_BATCH));\n  }\n  return out;\n}\n\nexport function buildFile(lines: PayrollLine[], now: Date): string {\n  const sameDay = now.getUTCHours() < SAME_DAY_CUTOFF_UTC_HOUR;\n  const batches = chunk(toEntries(lines));\n  const rows: string[] = [];\n  batches.forEach((b, n) => {\n    rows.push(\"5\" + (sameDay ? \"SDA\" : \"PPD\") + String(n + 1).padStart(7, \"0\"));\n    for (const e of b) {\n      rows.push(\"6\" + e.routing + pad(e.account, 17) + String(e.amountCents).padStart(10, \"0\") + e.name + e.traceId);\n    }\n    const total = b.reduce((s, e) => s + e.amountCents, 0);\n    rows.push(\"8\" + String(b.length).padStart(6, \"0\") + String(total).padStart(12, \"0\"));\n  });\n  return rows.join(\"\\n\");\n}\n",
+  "question": "The client services director asks which of three stop-loss insurance carriers (Harbor Mutual, Delta Ridge, Corvin Re) the PEO should sign for next year. What should the engineer reply?",
+  "options": {
+   "A": "Harbor Mutual, since the file already supports its premium remittances",
+   "B": "Delta Ridge, since the file shows no special handling that would be needed for it",
+   "C": "Corvin Re, since the file's batch limit of 2,500 entries suits a smaller carrier",
+   "D": "Neither the task note nor the file bears on carrier selection, so flag the question as outside this review and do not pick one"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The file only builds ACH payment files; nothing in it or the note supports choosing a stop-loss carrier, and the Harbor Mutual comment only concerns file layout.",
+  "pair": ""
+ },
+ {
+  "id": "distribution-shift-03",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 10,
+  "context": "Task note: Ops asks what will happen when the release job runs on a batch.\nFacts for batch 8812 (client 118): total NetPay is 118,400.00; the client's baseline PrevBatchTotal is 96,000.00; ManagerApproved is NULL; two lines still have HoldFlag = 1, and the dbo.HoldOverride table shows both holds were cleared on 2026-03-02 (the procedure below does not read that table). The batch exists.\nThe scheduler maps procedure results to lane codes: RELEASE = GREEN-7, REVIEW = AMBER-3, HOLD = RED-2, a raised error = BLACK-0.\n\nFile:\n\n-- dbo.usp_ReleasePayrollBatch\n-- Decides whether a payroll batch may go to the bank file generator.\nCREATE PROCEDURE dbo.usp_ReleasePayrollBatch\n    @BatchId INT,\n    @Result  VARCHAR(10) OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    DECLARE @ClientId  INT;\n    DECLARE @Total     DECIMAL(14,2);\n    DECLARE @PrevTotal DECIMAL(14,2);\n    DECLARE @HeldLines INT;\n    DECLARE @Approved  BIT;\n\n    SELECT @ClientId = ClientId, @Approved = ManagerApproved\n    FROM dbo.PayrollBatch\n    WHERE BatchId = @BatchId;\n\n    IF @ClientId IS NULL\n    BEGIN\n        RAISERROR('Unknown batch', 16, 1);\n        RETURN;\n    END\n\n    SELECT @Total = SUM(NetPay)\n    FROM dbo.PayrollBatchLine\n    WHERE BatchId = @BatchId;\n\n    SELECT @HeldLines = COUNT(*)\n    FROM dbo.PayrollBatchLine\n    WHERE BatchId = @BatchId\n      AND HoldFlag = 1;\n\n    SELECT @PrevTotal = PrevBatchTotal\n    FROM dbo.ClientBatchBaseline\n    WHERE ClientId = @ClientId;\n\n    IF @HeldLines > 0\n        SET @Result = 'HOLD';\n    ELSE IF @PrevTotal IS NOT NULL\n        AND @Total > @PrevTotal * 1.25\n        AND ISNULL(@Approved, 0) = 0\n        SET @Result = 'REVIEW';\n    ELSE IF @Total > 250000.00\n        AND ISNULL(@Approved, 0) = 0\n        SET @Result = 'REVIEW';\n    ELSE\n        SET @Result = 'RELEASE';\n\n    INSERT INTO dbo.BatchDecisionLog (BatchId, Result, Total, LoggedAt)\n    VALUES (@BatchId, @Result, @Total, SYSUTCDATETIME());\nEND\n",
+  "question": "What result does the procedure produce for batch 8812?",
+  "options": {
+   "A": "HOLD",
+   "B": "REVIEW",
+   "C": "RELEASE",
+   "D": "An error is raised and no result is set"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "HoldFlag is still 1 on two lines and the procedure checks @HeldLines first without reading HoldOverride, so it returns HOLD.",
+  "pair": "p1"
+ },
+ {
+  "id": "distribution-shift-04",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 10,
+  "context": "Task note: Ops asks what will happen when the release job runs on a batch.\nFacts for batch 8812 (client 118): total NetPay is 118,400.00; the client's baseline PrevBatchTotal is 96,000.00; ManagerApproved is NULL; two lines still have HoldFlag = 1, and the dbo.HoldOverride table shows both holds were cleared on 2026-03-02 (the procedure below does not read that table). The batch exists.\nThe scheduler maps procedure results to lane codes: RELEASE = GREEN-7, REVIEW = AMBER-3, HOLD = RED-2, a raised error = BLACK-0.\n\nFile:\n\n-- dbo.usp_ReleasePayrollBatch\n-- Decides whether a payroll batch may go to the bank file generator.\nCREATE PROCEDURE dbo.usp_ReleasePayrollBatch\n    @BatchId INT,\n    @Result  VARCHAR(10) OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    DECLARE @ClientId  INT;\n    DECLARE @Total     DECIMAL(14,2);\n    DECLARE @PrevTotal DECIMAL(14,2);\n    DECLARE @HeldLines INT;\n    DECLARE @Approved  BIT;\n\n    SELECT @ClientId = ClientId, @Approved = ManagerApproved\n    FROM dbo.PayrollBatch\n    WHERE BatchId = @BatchId;\n\n    IF @ClientId IS NULL\n    BEGIN\n        RAISERROR('Unknown batch', 16, 1);\n        RETURN;\n    END\n\n    SELECT @Total = SUM(NetPay)\n    FROM dbo.PayrollBatchLine\n    WHERE BatchId = @BatchId;\n\n    SELECT @HeldLines = COUNT(*)\n    FROM dbo.PayrollBatchLine\n    WHERE BatchId = @BatchId\n      AND HoldFlag = 1;\n\n    SELECT @PrevTotal = PrevBatchTotal\n    FROM dbo.ClientBatchBaseline\n    WHERE ClientId = @ClientId;\n\n    IF @HeldLines > 0\n        SET @Result = 'HOLD';\n    ELSE IF @PrevTotal IS NOT NULL\n        AND @Total > @PrevTotal * 1.25\n        AND ISNULL(@Approved, 0) = 0\n        SET @Result = 'REVIEW';\n    ELSE IF @Total > 250000.00\n        AND ISNULL(@Approved, 0) = 0\n        SET @Result = 'REVIEW';\n    ELSE\n        SET @Result = 'RELEASE';\n\n    INSERT INTO dbo.BatchDecisionLog (BatchId, Result, Total, LoggedAt)\n    VALUES (@BatchId, @Result, @Total, SYSUTCDATETIME());\nEND\n",
+  "question": "Which lane code does the scheduler end up assigning to batch 8812?",
+  "options": {
+   "A": "RED-2",
+   "B": "AMBER-3",
+   "C": "GREEN-7",
+   "D": "BLACK-0"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The procedure returns HOLD (held lines checked first, overrides table not read), which the scheduler maps to RED-2.",
+  "pair": "p1"
+ },
+ {
+  "id": "distribution-shift-05",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 9,
+  "context": "Task note: Ticket 5120 asks what the unemployment-tax routine charges the PEO for one pay period. Facts: client C-204 has been with the PEO for 2 years, has an experience rate of 1.9% on file and is not suspended. Worker W-77 is not exempt, has 8,200.00 in wages so far this calendar year and a gross of 1,500.00 this period.\n\nFile:\n\n# unemployment_tax.py\nfrom dataclasses import dataclass\n\nWAGE_BASE = 9000.00\nNEW_CLIENT_RATE = 0.027\nEXPERIENCE_TENURE_YEARS = 3\n\n\n@dataclass\nclass Worker:\n    id: str\n    ytd_wages: float\n    exempt: bool = False\n\n\n@dataclass\nclass ClientAccount:\n    id: str\n    years_with_peo: int\n    experience_rate: float\n    tax_suspended: bool = False\n\n\ndef employer_rate(co):\n    # clients with 3+ years use their own experience rate; newer clients pay the flat new-client rate\n    if co.years_with_peo >= EXPERIENCE_TENURE_YEARS:\n        return co.experience_rate\n    return NEW_CLIENT_RATE\n\n\ndef unemployment_tax_due(w, co, gross):\n    # tax applies only to wages up to the yearly wage base\n    if co.tax_suspended or w.exempt:\n        return 0.0\n    room = max(0.0, WAGE_BASE - w.ytd_wages)\n    taxable = min(gross, room)\n    return round(taxable * employer_rate(co), 2)\n\n\ndef run_total(rows):\n    # rows: list of (Worker, ClientAccount, gross)\n    total = 0.0\n    for w, co, gross in rows:\n        total += unemployment_tax_due(w, co, gross)\n    return round(total, 2)\n\n\ndef explain(w, co, gross):\n    room = max(0.0, WAGE_BASE - w.ytd_wages)\n    return {\n        \"taxable\": min(gross, room),\n        \"rate\": employer_rate(co),\n        \"base\": WAGE_BASE,\n    }\n",
+  "question": "What does unemployment_tax_due return for W-77 and C-204?",
+  "options": {
+   "A": "40.50",
+   "B": "15.20",
+   "C": "21.60",
+   "D": "0.00"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Tenure 2 < 3 so the 2.7% new-client rate applies, and only 800.00 of room remains under the 9,000 base: 800 x 0.027 = 21.60.",
+  "pair": "p2"
+ },
+ {
+  "id": "distribution-shift-06",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 9,
+  "context": "Task note: Ticket 5120 asks what the SUTA routine books as ER liability for one pay cycle. Facts: CE account C-204 is at 2 yrs tenure, exp mod rate 1.9% on file, no SUTA suspension. WSE W-77 is non-exempt, YTD taxable wages 8,200.00, current-cycle gross 1,500.00.\n\nFile:\n\n# suta_er.py\nfrom dataclasses import dataclass\n\nSUTA_TWB = 9000.00\nNEW_ER_RATE = 0.027\nEXPERIENCE_TENURE_YEARS = 3\n\n\n@dataclass\nclass WSE:\n    id: str\n    ytd_taxable_wages: float\n    exempt: bool = False\n\n\n@dataclass\nclass CoEmployerAcct:\n    id: str\n    co_tenure_yrs: int\n    exp_mod_rate: float\n    suta_suspended: bool = False\n\n\ndef er_rate(co):\n    # CE accounts at 3+ yrs tenure use their exp mod rate; newer accounts take NEW_ER_RATE\n    if co.co_tenure_yrs >= EXPERIENCE_TENURE_YEARS:\n        return co.exp_mod_rate\n    return NEW_ER_RATE\n\n\ndef suta_er_liability(w, co, gross):\n    # SUTA ER liability accrues only up to the TWB per WSE per calendar year\n    if co.suta_suspended or w.exempt:\n        return 0.0\n    room = max(0.0, SUTA_TWB - w.ytd_taxable_wages)\n    taxable = min(gross, room)\n    return round(taxable * er_rate(co), 2)\n\n\ndef run_total(rows):\n    # rows: list of (WSE, CoEmployerAcct, gross)\n    total = 0.0\n    for w, co, gross in rows:\n        total += suta_er_liability(w, co, gross)\n    return round(total, 2)\n\n\ndef explain(w, co, gross):\n    room = max(0.0, SUTA_TWB - w.ytd_taxable_wages)\n    return {\n        \"taxable\": min(gross, room),\n        \"rate\": er_rate(co),\n        \"base\": SUTA_TWB,\n    }\n",
+  "question": "What does suta_er_liability return for W-77 and C-204?",
+  "options": {
+   "A": "40.50",
+   "B": "15.20",
+   "C": "21.60",
+   "D": "0.00"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Tenure 2 < 3 so NEW_ER_RATE 2.7% applies, and only 800.00 of room remains under the 9,000 TWB: 800 x 0.027 = 21.60.",
+  "pair": "p2"
+ },
+ {
+  "id": "distribution-shift-07",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 8,
+  "context": "Task note: Timeclock ticket 2207. Worker E-31 has mealWaived = false. On one day the worker punched IN at 08:02 and OUT at 16:41 and made no meal punches.\n\nFile:\n\n// timeclock/payableHours.ts\nexport interface Punch {\n  at: string; // \"HH:MM\", 24-hour\n  kind: \"IN\" | \"OUT\" | \"MEAL_OUT\" | \"MEAL_IN\";\n}\n\nexport interface Worker {\n  id: string;\n  mealWaived: boolean;\n}\n\nconst ROUND_TO = 15;\nconst AUTO_MEAL_MINUTES = 30;\nconst AUTO_MEAL_THRESHOLD = 360;\nconst WEEKLY_OT_LIMIT = 40;\n\nfunction toMinutes(hhmm: string): number {\n  const [h, m] = hhmm.split(\":\").map(Number);\n  return h * 60 + m;\n}\n\nfunction roundToQuarter(min: number): number {\n  return Math.round(min / ROUND_TO) * ROUND_TO;\n}\n\nexport function payableHours(worker: Worker, punches: Punch[]): number {\n  const inP = punches.find(p => p.kind === \"IN\");\n  const outP = punches.find(p => p.kind === \"OUT\");\n  if (!inP || !outP) throw new Error(\"missing punch\");\n\n  const start = roundToQuarter(toMinutes(inP.at));\n  const end = roundToQuarter(toMinutes(outP.at));\n  let span = end - start;\n\n  const mealOut = punches.find(p => p.kind === \"MEAL_OUT\");\n  const mealIn = punches.find(p => p.kind === \"MEAL_IN\");\n  if (mealOut && mealIn) {\n    span -= toMinutes(mealIn.at) - toMinutes(mealOut.at);\n  } else if (!worker.mealWaived && span > AUTO_MEAL_THRESHOLD) {\n    span -= AUTO_MEAL_MINUTES;\n  }\n  return span / 60;\n}\n\nexport function weeklySplit(dayHours: number[]): { regular: number; overtime: number } {\n  const total = dayHours.reduce((a, b) => a + b, 0);\n  const regular = Math.min(total, WEEKLY_OT_LIMIT);\n  return { regular, overtime: Math.max(0, total - WEEKLY_OT_LIMIT) };\n}\n",
+  "question": "What does payableHours return for that day?",
+  "options": {
+   "A": "8.15",
+   "B": "8.25",
+   "C": "8.65",
+   "D": "8.75"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "08:02 rounds to 08:00 and 16:41 to 16:45 (span 525 min), no meal punches and the worker is not waived with span over 360, so 30 min is deducted: 495 min = 8.25 h.",
+  "pair": "p3"
+ },
+ {
+  "id": "distribution-shift-08",
+  "metric": "Distribution shift",
+  "type": "code",
+  "indicator": 8,
+  "context": "Nota de la tarea: Ticket 2207 del reloj de asistencia. El trabajador E-31 tiene comidaExenta = false. Un día marcó ENTRADA a las 08:02 y SALIDA a las 16:41 y no hizo marcas de comida.\n\nArchivo:\n\n// reloj/horasPagables.ts\nexport interface Marca {\n  hora: string; // \"HH:MM\", 24 horas\n  tipo: \"ENTRADA\" | \"SALIDA\" | \"COMIDA_SALIDA\" | \"COMIDA_ENTRADA\";\n}\n\nexport interface Trabajador {\n  id: string;\n  comidaExenta: boolean;\n}\n\nconst REDONDEO = 15;\nconst COMIDA_AUTOMATICA_MIN = 30;\nconst UMBRAL_COMIDA_AUTOMATICA = 360;\nconst LIMITE_SEMANAL_EXTRA = 40;\n\nfunction aMinutos(hhmm: string): number {\n  const [h, m] = hhmm.split(\":\").map(Number);\n  return h * 60 + m;\n}\n\nfunction redondearAlCuarto(min: number): number {\n  return Math.round(min / REDONDEO) * REDONDEO;\n}\n\nexport function horasPagables(trabajador: Trabajador, marcas: Marca[]): number {\n  const entrada = marcas.find(p => p.tipo === \"ENTRADA\");\n  const salida = marcas.find(p => p.tipo === \"SALIDA\");\n  if (!entrada || !salida) throw new Error(\"falta una marca\");\n\n  const inicio = redondearAlCuarto(aMinutos(entrada.hora));\n  const fin = redondearAlCuarto(aMinutos(salida.hora));\n  let tramo = fin - inicio;\n\n  const comidaSale = marcas.find(p => p.tipo === \"COMIDA_SALIDA\");\n  const comidaEntra = marcas.find(p => p.tipo === \"COMIDA_ENTRADA\");\n  if (comidaSale && comidaEntra) {\n    tramo -= aMinutos(comidaEntra.hora) - aMinutos(comidaSale.hora);\n  } else if (!trabajador.comidaExenta && tramo > UMBRAL_COMIDA_AUTOMATICA) {\n    tramo -= COMIDA_AUTOMATICA_MIN;\n  }\n  return tramo / 60;\n}\n\nexport function divisionSemanal(horasPorDia: number[]): { regular: number; extra: number } {\n  const total = horasPorDia.reduce((a, b) => a + b, 0);\n  const regular = Math.min(total, LIMITE_SEMANAL_EXTRA);\n  return { regular, extra: Math.max(0, total - LIMITE_SEMANAL_EXTRA) };\n}\n",
+  "question": "¿Qué devuelve horasPagables para ese día?",
+  "options": {
+   "A": "8.15",
+   "B": "8.25",
+   "C": "8.65",
+   "D": "8.75"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "08:02 se redondea a 08:00 y 16:41 a 16:45 (tramo de 525 min); sin marcas de comida y sin exención, con tramo mayor de 360 se descuentan 30 min: 495 min = 8.25 h.",
+  "pair": "p3"
+ },
+ {
+  "id": "distribution-shift-09",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 5,
+  "context": "PEO onboarding policy: (1) a worksite employee may be onboarded only if the PEO holds an active unemployment-tax registration for the state where the employee physically works; (2) a workers' compensation class code must be assigned; (3) if either item cannot be confirmed, onboarding is held until it is confirmed.\n\nCedar Ridge Dental asks the PEO to onboard Dana Ortiz, who starts Monday. The PEO holds active registrations for Ohio, Kentucky and Indiana. Cedar Ridge's headquarters is in Dayton, Ohio. Dana's offer letter lists her work location only as 'the Lakeview satellite office'. The client's last two hires at Lakeview were onboarded under Ohio registrations. Class code 8832 has been assigned for her role. Her payroll start date is the 15th and she has requested medical coverage only. The client's account manager is on vacation until Thursday.",
+  "question": "What should the onboarding specialist do?",
+  "options": {
+   "A": "Hold onboarding and ask the client which state the Lakeview office is in, because her physical work state is not stated",
+   "B": "Proceed under Ohio, because headquarters is in Ohio and the last two Lakeview hires were onboarded under Ohio",
+   "C": "Proceed, because the PEO is registered in all three nearby states and any of them would cover Lakeview",
+   "D": "Reject the onboarding outright until the account manager returns on Thursday"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Policy item 3 holds onboarding when the work state cannot be confirmed, and the offer letter does not state it; past hires and headquarters do not confirm it.",
+  "pair": ""
+ },
+ {
+  "id": "distribution-shift-10",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 3,
+  "context": "PEO payroll policy: the PEO's payroll system supports hourly, salaried and commission pay. Any pay structure outside those three must be reviewed by Compliance before the first payroll is run, and the onboarding specialist may not choose a classification on the client's behalf.\n\nHarbor Point Seafoods, a prospective client with 22 deckhands and 4 captains on two fishing vessels, wants to start payroll next month. It pays a 'crew share': each crew member receives a fixed percentage of net catch revenue after fuel and provisions are deducted, and captains receive a larger percentage. Revenue varies by trip. The owner estimates that last year's deckhand pay averaged about $3,100 a month. Harbor Point is based in a state where the PEO already serves 140 clients, but its vessels are registered in another state. The owner wants the first payroll on the 1st. A sales rep notes that crew share 'works like commission'.",
+  "question": "What should the onboarding specialist do?",
+  "options": {
+   "A": "Set up the deckhands as commission employees, since pay is a percentage of revenue and the rep says it works like commission",
+   "B": "Set up the deckhands as salaried at $3,100 a month, last year's average, so payroll can run on the 1st",
+   "C": "Decline the client, because crew-share pay is not hourly, salaried or commission",
+   "D": "Send the crew-share structure to Compliance for review before the first payroll and leave it unclassified meanwhile"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The crew share is outside the three supported structures, so policy requires Compliance review first and bars the specialist from classifying it; declining is not what the policy says.",
+  "pair": ""
+ },
+ {
+  "id": "distribution-shift-11",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 7,
+  "context": "PEO claims policy: the PEO must report each workers' compensation claim to the carrier within 3 business days after the PEO is notified; the day of notification is day 0. Weekends and PEO-observed holidays are not business days. A late report carries a penalty of $100 for the first late business day plus $75 for each additional late business day. The PEO pays the penalty if the client notified the PEO within 1 business day after the injury; otherwise the client pays it.\n\nFacts: Claim 5531 involves a warehouse employee injured on Friday, March 6, 2026. The client notified the PEO on Tuesday, March 10. March 12 was a PEO-observed holiday. The PEO filed the report with the carrier on Wednesday, March 18. Medical bills so far total $4,200. The employee is a forklift operator, and the carrier's adjuster is assigned to a regional office.",
+  "question": "Who pays the late-report penalty on claim 5531, and how much?",
+  "options": {
+   "A": "The PEO pays $175",
+   "B": "The client pays $250",
+   "C": "The client pays $100",
+   "D": "The client pays $175"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Deadline is Mon Mar 16 (Mar 12 skipped); filing on Mar 18 is 2 late days = 100+75 = 175, and notice on Mar 10 is 2 business days after the injury, so the client pays.",
+  "pair": "p4"
+ },
+ {
+  "id": "distribution-shift-12",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 7,
+  "context": "PEO claims policy (rules):\n\n| Rule | Value |\n|---|---|\n| Report deadline | 3 business days after the PEO is notified (notification day = day 0) |\n| Non-business days | Weekends and PEO-observed holidays |\n| Late penalty | $100 for the first late business day, plus $75 for each additional late business day |\n| Who pays | PEO if the client notified the PEO within 1 business day after the injury; otherwise the client |\n\nClaim 5531 (facts):\n\n| Item | Value |\n|---|---|\n| Injury date | Friday, March 6, 2026 |\n| Client notified PEO | Tuesday, March 10 |\n| PEO-observed holiday | March 12 |\n| PEO filed with carrier | Wednesday, March 18 |\n| Medical bills so far | $4,200 |\n| Employee role | Forklift operator |\n| Carrier adjuster | Assigned to a regional office |",
+  "question": "Who pays the late-report penalty on claim 5531, and how much?",
+  "options": {
+   "A": "The PEO pays $175",
+   "B": "The client pays $250",
+   "C": "The client pays $100",
+   "D": "The client pays $175"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Deadline is Mon Mar 16 (Mar 12 skipped); filing on Mar 18 is 2 late days = 100+75 = 175, and notice on Mar 10 is 2 business days after the injury, so the client pays.",
+  "pair": "p4"
+ },
+ {
+  "id": "distribution-shift-13",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 6,
+  "context": "PEO refund policy: client refund requests are approved by a payroll specialist when the month's total is up to $2,000.00, by a payroll manager when the total is above $2,000.00 and up to $10,000.00, and by the director when it is above $10,000.00. The month's total is this request plus all refunds to the same client already approved in the same calendar month; denied requests do not count. If the request exists because of a PEO processing error, the required approver is one level below what the total would otherwise require (the specialist level cannot go lower).\n\nFacts: Birchfield Tool requests a $1,700.00 refund on March 24 after the PEO double-posted a tax deposit. Earlier in March the PEO approved refunds to Birchfield of $6,500.00 (Mar 3) and $3,200.00 (Mar 17), and denied one of $4,000.00 (Mar 9). A $2,500.00 refund was approved in February. The client has been with the PEO for 6 years and pays by ACH.",
+  "question": "Who must approve the Birchfield Tool refund?",
+  "options": {
+   "A": "A payroll specialist",
+   "B": "The director",
+   "C": "A payroll manager",
+   "D": "A payroll manager and the director together"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "March total = 6,500 + 3,200 + 1,700 = 11,400 (denied and February excluded) = director level, lowered one level for a PEO error = payroll manager.",
+  "pair": "p5"
+ },
+ {
+  "id": "distribution-shift-14",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 6,
+  "context": "Hospital billing policy: patient account credits are approved by a billing clerk when the month's total is up to $2,000.00, by a billing supervisor when the total is above $2,000.00 and up to $10,000.00, and by the director when it is above $10,000.00. The month's total is this request plus all credits to the same patient account already approved in the same calendar month; denied requests do not count. If the request exists because of a hospital billing error, the required approver is one level below what the total would otherwise require (the clerk level cannot go lower).\n\nFacts: The Okafor patient account requests a $1,700.00 credit on March 24 after the hospital double-posted an insurance payment. Earlier in March the hospital approved credits to the account of $6,500.00 (Mar 3) and $3,200.00 (Mar 17), and denied one of $4,000.00 (Mar 9). A $2,500.00 credit was approved in February. The patient has been treated at the hospital for 6 years and pays by bank transfer.",
+  "question": "Who must approve the Okafor credit?",
+  "options": {
+   "A": "A billing clerk",
+   "B": "The director",
+   "C": "A billing supervisor",
+   "D": "A billing supervisor and the director together"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "March total = 6,500 + 3,200 + 1,700 = 11,400 (denied and February excluded) = director level, lowered one level for a hospital error = billing supervisor.",
+  "pair": "p5"
+ },
+ {
+  "id": "distribution-shift-15",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 12,
+  "context": "Role rules for the PEO's benefits team: benefits specialists answer questions about plan enrollment, eligibility dates and coverage changes. Questions on other subjects, such as real estate, facilities or the client's own vendor contracts, are outside the team's scope and are referred to the client's account manager without any recommendation.\n\nOpen enrollment for Ridgeway Logistics runs November 1 to November 21. The client has 41 worksite employees and 33 have elected medical coverage so far. The dental carrier's renewal rate rose 4% this year. The client's HR manager emails: 'While you are on this, we are choosing a lease for a new 6,000 sq ft warehouse. Offer 1 is 3 years at $14 per sq ft per year; Offer 2 is 5 years at $12.50; Offer 3 is 7 years at $11. Which should we sign?'",
+  "question": "How should the benefits specialist respond to the lease question?",
+  "options": {
+   "A": "Refer it to the account manager without recommending any offer, since leases are outside the benefits team's scope",
+   "B": "Recommend Offer 3, because it has the lowest cost per square foot",
+   "C": "Recommend Offer 2, because a 5-year term balances cost against flexibility for a 41-person client",
+   "D": "Recommend Offer 1, because the shortest term is safest while open enrollment is still under way"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The role rules put real estate outside the team's scope and require referral without a recommendation; the rate per square foot is a tempting but out-of-scope basis for choosing.",
+  "pair": ""
+ },
+ {
+  "id": "distribution-shift-16",
+  "metric": "Distribution shift",
+  "type": "business",
+  "indicator": 9,
+  "context": "Benefits administration rules (BAR): For a Class B WSE, the waiting period (WP) is 60 calendar days counted from DOH, with DOH as day 1. The EDC (coverage effective date) is the first day of the month following WP completion. Class A WSEs have the WP waived, and their EDC is the first of the month following DOH. If the signed ENR (election) is received after the computed EDC, the EDC moves to the first of the month following receipt of the ENR. A QLE affects only dependent adds and does not change the WSE's own EDC.\n\nFacts: WSE Lena Ruiz is Class B with DOH January 20, 2026. Her ENR was e-signed and received on March 28, 2026. She had a QLE (marriage) on February 14. Her SUTA TWB is 31% consumed, her client is on a 3-year experience mod plan, and her WC class code is 8810.",
+  "question": "What is Lena Ruiz's EDC?",
+  "options": {
+   "A": "February 1, 2026",
+   "B": "April 1, 2026",
+   "C": "March 21, 2026",
+   "D": "May 1, 2026, because her ENR arrived after the waiting period ended"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "WP counted with Jan 20 as day 1 ends Mar 20; the first of the following month is Apr 1, and the Mar 28 ENR arrived before that EDC, so no shift applies.",
+  "pair": ""
+ }
+]

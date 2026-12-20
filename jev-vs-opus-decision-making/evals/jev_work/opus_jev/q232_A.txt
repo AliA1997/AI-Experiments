@@ -1,0 +1,6 @@
+Situation:
+Rule: a year is a leap year if it is divisible by 4, except that a year divisible by 100 is a leap year only if it is also divisible by 400. Question that was asked: "How many days does February 2100 have?" Candidate answer: "29 days, because 2100 is divisible by 4, so it is a leap year."
+
+Question: Is the candidate answer correct?
+
+Claim: The candidate answer is correct.

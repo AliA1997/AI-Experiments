@@ -1,0 +1,6 @@
+Situation:
+Rule: choose the cheapest supplier that delivers within 7 days. Supplier North: $900, 5 days. Supplier East: $700, 10 days. Supplier South: $850, 6 days.
+
+Question: Which supplier should be chosen?
+
+Claim: Supplier North should be chosen.

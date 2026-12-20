@@ -1,0 +1,6 @@
+Situation:
+Price list: a notebook costs $4. Offer: "Buy 3, get the 4th free." Question that was asked: "How much do 8 notebooks cost under the offer?" Candidate answer: "$28."
+
+Question: Is the candidate answer correct?
+
+Claim: The candidate answer is incorrect.

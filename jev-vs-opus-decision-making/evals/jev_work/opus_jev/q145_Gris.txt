@@ -1,0 +1,6 @@
+Situation:
+Regla: los pacientes con fiebre de 38 °C o más no pueden donar sangre hoy. Temperatura del paciente: 38,6 °C.
+
+Question: ¿Puede donar hoy?
+
+Claim: No hay información suficiente para decidir si el paciente puede donar hoy.

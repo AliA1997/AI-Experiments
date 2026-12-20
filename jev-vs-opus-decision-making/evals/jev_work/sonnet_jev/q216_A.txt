@@ -1,0 +1,6 @@
+Situation:
+Sam saves the API key document in folder A and leaves for lunch. While Sam is away, Priya moves the document to folder B and tells nobody. Nothing else tells Sam about the move. Sam comes back.
+
+Question: Where will Sam look for the document first?
+
+Claim: Sam will look for the document first in folder A.

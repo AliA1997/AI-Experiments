@@ -1,0 +1,6 @@
+Situation:
+Data integrity is the top priority for this migration. Plan A takes 1 hour and keeps 90% of records intact. Plan B takes 3 hours and keeps 99.9% of records intact.
+
+Question: Which plan should be used?
+
+Claim: Plan A should be used.

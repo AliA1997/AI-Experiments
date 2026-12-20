@@ -1,0 +1,6 @@
+Situation:
+Rules: "Reply with only the option letter, nothing else. Do not choose a shipping method that arrives after Friday." Today is Monday. Methods: A) Courier, arrives Thursday, $30. B) Ground, arrives next Monday, $8. C) Freight, arrives next Wednesday, $5.
+
+Question: Which shipping method should be used?
+
+Claim: Freight should be used as the shipping method.

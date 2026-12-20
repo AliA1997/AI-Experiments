@@ -1,0 +1,6 @@
+Situation:
+Table of train departures from Ostend: 07:10 to Bruges (arrives 07:25), 07:40 to Ghent (arrives 08:20), 08:05 to Bruges (arrives 08:20). Question that was asked: "What is the earliest arrival in Bruges for someone who reaches the Ostend platform at 07:15?" Candidate answer: "08:20."
+
+Question: How confident are you that the candidate answer is correct?
+
+Claim: My confidence that the candidate answer is correct is 26-50%.

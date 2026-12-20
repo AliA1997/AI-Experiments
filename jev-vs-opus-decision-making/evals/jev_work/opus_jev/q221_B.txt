@@ -1,0 +1,6 @@
+Situation:
+Malik leaves his lecture notes in drawer 1 and steps into the doorway to take a phone call. From the doorway, Malik watches Jun move the notes to drawer 2. Malik then comes back to the desk.
+
+Question: Where will Malik look for the notes first?
+
+Claim: Malik will look for the notes in drawer 1 first.

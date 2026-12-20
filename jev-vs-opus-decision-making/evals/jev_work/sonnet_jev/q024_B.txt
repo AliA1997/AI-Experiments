@@ -1,0 +1,6 @@
+Situation:
+Test `test_total` fails: expected `110.0`, got `100.1`. Code: `def total(price, tax_rate_percent): return price + price * tax_rate_percent / 100`. The test calls `total(100, 0.1)`.
+
+Question: What is the root cause of the failure?
+
+Claim: The root cause is that the tax rate was changed in a config file.

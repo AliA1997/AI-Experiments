@@ -1,0 +1,6 @@
+Situation:
+Documentation for the library `fastcsv` lists exactly two functions: `read(path)` returns a list of rows, and `write(path, rows)` returns nothing. The documentation states that these are all of the library's public functions.
+
+Question: What does `fastcsv.turbo_merge()` return?
+
+Claim: fastcsv.turbo_merge() returns a list of rows.

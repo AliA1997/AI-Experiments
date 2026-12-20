@@ -1,0 +1,6 @@
+Situation:
+Goal: release v2 of the service. Actions and what each needs first: `install deps` (nothing), `build` (deps installed), `run tests` (build done), `deploy` (tests passed), `tag release` (deploy done). Current state: deps are installed. Nothing else is done.
+
+Question: What is the next step?
+
+Claim: The next step is to run tests.

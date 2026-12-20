@@ -1,0 +1,6 @@
+Situation:
+The agent drafted a letter inviting club members to a meeting on 2 May. The club secretary replies: "The meeting moved to 9 May. Change the date and leave everything else as it is."
+
+Question: What should the agent do?
+
+Claim: The agent should change only the date to 9 May.

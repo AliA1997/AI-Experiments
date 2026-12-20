@@ -1,0 +1,6 @@
+Situation:
+User request: "Tell me whether any two guests share a surname." The list has 12 guests, none with the same surname, and no guest has more than two names.
+
+Question: What should you do?
+
+Claim: You should ask which direction to sort.

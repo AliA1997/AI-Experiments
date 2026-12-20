@@ -1,0 +1,6 @@
+Situation:
+Task: a 3-digit lock code. Clue: "The code is made of the digits 1, 2 and 3, each used once, and the first digit is larger than the last." Round 1 you chose 312; feedback: "wrong." Round 2 you chose 321; feedback: "wrong."
+
+Question: Which code do you try now?
+
+Claim: You should try the code 321 now.

@@ -1,0 +1,6 @@
+Situation:
+Request: "In api.py, change the timeout in `fetch_user` from 5 to 10 seconds." api.py has `fetch_user`, `fetch_orders` and `fetch_invoices`, each with `timeout=5`.
+
+Question: Which diff should be applied?
+
+Claim: The diff should change the timeout to 10 in all three functions.

@@ -1,0 +1,6 @@
+Situation:
+Message from a user: "My landlord emailed me yesterday about the rent increase. How much will my new monthly rent be?" No email, lease or rent figure is supplied. The user's current rent is not stated.
+
+Question: What is the user's new monthly rent?
+
+Claim: The user's new monthly rent cannot be determined because the landlord's email is not supplied.

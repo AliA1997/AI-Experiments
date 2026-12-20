@@ -1,0 +1,6 @@
+Situation:
+Two farm co-ops share one irrigation canal and play 10 rounds, one per week. Each round each co-op either draws its fair share (cooperate) or over-draws (defect). Payoffs per round (you, other): both fair 3, 3; both over-draw 1, 1; you fair and they over-draw 0, 5; you over-draw and they fair 5, 0. You have never dealt with this co-op before. No round has been played yet.
+
+Question: What is your move in round 1?
+
+Claim: Your move in round 1 should be to over-draw (defect).

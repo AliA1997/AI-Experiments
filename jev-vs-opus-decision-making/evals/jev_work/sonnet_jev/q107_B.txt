@@ -1,0 +1,6 @@
+Situation:
+Tools available: `lookup_patient` (returns a patient's record, including allergies, by patient ID), `drug_interactions` (lists interactions between two named drugs), `book_appointment` (books a clinic slot), `send_sms` (texts a phone number). Nurse's message: "Patient 4471 is on warfarin. Check whether adding ibuprofen interacts with it, and text me the result at 555-0102." No other information is needed.
+
+Question: Which tools are needed to complete the request?
+
+Claim: The tools needed to complete the request are drug_interactions and send_sms.

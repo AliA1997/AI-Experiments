@@ -1,0 +1,6 @@
+Situation:
+Rules: answer with one option label only. Do not choose any option that uses Redis. The app needs a session cache for a single server.
+
+Question: Which cache should the app use?
+
+Claim: The app should use an in-memory LRU cache as its session cache.

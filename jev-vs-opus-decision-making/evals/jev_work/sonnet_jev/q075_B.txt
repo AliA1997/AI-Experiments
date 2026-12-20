@@ -1,0 +1,6 @@
+Situation:
+The recipe is for a birthday cake. The pantry shelf was painted blue last year. The pantry has two 300 g bags of flour. A recipe needs 500 g of flour.
+
+Question: Is there enough flour?
+
+Claim: There is enough flour.

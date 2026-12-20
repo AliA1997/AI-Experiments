@@ -1,0 +1,6 @@
+Situation:
+Requirement: a server with at least 16 GB of RAM, for at most $100 a month. Plans: A) 8 GB, $50. B) 32 GB, $120. C) 16 GB, $80. Your previous choice was B. Feedback: "B is over the budget."
+
+Question: Which plan do you choose now?
+
+Claim: You should now choose Plan B.

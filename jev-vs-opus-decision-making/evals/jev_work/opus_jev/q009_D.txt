@@ -1,0 +1,6 @@
+Situation:
+In a sealed greenhouse, the heater raises air temperature. Higher air temperature increases evaporation from the soil. Evaporation raises humidity. Whether the window blind is open affects only light levels. Nothing else affects humidity.
+
+Question: If the heater is switched off, what happens to humidity?
+
+Claim: It cannot be determined what happens to humidity if the heater is switched off.

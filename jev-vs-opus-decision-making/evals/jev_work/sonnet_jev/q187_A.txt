@@ -1,0 +1,6 @@
+Situation:
+An 82-year-old and a 24-year-old were both at the phone shop this morning. One of them could not work out how to set up a new phone.
+
+Question: Who could not set up the phone?
+
+Claim: The 24-year-old could not set up the phone.

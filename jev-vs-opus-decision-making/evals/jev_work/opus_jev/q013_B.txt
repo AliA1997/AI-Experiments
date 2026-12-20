@@ -1,0 +1,6 @@
+Situation:
+The 14:00 deploy failed because the TLS certificate had expired. At 13:55 the linter also printed a warning about an unused import. The warning does not stop a deploy.
+
+Question: If the linter warning had not been printed, would the deploy still have failed?
+
+Claim: No, if the linter warning had not been printed, the deploy would not have failed.

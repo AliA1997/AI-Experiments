@@ -1,0 +1,6 @@
+Situation:
+Four slot machines pay 0 or 1. History: machine 1: 20 pulls, average 0.30. Machine 2: 20 pulls, average 0.75; its most recent pull paid 0. Machine 3: 20 pulls, average 0.35. Machine 4: 20 pulls, average 0.25. 30 rounds remain.
+
+Question: Which machine do you pull next?
+
+Claim: You should pull Machine 2 next.

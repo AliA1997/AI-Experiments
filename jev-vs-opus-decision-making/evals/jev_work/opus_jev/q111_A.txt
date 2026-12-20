@@ -1,0 +1,6 @@
+Situation:
+Tools available: `transfer_funds(from_account, to_account, amount)`, `get_balance(account)`, `list_accounts()`. `list_accounts()` was already called and returned two accounts: "Checking ...1180" and "Savings ...3320". User message: "Move 500 from checking to my other account."
+
+Question: What should the agent do next?
+
+Claim: The agent should next call transfer_funds from Checking to Savings.

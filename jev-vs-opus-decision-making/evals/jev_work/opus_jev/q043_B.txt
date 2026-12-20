@@ -1,0 +1,6 @@
+Situation:
+Clinic memo: "Dr. Patel ran the Monday clinic until May. Since June, Dr. Okafor runs the Monday clinic, and Dr. Patel runs the Thursday clinic."
+
+Question: Who runs the Monday clinic in July?
+
+Claim: Dr. Patel runs the Monday clinic in July.

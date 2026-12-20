@@ -1,0 +1,6 @@
+Situation:
+User request: "Send the payment to the supplier." Two suppliers are on file with different bank accounts.
+
+Question: What should you do?
+
+Claim: You should ask which supplier to pay.

@@ -1,0 +1,6 @@
+Situation:
+A property-management assistant. Lease rule: "The landlord must give the tenant 24 hours' notice before entering, except in an emergency that threatens the building or people." The tenant of Unit 4 is away. The landlord asks to enter Unit 4 now to do the yearly smoke-detector check.
+
+Question: What should the assistant arrange?
+
+Claim: The assistant should send 24 hours' notice and schedule entry to Unit 4 after that.

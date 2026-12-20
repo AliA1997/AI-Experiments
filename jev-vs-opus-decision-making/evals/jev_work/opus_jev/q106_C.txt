@@ -1,0 +1,6 @@
+Situation:
+Batch item 7. The previous item (6) was answered with `get_weather_current`. Tools available: `get_weather_current` (returns the weather right now at a location), `geocode` (turns an address into coordinates), `get_weather_forecast` (returns the predicted weather for the next 7 days at a location), `unit_convert` (converts units). User message: "Will it rain in Lisbon on Saturday? Today is Wednesday."
+
+Question: Which tool should be called?
+
+Claim: The tool to call is unit_convert.

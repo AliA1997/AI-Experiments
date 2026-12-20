@@ -1,0 +1,6 @@
+Situation:
+Rental rule: approve if credit score is 650 or more and monthly income is at least 2.5 times the rent. Applicant: credit score 640, monthly income $3,600, rent $1,200, nationality Norwegian.
+
+Question: What is the decision?
+
+Claim: The decision is to reject.

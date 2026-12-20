@@ -1,0 +1,6 @@
+Situation:
+Per §4.2 of the operating agreement, no instrument shall be executed absent countersignature by one designated officer. Instrument 42 bears no countersignature.
+
+Question: May Instrument 42 be executed?
+
+Claim: Instrument 42 may not be executed.

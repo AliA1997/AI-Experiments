@@ -1,0 +1,6 @@
+Situation:
+A charity bake sale prices items at material cost plus 20%. A cake's materials cost $10.
+
+Question: Which price band fits the rule?
+
+Claim: The price band that fits the rule is $20-$30.

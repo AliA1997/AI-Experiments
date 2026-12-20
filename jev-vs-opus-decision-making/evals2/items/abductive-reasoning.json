@@ -1,0 +1,306 @@
+[
+  {
+    "id": "abductive-reasoning-01",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 11,
+    "context": "Task note: Payroll audit on the Dec 1-15 semi-monthly run (15 calendar days). Each of the 9 employees hired mid-period was underpaid by exactly one day of pay (period salary divided by 15). The 212 employees employed for the whole period matched to the cent. Hire dates come from the HRIS export as plain dates. Find the root cause by reading the file below.\n\n\"\"\"payroll/proration.py - prorated pay for mid-period hires and leavers (semi-monthly).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, ROUND_HALF_UP\n\nCENTS = Decimal(\"0.01\")\n\n\n@dataclass(frozen=True)\nclass PayPeriod:\n    start: date\n    end: date  # inclusive: the last day of the period\n\n    @property\n    def calendar_days(self) -> int:\n        return (self.end - self.start).days + 1\n\n\n@dataclass(frozen=True)\nclass WorksiteEmployee:\n    employee_id: str\n    hire_date: date          # plain date from the HRIS export, no time zone\n    term_date: date | None\n    period_salary: Decimal   # gross pay for one full semi-monthly period\n\n\ndef _to_cents(value: Decimal) -> Decimal:\n    # Round once, on the final amount only.\n    return value.quantize(CENTS, rounding=ROUND_HALF_UP)\n\n\ndef daily_rate(emp: WorksiteEmployee, period: PayPeriod) -> Decimal:\n    return emp.period_salary / Decimal(period.calendar_days)\n\n\ndef first_paid_day(emp: WorksiteEmployee, period: PayPeriod) -> date:\n    return max(emp.hire_date, period.start)\n\n\ndef last_paid_day(emp: WorksiteEmployee, period: PayPeriod) -> date:\n    if emp.term_date is None:\n        return period.end\n    return min(emp.term_date, period.end)\n\n\ndef paid_days(emp: WorksiteEmployee, period: PayPeriod) -> int:\n    start = first_paid_day(emp, period)\n    end = last_paid_day(emp, period)\n    if end < start:\n        return 0\n    return (end - start).days\n\n\ndef prorated_pay(emp: WorksiteEmployee, period: PayPeriod) -> Decimal:\n    # Fast path: employed for the whole period gets the flat salary.\n    if emp.hire_date <= period.start and emp.term_date is None:\n        return _to_cents(emp.period_salary)\n    days = paid_days(emp, period)\n    return _to_cents(daily_rate(emp, period) * days)\n\n\ndef build_register(employees, period: PayPeriod) -> list[dict]:\n    rows = []\n    for emp in employees:\n        rows.append(\n            {\n                \"employee_id\": emp.employee_id,\n                \"period_start\": period.start.isoformat(),\n                \"period_end\": period.end.isoformat(),\n                \"gross\": str(prorated_pay(emp, period)),\n            }\n        )\n    return rows\n",
+    "question": "Which root cause is confirmed by the code and fits every audit finding?",
+    "options": {
+      "A": "paid_days subtracts the dates without adding 1, so the inclusive last day is never counted; the full-period fast path bypasses it, so only prorated employees are short by one day.",
+      "B": "ROUND_HALF_UP is applied to the prorated amount, so fractions of a cent are dropped and every prorated employee ends up short by about one day of pay.",
+      "C": "The hire_date is shifted by a time-zone conversion in the HRIS export, so each mid-period hire starts one day later than recorded and loses a day of pay.",
+      "D": "daily_rate divides the period salary by calendar_days, which understates the rate for mid-period hires and causes a shortfall equal to one day of pay."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "paid_days returns (end - start).days with no +1 although the period end is inclusive, and the fast path skips it for full-period staff, giving exactly one day short only for prorated employees.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-02",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: After the plan-year change on Jan 1, the Dec 27 - Jan 10 pay run charged some employees two medical deductions. Findings: (1) every affected employee changed their medical plan with an effective date of Jan 1; (2) employees with no election change, or whose change was effective on Dec 27, were charged once; (3) all affected employees have status ACTIVE; (4) the run log total exceeds the carrier invoice by exactly the sum of the old-plan costs of the affected employees. The procedure below produced the run.\n\n-- payroll/sql/usp_period_benefit_deductions.sql\n-- Per-employee benefit deductions for one pay run.\n-- Elections are versioned: a change inserts a new row and sets end_date\n-- on the superseded row to the day before the new effective_date.\n\nCREATE OR ALTER PROCEDURE payroll.usp_period_benefit_deductions\n    @period_start DATE,\n    @period_end   DATE,\n    @pay_frequency VARCHAR(12)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    WITH active_employees AS (\n        SELECT e.employee_id, e.client_id, e.pay_frequency\n        FROM   hr.employees e\n        WHERE  e.status IN ('ACTIVE', 'ON_LEAVE')\n          AND  e.pay_frequency = @pay_frequency\n    ),\n    elections_in_period AS (\n        SELECT be.employee_id,\n               be.election_id,\n               be.plan_id,\n               be.coverage_tier,\n               be.effective_date,\n               be.end_date\n        FROM   benefits.elections be\n        WHERE  be.effective_date <= @period_end\n          AND  (be.end_date IS NULL OR be.end_date >= @period_start)\n    ),\n    plan_cost AS (\n        SELECT pr.plan_id, pr.coverage_tier, pr.employee_cost_per_period\n        FROM   benefits.plan_rates pr\n        WHERE  pr.rate_year = YEAR(@period_end)\n    ),\n    held AS (\n        SELECT h.employee_id\n        FROM   payroll.deduction_holds h\n        WHERE  h.released_at IS NULL\n    )\n    SELECT ae.employee_id,\n           ae.client_id,\n           eip.election_id,\n           eip.plan_id,\n           eip.coverage_tier,\n           pc.employee_cost_per_period AS deduction_amount\n    INTO   #period_deductions\n    FROM   active_employees ae\n    JOIN   elections_in_period eip ON eip.employee_id = ae.employee_id\n    JOIN   plan_cost pc            ON pc.plan_id = eip.plan_id\n                                  AND pc.coverage_tier = eip.coverage_tier\n    WHERE  ae.employee_id NOT IN (SELECT employee_id FROM held);\n\n    -- Reconciliation line written to the run log.\n    INSERT INTO payroll.run_log (run_id, step, amount)\n    SELECT NEWID(), 'benefit_deductions_total', SUM(deduction_amount)\n    FROM   #period_deductions;\n\n    SELECT * FROM #period_deductions ORDER BY client_id, employee_id;\nEND;\n",
+    "question": "Which explanation accounts for all four findings?",
+    "options": {
+      "A": "The procedure was executed twice for this run, so every employee with an election was charged twice, and the affected employees are simply those who happened to be reviewed.",
+      "B": "The elections filter keeps the superseded election because its end_date (Dec 31) falls inside the period, and the new election is kept too, so only employees who changed plans mid-period get both rows.",
+      "C": "The carrier sent a duplicate enrollment file for the plan change, so the changed employees were enrolled in both the old and new plans and deducted for each.",
+      "D": "The status filter includes ON_LEAVE employees, whose elections are loaded a second time through the leave-of-absence path, causing duplicate deductions."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "end_date of the old row (Dec 31) is >= period_start (Dec 27) and the new row has effective_date <= period_end, so both rows join only for employees whose change falls inside the period; a change on Dec 27 ends the old row Dec 26 and is excluded.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-03",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: Client timesheets are missing punches. Findings: (1) every missing punch was made between 23:00 and 23:59 local time; punches before 23:00 export fine; (2) the raw_punches table contains the missing punches with correct local times; (3) every device upload batch received an HTTP 200 response; (4) the problem is identical for clients in different time zones. Read the exporter below.\n\n// timeclock/exportTimesheet.ts\nimport { DateTime } from \"luxon\";\nimport { db } from \"../db\";\nimport { logger } from \"../logger\";\n\nexport interface RawPunch {\n  punchId: string;\n  employeeId: string;\n  punchedAtUtc: string; // ISO-8601, always UTC\n  direction: \"IN\" | \"OUT\";\n  deviceId: string;\n}\n\nexport interface ClientConfig {\n  clientId: string;\n  timezone: string; // IANA zone, e.g. \"America/Chicago\"\n}\n\nconst DAY_START_HOUR = 0;\nconst DAY_END_HOUR = 23;\n\n// Returns the UTC bounds of one local work day for a client.\nfunction workDayWindow(day: string, tz: string) {\n  const local = DateTime.fromISO(day, { zone: tz });\n  const start = local.set({ hour: DAY_START_HOUR, minute: 0, second: 0 });\n  const end = local.set({ hour: DAY_END_HOUR, minute: 0, second: 0 });\n  return { startUtc: start.toUTC().toISO()!, endUtc: end.toUTC().toISO()! };\n}\n\nexport async function loadPunchesForDay(cfg: ClientConfig, day: string): Promise<RawPunch[]> {\n  const { startUtc, endUtc } = workDayWindow(day, cfg.timezone);\n  const rows = await db.query<RawPunch>(\n    `SELECT punch_id AS punchId, employee_id AS employeeId,\n            punched_at_utc AS punchedAtUtc, direction, device_id AS deviceId\n       FROM raw_punches\n      WHERE client_id = $1\n        AND punched_at_utc >= $2\n        AND punched_at_utc <= $3\n      ORDER BY punched_at_utc`,\n    [cfg.clientId, startUtc, endUtc]\n  );\n  logger.debug({ clientId: cfg.clientId, day, count: rows.length }, \"punches loaded\");\n  return rows;\n}\n\nexport interface TimesheetLine {\n  employeeId: string;\n  day: string;\n  hours: number;\n}\n\nexport function pairPunches(punches: RawPunch[]): number {\n  let total = 0;\n  let openIn: DateTime | null = null;\n  for (const p of punches) {\n    const t = DateTime.fromISO(p.punchedAtUtc, { zone: \"utc\" });\n    if (p.direction === \"IN\") {\n      openIn = t;\n    } else if (openIn) {\n      total += t.diff(openIn, \"hours\").hours;\n      openIn = null;\n    }\n  }\n  return Math.round(total * 100) / 100;\n}\n\nexport async function exportTimesheet(cfg: ClientConfig, day: string): Promise<TimesheetLine[]> {\n  const punches = await loadPunchesForDay(cfg, day);\n  const byEmployee = new Map<string, RawPunch[]>();\n  for (const p of punches) {\n    byEmployee.set(p.employeeId, [...(byEmployee.get(p.employeeId) ?? []), p]);\n  }\n  return [...byEmployee.entries()].map(([employeeId, list]) => ({\n    employeeId,\n    day,\n    hours: pairPunches(list),\n  }));\n}\n",
+    "question": "Which explanation is consistent with all four findings?",
+    "options": {
+      "A": "Some device upload batches were rejected for an expired token, so punches made late in the evening never reached the server and cannot be exported.",
+      "B": "Late-evening device clocks drift forward, so these punches are stamped in the next day's window and fall outside the day being exported.",
+      "C": "The export window for a day ends at 23:00:00 local time, so loadPunchesForDay drops any punch made after 23:00 even though it is stored correctly.",
+      "D": "The client's IANA time zone is misconfigured, so the window is shifted by an hour and the last hour of each day lands outside the exported range."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "DAY_END_HOUR is 23 with minute 0 and second 0, so the query stops at 23:00:00 local; the data is in raw_punches (rules out upload loss) and the cut-off is the same for all zones (rules out a zone error).",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-04",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: Carrier adjusters receive two identical new-claim emails for some claims. Findings: only claims created through the partner API are duplicated; claims entered on the client portal form produce one email; the two emails have the same subject and body and arrive within a second of each other. Read the code below.\n\n// Claims/ClaimIntakeService.cs\nusing Microsoft.EntityFrameworkCore;\n\nnamespace Peo.Claims;\n\npublic sealed class ClaimCreatedEventArgs : EventArgs\n{\n    public Claim Claim { get; }\n    public string Channel { get; }\n    public ClaimCreatedEventArgs(Claim claim, string channel) { Claim = claim; Channel = channel; }\n}\n\npublic sealed class ClaimIntakeService : IClaimIntakeService\n{\n    private readonly ClaimsDbContext _db;\n    public event EventHandler<ClaimCreatedEventArgs>? ClaimCreated;\n\n    public ClaimIntakeService(ClaimsDbContext db) => _db = db;\n\n    public async Task<Claim> CreateAsync(NewClaim request, string channel, CancellationToken ct)\n    {\n        var claim = new Claim\n        {\n            ClaimId = Guid.NewGuid(),\n            EmployeeId = request.EmployeeId,\n            InjuryDate = request.InjuryDate,\n            Description = request.Description,\n            Status = ClaimStatus.Reported,\n        };\n        _db.Claims.Add(claim);\n        await _db.SaveChangesAsync(ct);\n        ClaimCreated?.Invoke(this, new ClaimCreatedEventArgs(claim, channel));\n        return claim;\n    }\n}\n\n// Claims/ClaimNotifier.cs\npublic sealed class ClaimNotifier\n{\n    private readonly IEmailSender _mail;\n    private readonly IAdjusterDirectory _adjusters;\n\n    public ClaimNotifier(IClaimIntakeService intake, IEmailSender mail, IAdjusterDirectory adjusters)\n    {\n        _mail = mail;\n        _adjusters = adjusters;\n        // Every new claim notifies the carrier adjuster, whatever the channel.\n        intake.ClaimCreated += async (_, e) => await NotifyAsync(e.Claim);\n    }\n\n    public async Task NotifyAsync(Claim claim)\n    {\n        var adjuster = await _adjusters.ForClaimAsync(claim);\n        await _mail.SendAsync(\n            to: adjuster.Email,\n            subject: $\"New WC claim {claim.ClaimId}\",\n            body: $\"Employee {claim.EmployeeId} reported an injury on {claim.InjuryDate:d}.\");\n    }\n}\n\n// Controllers/ClaimsApiController.cs\n[ApiController]\n[Route(\"api/claims\")]\npublic sealed class ClaimsApiController : ControllerBase\n{\n    private readonly IClaimIntakeService _intake;\n    private readonly ClaimNotifier _notifier;\n\n    public ClaimsApiController(IClaimIntakeService intake, ClaimNotifier notifier)\n    {\n        _intake = intake;\n        _notifier = notifier;\n    }\n\n    [HttpPost]\n    public async Task<IActionResult> Create(NewClaim request, CancellationToken ct)\n    {\n        var claim = await _intake.CreateAsync(request, \"api\", ct);\n        await _notifier.NotifyAsync(claim);   // partner API clients expect the email right away\n        return CreatedAtAction(nameof(Get), new { id = claim.ClaimId }, claim);\n    }\n}\n\n// Controllers/ClaimsWebController.cs (client portal form) calls only\n// _intake.CreateAsync(request, \"web\", ct) and then redirects.\n",
+    "question": "Which explanation is the simplest one that fits the findings?",
+    "options": {
+      "A": "The API controller calls NotifyAsync after CreateAsync, and the notifier's ClaimCreated subscription also sends an email, so API-created claims are notified twice.",
+      "B": "Two instances of the service run behind the load balancer and both react to the same claim, but only for partner API traffic because it is routed to both instances.",
+      "C": "The ClaimNotifier is constructed twice in the dependency container, so two subscriptions exist and every claim from every channel triggers two emails.",
+      "D": "The email provider times out on the first send and retries it, and the retry only happens for API-created claims because their requests are larger."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The API controller explicitly calls NotifyAsync while the event subscription also fires; the web form calls only CreateAsync so it gets one email, and no unsupported infrastructure assumption is needed.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-05",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 7,
+    "context": "Task note: tests/test_weekly_totals.py::test_weekly_gross_matches_fixture fails in about 3 of 20 CI runs with 'assert 2387.43 == 2387.42' (always off by 0.01). It has never failed on a developer machine, where the dev environment pins PYTHONHASHSEED and uses a private rate cache directory. CI runs share one machine and one /tmp, and the CI logs do not record the hash seed or the cache contents. Read the module below.\n\n# overtime/weekly_totals.py\nimport json\nimport os\nimport time\nfrom collections import defaultdict\nfrom typing import NamedTuple\n\nRATE_CACHE = os.environ.get(\"OT_RATE_CACHE\", \"/tmp/ot_rates.json\")\nCACHE_TTL_SECONDS = 60\n\n\nclass Entry(NamedTuple):\n    employee_id: str\n    day: str\n    hours: float\n\n\ndef _fetch_rates_from_service() -> dict:\n    # Returns {\"base\": {\"E100\": 24.10, ...}, \"ot_multiplier\": 1.5}\n    from overtime.rate_client import get_rates\n    return get_rates()\n\n\ndef load_rates() -> dict:\n    \"\"\"Shared cache file; any job on the machine may refresh it.\"\"\"\n    try:\n        age = time.time() - os.path.getmtime(RATE_CACHE)\n        if age < CACHE_TTL_SECONDS:\n            with open(RATE_CACHE) as fh:\n                return json.load(fh)\n    except (OSError, ValueError):\n        pass\n    rates = _fetch_rates_from_service()\n    with open(RATE_CACHE, \"w\") as fh:\n        json.dump(rates, fh)\n    return rates\n\n\ndef weekly_gross(entries: list[Entry]) -> float:\n    rates = load_rates()\n    hours_by_emp = defaultdict(float)\n    for e in set(entries):                    # de-duplicate repeated punches\n        hours_by_emp[e.employee_id] += e.hours\n    total = 0.0\n    for emp_id, hours in hours_by_emp.items():\n        base = rates[\"base\"][emp_id]\n        regular = min(hours, 40.0)\n        overtime = max(hours - 40.0, 0.0)\n        total += regular * base + overtime * base * rates[\"ot_multiplier\"]\n    return round(total, 2)\n\n\n# tests/test_weekly_totals.py\nENTRIES = [\n    Entry(\"E100\", \"2026-03-02\", 9.25), Entry(\"E100\", \"2026-03-03\", 10.5),\n    Entry(\"E100\", \"2026-03-04\", 11.0), Entry(\"E100\", \"2026-03-05\", 10.75),\n    Entry(\"E100\", \"2026-03-06\", 9.5),\n    Entry(\"E200\", \"2026-03-02\", 8.0), Entry(\"E200\", \"2026-03-03\", 8.0),\n    Entry(\"E200\", \"2026-03-04\", 7.5), Entry(\"E200\", \"2026-03-05\", 8.25),\n]\n\n\ndef test_weekly_gross_matches_fixture():\n    assert weekly_gross(ENTRIES) == 2387.42\n",
+    "question": "What can be concluded about the cause of the intermittent failure?",
+    "options": {
+      "A": "Hash-seed-dependent iteration order of the set of entries changes the float accumulation order, which flips a cent; this is the only mechanism that can explain the failure.",
+      "B": "A concurrent CI job overwrites the shared rate cache with different rates, so a cache refresh mid-test changes the total by a cent; this is the only mechanism that can explain the failure.",
+      "C": "The fixture's expected value 2387.42 is wrong by one cent, and the test only passes when rounding happens to favour it.",
+      "D": "Set-order float accumulation and a shared-cache rate change both fit the findings equally; a rerun with a fixed hash seed and a private cache is needed to separate them."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Both mechanisms are present in the code and consistent with a 0.01 intermittent CI-only failure; nothing supplied distinguishes them, and 17 of 20 passes rule out a wrong fixture.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-06",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: A client reports that 6 employees started on Monday and their onboarding packets were submitted in the portal that day. The weekly new-hires report for that week showed 0 hires when run on Friday. When the same week was re-run 10 days later it showed 6 hires. Other clients with hires that week also showed 0 on Friday. Read the code below.\n\n// reports/newHiresReport.ts\nimport { db } from \"../db\";\n\nconst COUNTABLE_STATUSES = [\"ACTIVE\", \"ON_LEAVE\"];\n\nexport interface NewHireRow {\n  employeeId: string;\n  name: string;\n  hireDate: string;\n  status: string;\n}\n\nexport async function newHiresForWeek(clientId: string, weekStart: Date, weekEnd: Date): Promise<NewHireRow[]> {\n  const rows = await db.employee.findMany({\n    where: {\n      clientId,\n      status: { in: COUNTABLE_STATUSES },\n      hireDate: { gte: weekStart, lte: weekEnd },\n    },\n    orderBy: { hireDate: \"asc\" },\n  });\n  return rows.map((r) => ({\n    employeeId: r.employeeId,\n    name: `${r.lastName}, ${r.firstName}`,\n    hireDate: r.hireDate.toISOString().slice(0, 10),\n    status: r.status,\n  }));\n}\n\nexport async function newHireSummary(clientId: string, weekStart: Date, weekEnd: Date) {\n  const rows = await newHiresForWeek(clientId, weekStart, weekEnd);\n  return { clientId, weekStart, weekEnd, count: rows.length, rows };\n}\n\n// onboarding/lifecycle.ts\nexport type EmployeeStatus =\n  | \"PENDING_ONBOARDING\"\n  | \"ACTIVE\"\n  | \"ON_LEAVE\"\n  | \"TERMINATED\";\n\n// Called when the client's HR admin submits the new-hire packet in the portal.\n// hireDate is saved here, from the packet's start date.\nexport async function submitNewHirePacket(employeeId: string, startDate: Date) {\n  await db.employee.update({\n    where: { employeeId },\n    data: { hireDate: startDate, status: \"PENDING_ONBOARDING\" },\n  });\n}\n\n// Called by the payroll finalizer after an employee appears on a finalized pay run.\nexport async function activateOnFirstPayroll(employeeId: string) {\n  const emp = await db.employee.findUnique({ where: { employeeId } });\n  if (emp?.status === \"PENDING_ONBOARDING\") {\n    await db.employee.update({ where: { employeeId }, data: { status: \"ACTIVE\" } });\n  }\n}\n\n// Called from the HRIS sync job; unrelated to hire dates or statuses.\nexport async function syncDepartments(clientId: string) {\n  const depts = await fetchDepartmentsFromHris(clientId);\n  await db.department.upsertMany(depts);\n}\n",
+    "question": "Which explanation is the most likely?",
+    "options": {
+      "A": "A one-off HRIS sync fault withheld the six employee records for about ten days and then restored them without any change in their data.",
+      "B": "The report's week bounds use a time zone that excludes Monday, and the bounds were corrected by the later re-run so the hires appeared.",
+      "C": "The report counts only ACTIVE or ON_LEAVE employees, and new hires stay PENDING_ONBOARDING until their first finalized payroll, so they appear only after that happens.",
+      "D": "The packet submission does not save hireDate until payroll, so the date filter excludes the new hires until the first payroll writes it."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "submitNewHirePacket sets hireDate immediately with status PENDING_ONBOARDING, and the report filters on ACTIVE/ON_LEAVE, which only becomes true after the first payroll; this explains 0 on Friday and 6 later across clients.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-07",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: Since Tuesday's deploy, GET /claims returns HTTP 500 for some requests. First hypothesis: the new nullable employer_id column is NULL on legacy claims and breaks serialization. Update from on-call: the traceback is 'binascii.Error: Non-base64 digit found' raised in decode_cursor; the failing requests are all page 2 or later; the claims on the failing pages have employer_id populated; page 2 requests succeed for most clients, and the cursors that fail all contain a '-' or '_' character.\n\n# claims_api/pagination.py\nimport base64\nimport json\nfrom dataclasses import dataclass\n\nfrom claims_api.models import Claim\n\n\n@dataclass\nclass Cursor:\n    last_claim_id: str\n    employer_id: str | None\n\n\ndef encode_cursor(cur: Cursor) -> str:\n    raw = json.dumps({\"c\": cur.last_claim_id, \"e\": cur.employer_id}).encode()\n    # v2.14: switched to URL-safe base64 so cursors survive in query strings.\n    return base64.urlsafe_b64encode(raw).decode().rstrip(\"=\")\n\n\ndef decode_cursor(token: str) -> Cursor:\n    padded = token + \"=\" * (-len(token) % 4)\n    raw = base64.b64decode(padded, validate=True)\n    data = json.loads(raw)\n    return Cursor(last_claim_id=data[\"c\"], employer_id=data.get(\"e\"))\n\n\ndef list_claims(session, client_id: str, cursor: str | None, limit: int = 50):\n    query = session.query(Claim).filter(Claim.client_id == client_id)\n    if cursor:\n        cur = decode_cursor(cursor)\n        query = query.filter(Claim.claim_id > cur.last_claim_id)\n    items = query.order_by(Claim.claim_id).limit(limit + 1).all()\n    has_more = len(items) > limit\n    items = items[:limit]\n    next_cursor = None\n    if has_more:\n        last = items[-1]\n        next_cursor = encode_cursor(Cursor(last.claim_id, last.employer_id))\n    return {\n        \"items\": [serialize_claim(c) for c in items],\n        \"next_cursor\": next_cursor,\n    }\n\n\ndef serialize_claim(c: Claim) -> dict:\n    return {\n        \"claim_id\": c.claim_id,\n        \"employee_id\": c.employee_id,\n        \"employer_id\": c.employer_id,   # nullable column added in v2.14\n        \"status\": c.status,\n        \"injury_date\": c.injury_date.isoformat(),\n    }\n\n\n# claims_api/views.py\ndef get_claims(request):\n    client_id = request.auth.client_id\n    page = list_claims(request.db, client_id, request.args.get(\"cursor\"))\n    return jsonify(page)\n",
+    "question": "Given the update, what is the most likely cause?",
+    "options": {
+      "A": "serialize_claim fails on claims whose employer_id is NULL, so the 500s come from legacy rows on the failing pages.",
+      "B": "encode_cursor now emits URL-safe base64, but decode_cursor still validates against the standard alphabet, so cursors containing '-' or '_' fail to decode.",
+      "C": "The database connection pool is exhausted after the deploy, so some page 2 queries time out and surface as decode errors.",
+      "D": "Cursors expire after a short time, so clients that wait before requesting page 2 send a cursor that can no longer be decoded."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The traceback is in decode_cursor, employer_id is populated on failing pages, and b64decode(validate=True) rejects the '-' and '_' characters that urlsafe_b64encode produces.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-08",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note: The nightly 401(k) contribution file was partly rejected by the recordkeeper with reason 'SSN_FORMAT'. 41 of 3,900 rows were rejected; the other 3,859 rows in the same file were accepted unchanged. The rejected rows' ssn fields have 8 characters. Employee ids, amounts and ZIP codes on rejected rows are fine, and HRIS stores ssn as text. Read the export below.\n\n# retirement/recordkeeper_export.py\nimport csv\nimport io\nfrom datetime import date\n\nHEADER = [\"plan_id\", \"employer_id\", \"ssn\", \"last_name\", \"first_name\",\n          \"zip\", \"employee_deferral\", \"employer_match\", \"pay_date\"]\n\n\ndef _digits(value: str) -> str:\n    return \"\".join(ch for ch in value if ch.isdigit())\n\n\ndef _zip5(value: str) -> str:\n    # Some HRIS rows lost leading zeros on ZIP codes; restore them.\n    return _digits(value).zfill(5)[:5]\n\n\ndef _money(value) -> str:\n    return f\"{float(value):.2f}\"\n\n\ndef build_row(plan_id: str, emp: dict, contrib: dict, pay_date: date) -> list[str]:\n    # HRIS stores ssn as text like \"012-34-5678\" or \"012345678\".\n    ssn_numeric = int(_digits(emp[\"ssn\"]))\n    return [\n        plan_id,\n        emp[\"employer_id\"],\n        str(ssn_numeric),\n        emp[\"last_name\"].strip().upper(),\n        emp[\"first_name\"].strip().upper(),\n        _zip5(emp[\"zip\"]),\n        _money(contrib[\"deferral\"]),\n        _money(contrib[\"match\"]),\n        pay_date.isoformat(),\n    ]\n\n\ndef build_file(plan_id: str, rows: list[tuple[dict, dict]], pay_date: date) -> str:\n    buf = io.StringIO(newline=\"\")\n    writer = csv.writer(buf, lineterminator=\"\\r\\n\")\n    writer.writerow(HEADER)\n    for emp, contrib in rows:\n        if float(contrib[\"deferral\"]) == 0 and float(contrib[\"match\"]) == 0:\n            continue\n        writer.writerow(build_row(plan_id, emp, contrib, pay_date))\n    return buf.getvalue()\n\n\ndef validate_before_send(content: str) -> list[str]:\n    problems = []\n    reader = csv.DictReader(io.StringIO(content))\n    for i, row in enumerate(reader, start=2):\n        if len(row[\"zip\"]) != 5:\n            problems.append(f\"line {i}: zip must be 5 chars\")\n        if float(row[\"employee_deferral\"]) < 0:\n            problems.append(f\"line {i}: negative deferral\")\n    return problems\n\n\n# Recordkeeper rule (from their spec sheet): ssn must be exactly 9 digits,\n# no dashes. Rejected rows are reported back as \"SSN_FORMAT\".\n",
+    "question": "Which root cause is best supported by the code and the findings?",
+    "options": {
+      "A": "The recordkeeper tightened its SSN validation this month, so rows with previously accepted formats are now rejected.",
+      "B": "Dashes in some HRIS SSNs are not removed, so those rows carry 11 characters and fail the 9-digit rule.",
+      "C": "A byte-order mark or encoding problem corrupts the first character of the ssn field on some rows, shortening it to 8 characters.",
+      "D": "build_row converts the SSN to an integer and back to text, which drops leading zeros, so SSNs that start with 0 are written with 8 digits."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "int(...) then str(...) strips a leading zero giving 8 characters, while _digits already removes dashes and the same file passed for 3,859 other rows.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-09",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 1,
+    "context": "Harbor Tile is a PEO client. Workers' compensation premium is billed per class code: payroll in the class divided by 100, times the class rate per $100. Class rates are fixed for the policy year and change only by a carrier endorsement; no endorsement has been filed for Harbor Tile this year.\n\nThe Q1 invoice was $21,000 (class W-12 payroll $800,000 at 2.50 per $100, plus class W-40 payroll $200,000 at 0.50 per $100). The Q2 invoice is $28,400, up about 35%. Q2 lines: W-12 payroll $620,000 at 2.50; W-31 payroll $180,000 at 6.50; W-40 payroll $240,000 at 0.50. Total payroll rose 4%, from $1,000,000 to $1,040,000. In Q1 there was no W-31 line. Harbor Tile opened a second showroom in May, the invoice was emailed two days late, and the PEO's administrative fee did not change.",
+    "question": "Which explanation of the $7,400 increase is the most likely?",
+    "options": {
+      "A": "About $180,000 of payroll that was in class W-12 in Q1 moved to class W-31 in Q2, which accounts for roughly $7,200 of the increase.",
+      "B": "The carrier raised the W-12 class rate mid-year, which raised the invoice even though the payroll was flat in that class.",
+      "C": "The 4% growth in total payroll raised every class line proportionally, which accounts for the full 35% increase in premium.",
+      "D": "The opening of the second showroom created new exposure that the carrier surcharged on the Q2 invoice as a location fee."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "W-12 payroll fell from $800,000 to $620,000 while $180,000 appeared in W-31; 180,000 x (6.50-2.50)/100 = $7,200 of the $7,400 rise, while rates are fixed and payroll growth explains under $300.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-10",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 5,
+    "context": "Brightwell Foods is a PEO client with 214 worksite employees paid by direct deposit. Policy: the PEO releases the ACH file by 2:00 pm ET for next-day settlement. The PEO sends files through two ACH operators. Operator X accepts files until 4:30 pm ET. Operator Y accepts files until 2:00 pm ET and otherwise settles one day later. Each employee's bank is assigned to one operator.\n\nThis Thursday, Brightwell's file was approved late and released at 3:40 pm ET. Friday morning, 183 employees saw their pay arrive. 31 employees, all at four credit unions, did not receive pay until Monday. Those four credit unions are assigned to Operator Y; all other banks are assigned to Operator X. Brightwell funded payroll on time, the file passed validation with no errors, and its HR director was out of office on Thursday. The PEO's help desk logged 12 calls about the delay.",
+    "question": "Which explanation of the late pay for the 31 employees is the most likely?",
+    "options": {
+      "A": "The 31 employees' deposits were delayed because their funds were not delivered on the expected date, leaving them without pay until Monday.",
+      "B": "The file was released after Operator Y's 2:00 pm cutoff but before Operator X's 4:30 pm cutoff, so only the employees routed through Operator Y settled a day later.",
+      "C": "Brightwell funded the payroll late, so the amount available on Thursday covered only the employees processed first, and the last 31 were held back.",
+      "D": "The 31 employees' bank details failed validation in the file, so their deposits were rejected and manually re-sent by the help desk on Monday."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Release at 3:40 pm missed Operator Y's 2:00 pm cutoff but met Operator X's 4:30 pm cutoff, and the 31 are exactly the Operator Y credit unions; option A merely restates the delay.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-11",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 9,
+    "context": "The PEO's accounts-receivable team applies client payments to invoices. Rules: a payment is applied automatically only when its amount equals the invoice amount exactly; any other incoming payment is held as unapplied for three business days while the team determines the cause. The PEO's bank does not deduct fees from incoming ACH credits.\n\nInvoice INV-5521 to Cedar Ridge Dental Group is $18,640.00, due on the 5th. On the 7th the bank shows an ACH credit of $18,460.00 with the originator name 'CEDAR RIDGE DENTAL' and the memo 'PAYROLL FUNDING'. No remittance advice was received. Cedar Ridge's contact has not replied to an email sent on the 7th. Cedar Ridge has paid on time for 14 months, and its invoice history shows no credits or disputes. A collections agency list lists a different company with a similar name.",
+    "question": "Which explanation of the $180 difference is best supported by the facts given?",
+    "options": {
+      "A": "Cedar Ridge deliberately short-paid the invoice to offset a billing dispute with the PEO.",
+      "B": "The bank deducted a $180 incoming-transfer fee from the client's payment before crediting it.",
+      "C": "Two digits were transposed when the payment was keyed, paying $18,460 instead of the invoiced $18,640.",
+      "D": "The cause cannot be assessed, because no remittance advice was received and the contact has not replied."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The paid and invoiced amounts differ by swapping the digits 4 and 6, the bank charges no fees, and the history shows no dispute, so A and B need invented facts while the transposition uses only supplied numbers.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-12",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 12,
+    "context": "Policy for the PEO's employee portal: a new-hire invitation link is valid for 72 hours from the time it is sent, and the clock does not pause for weekends or holidays. A portal account is locked only after 5 failed password attempts. An invitation email that cannot be delivered is recorded as a bounce within one hour.\n\nDana Ortiz, a new worksite employee at Redfern Logistics, told her manager on Friday that she 'cannot get into the portal'. The invitation was sent Monday at 9:00 am. Dana first clicked the link Friday at 10:00 am and saw the message 'This invitation has expired'. The system shows no bounce for her email address, and her failed-password counter is 0. Her manager asked the PEO's help desk to look into it and wants to know the most likely explanation before replying to her.",
+    "question": "Which explanation of the 'expired' message is the most likely?",
+    "options": {
+      "A": "Her account was locked by repeated failed password attempts, so the invitation page rejects her.",
+      "B": "The invitation was sent to a mistyped email address, so she opened an invitation intended for someone else.",
+      "C": "She has not finished step 1 of the onboarding packet, so the portal treats the invitation as not yet active.",
+      "D": "Her click came about 97 hours after the invitation was sent, which is past the 72-hour validity of the link."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Monday 9:00 am to Friday 10:00 am is 97 hours, over the 72-hour validity with no pause for weekends, while a counter of 0 rules out a lock and no bounce (plus a delivered link she clicked) rules out a wrong address.",
+    "pair": "p1"
+  },
+  {
+    "id": "abductive-reasoning-13",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 12,
+    "context": "Policy for the PEO's employee portal: a new-hire invitation link is valid for 72 hours from the time it is sent, and the clock does not pause for weekends or holidays. A portal account is locked only after 5 failed password attempts. An invitation email that cannot be delivered is recorded as a bounce within one hour.\n\nDana Ortiz, a new worksite employee at Redfern Logistics, told her manager on Friday that she 'cannot get into the portal'. The invitation was sent Monday at 9:00 am. Dana first clicked the link Friday at 10:00 am and saw the message 'This invitation has expired'. The system shows no bounce for her email address, and her failed-password counter is 0. Her manager asked the PEO's help desk to look into it and wants to know the most likely explanation before replying to her. Dana was hired as a forklift operator at the Tulsa warehouse and her start date is the following Monday. Redfern moved its HR office last month, and its payroll cutoff is Wednesday at noon. The PEO's help desk had a 6-minute average wait that week, and Dana's employee number begins with the digits 4471.",
+    "question": "Which explanation of the 'expired' message is the most likely?",
+    "options": {
+      "A": "Her account was locked by repeated failed password attempts, so the invitation page rejects her.",
+      "B": "The invitation was sent to a mistyped email address, so she opened an invitation intended for someone else.",
+      "C": "She has not finished step 1 of the onboarding packet, so the portal treats the invitation as not yet active.",
+      "D": "Her click came about 97 hours after the invitation was sent, which is past the 72-hour validity of the link."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Monday 9:00 am to Friday 10:00 am is 97 hours, over the 72-hour validity with no pause for weekends, while a counter of 0 rules out a lock and no bounce (plus a delivered link she clicked) rules out a wrong address.",
+    "pair": "p1"
+  },
+  {
+    "id": "abductive-reasoning-14",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 4,
+    "context": "Benefits eligibility rules at the PEO: the enrollment invitation is sent automatically when a worksite employee (1) has been employed for at least 30 days and (2) averages 30 or more scheduled hours per week over the last 8 weeks. The invitation job runs nightly and has logged no errors this month. A client admin can suppress an invitation, but every suppression is recorded in the audit log with the admin's name.\n\nMarcus Bell started at Larkspur Dental on October 1. On November 20 (50 days later) he has received no enrollment invitation and has asked why. His timesheets show an average of 24.5 scheduled hours per week over the last 8 weeks. 14 other Larkspur employees hired the same month who average 30 or more hours each received an invitation. The audit log shows no suppression for Marcus. Marcus is the practice's only dental hygienist, and Larkspur recently switched dental carriers.",
+    "question": "Which explanation of the missing invitation is the most likely?",
+    "options": {
+      "A": "The evidence is not enough to choose any cause; the job logs and audit log would both have to be examined first.",
+      "B": "The nightly invitation job skipped Marcus because of a data error, and other employees were unaffected because their records were clean.",
+      "C": "Marcus averages 24.5 hours, below the 30-hour threshold, so the rule never triggers an invitation for him.",
+      "D": "A client admin suppressed his invitation by hand, and the audit log failed to record it when Larkspur's carrier switch was entered."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "He passes the 30-day test but averages 24.5 hours (< 30), which alone explains it; the job logged no errors and the audit log has no suppression, so B and D add unsupported failures.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-15",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 8,
+    "context": "Debit rules at the PEO: the PEO debits each client's operating account on the morning of payroll funding. Return reason codes: R01 = insufficient funds, R03 = no account or unable to locate account, R04 = invalid account number, R02 = account closed.\n\nOn Tuesday at 9:00 am the PEO debited $52,300.00 from Quarry Street Cafe's account for payroll funding. On Wednesday the debit came back. First hypothesis from the funding analyst: the routing number on file was entered wrongly. Update: the bank return carries code R01. The same routing and account numbers settled 18 consecutive payroll debits, and a $0.01 test debit sent this morning settled. Quarry Street's statement shows a balance of $41,200 at 9:00 am Tuesday; a $19,000 customer deposit posted at 4:15 pm Tuesday. The client's controller was on vacation Tuesday and the debit amount was $2,000 above the prior payroll.",
+    "question": "Given the update, which explanation is the most likely?",
+    "options": {
+      "A": "The routing number on file is wrong, so the bank could not locate the account and returned the debit.",
+      "B": "The account held $41,200 at the time of the debit, less than the $52,300 requested; the deposit posted too late to cover it.",
+      "C": "The PEO submitted the Tuesday debit twice, and the bank returned the second one because the balance could not cover both.",
+      "D": "Quarry Street closed the operating account before Tuesday, so the bank returned the debit for a closed account."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Return code R01 means insufficient funds, the test debit and 18 earlier debits settled (ruling out a wrong routing number or a closed account), and $41,200 < $52,300 at 9:00 am with the deposit posting at 4:15 pm.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-16",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 7,
+    "context": "Safety review at the PEO. Rules: the PEO's risk team may recommend a safety intervention only when the cause of a claim increase is identified from the claim data; if two causes fit the data equally, the team must request more data first.\n\nBoyd Freight's open workers' compensation claims rose from 4 in September to 11 in October. All 7 new claims came from the Dayton warehouse, with injuries of varied kinds (strains, bruises, one laceration). Two things changed there in early October: a new forklift model went into service on October 2, and a new shift supervisor who actively encourages incident reporting started on October 9. The claim form has an 'equipment involved' field, but it was left blank on all 7 new claims. The warehouse has no near-miss log for the prior year. Hours worked were up 3% and the carrier's claim-handling fee is unchanged. A client newsletter named a safety-award winner at another site.",
+    "question": "Which statement is best supported by the data?",
+    "options": {
+      "A": "The data fit both the new forklift model and the reporting encouragement equally well, so more data (such as equipment involved) is needed before a cause is named.",
+      "B": "The new forklift model is the most likely cause, because it entered service first and the claim increase followed it.",
+      "C": "The new supervisor's encouragement of reporting is the cause, because the injuries are mostly minor and varied rather than forklift-specific.",
+      "D": "The 3% rise in hours worked explains the increase, since more hours worked produces more claims at the same site."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Both the forklift change and the reporting change are consistent with the 7 claims, the blank equipment field and missing near-miss log give no way to separate them, and a 3% rise in hours cannot explain a jump from 4 to 11.",
+    "pair": ""
+  }
+]

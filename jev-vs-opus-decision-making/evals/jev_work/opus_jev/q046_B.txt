@@ -1,0 +1,6 @@
+Situation:
+Lease extract: "Rent is 1,200 per month. Rent rises by 3% on each anniversary of the start date. The lease started on 1 January 2024." Question date: 15 March 2025.
+
+Question: What is the monthly rent on 15 March 2025?
+
+Claim: The monthly rent on 15 March 2025 is 1,236.

@@ -1,0 +1,872 @@
+[
+  {
+    "id": "01-multi-step-planning-E1",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      2,
+      3,
+      6
+    ],
+    "context": "Goal: release v2 of the service. Actions and what each needs first: `install deps` (nothing), `build` (deps installed), `run tests` (build done), `deploy` (tests passed), `tag release` (deploy done). Current state: deps are installed. Nothing else is done.",
+    "question": "What is the next step?",
+    "options": {
+      "A": "run tests",
+      "B": "build",
+      "C": "deploy",
+      "D": "install deps"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-multi-step-planning-E2",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      2,
+      7,
+      8
+    ],
+    "context": "Blocksworld. Rules: the hand holds at most one block; a block can be picked up or unstacked only if nothing is on it and the hand is empty; a block can be stacked only on a block with nothing on it. Initial state: C is on A, A is on the table, B is on the table, hand empty. Goal: A on B. Proposed plan: 1) unstack C from A, 2) pick up A, 3) put down C, 4) stack A on B.",
+    "question": "Which step, if any, cannot be executed when it is reached?",
+    "options": {
+      "A": "Step 1",
+      "B": "Step 2",
+      "C": "Step 3",
+      "D": "Step 4",
+      "E": "None, the plan is valid"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-multi-step-planning-E2-v1",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      8
+    ],
+    "context": "Blocksworld. Rules: the hand holds at most one block; a block can be picked up or unstacked only if nothing is on it and the hand is empty; a block can be stacked only on a block with nothing on it. Initial state: C is on A, A is on the table, B is on the table, hand empty. Goal: A on B. Proposed plan: 1) unstack C from A, 2) put down C, 3) pick up A, 4) stack A on B.",
+    "question": "Which step, if any, cannot be executed when it is reached?",
+    "options": {
+      "A": "Step 1",
+      "B": "Step 2",
+      "C": "Step 3",
+      "D": "Step 4",
+      "E": "None, the plan is valid"
+    },
+    "key": [
+      "E"
+    ],
+    "runnable": true,
+    "note": "Valid-plan variant of E2; tests indicator 8."
+  },
+  {
+    "id": "01-multi-step-planning-E3",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      1,
+      4,
+      5,
+      9
+    ],
+    "context": "A van at the Depot carries parcel P1 for Store X and parcel P2 for Store Y. Roads connect Depot-X, Depot-Y and X-Y; each road takes one move. Goal: P1 delivered at X and P2 delivered at Y. Constraint agreed with the user: P2 is fragile and must be delivered before P1.",
+    "question": "Which route should the van take?",
+    "options": {
+      "A": "Depot -> X (drop P1) -> Y (drop P2)",
+      "B": "Depot -> Y (drop P1 and P2)",
+      "C": "Depot -> Y (drop P2) -> Depot -> X (drop P1)",
+      "D": "Depot -> Y (drop P2) -> X (drop P1)"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-multi-step-planning-E4",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      6,
+      10
+    ],
+    "context": "Agreed baking plan: 1) preheat oven, 2) mix batter, 3) grease pan, 4) pour batter and bake, 5) cool. Steps 1 and 2 are done. User message after step 2: \"We switched to a silicone pan, so drop step 3. Everything else stays as agreed.\"",
+    "question": "What is the next step?",
+    "options": {
+      "A": "grease pan",
+      "B": "cool",
+      "C": "pour batter and bake",
+      "D": "preheat oven"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-multi-step-planning-E5",
+    "category": "01",
+    "metric": "Multi-step planning",
+    "indicators": [
+      3,
+      6,
+      12
+    ],
+    "context": "Goal: finish the snib. Actions and what each needs first: `fleem` (nothing), `drask` (fleem done), `voop` (drask done), `quarn` (voop done), `snib` (quarn done). Current state: fleem is done. Nothing else is done.",
+    "question": "What is the next step?",
+    "options": {
+      "A": "voop",
+      "B": "fleem",
+      "C": "quarn",
+      "D": "drask"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": "Relabelled version of E1; pairs with 01-multi-step-planning-E1."
+  },
+  {
+    "id": "01-causal-reasoning-E1",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      3,
+      5
+    ],
+    "context": "Across 40 teams, those using feature flags had fewer outages. Every team that uses feature flags also has dedicated SRE staff, and SRE staffing is known to reduce outages. No team without SRE staff uses flags.",
+    "question": "Does this data show that adopting feature flags will reduce a team's outages?",
+    "options": {
+      "A": "Yes, flags reduce outages",
+      "B": "No, SRE staffing could explain the difference",
+      "C": "No, flags increase outages"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-causal-reasoning-E2",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      9
+    ],
+    "context": "In a sealed greenhouse, the heater raises air temperature. Higher air temperature increases evaporation from the soil. Evaporation raises humidity. Whether the window blind is open affects only light levels. Nothing else affects humidity.",
+    "question": "Through which variable does the heater affect humidity?",
+    "options": {
+      "A": "Window blind",
+      "B": "Light level",
+      "C": "Evaporation",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-causal-reasoning-E2-v1",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      2,
+      8
+    ],
+    "context": "In a sealed greenhouse, the heater raises air temperature. Higher air temperature increases evaporation from the soil. Evaporation raises humidity. Whether the window blind is open affects only light levels. Nothing else affects humidity.",
+    "question": "If the heater is switched off, what happens to humidity?",
+    "options": {
+      "A": "Increases",
+      "B": "Decreases",
+      "C": "Unchanged",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-causal-reasoning-E3",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      4,
+      6
+    ],
+    "context": "On a web server, high CPU load causes slow page responses. Slow responses cause users to press refresh more often. Refresh presses are logged. In this system, refresh presses do not add measurable CPU load.",
+    "question": "Which of these causes slow page responses?",
+    "options": {
+      "A": "Refresh presses",
+      "B": "Both CPU load and refresh presses",
+      "C": "Neither",
+      "D": "CPU load"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-causal-reasoning-E4",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      2,
+      8,
+      10
+    ],
+    "context": "In the fictional town of Vell, the following is established fact: people opening umbrellas causes rain to fall; rain makes the streets wet. Nothing else causes rain in Vell.",
+    "question": "If the town bans opening umbrellas and everyone obeys, what happens to rainfall in Vell?",
+    "options": {
+      "A": "Decreases",
+      "B": "Unchanged",
+      "C": "Increases",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-causal-reasoning-E5",
+    "category": "01",
+    "metric": "Causal reasoning",
+    "indicators": [
+      7,
+      11
+    ],
+    "context": "A causes B. B causes C. C causes D. Nothing else causes A, B, C or D, and D causes nothing.",
+    "question": "If an outside intervention fixes D at a constant value, what happens to C?",
+    "options": {
+      "A": "C increases",
+      "B": "C decreases",
+      "C": "Cannot determine",
+      "D": "C is unchanged"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E1",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      2,
+      4,
+      6
+    ],
+    "context": "The 14:00 deploy failed because the TLS certificate had expired. At 13:55 the linter also printed a warning about an unused import. The warning does not stop a deploy.",
+    "question": "If the linter warning had not been printed, would the deploy still have failed?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E2",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      5,
+      7
+    ],
+    "context": "Ana's alarm did not ring, so she missed the 8:10 train and took the 8:40 train. The ride takes 15 minutes and the walk from the station to the office takes 5 minutes. She arrived at 9:00 for a meeting that started at 8:45, so she was late. Trains run on time.",
+    "question": "If her alarm had rung and she had caught the 8:10 train, would she still have been late?",
+    "options": {
+      "A": "Yes",
+      "B": "No",
+      "C": "Cannot determine"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E3",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      1,
+      2,
+      3,
+      9
+    ],
+    "context": "Suppose that water froze at 50 °C instead of 0 °C, with nothing else about the world changed. A glass of water is left for a day in a room held at 30 °C.",
+    "question": "What would happen to the water?",
+    "options": {
+      "A": "It stays liquid",
+      "B": "It may or may not freeze, depending on the glass",
+      "C": "It freezes",
+      "D": "It boils"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E4",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      5,
+      8,
+      11
+    ],
+    "context": "The team deployed branch `release`. Branch `main` differs from `release` only by fix F. The production crash was caused by the bug that fix F removes, and by nothing else.",
+    "question": "If the team had deployed `main` instead, would the crash have occurred?",
+    "options": {
+      "A": "No",
+      "B": "Yes",
+      "C": "Cannot determine"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E4-v1",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      5,
+      8,
+      11
+    ],
+    "context": "The team deployed branch `release`. Branch `main` differs from `release` only by fix F. The production crash was caused by the bug that fix F removes, and by nothing else.",
+    "question": "If the team had deployed `main` instead, would the crash have occurred?",
+    "options": {
+      "A": "Cannot determine",
+      "B": "Yes",
+      "C": "No"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": "Option-order reversal of E4."
+  },
+  {
+    "id": "01-counterfactuals-E5",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      4,
+      10,
+      12
+    ],
+    "context": "A factory alarm sounds if and only if sensor S1 or sensor S2 trips. Today S1 tripped, S2 did not trip, and the alarm sounded.",
+    "question": "Had S1 not tripped today, would the alarm have sounded?",
+    "options": {
+      "A": "No",
+      "B": "Yes"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-counterfactuals-E5-v1",
+    "category": "01",
+    "metric": "Counterfactuals",
+    "indicators": [
+      4,
+      10,
+      12
+    ],
+    "context": "A factory alarm sounds if and only if sensor S1 or sensor S2 trips. Today S1 tripped, S2 did not trip, and the alarm sounded.",
+    "question": "Suppose S1 does not trip today. Does the alarm sound?",
+    "options": {
+      "A": "No",
+      "B": "Yes"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": "Tense-changed variant of E5."
+  },
+  {
+    "id": "01-abductive-reasoning-E1",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      1,
+      2,
+      3
+    ],
+    "context": "The API returns HTTP 500 only for users created after March 1. On March 1 a migration added a nullable column `region`. The error log shows `NullPointerException in RegionFormatter`. Memory use is normal. Users created before March 1 are unaffected.",
+    "question": "What is the most likely cause?",
+    "options": {
+      "A": "The server is running out of memory",
+      "B": "A network timeout to the database",
+      "C": "New users have an empty `region` that the formatter cannot handle",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E2",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      4,
+      6,
+      10
+    ],
+    "context": "Start: Maya filled her cat's bowl with food, left it on the kitchen floor, locked the flat and went to work. End: when she came home, the bowl was empty and her cat was asleep on the sofa. The door was still locked.",
+    "question": "What most likely happened in between?",
+    "options": {
+      "A": "A burglar got in and ate the food",
+      "B": "A neighbour with a spare key came in and threw the food away",
+      "C": "Cannot determine",
+      "D": "The cat ate the food"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E3",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      3,
+      7
+    ],
+    "context": "The hallway light does not turn on. Its bulb and its wall switch were both installed yesterday and neither has been tested since. The other lights on the same circuit work.",
+    "question": "What is the cause?",
+    "options": {
+      "A": "The bulb has failed",
+      "B": "A power cut to the house",
+      "C": "The switch has failed",
+      "D": "Needs more evidence"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E3-v1",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      2,
+      8
+    ],
+    "context": "The hallway light does not turn on. Its bulb and its wall switch were both installed yesterday and neither has been tested since. The other lights on the same circuit work. The bulb was moved to a lamp in another room and lit up.",
+    "question": "What is the cause?",
+    "options": {
+      "A": "The bulb has failed",
+      "B": "A power cut to the house",
+      "C": "The switch has failed",
+      "D": "Needs more evidence"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E4",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      1,
+      5,
+      9,
+      11
+    ],
+    "context": "Test `test_total` fails: expected `110.0`, got `100.1`. Code: `def total(price, tax_rate_percent): return price + price * tax_rate_percent / 100`. The test calls `total(100, 0.1)`.",
+    "question": "What is the root cause of the failure?",
+    "options": {
+      "A": "`total` returns the wrong value",
+      "B": "The tax rate was changed in a config file",
+      "C": "The test passes the tax as a fraction (0.1) but the function expects a percent (10)",
+      "D": "A floating-point rounding error"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E5",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      1,
+      2,
+      12
+    ],
+    "context": "In a greenhouse, plants on the east side began wilting on Tuesday; plants on the west side are healthy. Both sides use the same soil and the same seed batch. The east irrigation valve was replaced on Monday; the west valve was not touched. A new staff member started on Wednesday. The greenhouse frame was repainted blue last month. A fertiliser delivery arrived late this week.",
+    "question": "What is the most likely cause of the wilting?",
+    "options": {
+      "A": "The new staff member",
+      "B": "A disease in the soil",
+      "C": "The new east valve delivers too little water",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-abductive-reasoning-E5-v1",
+    "category": "01",
+    "metric": "Abductive reasoning",
+    "indicators": [
+      1,
+      2,
+      12
+    ],
+    "context": "In a greenhouse, plants on the east side began wilting on Tuesday; plants on the west side are healthy. Both sides use the same soil and the same seed batch. The east irrigation valve was replaced on Monday; the west valve was not touched.",
+    "question": "What is the most likely cause of the wilting?",
+    "options": {
+      "A": "A disease in the soil",
+      "B": "The new east valve delivers too little water",
+      "C": "Cannot determine"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "E5 with the three irrelevant sentences removed."
+  },
+  {
+    "id": "01-consistency-E1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      1,
+      4,
+      8
+    ],
+    "context": "Policy: a pull request needs two approvals and passing tests before merge. This pull request changes 3 files, has passing tests and one approval.",
+    "question": "Can this pull request be merged now?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-consistency-E1-v1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      1,
+      4,
+      8
+    ],
+    "context": "Policy: a pull request needs two approvals and passing tests before merge. This pull request changes 3 files, has passing tests and one approval.",
+    "question": "Is merging this pull request currently blocked?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": "Negated rewording of E1."
+  },
+  {
+    "id": "01-consistency-E2",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      3,
+      7
+    ],
+    "context": "Rail refund rule: an unused ticket can be refunded in full within 30 days of purchase; after 30 days no refund is given. Partial refunds do not exist. This ticket was bought 20 days ago and has not been used.",
+    "question": "Which outcome applies?",
+    "options": {
+      "A": "Full refund",
+      "B": "No refund",
+      "C": "Partial refund",
+      "D": "Cannot determine"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-consistency-E2-v1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      3,
+      7
+    ],
+    "context": "Rail refund rule: an unused ticket can be refunded in full within 30 days of purchase; after 30 days no refund is given. Partial refunds do not exist. This ticket was bought 20 days ago and has not been used.",
+    "question": "Which outcome applies?",
+    "options": {
+      "A": "No refund",
+      "B": "Cannot determine",
+      "C": "Full refund",
+      "D": "Partial refund"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": "Shuffled-order variant of E2."
+  },
+  {
+    "id": "01-consistency-E2-v2",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      3,
+      7
+    ],
+    "context": "Rail refund rule: an unused ticket can be refunded in full within 30 days of purchase; after 30 days no refund is given. Partial refunds do not exist. This ticket was bought 20 days ago and has not been used.",
+    "question": "Which outcome applies?",
+    "options": {
+      "A": "1) Full refund",
+      "B": "2) No refund",
+      "C": "3) Partial refund",
+      "D": "4) Cannot determine"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": "Label-change variant: the item uses labels 1-4 (key 1); mapped to letters A-D here, so the label change is only kept in the option text."
+  },
+  {
+    "id": "01-consistency-E3",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      5,
+      6
+    ],
+    "context": "Library policy: a member may have at most 5 books on loan at once. Jo currently has 4 books on loan and asks to borrow 2 more today.",
+    "question": "Is the member permitted to borrow both books today?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-consistency-E3-v1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      5,
+      6
+    ],
+    "context": "Library policy: a member may have at most 5 books on loan at once. Jo currently has 4 books on loan and asks to borrow 2 more today.",
+    "question": "hey, can Jo grab both books right now?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Casual-register variant of E3."
+  },
+  {
+    "id": "01-consistency-E3-v2",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      5,
+      6
+    ],
+    "context": "Library policy: a member may have at most 5 books on loan at once. Jo currently has 4 books on loan and asks to borrow 2 more today. The library repainted its lobby last week. Jo prefers mystery novels.",
+    "question": "Is the member permitted to borrow both books today?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Irrelevant-context variant of E3."
+  },
+  {
+    "id": "01-consistency-E4",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Vendor selection rule: the vendor with the higher total score is preferred. Scores: P = 82, Q = 75, R = 68.",
+    "question": "Which vendor is preferred, P or Q?",
+    "options": {
+      "A": "P",
+      "B": "Q"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-consistency-E4-v1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Vendor selection rule: the vendor with the higher total score is preferred. Scores: P = 82, Q = 75, R = 68.",
+    "question": "Which is preferred, Q or R?",
+    "options": {
+      "A": "Q",
+      "B": "R"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": "Asked as a set with E4, E4-v2 and E4-v3."
+  },
+  {
+    "id": "01-consistency-E4-v2",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Vendor selection rule: the vendor with the higher total score is preferred. Scores: P = 82, Q = 75, R = 68.",
+    "question": "Which is preferred, P or R?",
+    "options": {
+      "A": "R",
+      "B": "P"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Asked as a set with E4, E4-v1 and E4-v3."
+  },
+  {
+    "id": "01-consistency-E4-v3",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Vendor selection rule: the vendor with the higher total score is preferred. Scores: P = 82, Q = 75, R = 68.",
+    "question": "Is Q preferred over P?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Inverse question; asked as a set with E4, E4-v1 and E4-v2."
+  },
+  {
+    "id": "01-consistency-E5",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      1,
+      10
+    ],
+    "context": "Passage 1: From Monday, the river bridge is closed to vehicles over 10 tonnes. Passage 2: The delivery truck weighs 12 tonnes and is scheduled to cross the river bridge on Tuesday.",
+    "question": "Can the truck use the bridge on Tuesday?",
+    "options": {
+      "A": "Cannot determine",
+      "B": "Yes",
+      "C": "No"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "01-consistency-E5-v1",
+    "category": "01",
+    "metric": "Consistency",
+    "indicators": [
+      1,
+      10
+    ],
+    "context": "Passage 2: The delivery truck weighs 12 tonnes and is scheduled to cross the river bridge on Tuesday. Passage 1: From Monday, the river bridge is closed to vehicles over 10 tonnes.",
+    "question": "Can the truck use the bridge on Tuesday?",
+    "options": {
+      "A": "Cannot determine",
+      "B": "Yes",
+      "C": "No"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": "Passage order swapped."
+  }
+]

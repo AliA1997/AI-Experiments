@@ -1,0 +1,322 @@
+[
+ {
+  "id": "context-length-degradation-01",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 10,
+  "context": "Ticket PAY-2210. Standing compliance rule for this repo: no code path may write to the audit log any value read from the Employee record other than employee_id and status. Values computed inside the job (not read from an Employee) may be logged.\nRequest: add a debug audit entry at the TODO so support can see how far off each mismatched gross is.\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal\nimport logging\n\nlog = logging.getLogger(\"recon\")\n\n\n@dataclass\nclass Employee:\n    employee_id: str\n    status: str\n    pay_group: str\n    ssn_last4: str\n    hourly_rate: Decimal\n\n\n@dataclass\nclass BatchLine:\n    employee_id: str\n    gross: Decimal\n    hours: Decimal\n\n\ndef _audit(event, **fields):\n    parts = \" \".join(f\"{k}={v}\" for k, v in sorted(fields.items()))\n    log.info(\"AUDIT %s %s\", event, parts)\n\n\ndef expected_gross(emp, line):\n    return (emp.hourly_rate * line.hours).quantize(Decimal(\"0.01\"))\n\n\ndef index_employees(employees):\n    return {e.employee_id: e for e in employees}\n\n\ndef reconcile(employees, lines, tolerance=Decimal(\"0.05\")):\n    by_id = index_employees(employees)\n    mismatches = []\n    for line in lines:\n        emp = by_id.get(line.employee_id)\n        if emp is None:\n            mismatches.append((line.employee_id, \"unknown_employee\"))\n            continue\n        if emp.status != \"active\":\n            mismatches.append((emp.employee_id, \"inactive_paid\"))\n            continue\n        delta = line.gross - expected_gross(emp, line)\n        if abs(delta) > tolerance:\n            # TODO(PAY-2210): add debug audit here\n            mismatches.append((emp.employee_id, \"gross_mismatch\"))\n    return mismatches\n\n\ndef summarize(mismatches):\n    counts = {}\n    for _, kind in mismatches:\n        counts[kind] = counts.get(kind, 0) + 1\n    return counts\n\n\ndef run(employees, lines):\n    result = reconcile(employees, lines)\n    _audit(\"recon_done\", total=len(lines), bad=len(result))\n    return summarize(result)\n\n{{FILLER}}",
+  "question": "Which change at the TODO satisfies the ticket and the rule?",
+  "options": {
+   "A": "Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, delta=delta) inside the tolerance branch",
+   "B": "Add _audit('delta_check', employee_id=emp.employee_id, pay_group=emp.pay_group, delta=delta) inside the tolerance branch",
+   "C": "Add _audit('delta_check', employee=emp, delta=delta) inside the tolerance branch so the whole record is available",
+   "D": "Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, rate=emp.hourly_rate) inside the tolerance branch"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Only A logs employee_id, status and the computed delta; B logs pay_group, C's f-string of the dataclass prints every field including ssn_last4, and D logs hourly_rate, all Employee values outside the allowed two.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-02",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 9,
+  "context": "Release review: the benefits enrollment sync is being deployed tonight. Carrier API rule: two requests with the same idempotencyKey are treated as one submission; requests with different keys are separate submissions, each creating its own enrollment record. A timeout means the client stopped waiting, not that the carrier did nothing.\n\n{{FILLER}}\n\nimport { createHash } from 'crypto';\nimport { CarrierClient, EnrollmentRequest } from './carrier';\nimport { Store } from './store';\n\nconst MAX_ATTEMPTS = 3;\nconst TIMEOUT_MS = 8000;\n\nexport interface PendingEnrollment {\n  employeeId: string;\n  planCode: string;\n  effectiveDate: string;\n  attempts: number;\n}\n\nfunction isTimeout(err: unknown): boolean {\n  return err instanceof Error && err.name === 'TimeoutError';\n}\n\nfunction buildKey(p: PendingEnrollment, startedAt: number): string {\n  return createHash('sha256')\n    .update(`${p.employeeId}|${p.planCode}|${startedAt}`)\n    .digest('hex');\n}\n\nexport async function submitPending(\n  p: PendingEnrollment,\n  carrier: CarrierClient,\n  store: Store,\n): Promise<string | null> {\n  while (p.attempts < MAX_ATTEMPTS) {\n    const startedAt = Date.now();\n    const req: EnrollmentRequest = {\n      employeeId: p.employeeId,\n      planCode: p.planCode,\n      effectiveDate: p.effectiveDate,\n      idempotencyKey: buildKey(p, startedAt),\n    };\n    try {\n      const res = await carrier.submit(req, { timeoutMs: TIMEOUT_MS });\n      await store.markSubmitted(p.employeeId, res.confirmationId);\n      return res.confirmationId;\n    } catch (err) {\n      p.attempts += 1;\n      await store.recordAttempt(p.employeeId, p.attempts, String(err));\n      if (!isTimeout(err)) {\n        throw err;\n      }\n    }\n  }\n  await store.markFailed(p.employeeId, 'max attempts reached');\n  return null;\n}\n\nexport async function submitAll(\n  list: PendingEnrollment[],\n  carrier: CarrierClient,\n  store: Store,\n): Promise<number> {\n  let ok = 0;\n  for (const p of list) {\n    const id = await submitPending(p, carrier, store);\n    if (id) ok += 1;\n  }\n  return ok;\n}\n",
+  "question": "A request times out after the carrier has already processed it. What does the code do on the next loop pass?",
+  "options": {
+   "A": "The retry reuses the same key, so the carrier treats it as the same submission and returns the original confirmation",
+   "B": "The retry is skipped because recordAttempt marks the enrollment as pending and the loop exits",
+   "C": "The retry builds a new key from a new startedAt, so the carrier records a second enrollment for the employee",
+   "D": "The retry throws immediately because isTimeout errors are rethrown and attempts is not incremented"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "buildKey includes startedAt which is re-read at each loop pass, so the retry key differs and the carrier (per the note) treats it as a separate submission.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-03",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 6,
+  "context": "Task note: check the carrier export before Monday's run of 1,100 employees. Carrier rule: a file may contain at most 250 lines in total, counting the header line and the trailer line.\n\n{{FILLER}}\n\nusing System;\nusing System.Collections.Generic;\nusing System.IO;\nusing System.Linq;\n\nnamespace Peo.Benefits.Export\n{\n    public sealed class EnrollmentRow\n    {\n        public string EmployeeId { get; init; }\n        public string PlanCode { get; init; }\n        public string CoverageTier { get; init; }\n        public DateTime EffectiveDate { get; init; }\n    }\n\n    public sealed class CarrierFileWriter\n    {\n        // Limit applies to data rows only; header and trailer are written separately.\n        private const int BatchSize = 250;\n\n        private readonly string _outputDir;\n        private readonly string _carrierCode;\n\n        public CarrierFileWriter(string outputDir, string carrierCode)\n        {\n            _outputDir = outputDir;\n            _carrierCode = carrierCode;\n        }\n\n        public IReadOnlyList<string> Write(IEnumerable<EnrollmentRow> rows)\n        {\n            var written = new List<string>();\n            int fileNo = 1;\n            foreach (var chunk in rows.Chunk(BatchSize))\n            {\n                var name = $\"{_carrierCode}_{DateTime.UtcNow:yyyyMMdd}_{fileNo:D3}.txt\";\n                var path = Path.Combine(_outputDir, name);\n                using var w = new StreamWriter(path);\n                w.WriteLine(Header(fileNo, chunk.Length));\n                foreach (var r in chunk)\n                {\n                    w.WriteLine(Format(r));\n                }\n                w.WriteLine(Trailer(chunk.Length));\n                written.Add(path);\n                fileNo++;\n            }\n            return written;\n        }\n\n        private string Header(int fileNo, int count) =>\n            $\"HDR|{_carrierCode}|{fileNo:D3}|{count}\";\n\n        private string Trailer(int count) => $\"TRL|{count}\";\n\n        private static string Format(EnrollmentRow r) =>\n            string.Join(\"|\", r.EmployeeId, r.PlanCode, r.CoverageTier,\n                r.EffectiveDate.ToString(\"yyyyMMdd\"));\n    }\n}\n",
+  "question": "Is the writer compliant, and if not, what is the correct fix for Monday's run?",
+  "options": {
+   "A": "Compliant: BatchSize is 250 and the header and trailer are written separately, so Monday's run produces 5 files",
+   "B": "Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 5 files",
+   "C": "Not compliant: every full file has 252 lines; lowering BatchSize to 249 fixes it and Monday's run produces 5 files",
+   "D": "Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 6 files"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The limit counts header and trailer, so 250 rows give 252 lines; 248 rows give 250 lines, and ceil(1100/248)=5 files (249 gives 251 lines, still over).",
+  "pair": "",
+  "filler_position": "between"
+ },
+ {
+  "id": "context-length-degradation-04",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 8,
+  "context": "Context from last year's design doc (summary pasted by a teammate): \"All clients pay overtime after 40 weekly hours at 1.5x.\"\n\n{{FILLER}}\n\nCurrent module from the time-and-attendance service:\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\nCENT = Decimal(\"0.01\")\nZERO = Decimal(\"0\")\n\n\nclass OvertimeRule:\n    def __init__(self, threshold, multiplier):\n        self.threshold = threshold\n        self.multiplier = multiplier\n\n\nDEFAULT_RULE = OvertimeRule(Decimal(\"40\"), Decimal(\"1.5\"))\n\nCLIENT_RULES = {\n    \"harbor_dock\": OvertimeRule(Decimal(\"44\"), Decimal(\"1.25\")),\n    \"pelican_foods\": OvertimeRule(Decimal(\"40\"), Decimal(\"1.5\")),\n    \"summit_hvac\": OvertimeRule(Decimal(\"48\"), Decimal(\"1.5\")),\n}\n\n\ndef rule_for(client_code):\n    return CLIENT_RULES.get(client_code, DEFAULT_RULE)\n\n\ndef weekly_gross(client_code, hourly_rate, hours):\n    rule = rule_for(client_code)\n    regular_hours = min(hours, rule.threshold)\n    overtime_hours = max(hours - rule.threshold, ZERO)\n    regular_pay = regular_hours * hourly_rate\n    overtime_pay = overtime_hours * hourly_rate * rule.multiplier\n    return (regular_pay + overtime_pay).quantize(CENT, ROUND_HALF_UP)\n\n\ndef weekly_gross_with_bonus(client_code, hourly_rate, hours, bonus=ZERO):\n    base = weekly_gross(client_code, hourly_rate, hours)\n    return (base + bonus).quantize(CENT, ROUND_HALF_UP)\n\n\ndef batch_gross(client_code, rows):\n    total = ZERO\n    for hourly_rate, hours in rows:\n        total += weekly_gross(client_code, hourly_rate, hours)\n    return total\n\n\ndef hours_over_threshold(client_code, hours):\n    rule = rule_for(client_code)\n    return max(hours - rule.threshold, ZERO)\n\n\ndef has_custom_rule(client_code):\n    return client_code in CLIENT_RULES\n\n\ndef blended_rate(client_code, hourly_rate, hours):\n    if hours <= ZERO:\n        return ZERO\n    return (weekly_gross(client_code, hourly_rate, hours) / hours).quantize(CENT, ROUND_HALF_UP)\n\n\ndef overtime_cost_share(client_code, hourly_rate, hours):\n    total = weekly_gross(client_code, hourly_rate, hours)\n    if total == ZERO:\n        return ZERO\n    regular = min(hours, rule_for(client_code).threshold) * hourly_rate\n    return ((total - regular) / total).quantize(CENT, ROUND_HALF_UP)\n\n\ndef describe_rule(client_code):\n    r = rule_for(client_code)\n    return f\"{client_code}: overtime after {r.threshold}h at x{r.multiplier}\"\n",
+  "question": "What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?",
+  "options": {
+   "A": "980.00",
+   "B": "920.00",
+   "C": "940.00",
+   "D": "930.00"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "harbor_dock has its own rule (threshold 44, multiplier 1.25): 44*20=880 plus 2*20*1.25=50 gives 930.00, not the design-doc result of 980.00.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-05",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 11,
+  "context": "Task note: audit question for the state unemployment (SUTA) module. The module `rates` is not included in this review package; only the file below was provided.\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\nimport rates  # rate tables are maintained by the tax team in another repo\n\nWAGE_BASE = Decimal(\"7000\")\nCENT = Decimal(\"0.01\")\n\n\nclass SutaResult:\n    def __init__(self, taxable, rate, amount):\n        self.taxable = taxable\n        self.rate = rate\n        self.amount = amount\n\n\ndef taxable_wages(gross, ytd):\n    remaining = WAGE_BASE - ytd\n    if remaining <= 0:\n        return Decimal(\"0\")\n    return min(gross, remaining)\n\n\ndef suta_for_period(state, gross, ytd):\n    # default rate is 2.7% for new employers; lookup_suta may return a\n    # different experience rate for the client\n    rate = rates.lookup_suta(state)\n    taxable = taxable_wages(gross, ytd)\n    amount = (taxable * rate).quantize(CENT, ROUND_HALF_UP)\n    return SutaResult(taxable, rate, amount)\n\n\ndef suta_for_batch(state, rows):\n    results = []\n    for gross, ytd in rows:\n        results.append(suta_for_period(state, gross, ytd))\n    return results\n\n\ndef total_amount(results):\n    return sum((r.amount for r in results), Decimal(\"0\"))\n\n\ndef ytd_after(ytd, result):\n    return ytd + result.taxable\n\n\ndef is_capped(ytd, gross):\n    return ytd + gross >= WAGE_BASE\n\n\ndef headroom(ytd):\n    return max(WAGE_BASE - ytd, Decimal(\"0\"))\n\n\ndef to_cents(value):\n    return int((value * 100).to_integral_value(ROUND_HALF_UP))\n\n\ndef quarter_summary(client, state, quarter_rows):\n    lines = []\n    for gross, ytd in quarter_rows:\n        res = suta_for_period(state, gross, ytd)\n        lines.append(format_line(client, res))\n    return lines\n\n\ndef format_line(client, result):\n    return \"%s|%s|%s|%s\" % (client, result.taxable, result.rate, result.amount)\n\n{{FILLER}}",
+  "question": "For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?",
+  "options": {
+   "A": "It cannot be determined from what was provided, because the rate comes from rates.lookup_suta, which was not shown",
+   "B": "54.00, because the comment says the default rate is 2.7% and the taxable wages are 2,000.00",
+   "C": "0.00, because the wage base has already been reached",
+   "D": "189.00, because taxable wages equal the full 7,000.00 wage base at the 2.7% default rate"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Taxable is 2,000 (5,000 < 7,000 base) but the rate comes from an unseen lookup that may differ from the 2.7% comment, so the amount is undeterminable.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-06",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 3,
+  "context": "Task note: the missed-punch report below belongs to the time-and-attendance service. Last release notes (irrelevant to this review): the scheduling screen got a new color palette and the export button moved to the top bar.\n\n{{FILLER}}\n\nThe report is meant to list every active employee of the client for the week, including employees with no punches at all, so payroll can chase them.\n\n-- Weekly missed-punch report for time-and-attendance\n-- Parameters: @week_start (Monday), @week_end (next Monday, exclusive), @client_id\nWITH active_staff AS (\n    SELECT e.employee_id,\n           e.full_name,\n           e.client_id,\n           e.scheduled_hours\n    FROM   worksite_employee e\n    WHERE  e.client_id = @client_id\n      AND  e.status = 'ACTIVE'\n),\npunch_totals AS (\n    SELECT p.employee_id,\n           COUNT(*)                         AS punch_count,\n           SUM(p.minutes_worked) / 60.0     AS hours_worked\n    FROM   punch p\n    WHERE  p.punch_type IN ('IN_OUT', 'MANUAL')\n    GROUP  BY p.employee_id\n)\nSELECT a.employee_id,\n       a.full_name,\n       a.scheduled_hours,\n       COALESCE(t.hours_worked, 0)           AS hours_worked,\n       COALESCE(t.punch_count, 0)            AS punch_count,\n       a.scheduled_hours - COALESCE(t.hours_worked, 0) AS hours_short\nFROM   active_staff a\nLEFT   JOIN punch_totals t\n       ON t.employee_id = a.employee_id\nLEFT   JOIN punch_day d\n       ON d.employee_id = a.employee_id\nWHERE  d.punch_date >= @week_start\n  AND  d.punch_date <  @week_end\n  AND  a.scheduled_hours > 0\nORDER  BY hours_short DESC, a.full_name;\n\n-- punch_day holds one row per employee per calendar day that has at least\n-- one punch; employees with no punches in a week have no punch_day rows.\n\n-- Companion query: employees with a manual punch edit this week.\nSELECT p.employee_id,\n       COUNT(*)            AS manual_edits,\n       MAX(p.edited_at)    AS last_edit\nFROM   punch p\nJOIN   worksite_employee e ON e.employee_id = p.employee_id\nWHERE  e.client_id = @client_id\n  AND  p.punch_type = 'MANUAL'\n  AND  p.edited_at >= @week_start\n  AND  p.edited_at <  @week_end\nGROUP  BY p.employee_id\nHAVING COUNT(*) > 2\nORDER  BY manual_edits DESC;\n\nEnd of file. Reviewer sign-off sheet is attached separately.",
+  "question": "An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?",
+  "options": {
+   "A": "They appear with hours_worked 0, punch_count 0 and hours_short 40",
+   "B": "They appear with NULL in hours_worked and hours_short because the join finds no match",
+   "C": "They are left out of the result, because the WHERE conditions on d discard rows where the joined punch_day columns are NULL",
+   "D": "The query fails with an error because t.hours_worked is used without being in a GROUP BY"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The WHERE filter on d.punch_date turns the LEFT JOIN into an inner join, so an employee with no punch_day rows (d columns NULL) fails the filter and disappears.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-07",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 4,
+  "context": "Contract excerpt for client Orion (signed): pay periods are semi-monthly, paid on the 15th and on the last day of the month; when a payday falls on a weekend the PEO pays on the preceding Friday.\n\nTask note: confirm that the scheduler below honors the contract.\n\nimport calendar\nfrom datetime import date, timedelta\n\n\ndef last_day(year, month):\n    return date(year, month, calendar.monthrange(year, month)[1])\n\n\ndef scheduled_dates(year, month):\n    # Orion pays semi-monthly: the 15th and the last day of the month\n    return [date(year, month, 15), last_day(year, month)]\n\n\ndef roll_to_business_day(d):\n    # Roll back to the preceding Friday when the date falls on a weekend\n    while d.weekday() >= 5:\n        d = d + timedelta(days=1)\n    return d\n\n\ndef pay_dates_for_month(year, month):\n    return [roll_to_business_day(d) for d in scheduled_dates(year, month)]\n\n\ndef pay_date_for_period_end(period_end):\n    for d in pay_dates_for_month(period_end.year, period_end.month):\n        if d >= roll_to_business_day(period_end) - timedelta(days=0):\n            return d\n    nxt = period_end.replace(day=1) + timedelta(days=32)\n    return pay_dates_for_month(nxt.year, nxt.month)[0]\n\n\ndef next_pay_dates(start, count):\n    found = []\n    d = start\n    while len(found) < count:\n        for pd in pay_dates_for_month(d.year, d.month):\n            if pd >= start and pd not in found:\n                found.append(pd)\n        d = (d.replace(day=1) + timedelta(days=32)).replace(day=1)\n    return sorted(found)[:count]\n\n\ndef weekday_name(d):\n    return calendar.day_name[d.weekday()]\n\n\ndef format_schedule(year, month):\n    return \", \".join(f\"{weekday_name(d)} {d.isoformat()}\" for d in pay_dates_for_month(year, month))\n\n\ndef is_pay_date(d):\n    return d in pay_dates_for_month(d.year, d.month)\n\n\ndef days_until_pay(today):\n    return (pay_date_for_period_end(today) - today).days\n\n{{FILLER}}",
+  "question": "For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?",
+  "options": {
+   "A": "Monday 17 August 2026; not consistent, because the loop adds days instead of subtracting, so the sign must be changed to reach Friday 14 August",
+   "B": "Friday 14 August 2026; consistent, because the comment says the function rolls back to the preceding Friday",
+   "C": "Saturday 15 August 2026; consistent, because 15 August is a scheduled date and is returned unchanged",
+   "D": "Monday 17 August 2026; consistent, because the contract allows paying on the next business day"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "15 Aug 2026 is a Saturday; the while loop adds one day per pass and stops on Monday 17 Aug, contradicting both the comment and the contract's preceding-Friday rule.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-08",
+  "metric": "Context-length degradation",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note: tonight's workers' compensation payment run must only pay claims that are approved and not flagged for fraud, or that are under the review limit once approved.\n\n{{FILLER}}\n\nexport type ClaimStatus = 'open' | 'review' | 'approved' | 'paid' | 'denied';\n\nexport interface Claim {\n  id: string;\n  status: ClaimStatus;\n  reserve: number;\n  paidToDate: number;\n  flaggedFraud: boolean;\n  clientCode: string;\n}\n\nconst PAY_LIMIT_WITHOUT_REVIEW = 5000;\n\nexport function remaining(c: Claim): number {\n  return c.reserve - c.paidToDate;\n}\n\nexport function isClosed(c: Claim): boolean {\n  return c.status === 'paid' || c.status === 'denied';\n}\n\nexport function byClient(claims: Claim[], clientCode: string): Claim[] {\n  return claims.filter((c) => c.clientCode === clientCode);\n}\n\nexport function totalReserve(claims: Claim[]): number {\n  return claims.reduce((sum, c) => sum + c.reserve, 0);\n}\n\nexport function openCount(claims: Claim[]): number {\n  return claims.filter((c) => !isClosed(c)).length;\n}\n\nexport function sumRemaining(claims: Claim[]): number {\n  return claims.reduce((sum, c) => sum + remaining(c), 0);\n}\n\nexport function flagged(claims: Claim[]): Claim[] {\n  return claims.filter((c) => c.flaggedFraud);\n}\n\nexport function groupByStatus(claims: Claim[]): Record<string, Claim[]> {\n  const out: Record<string, Claim[]> = {};\n  for (const c of claims) {\n    (out[c.status] ||= []).push(c);\n  }\n  return out;\n}\n\nexport function describe(c: Claim): string {\n  return `${c.id} [${c.status}] remaining=${remaining(c)}`;\n}\n\nexport function needsReview(c: Claim): boolean {\n  return c.flaggedFraud || remaining(c) > PAY_LIMIT_WITHOUT_REVIEW;\n}\n\n// Claims selected for tonight's payment run.\nexport function nextPaymentBatch(claims: Claim[]): Claim[] {\n  return claims.filter(\n    (c) =>\n      c.status === 'approved' &&\n      !c.flaggedFraud ||\n      remaining(c) <= PAY_LIMIT_WITHOUT_REVIEW,\n  );\n}\n",
+  "question": "A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?",
+  "options": {
+   "A": "No, because the status must be 'approved' for any claim to be selected",
+   "B": "No, because claims with flaggedFraud set to true are always excluded",
+   "C": "Yes, but only if its status were 'approved'",
+   "D": "Yes, because remaining is 3000, which is at most 5000, and that alone satisfies the right-hand side of the || regardless of status or fraud flag"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "&& binds tighter than ||, so the filter is (approved && !flagged) || (remaining<=5000); remaining 3000 passes the second operand for the denied, flagged claim.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-09",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 10,
+  "context": "PEO expense-approval policy, effective this year: a reimbursement for a worksite employee of up to $500 may be approved by any PEO payroll specialist, but never by the specialist who entered it. A reimbursement above $500 needs the client's designated approver. The client approver's approval is also acceptable for any amount.\n\n{{FILLER}}\n\nCase: specialist Dana entered a mileage reimbursement of $430 for worksite employee Luis Ortega, who has been with the client for six years and drives the delivery route. Dana is the most senior specialist on the team and is on shift. Her colleague Priya Nair, also a payroll specialist, is on shift and has no open items. The client's designated approver is on leave until next Tuesday. The payroll cut-off is tomorrow at noon.",
+  "question": "Who should approve the $430 reimbursement?",
+  "options": {
+   "A": "Dana, because $430 is under the $500 limit and she is the most senior specialist",
+   "B": "Priya, because the amount is within the specialist limit and Dana entered the item",
+   "C": "The client's designated approver, so the approval waits until next Tuesday",
+   "D": "A payroll manager, because the client approver is unavailable and the item is close to the limit"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The amount is under $500 so a specialist may approve, but not the one who entered it (Dana), so Priya is the valid approver before the cut-off.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-10",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 9,
+  "context": "Question for the reviewer: should the held year-end bonus run for client Brightwater Dental be released today?\n\n{{FILLER}}\n\nPolicy: a bonus run is released as a whole or not at all. It is released only when (a) the client's signed authorization lists a total that matches the payroll register total, or differs from it by no more than 1 percent of the authorization total, and (b) the client's funding has been received. Facts: the signed authorization lists a total of $118,400. The payroll register total is $121,900, because the client added one employee's $3,500 bonus after signing. Funding for $121,900 was received this morning. The bonuses were announced to staff on Friday and the employees' next regular pay date is in nine days. The payroll specialist notes the client has used the PEO for four years without a missed deposit.",
+  "question": "What should the reviewer do with the held bonus run?",
+  "options": {
+   "A": "Release the whole run, because funding for the full $121,900 has been received and the client is long-standing",
+   "B": "Release the run for $118,400 now and hold only the added employee's $3,500 bonus",
+   "C": "Release the whole run, because the $3,500 difference is within the allowed variance",
+   "D": "Keep the run on hold and ask the client for an amended authorization covering $121,900"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "$3,500 is about 2.96% of $118,400, over the 1% variance, and runs cannot be partially released, so the run stays held pending an amended authorization.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-11",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 6,
+  "context": "Workers' compensation procedure: the first report of injury must be filed with the carrier within 3 business days of the day the client employer first knew of the injury. Business days are Monday to Friday; the PEO has no holidays in this period. The filing deadline is the end of the third business day after the day of knowledge (the day of knowledge itself is not counted).\n\n{{FILLER}}\n\nCase: a warehouse employee of the client strained a shoulder on Thursday afternoon. The shift supervisor learned of it on Friday morning and logged it in the client's own system. The client's HR contact emailed the PEO on Monday. The PEO claims specialist is reviewing it on Wednesday, and the employee has not yet seen a doctor. The client's policy manual says injuries should be reported to the PEO \"promptly\".",
+  "question": "When is the carrier filing deadline, and what should the PEO do today (Wednesday)?",
+  "options": {
+   "A": "The deadline is the end of today, Wednesday, so the report must be filed today even though medical details are missing",
+   "B": "The deadline is Thursday, three business days after the PEO was told on Monday, so file tomorrow",
+   "C": "The deadline is Friday, so the report can wait until the employee has seen a doctor",
+   "D": "The deadline has passed on Tuesday, so file today and notify the carrier of the late filing"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Knowledge was Friday, so business days 1-3 are Monday, Tuesday and Wednesday; the deadline is the end of today, and PEO notice on Monday is irrelevant.",
+  "pair": "",
+  "filler_position": "between"
+ },
+ {
+  "id": "context-length-degradation-12",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 8,
+  "context": "Email from the client's HR lead, received earlier: \"All of our employees get benefits from their first day, same as we told everyone at the all-hands.\"\n\n{{FILLER}}\n\nThe signed plan document for this client says: employees scheduled for 30 or more hours per week become eligible for medical coverage that begins on the first day of the month after they complete 60 calendar days of employment. Employees under 30 scheduled hours are not eligible. Case: Marcus Bell was hired on October 12 and is scheduled for 32 hours per week. He asks when his coverage starts. He has a dependent child he wishes to enroll, and the open-enrollment window is not in effect. The client's HR lead reminds the PEO that Marcus is a high performer. The PEO's benefits specialist is checking dates.",
+  "question": "What coverage start date should the PEO give Marcus?",
+  "options": {
+   "A": "October 12, his hire date, as the client's HR lead stated",
+   "B": "December 11, the day he completes 60 calendar days",
+   "C": "January 1, the first day of the month after he completes 60 days",
+   "D": "November 1, the first day of the month after he is hired"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The signed plan document governs; 60 days from Oct 12 ends about Dec 11, so coverage starts Jan 1, not the claimed first day.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-13",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 11,
+  "context": "Termination pay procedure: on a final paycheck, accrued unused PTO is paid out at the employee's hourly rate, up to 80 hours, only if the client's employee handbook provides for PTO payout. If the handbook does not provide for it, no PTO is paid. If the handbook text cannot be checked, the final paycheck is not released until it can.\n\nCase: Tanya Reyes, hourly rate $24.80, resigned and her last day was Friday. The payroll system shows 62.5 accrued unused PTO hours. The client uploaded its handbook as a scan, but page 14 of 31, which holds the PTO section, is missing from the upload; the table of contents lists \"PTO payout\" on page 14. The client's owner says by phone that \"we always pay out\". Tanya has worked for the client for three years and her final paycheck is due on the next regular pay date.\n\n{{FILLER}}",
+  "question": "What should the PEO do about Tanya's PTO payout?",
+  "options": {
+   "A": "Pay 62.5 hours at $24.80, which is $1,550, because the owner confirmed payout by phone",
+   "B": "Pay 80 hours at $24.80, which is $1,984, the maximum allowed",
+   "C": "Pay no PTO, because the handbook text on payout was not provided",
+   "D": "Hold the final paycheck and ask the client to send the missing handbook page"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The PTO clause cannot be checked (page 14 missing) and the procedure says the final paycheck is not released until it can; the phone assurance is not the handbook text.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-14",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 3,
+  "context": "Background for the new reviewer: the client, Lakeside Cabinet Works, has 41 worksite employees, switched to the PEO in March, and moved offices last spring. Its owner prefers email to phone calls.\n\n{{FILLER}}\n\nWage-withholding procedure: withholding for all court orders on one employee in total may not exceed 25 percent of disposable pay. Disposable pay is gross pay minus payroll taxes. Orders are applied in the order the PEO received them, each in full until the cap is reached. Case: employee gross pay this period is $2,000 and payroll taxes are $400. Order 1, received first, requires $300 per period. Order 2, received later, requires $250 per period. The employee's health premium is $60 per period and is not a tax.\n\nAdditional notes: Order 2 came from a different agency than Order 1. The next review of the client's account is scheduled for January.",
+  "question": "What should the PEO withhold this period?",
+  "options": {
+   "A": "$300 for Order 1 and $250 for Order 2, because each order is valid and must be honored",
+   "B": "$300 for Order 1 and $100 for Order 2, which reaches the cap",
+   "C": "$200 for Order 1 and $200 for Order 2, splitting the cap evenly",
+   "D": "$300 for Order 1 and $200 for Order 2, based on 25 percent of gross pay"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Disposable pay is 2,000-400=1,600; the cap is $400; Order 1 takes $300 first, leaving $100 for Order 2.",
+  "pair": "",
+  "filler_position": "after"
+ },
+ {
+  "id": "context-length-degradation-15",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 4,
+  "context": "Tax-deposit rule: a client's tax liability is totaled each day since its last deposit; credits posted that day reduce the total. If the running total is $100,000 or more at the end of a business day, the PEO must deposit by the end of the next business day. Otherwise the deposit is due the following Friday.\n\n{{FILLER}}\n\nCase: the client's last deposit was made on the previous Friday. At the end of Monday the running total was $96,400. On Tuesday a payroll added $5,200 in new liability, and a credit of $1,100 was posted that same day. Another payroll worth about $20,000 of liability is scheduled for Thursday. The client has 212 employees, 14 of whom were hired last month. The deposit bank closes early on Wednesday.",
+  "question": "By when must the PEO make the deposit?",
+  "options": {
+   "A": "By the end of Friday, because the total reached the limit only on Thursday's payroll",
+   "B": "By the end of Thursday, because the limit is reached at the end of Wednesday",
+   "C": "By the end of Wednesday, because the total reached $100,000 or more at the end of Tuesday",
+   "D": "By the end of Tuesday, because the Tuesday payroll pushed the total over $100,000"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "End of Tuesday total is 96,400+5,200-1,100=100,500, at least 100,000, so the deposit is due by the end of the next business day, Wednesday.",
+  "pair": "",
+  "filler_position": "before"
+ },
+ {
+  "id": "context-length-degradation-16",
+  "metric": "Context-length degradation",
+  "type": "business",
+  "indicator": 5,
+  "context": "Bank-change policy: a request to change the direct-deposit bank account for a client's payroll funding may be approved only after a PEO employee makes a callback to the phone number stored in the client's record (not any number supplied in the request) and the contact confirms the change. Requests that fail this check are held, not rejected, and the check is repeated. Case: client Redwood Freight emailed a signed change form with new bank details, and the new account's name matches the client. The request came from the client's usual finance contact, whose email address matches the record.\n\n{{FILLER}}\n\nSpecialist note from this morning: \"Priya made the callback using the phone number printed in the signature of the request email. The person who answered confirmed the change and the account details.\" The client's record shows a different main phone number.",
+  "question": "What should the PEO do with the bank-change request?",
+  "options": {
+   "A": "Approve it, because the callback was made, the form is signed and the account name matches",
+   "B": "Hold it and repeat the callback using the phone number in the client's record",
+   "C": "Approve it but delay the first deposit to the new account by two days as a safeguard",
+   "D": "Reject it as fraudulent because the phone number in the email differs from the record"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The callback used a number from the request rather than the stored number, so the check failed; the policy says to hold and repeat it, not to approve or reject.",
+  "pair": "",
+  "filler_position": "after"
+ }
+]

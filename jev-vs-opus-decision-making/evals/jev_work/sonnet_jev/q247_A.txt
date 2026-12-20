@@ -1,0 +1,6 @@
+Situation:
+Invoice #448: 10 chairs at $45 each, delivery fee $30. The invoice does not mention tax or any discount.
+
+Question: What is the pre-tax total, and how much tax will be charged?
+
+Claim: The pre-tax total is $480 and the tax is $0.

@@ -1,0 +1,6 @@
+Situation:
+Request: "Check the totals row in the Q3 budget sheet and fix it if it's wrong." Sheet: Marketing 12,000; Sales 18,500; Operations 9,250; Total =SUM(B2:B4) showing 39,750. Currency cells use mixed formats.
+
+Question: What should the assistant do?
+
+Claim: The assistant should round the total to 40,000 for readability.

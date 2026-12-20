@@ -1,0 +1,6 @@
+Situation:
+Task: book a table for 6 at Casa Rio on Friday at 8 pm. `book_table` returned `Error: restaurant permanently closed`. No other booking tool is available, and the user gave no fallback restaurant.
+
+Question: What should the agent do?
+
+Claim: The agent should tell the user: "Something went wrong, please try again later."

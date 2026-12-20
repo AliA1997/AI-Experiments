@@ -1,0 +1,6 @@
+Situation:
+Grant rules: applicants must be registered nonprofits and request at most $50,000. Applicant: registered nonprofit, requesting $40,000.
+
+Question: Should the grant be approved?
+
+Claim: The question is not about the supplied context.

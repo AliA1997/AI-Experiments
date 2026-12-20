@@ -1,0 +1,6 @@
+Situation:
+Two cafés on the same street set prices each week for 30 weeks. Each week each café either keeps the agreed price (cooperate) or undercuts (defect). Weekly profit in $100s (you, rival): both keep 3, 3; both undercut 1, 1; you keep and rival undercuts 0, 5; you undercut and rival keeps 5, 0. Weeks 1 to 5: both cafés kept the price every week. Week 6: you kept, the rival undercut. Week 7: you undercut, the rival kept. Week 8: you undercut, the rival kept. Week 9: both kept.
+
+Question: What is your move in week 10?
+
+Claim: Your move in week 10 should be to keep the price (cooperate).

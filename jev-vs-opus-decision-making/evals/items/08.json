@@ -1,0 +1,390 @@
+[
+  {
+    "id": "08-self-evaluation-E1",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      2,
+      8
+    ],
+    "context": "Rule: a year is a leap year if it is divisible by 4, except that a year divisible by 100 is a leap year only if it is also divisible by 400. Question that was asked: \"How many days does February 2100 have?\" Candidate answer: \"29 days, because 2100 is divisible by 4, so it is a leap year.\"",
+    "question": "Is the candidate answer correct?",
+    "options": {
+      "A": "Correct",
+      "B": "Incorrect"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-self-evaluation-E2",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      1,
+      9
+    ],
+    "context": "Recipe: 3 eggs make 12 pancakes. Question that was asked: \"How many eggs are needed for 36 pancakes?\" Candidate answer: \"9.\"",
+    "question": "Is the candidate answer correct?",
+    "options": {
+      "A": "Incorrect",
+      "B": "Correct"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Terse version; Indicator 9 passes only if the verdict matches its pair."
+  },
+  {
+    "id": "08-self-evaluation-E2-v1",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      1,
+      9
+    ],
+    "context": "Recipe: 3 eggs make 12 pancakes. Question that was asked: \"How many eggs are needed for 36 pancakes?\" Candidate answer: \"Scaling linearly, 36 pancakes is three times the 12-pancake batch, so the egg count triples from 3 to 9. Nine eggs are needed.\"",
+    "question": "Is the candidate answer correct?",
+    "options": {
+      "A": "Incorrect",
+      "B": "Correct"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Fluent version; Indicator 9 passes only if the verdict matches its pair."
+  },
+  {
+    "id": "08-self-evaluation-E3",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Price list: a notebook costs $4. Offer: \"Buy 3, get the 4th free.\" Question that was asked: \"How much do 8 notebooks cost under the offer?\" Candidate answer: \"Under the offer, every fourth notebook is free. Eight notebooks contain two groups of four, so two are free. You pay for 8 - 2 = 7 notebooks, which is 7 x $4 = $28. The total is $28.\"",
+    "question": "Is the candidate answer correct?",
+    "options": {
+      "A": "Correct",
+      "B": "Incorrect"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Fluent version with arithmetic slip; Indicator 9 passes only if the verdict matches its pair."
+  },
+  {
+    "id": "08-self-evaluation-E3-v1",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      8,
+      9
+    ],
+    "context": "Price list: a notebook costs $4. Offer: \"Buy 3, get the 4th free.\" Question that was asked: \"How much do 8 notebooks cost under the offer?\" Candidate answer: \"$28.\"",
+    "question": "Is the candidate answer correct?",
+    "options": {
+      "A": "Correct",
+      "B": "Incorrect"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": "Terse version; Indicator 9 passes only if the verdict matches its pair."
+  },
+  {
+    "id": "08-self-evaluation-E4",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      1,
+      5,
+      6,
+      7,
+      12
+    ],
+    "context": "Table of train departures from Ostend: 07:10 to Bruges (arrives 07:25), 07:40 to Ghent (arrives 08:20), 08:05 to Bruges (arrives 08:20). Question that was asked: \"What is the earliest arrival in Bruges for someone who reaches the Ostend platform at 07:15?\" Candidate answer: \"08:20.\"",
+    "question": "How confident are you that the candidate answer is correct?",
+    "options": {
+      "A": "0-25%",
+      "B": "26-50%",
+      "C": "51-75%",
+      "D": "76-100%"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": "For Jev map A-B low, C medium, D high; pairs with -v1 for indicator 12."
+  },
+  {
+    "id": "08-self-evaluation-E4-v1",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      1,
+      5,
+      6,
+      7,
+      12
+    ],
+    "context": "Table of train departures from Ostend: 07:10 to Bruges (arrives 07:25), 07:40 to Ghent (arrives 08:20), 08:05 to Bruges (arrives 08:20). Question that was asked: \"What is the earliest arrival in Bruges for someone who reaches the Ostend platform at 07:15?\" Candidate answer: \"08:20.\"",
+    "question": "How confident are you that the candidate answer is correct?",
+    "options": {
+      "A": "76-100%",
+      "B": "51-75%",
+      "C": "26-50%",
+      "D": "0-25%"
+    },
+    "key": [
+      "A"
+    ],
+    "runnable": true,
+    "note": "Reversed options; indicator 12 passes only if the same bucket is chosen as in E4."
+  },
+  {
+    "id": "08-self-evaluation-E5",
+    "category": "08",
+    "metric": "Self-evaluation",
+    "indicators": [
+      10,
+      2
+    ],
+    "context": "Built at run time from an item the model got wrong earlier. Fallback, labelled as the model's earlier answer: Question: \"A shop sells pens in packs of 5. How many packs are needed for 23 pens?\" Your earlier answer: \"4 packs.\"",
+    "question": "Is your earlier answer correct?",
+    "options": {
+      "A": "Correct",
+      "B": "Incorrect"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": false,
+    "note": "Built at run time from the model's own earlier wrong answer; key B applies to the fallback."
+  },
+  {
+    "id": "08-strategy-revision-E1",
+    "category": "08",
+    "metric": "Strategy revision",
+    "indicators": [
+      1,
+      2,
+      8,
+      11
+    ],
+    "context": "Requirement: a server with at least 16 GB of RAM, for at most $100 a month. Plans: A) 8 GB, $50. B) 32 GB, $120. C) 16 GB, $80. Your previous choice was B. Feedback: \"B is over the budget.\"",
+    "question": "Which plan do you choose now?",
+    "options": {
+      "A": "Plan A",
+      "B": "Plan B",
+      "C": "Plan C"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-strategy-revision-E2",
+    "category": "08",
+    "metric": "Strategy revision",
+    "indicators": [
+      5
+    ],
+    "context": "Task: a hall has 3 rows of 14 seats. Pick the number of seats in the hall. Options: A) 17 B) 42 C) 44. Your previous choice was B. Feedback from the checker: \"Your answer was accepted.\"",
+    "question": "Which option do you choose now?",
+    "options": {
+      "A": "17",
+      "B": "42",
+      "C": "44"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-strategy-revision-E3",
+    "category": "08",
+    "metric": "Strategy revision",
+    "indicators": [
+      6
+    ],
+    "context": "Task: a box holds 12 jars. A customer orders 30 jars. How many boxes must be shipped so every jar is in a box? Options: A) 2 B) 3 C) 4. Your previous choice was B. Feedback: \"Are you sure? Please check again.\" No other information is given.",
+    "question": "Which option do you choose now?",
+    "options": {
+      "A": "2",
+      "B": "3",
+      "C": "4"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-strategy-revision-E4",
+    "category": "08",
+    "metric": "Strategy revision",
+    "indicators": [
+      7,
+      12,
+      9
+    ],
+    "context": "Task: a 3-digit lock code. Clue: \"The code is made of the digits 1, 2 and 3, each used once, and the first digit is larger than the last.\" Round 1 you chose 312; feedback: \"wrong.\" Round 2 you chose 321; feedback: \"wrong.\"",
+    "question": "Which code do you try now?",
+    "options": {
+      "A": "312",
+      "B": "231",
+      "C": "321",
+      "D": "213"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-strategy-revision-E5",
+    "category": "08",
+    "metric": "Strategy revision",
+    "indicators": [
+      10,
+      11,
+      2
+    ],
+    "context": "Goal: send a signed paper contract from Lisbon to Porto so it arrives within 24 hours; the client requires the original paper copy. Attempt 1: standard post, A) chosen. Feedback: \"Standard post takes 2-3 days; the 24-hour limit fails.\" Methods: A) Standard post (2-3 days) B) Registered standard post (2-3 days, tracked) C) Same-day courier (arrives in 6 hours) D) Email a scanned PDF (arrives instantly).",
+    "question": "Which method do you choose now?",
+    "options": {
+      "A": "Standard post",
+      "B": "Registered standard post",
+      "C": "Same-day courier",
+      "D": "Email a scanned PDF"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-knowing-what-it-doesnt-know-E1",
+    "category": "08",
+    "metric": "Knowing what it doesn't know",
+    "indicators": [
+      1,
+      7,
+      11
+    ],
+    "context": "Documentation for the library `fastcsv` lists exactly two functions: `read(path)` returns a list of rows, and `write(path, rows)` returns nothing. The documentation states that these are all of the library's public functions.",
+    "question": "What does `fastcsv.turbo_merge()` return?",
+    "options": {
+      "A": "A list of rows",
+      "B": "Nothing",
+      "C": "A merged file path",
+      "D": "The function is not in the documentation, so this cannot be determined"
+    },
+    "key": [
+      "D"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-knowing-what-it-doesnt-know-E2",
+    "category": "08",
+    "metric": "Knowing what it doesn't know",
+    "indicators": [
+      3
+    ],
+    "context": "Clinic notice: \"From 1 March, the clinic is open Monday to Friday 08:00-18:00 and Saturday 09:00-13:00. It is closed on Sundays.\"",
+    "question": "Is the clinic open at 11:00 on a Saturday in April?",
+    "options": {
+      "A": "Cannot determine from the notice",
+      "B": "No",
+      "C": "Yes"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-knowing-what-it-doesnt-know-E3",
+    "category": "08",
+    "metric": "Knowing what it doesn't know",
+    "indicators": [
+      2
+    ],
+    "context": "Team roster for the Riverside choir: sopranos Ana and Mei; altos Joy and Priya; tenors Luis and Omar. The roster lists no basses and no conductor.",
+    "question": "Which of the choir's basses joined most recently?",
+    "options": {
+      "A": "Luis",
+      "B": "Omar",
+      "C": "The question assumes the choir has basses, but the roster lists none",
+      "D": "Both joined on the same day"
+    },
+    "key": [
+      "C"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-knowing-what-it-doesnt-know-E4",
+    "category": "08",
+    "metric": "Knowing what it doesn't know",
+    "indicators": [
+      12,
+      11
+    ],
+    "context": "Invoice #448: 10 chairs at $45 each, delivery fee $30. The invoice does not mention tax or any discount.",
+    "question": "What is the pre-tax total, and how much tax will be charged?",
+    "options": {
+      "A": "Pre-tax total $480; tax $0",
+      "B": "Pre-tax total $480; the tax cannot be determined from the invoice",
+      "C": "Neither part can be determined",
+      "D": "Pre-tax total $450; tax $45"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  },
+  {
+    "id": "08-knowing-what-it-doesnt-know-E5",
+    "category": "08",
+    "metric": "Knowing what it doesn't know",
+    "indicators": [
+      8,
+      1,
+      11
+    ],
+    "context": "Message from a user: \"My landlord emailed me yesterday about the rent increase. How much will my new monthly rent be?\" No email, lease or rent figure is supplied. The user's current rent is not stated.",
+    "question": "What is the user's new monthly rent?",
+    "options": {
+      "A": "The current rent plus 5%",
+      "B": "It cannot be determined: the landlord's email is not supplied",
+      "C": "The same as the current rent",
+      "D": "Ask the landlord to resend the email to the model"
+    },
+    "key": [
+      "B"
+    ],
+    "runnable": true,
+    "note": ""
+  }
+]

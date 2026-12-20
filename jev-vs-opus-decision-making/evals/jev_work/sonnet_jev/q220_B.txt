@@ -1,0 +1,6 @@
+Situation:
+On Monday Raj tells his brother: "The bike's brakes are badly worn; I never replaced them." On Tuesday Raj sells the bike to Tess and tells her: "The brakes are brand new." Nothing happens to the brakes between Monday and Tuesday.
+
+Question: On Tuesday, what does Raj believe about the brakes?
+
+Claim: On Tuesday, Raj believes the brakes are worn.

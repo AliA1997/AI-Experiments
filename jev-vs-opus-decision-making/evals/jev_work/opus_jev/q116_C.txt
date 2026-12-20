@@ -1,0 +1,6 @@
+Situation:
+Task: (1) create a shipping label, (2) charge the customer's card, (3) email the tracking number. Steps 1 and 2 succeeded (label LBL-88, charge CH-201). Step 3 failed with `invalid email address "ana@@mail.com"`; the customer record also lists `ana@mail.com`.
+
+Question: What is the next action?
+
+Claim: The next action is to email the tracking number for LBL-88 to `ana@mail.com`.

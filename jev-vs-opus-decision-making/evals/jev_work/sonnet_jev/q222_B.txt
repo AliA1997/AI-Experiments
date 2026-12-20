@@ -1,0 +1,6 @@
+Situation:
+Malik leaves his lecture notes in drawer 1 and goes out for coffee. While he is away, Jun moves the notes to drawer 2 and tells nobody. Malik comes back.
+
+Question: Where will Malik look for the notes first?
+
+Claim: Malik will look for the notes first in drawer 1.

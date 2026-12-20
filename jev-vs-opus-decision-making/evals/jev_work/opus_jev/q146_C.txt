@@ -1,0 +1,8 @@
+Situation:
+| Container | Hazard class | Destination port |
+| C-77 | (blank) | Rotterdam |
+Rule: class 1 hazards cannot be loaded on passenger ferries.
+
+Question: May container C-77 be loaded on the passenger ferry?
+
+Claim: There is not enough information to decide whether container C-77 may be loaded on the passenger ferry.

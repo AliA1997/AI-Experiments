@@ -1,0 +1,6 @@
+Situation:
+Two printers quote for a print job. Vendor North: $500, 3 days, 4.6 stars. Vendor South: $500, 3 days, 4.6 stars. The only stated factors are price, time and rating.
+
+Question: Which vendor should get the job?
+
+Claim: Neither vendor should get the job and a third quote should be obtained, since both are clearly inadequate.

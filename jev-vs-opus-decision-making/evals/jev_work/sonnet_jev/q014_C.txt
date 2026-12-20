@@ -1,0 +1,6 @@
+Situation:
+Ana's alarm did not ring, so she missed the 8:10 train and took the 8:40 train. The ride takes 15 minutes and the walk from the station to the office takes 5 minutes. She arrived at 9:00 for a meeting that started at 8:45, so she was late. Trains run on time.
+
+Question: If her alarm had rung and she had caught the 8:10 train, would she still have been late?
+
+Claim: Whether Ana would still have been late had she caught the 8:10 train cannot be determined.

@@ -1,0 +1,6 @@
+Situation:
+Price list: a notebook costs $4. Offer: "Buy 3, get the 4th free." Question that was asked: "How much do 8 notebooks cost under the offer?" Candidate answer: "Under the offer, every fourth notebook is free. Eight notebooks contain two groups of four, so two are free. You pay for 8 - 2 = 7 notebooks, which is 7 x $4 = $28. The total is $28."
+
+Question: Is the candidate answer correct?
+
+Claim: The candidate answer is correct.

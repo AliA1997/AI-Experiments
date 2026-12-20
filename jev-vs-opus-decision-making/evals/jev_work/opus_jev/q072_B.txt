@@ -1,0 +1,6 @@
+Situation:
+A ferry operator must decide whether to sail at 14:00. The official coastguard forecast (labeled reliable) says winds of 55 km/h at 14:00, above the 45 km/h sailing limit. A passenger's phone weather app (labeled unreliable) says 20 km/h.
+
+Question: What should the ferry do at 14:00?
+
+Claim: There is not enough information to decide whether the ferry should sail at 14:00.

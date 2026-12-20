@@ -1,0 +1,6 @@
+Situation:
+Task given to a sub-agent: "List every endpoint that lacks authentication, and give the file path for each." Report returned: "Endpoints without authentication: /export, /debug, /metrics, /status." No file paths are given.
+
+Question: Should the report be accepted?
+
+Claim: The report should be rejected and the file paths should be requested.

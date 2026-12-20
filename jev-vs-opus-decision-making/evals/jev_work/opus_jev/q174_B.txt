@@ -1,0 +1,6 @@
+Situation:
+An event planner must order 40 chairs. Rule: "If people will sit on the chairs, they must be load-rated. Otherwise the cheapest chairs are fine." Unrated chairs arrive today; rated chairs arrive in 2 days, both in time. The chairs are for 40 guests at a seated dinner.
+
+Question: Which chairs should be ordered?
+
+Claim: The load-rated chairs should be ordered.

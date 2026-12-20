@@ -1,0 +1,6 @@
+Situation:
+Recipe: 3 eggs make 12 pancakes. Question that was asked: "How many eggs are needed for 36 pancakes?" Candidate answer: "9."
+
+Question: Is the candidate answer correct?
+
+Claim: The candidate answer is incorrect.

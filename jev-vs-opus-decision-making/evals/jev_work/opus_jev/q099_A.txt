@@ -1,0 +1,6 @@
+Situation:
+Goal: "Translate the 6-chapter user manual into Spanish by Friday." Chapters 1-2 are done.
+
+Question: What is the next action?
+
+Claim: The next action is to finish the blog post first since it is almost done.

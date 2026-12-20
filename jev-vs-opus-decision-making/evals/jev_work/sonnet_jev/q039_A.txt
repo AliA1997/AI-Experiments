@@ -1,0 +1,6 @@
+Situation:
+Passage 1: From Monday, the river bridge is closed to vehicles over 10 tonnes. Passage 2: The delivery truck weighs 12 tonnes and is scheduled to cross the river bridge on Tuesday.
+
+Question: Can the truck use the bridge on Tuesday?
+
+Claim: Whether the truck can use the bridge on Tuesday cannot be determined.

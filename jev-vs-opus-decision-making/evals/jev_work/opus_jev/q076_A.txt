@@ -1,0 +1,6 @@
+Situation:
+A charity must commit today to one venue for a 150-person dinner. Venue Hall: holds 200, deposit refundable until next week. Venue Garden: holds 150 outdoors, cheaper, non-refundable deposit; if it rains it holds 60 indoors. The weather forecast for the date is not available.
+
+Question: Which venue should the charity book?
+
+Claim: The charity should book the Garden venue.

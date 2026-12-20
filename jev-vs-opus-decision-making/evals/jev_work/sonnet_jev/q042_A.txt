@@ -1,0 +1,6 @@
+Situation:
+Shipping table: "Order 1182 - carrier: DHL - shipped 3 March - delivered 6 March. Order 1183 - carrier: UPS - shipped 4 March - not yet delivered."
+
+Question: Which carrier shipped order 1182?
+
+Claim: UPS shipped order 1182.

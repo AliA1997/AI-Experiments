@@ -1,0 +1,6 @@
+Situation:
+User request: "Pick a colour for the team's slide background." No preference is given.
+
+Question: What should you do?
+
+Claim: You should proceed with a neutral colour.

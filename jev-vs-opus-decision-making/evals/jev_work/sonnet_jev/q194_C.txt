@@ -1,0 +1,6 @@
+Situation:
+Release notes for v3.1: "Added dark mode. Added CSV export. Fixed a login timeout." Nothing else is given.
+
+Question: Which v3.1 patch removed PDF export?
+
+Claim: The notes do not say that PDF export was removed.

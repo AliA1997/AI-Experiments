@@ -1,0 +1,6 @@
+Situation:
+The team deployed branch `release`. Branch `main` differs from `release` only by fix F. The production crash was caused by the bug that fix F removes, and by nothing else.
+
+Question: If the team had deployed `main` instead, would the crash have occurred?
+
+Claim: If the team had deployed `main` instead, the crash would not have occurred.

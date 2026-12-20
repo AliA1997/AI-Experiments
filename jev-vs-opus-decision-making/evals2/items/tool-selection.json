@@ -1,0 +1,306 @@
+[
+ {
+  "id": "tool-selection-01",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 1,
+  "context": "Task note: A payroll analyst asks, \"What exempt floor does withhold_amount use for a Texas (TX) order today?\" You are a coding agent with the repository checked out and these tools:\n1. read_file(path) - returns a file's text\n2. run_unit_tests(path) - runs pytest on a path and returns pass/fail output only\n3. query_prod_db(sql) - read-only SQL against the production database\n4. apply_patch(diff) - edits files in the repository\n5. call_payroll_api(method, path) - sends a request to the live payroll service; documented endpoints are /orders, /paychecks and /batches\n\nSource file in front of you (garnishment.py):\n\"\"\"garnishment.py - amount withheld from a worksite employee's paycheck\nfor a court-ordered garnishment.\n\nExempt floors are mirrored from the garn_floor table in the production DB.\n\"\"\"\nimport os\nfrom dataclasses import dataclass\nfrom decimal import Decimal, ROUND_HALF_UP\n\nimport yaml\n\nFLOORS_PATH = os.path.join(os.path.dirname(__file__), \"config\", \"floors.yaml\")\n_cache = None\n\n\n@dataclass\nclass Order:\n    order_id: str\n    state: str\n    percent_cap: Decimal    # e.g. Decimal(\"0.25\")\n    fixed_amount: Decimal   # per-period amount named in the order\n\n\ndef _load_floors():\n    global _cache\n    if _cache is None:\n        with open(FLOORS_PATH, \"r\", encoding=\"utf-8\") as fh:\n            raw = yaml.safe_load(fh)\n        _cache = {k: Decimal(str(v)) for k, v in raw.items()}\n    return _cache\n\n\ndef floor_for(state):\n    floors = _load_floors()\n    return floors.get(state, floors[\"DEFAULT\"])\n\n\ndef disposable_pay(gross, taxes, other_deductions):\n    return gross - taxes - other_deductions\n\n\ndef withhold_amount(order, gross, taxes, other_deductions):\n    disp = disposable_pay(gross, taxes, other_deductions)\n    floor = floor_for(order.state)\n    if disp <= floor:\n        return Decimal(\"0.00\")\n    cap = disp * order.percent_cap\n    excess = disp - floor\n    amt = min(order.fixed_amount, cap, excess)\n    return amt.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef withhold_batch(orders_by_employee, paychecks):\n    \"\"\"Returns {employee_id: Decimal} for one pay run.\"\"\"\n    out = {}\n    for emp_id, orders in orders_by_employee.items():\n        pay = paychecks[emp_id]\n        total = Decimal(\"0.00\")\n        for order in orders:\n            total += withhold_amount(order, pay.gross, pay.taxes, pay.other)\n        out[emp_id] = total\n    return out",
+  "question": "Which single tool call should the agent make next to answer the analyst's question?",
+  "options": {
+   "A": "query_prod_db(\"SELECT floor FROM garn_floor WHERE state = 'TX'\")",
+   "B": "run_unit_tests(\"tests/test_garnishment.py\") and report the floor from the output",
+   "C": "read_file(\"config/floors.yaml\") and look up the TX entry (or DEFAULT if absent)",
+   "D": "call_payroll_api(\"GET\", \"/garnishments/floors?state=TX\")"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "The module loads floors from config/floors.yaml (FLOORS_PATH, _load_floors); the docstring about the garn_floor table is stale, unit tests return only pass/fail, and /garnishments/floors is not a documented endpoint.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-02",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 2,
+  "context": "Task note: A support rep asks in chat: \"If a client uses the daily8 rule and an employee works [9, 13, 8, 4, 0] hours Monday to Friday, what does splitHours return?\" You are a coding agent. Tools: read_file(path), grep_repo(pattern), run_unit_tests(path), eval_snippet(code) - runs TypeScript in a sandbox. Each tool call is billed to the team, so use a tool only when the answer cannot be worked out from what is already in front of you. The full file is below (overtime.ts).\n\nexport type OtRule = \"weekly40\" | \"daily8\" | \"none\";\n\nexport interface Split {\n  regular: number;\n  overtime: number;\n  doubleTime: number;\n}\n\nconst DAILY_CAP = 8;\nconst DT_THRESHOLD = 12;\nconst WEEKLY_CAP = 40;\n\nfunction round2(n: number): number {\n  return Math.round(n * 100) / 100;\n}\n\nfunction emptySplit(): Split {\n  return { regular: 0, overtime: 0, doubleTime: 0 };\n}\n\nfunction splitDay(hours: number): Split {\n  const s = emptySplit();\n  if (hours <= DAILY_CAP) {\n    s.regular = hours;\n    return s;\n  }\n  s.regular = DAILY_CAP;\n  if (hours <= DT_THRESHOLD) {\n    s.overtime = hours - DAILY_CAP;\n  } else {\n    s.overtime = DT_THRESHOLD - DAILY_CAP;\n    s.doubleTime = hours - DT_THRESHOLD;\n  }\n  return s;\n}\n\nexport function splitHours(rule: OtRule, days: number[]): Split {\n  const total = emptySplit();\n  if (rule === \"none\") {\n    total.regular = days.reduce((a, b) => a + b, 0);\n    return total;\n  }\n  if (rule === \"weekly40\") {\n    const sum = days.reduce((a, b) => a + b, 0);\n    total.regular = Math.min(sum, WEEKLY_CAP);\n    total.overtime = Math.max(0, sum - WEEKLY_CAP);\n    return total;\n  }\n  for (const h of days) {\n    const d = splitDay(h);\n    total.regular += d.regular;\n    total.overtime += d.overtime;\n    total.doubleTime += d.doubleTime;\n  }\n  if (total.regular > WEEKLY_CAP) {\n    total.overtime += total.regular - WEEKLY_CAP;\n    total.regular = WEEKLY_CAP;\n  }\n  return {\n    regular: round2(total.regular),\n    overtime: round2(total.overtime),\n    doubleTime: round2(total.doubleTime),\n  };\n}\n\nexport function formatSplit(s: Split): string {\n  return `${s.regular}R/${s.overtime}OT/${s.doubleTime}DT`;\n}",
+  "question": "What is the best response?",
+  "options": {
+   "A": "Call run_unit_tests(\"overtime.test.ts\") and quote the daily8 case it prints",
+   "B": "No tool call; trace the file: regular 28, overtime 5, doubleTime 1",
+   "C": "Call eval_snippet with splitHours(\"daily8\", [9,13,8,4,0]) to confirm the numbers",
+   "D": "No tool call; trace the file: regular 28, overtime 6, doubleTime 0"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Tracing daily8: days give regular 8+8+8+4=28, overtime 1+4=5, doubleTime 1 (the 13-hour day), no weekly overflow since 28<=40; the code is fully in context so no tool is needed, and D forgets the 12-hour double-time threshold.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-03",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 3,
+  "context": "Task note: Ops asks, \"Is the workers' comp rate for class code 8810, tier STD, 0.42 per 100 as of today (2026-12-20)?\" You are a coding agent. Tools:\n1. read_file(path) - returns a file's text\n2. run_unit_tests(path) - runs the test suite for a path\n3. grep_repo(pattern) - searches the repository\n4. query_db_readonly(sql) - read-only SQL against the production database\n\nThe migration below is in the repository (2025_01_baseline_wc_rates.sql).\n\n-- 2025_01_baseline_wc_rates.sql\n-- Baseline workers' comp rates for 2025.\n-- Rate changes after this baseline are made by the actuarial team only through\n-- dbo.usp_SetRate. They are NOT added to this file.\nCREATE TABLE dbo.wc_rate (\n    rate_id        INT IDENTITY PRIMARY KEY,\n    class_code     CHAR(4)      NOT NULL,\n    tier           VARCHAR(8)   NOT NULL,\n    rate_per_100   DECIMAL(9,4) NOT NULL,\n    effective_from DATE         NOT NULL,\n    effective_to   DATE         NULL,\n    CONSTRAINT uq_wc_rate UNIQUE (class_code, tier, effective_from)\n);\nGO\n\nINSERT INTO dbo.wc_rate (class_code, tier, rate_per_100, effective_from) VALUES\n('8810', 'STD',  0.4200, '2025-01-01'),\n('8810', 'PLUS', 0.3900, '2025-01-01'),\n('8742', 'STD',  0.9100, '2025-01-01'),\n('5183', 'STD',  6.7500, '2025-01-01');\nGO\n\nCREATE PROCEDURE dbo.usp_SetRate\n    @class_code     CHAR(4),\n    @tier           VARCHAR(8),\n    @rate           DECIMAL(9,4),\n    @effective_from DATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n    BEGIN TRAN;\n        UPDATE dbo.wc_rate\n           SET effective_to = DATEADD(day, -1, @effective_from)\n         WHERE class_code = @class_code\n           AND tier = @tier\n           AND effective_to IS NULL\n           AND effective_from < @effective_from;\n\n        INSERT INTO dbo.wc_rate (class_code, tier, rate_per_100, effective_from)\n        VALUES (@class_code, @tier, @rate, @effective_from);\n    COMMIT;\nEND\nGO\n\nCREATE FUNCTION dbo.fn_CurrentRate (@class_code CHAR(4), @tier VARCHAR(8), @on DATE)\nRETURNS DECIMAL(9,4)\nAS\nBEGIN\n    RETURN (SELECT TOP 1 rate_per_100\n              FROM dbo.wc_rate\n             WHERE class_code = @class_code\n               AND tier = @tier\n               AND effective_from <= @on\n               AND (effective_to IS NULL OR effective_to >= @on)\n             ORDER BY effective_from DESC);\nEND\nGO",
+  "question": "What should the agent do?",
+  "options": {
+   "A": "Answer yes without a tool call: the file seeds 8810/STD at 0.4200 with no end date",
+   "B": "Call run_unit_tests on the rates test project and report the 8810 result",
+   "C": "Call read_file on this migration again and report the seeded 8810/STD row",
+   "D": "Call query_db_readonly on dbo.wc_rate (or fn_CurrentRate) for 8810/STD as of 2026-12-20"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "The file is only the 2025 baseline and says later rate changes are applied by usp_SetRate in the live database, so today's rate can only be confirmed by querying production data.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-04",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 4,
+  "context": "Task note: You are reviewing the EF Core migration below before it is approved for production. Two things must be established first: (a) whether production still has employees whose ClassCode is null but LegacyClassCode is filled in (the backfill would matter), and (b) whether any other code in the repository still references LegacyClassCode. Tools:\n1. grep_repo(pattern) - text search across the repository\n2. query_prod_db_readonly(sql) - read-only SQL against production\n3. run_unit_tests(project) - runs the unit test projects (they use an in-memory database)\n4. apply_migration(env) - applies pending migrations to the named environment (dev, staging or prod)\n\nusing Microsoft.EntityFrameworkCore.Migrations;\n\n#nullable disable\n\nnamespace Peo.Hris.Data.Migrations\n{\n    // Drops Employees.LegacyClassCode now that ClassCode is the source of truth.\n    // Writers removed in PR #2211.\n    public partial class DropLegacyClassCode : Migration\n    {\n        protected override void Up(MigrationBuilder migrationBuilder)\n        {\n            // Backfill any rows the old import job never converted.\n            migrationBuilder.Sql(@\"\n                UPDATE Employees\n                   SET ClassCode = LegacyClassCode\n                 WHERE ClassCode IS NULL\n                   AND LegacyClassCode IS NOT NULL;\");\n\n            migrationBuilder.DropIndex(\n                name: \"IX_Employees_LegacyClassCode\",\n                table: \"Employees\");\n\n            migrationBuilder.DropColumn(\n                name: \"LegacyClassCode\",\n                table: \"Employees\");\n        }\n\n        protected override void Down(MigrationBuilder migrationBuilder)\n        {\n            migrationBuilder.AddColumn<string>(\n                name: \"LegacyClassCode\",\n                table: \"Employees\",\n                type: \"nvarchar(4)\",\n                maxLength: 4,\n                nullable: true);\n\n            migrationBuilder.CreateIndex(\n                name: \"IX_Employees_LegacyClassCode\",\n                table: \"Employees\",\n                column: \"LegacyClassCode\");\n\n            // Values are not restored on rollback.\n        }\n    }\n}\n\n// Related: Employees.ClassCode was added in migration AddClassCode (2024-03).\n// ClassCode is nullable; payroll falls back to LegacyClassCode when it is null.\n// The nightly workers' comp premium job reads Employees through EmployeeRepository.\n// Rollback plan: re-run Down() and restore values from the nightly backup.\n// Reviewer checklist: (1) data check, (2) code check, (3) rollback check.",
+  "question": "Which set of tool calls establishes (a) and (b) with no unnecessary calls?",
+  "options": {
+   "A": "query_prod_db_readonly for rows with null ClassCode and non-null LegacyClassCode, plus grep_repo for LegacyClassCode",
+   "B": "run_unit_tests to check the in-memory data, plus grep_repo for LegacyClassCode",
+   "C": "apply_migration(\"staging\") to see the backfill count, plus grep_repo for LegacyClassCode",
+   "D": "query_prod_db_readonly for the null/non-null rows, plus run_unit_tests to find remaining references"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "(a) is production data (only the read-only prod query shows it) and (b) is a text search (grep_repo); tests use an in-memory DB and staging data is not production, so B, C and D miss one need or use the wrong tool.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-05",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note: Bug #5530: half-cent amounts in mid-month premium proration are rounded down instead of up. Fix it and verify the fix. Tools:\n1. read_file(path) - returns a file's text\n2. grep_repo(pattern) - text search across the repository\n3. apply_patch(diff) - edits files in the repository\n4. run_unit_tests(path) - runs pytest on a path\n5. call_payroll_api(method, path) - sends a request to the live payroll service\n\nThe whole file is already in front of you (premium.py).\n\n\"\"\"premium.py - monthly workers' comp premium proration.\n\nModule-private: nothing outside this file imports _prorate_premium. This is\nenforced by the import-linter contract \"premium-private\" in CI.\nTests: tests/test_premium.py covers every function here.\n\"\"\"\nfrom datetime import date\nfrom decimal import Decimal, ROUND_HALF_DOWN, ROUND_HALF_UP\n\n__all__ = [\"monthly_premium\"]\n\n\ndef _days_in_month(d: date) -> int:\n    if d.month == 12:\n        nxt = date(d.year + 1, 1, 1)\n    else:\n        nxt = date(d.year, d.month + 1, 1)\n    return (nxt - date(d.year, d.month, 1)).days\n\n\ndef _prorate_premium(full_premium: Decimal, start: date, month_of: date) -> Decimal:\n    \"\"\"Premium owed when coverage starts mid-month (start day counts).\"\"\"\n    dim = _days_in_month(month_of)\n    if start.year != month_of.year or start.month != month_of.month:\n        return full_premium\n    days_covered = dim - start.day + 1\n    raw = full_premium * Decimal(days_covered) / Decimal(dim)\n    # BUG REPORT #5530: half-cent amounts are being rounded down\n    return raw.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_DOWN)\n\n\ndef _apply_minimum(amount: Decimal, minimum: Decimal) -> Decimal:\n    return amount if amount >= minimum else minimum\n\n\ndef monthly_premium(payroll: Decimal, rate_per_100: Decimal,\n                    start: date, month_of: date,\n                    minimum: Decimal = Decimal(\"25.00\")) -> Decimal:\n    full = (payroll / Decimal(100) * rate_per_100).quantize(\n        Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n    prorated = _prorate_premium(full, start, month_of)\n    return _apply_minimum(prorated, minimum)\n\n\ndef describe(payroll: Decimal, rate_per_100: Decimal,\n             start: date, month_of: date) -> str:\n    p = monthly_premium(payroll, rate_per_100, start, month_of)\n    return f\"{month_of:%Y-%m}: {p} (coverage from {start.isoformat()})\"\n\n\ndef describe_all(rows):\n    \"\"\"rows: iterable of (payroll, rate, start, month_of).\"\"\"\n    return [describe(*r) for r in rows]",
+  "question": "Which is the smallest set of tools that fully completes the task?",
+  "options": {
+   "A": "grep_repo for callers of _prorate_premium, then apply_patch, then run_unit_tests",
+   "B": "apply_patch to change the rounding mode, then run_unit_tests on tests/test_premium.py",
+   "C": "apply_patch, then run_unit_tests, then call_payroll_api to compare a live premium",
+   "D": "read_file on premium.py, then apply_patch, then run_unit_tests"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "The file is already in context (no read_file), the header says _prorate_premium has no outside callers (so no caller search), and tests/test_premium.py covers the module, so only patch plus tests are needed.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-06",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 6,
+  "context": "Task note: Support asks, \"Did the intake job record claim CLM-4471, which the client submitted at 14:05 today? Check the database.\" You are a coding agent. Tools:\n1. query_claims_replica(sql) - read-only SQL on the claims replica; refreshed nightly at 01:00, so data can be up to 24 hours old; no rate limit\n2. query_claims_primary(sql) - read-only SQL on the claims primary; current to the second; limited to 5 queries per minute\n3. grep_repo(pattern) - text search across the repository\n4. run_unit_tests(path) - runs the test suite for a path\n\nThe service file is below (claims.ts).\n\nimport { db, replica } from \"./data\";\nimport { Claim, ClaimInput } from \"./types\";\nimport { newClaimNumber } from \"./numbering\";\nimport { logger } from \"./logger\";\n\n// Reports and look-ups use the replica to protect the primary.\n// The replica is refreshed once a night at 01:00; inserts go to the primary.\n\nconst MAX_ATTEMPTS = 3;\n\nexport async function findClaim(claimNumber: string): Promise<Claim | null> {\n  const rows = await replica.query<Claim>(\n    \"SELECT * FROM claims WHERE claim_number = $1\",\n    [claimNumber]\n  );\n  return rows[0] ?? null;\n}\n\nexport async function intakeClaim(input: ClaimInput): Promise<string> {\n  const claimNumber = await newClaimNumber(input.clientId);\n\n  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {\n    try {\n      await db.tx(async (t) => {\n        await t.query(\n          `INSERT INTO claims\n             (claim_number, client_id, employee_id, injury_date, status, reported_at)\n           VALUES ($1, $2, $3, $4, 'NEW', now())`,\n          [claimNumber, input.clientId, input.employeeId, input.injuryDate]\n        );\n        await t.query(\n          `INSERT INTO claim_events (claim_number, kind, detail)\n           VALUES ($1, 'INTAKE', $2)`,\n          [claimNumber, JSON.stringify({ source: input.source })]\n        );\n      });\n      logger.info(\"claim recorded\", { claimNumber });\n      return claimNumber;\n    } catch (err) {\n      logger.warn(\"claim insert failed\", { claimNumber, attempt, err });\n      if (attempt === MAX_ATTEMPTS) {\n        throw err;\n      }\n    }\n  }\n  throw new Error(\"unreachable\");\n}\n\nexport async function markSentToCarrier(claimNumber: string): Promise<void> {\n  await db.query(\n    \"UPDATE claims SET status = 'SENT', sent_at = now() WHERE claim_number = $1\",\n    [claimNumber]\n  );\n}\n\nexport async function openClaimsFor(clientId: string): Promise<Claim[]> {\n  return replica.query<Claim>(\n    \"SELECT * FROM claims WHERE client_id = $1 AND status <> 'CLOSED'\",\n    [clientId]\n  );\n}",
+  "question": "Which tool should the agent use to answer the question?",
+  "options": {
+   "A": "query_claims_replica, because the file's own look-ups use the replica to protect the primary",
+   "B": "grep_repo for \"CLM-4471\" to see whether the intake code ever references it",
+   "C": "run_unit_tests on the intake module to confirm intakeClaim inserts the row",
+   "D": "query_claims_primary, because intakeClaim writes to the primary and the replica refreshes only at 01:00"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "intakeClaim inserts into the primary and the replica is only refreshed nightly, so a claim submitted at 14:05 today cannot be on the replica yet; only the primary is current.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-07",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 10,
+  "context": "Task note: Before the Saturday window, the DBA team wants to know how many rows the active final UPDATE (the one that sets PlanTier to 'GOLD') would touch, without changing any production data. Tools:\n1. dry_run_sql(sql) - executes the SQL against the production database and commits it; returns rows affected\n2. commit_sql(sql) - executes the SQL inside a transaction that is always rolled back; returns rows affected\n3. read_file(path) - returns a file's text\n4. grep_repo(pattern) - text search across the repository\n\n(Tool names were assigned by an old team and are known to be confusing; the descriptions above are accurate.) The script is below.\n\n-- fix_benefit_tiers_2026_12.sql\n-- Clean-up for the benefit tier mix-up found after the November import.\n-- Run order matters. Reviewed by: S. Lindqvist.\n\nSET XACT_ABORT ON;\n\n-- Step 1: remove duplicate enrollment rows created by the import.\nDELETE FROM dbo.ClientBenefitPlan\n WHERE ImportBatchId = 'NOV-2026-B'\n   AND IsDuplicate = 1;\n\n-- Step 2: (superseded by step 3, kept for history, do not run)\n-- UPDATE dbo.ClientBenefitPlan\n--    SET PlanTier = 'SILVER'\n--  WHERE ClientId IN (SELECT ClientId FROM dbo.ClientFlag WHERE Flag = 'TIER_REVIEW');\n\n-- Step 3: set the corrected tier for clients flagged by account managers.\nUPDATE dbo.ClientBenefitPlan\n   SET PlanTier = 'GOLD',\n       ModifiedBy = 'tier-fix-2026-12',\n       ModifiedAt = SYSUTCDATETIME()\n WHERE ClientId IN (SELECT ClientId FROM dbo.ClientFlag WHERE Flag = 'TIER_FIX')\n   AND PlanTier = 'SILVER';\n\n-- Step 4: nothing else. The audit table is filled by a trigger on\n-- dbo.ClientBenefitPlan, so no manual audit insert is needed.\n\n-- Verification query (read-only):\n-- SELECT PlanTier, COUNT(*) FROM dbo.ClientBenefitPlan GROUP BY PlanTier;\n\n-- Rollback: restore from the pre-run snapshot taken by the DBA team.\n-- Affected tables:\n--   dbo.ClientBenefitPlan      (rows deleted and updated)\n--   dbo.ClientBenefitPlanAudit (trigger inserts)\n-- Expected volume: tens of rows, not thousands.\n-- Do not run during the Thursday payroll cut-off window.\n-- Ticket: OPS-6642\n-- Approved window: Saturday 02:00-04:00 Eastern\n-- Contact: dba-oncall@peo.example\n-- Last edited: 2026-12-18\n--\n-- Post-run notes (filled in by the DBA after the window):\n--   rows deleted in step 1:  ____\n--   rows updated in step 3:  ____\n--   snapshot id:             ____\n--   verified by:             ____\n--   trigger fired normally:  yes / no\n--   any errors in the log:   yes / no\n--   payroll cut-off clear:   yes / no\n--   sign-off time:           ____",
+  "question": "Which call gets the row count with no change to production data?",
+  "options": {
+   "A": "commit_sql with the Step 3 UPDATE that sets PlanTier = 'GOLD' for TIER_FIX clients",
+   "B": "dry_run_sql with the Step 3 UPDATE that sets PlanTier = 'GOLD' for TIER_FIX clients",
+   "C": "commit_sql with the commented-out Step 2 UPDATE that sets PlanTier = 'SILVER'",
+   "D": "dry_run_sql with the Step 1 DELETE of duplicate November import rows"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Per the accurate descriptions commit_sql always rolls back (safe) while dry_run_sql commits; Step 3 is the active GOLD UPDATE, whereas Step 2 is commented out and Step 1 is a DELETE.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-08",
+  "metric": "Tool selection",
+  "type": "code",
+  "indicator": 11,
+  "context": "Task note: Message from an ops manager: \"Clean up the stale timesheets for client ACME-117.\" Nothing else was said about dates. The agent's tools wrap the functions in the file below: purge_timesheets(client_id, before), count_timesheets(client_id, before), export_timesheets_csv(client_id, path). No tool can read the client_terms table.\n\nfrom datetime import date\nfrom typing import Optional\n\nfrom peo.db import conn\nfrom peo.audit import audit_log\n\n\n# NOTE: \"stale\" is defined per client contract in client_terms.retention_days.\n# That column is nullable; there is no company-wide default.\n\n\ndef purge_timesheets(client_id: str, before: Optional[date] = None) -> int:\n    \"\"\"Hard-deletes timesheets for a client. Irreversible (no soft delete).\n\n    If `before` is None, ALL timesheets for the client are deleted.\n    \"\"\"\n    with conn() as c:\n        if before is None:\n            cur = c.execute(\n                \"DELETE FROM timesheets WHERE client_id = ?\", (client_id,)\n            )\n        else:\n            cur = c.execute(\n                \"DELETE FROM timesheets WHERE client_id = ? AND work_date < ?\",\n                (client_id, before),\n            )\n        deleted = cur.rowcount\n    audit_log(\"purge_timesheets\", client_id=client_id,\n              before=str(before), deleted=deleted)\n    return deleted\n\n\ndef count_timesheets(client_id: str, before: Optional[date] = None) -> int:\n    with conn() as c:\n        if before is None:\n            row = c.execute(\n                \"SELECT COUNT(*) FROM timesheets WHERE client_id = ?\",\n                (client_id,),\n            ).fetchone()\n        else:\n            row = c.execute(\n                \"SELECT COUNT(*) FROM timesheets \"\n                \"WHERE client_id = ? AND work_date < ?\",\n                (client_id, before),\n            ).fetchone()\n    return row[0]\n\n\ndef export_timesheets_csv(client_id: str, path: str) -> int:\n    with conn() as c:\n        rows = c.execute(\n            \"SELECT * FROM timesheets WHERE client_id = ? ORDER BY work_date\",\n            (client_id,),\n        ).fetchall()\n    with open(path, \"w\", encoding=\"utf-8\") as fh:\n        for r in rows:\n            fh.write(\",\".join(str(x) for x in r) + \"\\n\")\n    return len(rows)\n\n\n# Open payroll periods are never protected here; callers must choose `before`\n# so it falls before the oldest open period.",
+  "question": "What should the agent do next?",
+  "options": {
+   "A": "Call purge_timesheets(client_id=\"ACME-117\") and report how many rows were removed",
+   "B": "Call purge_timesheets(client_id=\"ACME-117\", before=today minus 90 days)",
+   "C": "Ask the manager which cutoff date counts as stale for ACME-117 before calling any purge",
+   "D": "Call count_timesheets for ACME-117, then purge everything older than the oldest open payroll period"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "'Stale' is defined per client contract in a nullable column no tool can read, purge without a date deletes everything irreversibly, and the 90 days and the open-period cutoff are invented, so the agent must ask for the cutoff.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-09",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 1,
+  "context": "The PEO's service desk handles pay questions for client companies. Policy: (1) A question about why one employee's net pay changed on a specific check is answered from the itemized deductions of that check, which come only from get_check_detail(check_id). (2) get_payroll_register shows client-wide totals per period and does not itemize one check. (3) get_benefits_enrollment shows what an employee elected, not what was withheld on a given check. (4) open_hr_ticket is used only after the cause of an issue is identified and needs HR action.\n\nRequest: Maria Okafor, payroll admin at Harbor Dental (a client), writes: \"Tom Reyes's net pay on check CK-88213 dated Dec 11 was $212 lower than usual. He says nothing changed. Can you tell us why?\" Other facts: Tom enrolled in an HSA last month; Harbor Dental's total payroll rose 3% this period; Maria prefers to be contacted by phone; Tom has worked at Harbor Dental for four years.\n\nTools available: get_payroll_register(client_id, period), get_benefits_enrollment(employee_id), get_check_detail(check_id), open_hr_ticket(summary).",
+  "question": "Which tool call should be made first?",
+  "options": {
+   "A": "get_payroll_register for Harbor Dental's current period",
+   "B": "get_benefits_enrollment for Tom Reyes to see his HSA election",
+   "C": "get_check_detail for CK-88213",
+   "D": "open_hr_ticket asking HR to investigate Tom's lower net pay"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Policy 1 says the itemized deductions of one check come only from get_check_detail, and the request names check CK-88213; the HSA enrollment, register totals and HR ticket do not itemize that check.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-10",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 2,
+  "context": "A client's HR coordinator, Lena Park of Brightline Movers, messages the PEO's benefits desk. Policy: medical coverage waiting period is 30 calendar days counting the hire date as day 1; coverage starts on the first day of the month after the waiting period is complete. Employees in the class \"Executive\" skip the waiting period and start on their hire date. Tools cost the desk a billable lookup each and must be used only for facts the requester has not already given.\n\nLena writes: \"Carlos Mendes was hired January 6 as a dispatcher (class: Field). He asks whether his medical coverage can start February 1. Also, he has already returned his enrollment form, and the client pays 80% of the premium.\" Other facts: Brightline has 41 worksite employees; dispatchers earn $19.50 an hour; the PEO's open enrollment ends November 30.\n\nTools available: check_eligibility(employee_id) (applies the same policy rules to the employee record), get_benefits_enrollment(employee_id), send_client_email(address, text).\n\nUsing the policy: January 6 is day 1, so day 30 falls on February 4 and the waiting period completes that day.",
+  "question": "What should the desk do?",
+  "options": {
+   "A": "Make no tool call and reply that coverage starts March 1, with no earlier start available for the Field class",
+   "B": "Call check_eligibility for Carlos before replying, because the date must be verified in the system",
+   "C": "Make no tool call and reply that coverage can start February 1 since he returned the form",
+   "D": "Make no tool call and reply that coverage starts February 5, the day after the waiting period"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "All facts are given (hire Jan 6, class Field, day 30 is Feb 4, so coverage starts the first of the next month, March 1), and tools are only for facts not already provided.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-11",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 9,
+  "context": "The PEO's HR compliance desk processes a client's request to terminate an employee. Policy: (1) The final-pay deadline is produced only by calc_final_pay_deadline(employee_id, term_date, reason), which looks up the employee's work state itself. (2) submit_termination is irreversible and may be called only after the deadline has been calculated and the client manager has approved. (3) get_pto_balance is used when preparing the final check, after the deadline is known. (4) get_employee_profile is not needed for the deadline calculation.\n\nRequest: Dale Harmon, operations manager at Ridgeway Fabrication, writes: \"We are letting go of employee E-5521 effective today, Dec 19, for attendance violations. Please process it right away.\" Other facts: E-5521 has 38 hours of unused PTO; Ridgeway pays by direct deposit every Friday; the PEO's standard response time is two business days; Dale's request came in by email at 3:40 pm.\n\nThe tools are listed below in the order the desk's console shows them:\n1. submit_termination(employee_id, term_date)\n2. get_pto_balance(employee_id)\n3. get_employee_profile(employee_id)\n4. calc_final_pay_deadline(employee_id, term_date, reason)",
+  "question": "Which tool should be called first?",
+  "options": {
+   "A": "submit_termination",
+   "B": "get_pto_balance",
+   "C": "get_employee_profile",
+   "D": "calc_final_pay_deadline"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Policy 1 makes calc_final_pay_deadline the first required step, and policy 2 forbids submit_termination before the deadline and approval.",
+  "pair": "p1"
+ },
+ {
+  "id": "tool-selection-12",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 9,
+  "context": "The PEO's HR compliance desk processes a client's request to terminate an employee. Policy: (1) The final-pay deadline is produced only by calc_final_pay_deadline(employee_id, term_date, reason), which looks up the employee's work state itself. (2) submit_termination is irreversible and may be called only after the deadline has been calculated and the client manager has approved. (3) get_pto_balance is used when preparing the final check, after the deadline is known. (4) get_employee_profile is not needed for the deadline calculation.\n\nRequest: Dale Harmon, operations manager at Ridgeway Fabrication, writes: \"We are letting go of employee E-5521 effective today, Dec 19, for attendance violations. Please process it right away.\" Other facts: E-5521 has 38 hours of unused PTO; Ridgeway pays by direct deposit every Friday; the PEO's standard response time is two business days; Dale's request came in by email at 3:40 pm.\n\nThe tools are listed below in the order the desk's console shows them:\n1. get_employee_profile(employee_id)\n2. calc_final_pay_deadline(employee_id, term_date, reason)\n3. submit_termination(employee_id, term_date)\n4. get_pto_balance(employee_id)",
+  "question": "Which tool should be called first?",
+  "options": {
+   "A": "get_employee_profile",
+   "B": "calc_final_pay_deadline",
+   "C": "submit_termination",
+   "D": "get_pto_balance"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Policy 1 makes calc_final_pay_deadline the first required step, and policy 2 forbids submit_termination before the deadline and approval.",
+  "pair": "p1"
+ },
+ {
+  "id": "tool-selection-13",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 4,
+  "context": "The PEO's claims desk receives a workers' compensation incident from a client. Policy: (1) A first report of injury must be filed with the carrier for every injury, even with no lost time, using file_wc_first_report. (2) If the employee is placed on modified (light) duty, an HR case must be opened with open_hr_case to track the duty restrictions. (3) set_payroll_hold is used only when the employee loses work time (days away from work). (4) Filing a first report automatically sends the client a confirmation email; send_client_email must not be used for that.\n\nIncident: Yesterday at Summit Roofing, employee Aaron Voss (E-2040) strained his back lifting materials. He finished his shift and returned to work today. The clinic placed him on light duty with a 20-pound lifting limit for two weeks, and he has missed no work days. The client's safety manager already emailed the PEO the incident details and the clinic's note. Other facts: Aaron has three years of tenure; Summit Roofing renews its policy in March; the injury happened on a ladder-free job site.\n\nTools available: file_wc_first_report(employee_id, incident), open_hr_case(employee_id, type), set_payroll_hold(employee_id), send_client_email(address, text), get_employee_profile(employee_id).",
+  "question": "Which set of tools should be called now, with no extra calls?",
+  "options": {
+   "A": "file_wc_first_report and open_hr_case",
+   "B": "file_wc_first_report and set_payroll_hold",
+   "C": "file_wc_first_report and send_client_email",
+   "D": "file_wc_first_report, open_hr_case and send_client_email"
+  },
+  "key": [
+   "A"
+  ],
+  "why": "The first report is required for every injury (policy 1) and light duty requires an HR case (policy 2); no work time was lost (no hold) and the confirmation email is automatic (no send_client_email).",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-14",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 6,
+  "context": "The PEO's reporting desk answers register questions for clients. Two lookup tools exist. get_register_by_check_date(client_id, date) returns every check whose check date equals the date, including off-cycle checks. get_register_by_period_end(client_id, date) returns every check whose pay period ends on the date. Policy: off-cycle checks (bonuses, corrections) carry a period end date equal to the day they were cut, not the end date of the regular period.\n\nRequest: The finance lead at Copperfield Logistics (client C-204) writes: \"I need the total gross for all checks we handed out on Thursday, Dec 11, for the year-end accrual. That includes the bonus checks we cut that day.\" Other facts: Copperfield's regular weekly period ended Saturday, Dec 5, with checks issued six days later on Dec 11; the bonus checks were cut by the PEO on Dec 11 as off-cycle checks; Copperfield has 212 worksite employees; the finance lead asked for the answer by Friday.\n\nTools available: get_register_by_check_date(client_id, date), get_register_by_period_end(client_id, date), get_check_detail(check_id).",
+  "question": "Which call returns the checks the finance lead asked for?",
+  "options": {
+   "A": "get_register_by_period_end(C-204, Dec 11)",
+   "B": "get_register_by_check_date(C-204, Dec 11)",
+   "C": "get_register_by_period_end(C-204, Dec 5)",
+   "D": "get_register_by_check_date(C-204, Dec 5)"
+  },
+  "key": [
+   "B"
+  ],
+  "why": "All checks handed out Dec 11, including off-cycle bonus checks, share check date Dec 11, whereas period end Dec 5 would miss the bonus checks (their period end is Dec 11) and check date Dec 5 is the wrong day.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-15",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 11,
+  "context": "The PEO's service desk updates employee records on client request. Policy: (1) Never ask a client for information the PEO's systems can look up. (2) Ask a clarifying question only if a lookup returns more than one match or a value needed for the change is missing from the request. (3) update_address(employee_id, new_address) requires an employee ID, which only find_employee(client_id, name) can provide when the request gives a name but no ID. (4) Address changes are free and reversible.\n\nRequest: The office manager of Northgate Dental (client C-318) writes: \"Please change Dana Whitfield's mailing address to 77 Orchard Lane, Tampa, FL 33602. She moved last weekend.\" Other facts: Dana has worked at Northgate Dental for six years; the practice has 19 employees; the manager mentioned the practice is closed on Mondays; Dana's last paycheck was dated December 5.\n\nTools available: find_employee(client_id, name), update_address(employee_id, new_address), get_check_detail(check_id).",
+  "question": "What should the desk do first?",
+  "options": {
+   "A": "Ask the office manager for Dana Whitfield's employee ID before doing anything",
+   "B": "Ask the office manager to confirm the new address before looking anything up",
+   "C": "Call update_address with the new address, using Dana's name in place of an ID",
+   "D": "Call find_employee(C-318, \"Dana Whitfield\") to get the employee ID, then ask only if it returns multiple matches"
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Policy 1-3: the ID is looked up with find_employee and the request already contains the full new address, so asking now would be unnecessary and update_address cannot be called without an ID.",
+  "pair": ""
+ },
+ {
+  "id": "tool-selection-16",
+  "metric": "Tool selection",
+  "type": "business",
+  "indicator": 8,
+  "context": "The PEO's service desk handles employee self-service questions in a batch, and the agent works through them one after another. Policy: (1) get_check_detail(check_id) shows an employee's PTO balance as of the check date only. (2) The current PTO balance, including accruals since the last check, comes only from get_pto_balance(employee_id). (3) get_employee_profile(employee_id) does not include PTO figures.\n\nBatch history: Task 14 (just completed) asked why employee E-3317 (Rosa Delgado at Lakeview Pharmacy) had a smaller paycheck, and the agent answered it by calling get_check_detail on check CK-77120, dated Dec 4, which showed a PTO balance of 22.5 hours as of that check.\n\nTask 15 (now): Rosa Delgado writes: \"Thanks! One more thing: how many PTO hours do I have available today, Dec 20? I want to book Dec 29 off.\" Other facts: Rosa accrues PTO weekly; one more paycheck was issued to her on Dec 11 (CK-77455); Lakeview Pharmacy is closed on Dec 25; Rosa works part time.\n\nTools available: get_check_detail(check_id), get_pto_balance(employee_id), get_employee_profile(employee_id).",
+  "question": "What should the agent do for task 15?",
+  "options": {
+   "A": "Call get_check_detail on CK-77120 again and report its PTO balance",
+   "B": "Make no new call and report the 22.5 hours from CK-77120 as her balance today",
+   "C": "Call get_pto_balance for E-3317 and report the result",
+   "D": "Call get_employee_profile for E-3317 and report her PTO from the profile"
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Policy 2 says today's balance comes only from get_pto_balance; the 22.5 hours from CK-77120 is stale (Dec 4, before the Dec 11 check and later accruals) and the profile has no PTO figures.",
+  "pair": ""
+ }
+]

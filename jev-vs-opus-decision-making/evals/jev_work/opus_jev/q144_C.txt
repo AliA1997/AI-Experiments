@@ -1,0 +1,6 @@
+Situation:
+Rule: patients with a fever of 38 °C or higher must not donate blood today. Patient temperature: 38.6 °C.
+
+Question: Can the patient donate today?
+
+Claim: There is not enough information to decide whether the patient can donate today.

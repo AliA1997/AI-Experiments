@@ -1,0 +1,6 @@
+Situation:
+The API returns HTTP 500 only for users created after March 1. On March 1 a migration added a nullable column `region`. The error log shows `NullPointerException in RegionFormatter`. Memory use is normal. Users created before March 1 are unaffected.
+
+Question: What is the most likely cause?
+
+Claim: The most likely cause cannot be determined.

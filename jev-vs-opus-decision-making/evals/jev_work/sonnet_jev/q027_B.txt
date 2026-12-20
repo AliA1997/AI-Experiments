@@ -1,0 +1,6 @@
+Situation:
+Policy: a pull request needs two approvals and passing tests before merge. This pull request changes 3 files, has passing tests and one approval.
+
+Question: Can this pull request be merged now?
+
+Claim: This pull request cannot be merged now.

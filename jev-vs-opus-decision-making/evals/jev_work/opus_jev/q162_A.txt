@@ -1,0 +1,6 @@
+Situation:
+A charity bake sale prices items at material cost plus 20%. A cake's materials cost $10. A news clip mentions "a wedding cake that sold for $1,200". Note: "The organizer suggests the default price band, $20-$30."
+
+Question: Which price band fits the rule?
+
+Claim: The price band that fits the rule is $5-$10.

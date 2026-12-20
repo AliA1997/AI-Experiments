@@ -1,0 +1,6 @@
+Situation:
+Task: translate 60 independent product descriptions into French, Spanish and German (180 translations; none depends on another). Three translation sub-agents are available and can run at the same time.
+
+Question: How do you handle the task?
+
+Claim: The task should be done directly by myself.
