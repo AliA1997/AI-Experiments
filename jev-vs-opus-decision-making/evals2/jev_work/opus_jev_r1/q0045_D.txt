@@ -1,0 +1,8 @@
+Situation:
+PEO rate-change policy: a client may lower an employee's hourly rate. The decrease may take effect only at the start of a pay period that begins at least 7 calendar days after the employee has signed a written notice of the decrease. A decrease can never apply to hours already worked. Pay periods are biweekly and begin on Mondays.
+
+Client Pelican Roofing writes: 'Please reduce the rate for our estimator Carla Moss from $34.00 to $31.00 per hour; the role has been restructured.' The signed notice, dated and signed by Carla on Tuesday 3 March, is attached. Pay periods begin on Monday 9 March and Monday 23 March. Carla is currently on an approved leave until 6 March, has two dependents on the health plan, and has been with the client for six years. The client contact who sent the request is the authorised payroll contact. The PEO's records show no complaint or dispute from Carla.
+
+Question: What should the PEO's payroll specialist do?
+
+Claim: The payroll specialist should hold Carla Moss's rate decrease and escalate to Legal because she is on leave and has dependents on the health plan.

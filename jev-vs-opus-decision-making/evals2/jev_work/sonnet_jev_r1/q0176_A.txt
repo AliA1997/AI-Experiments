@@ -1,0 +1,8 @@
+Situation:
+Benefits enrollment policy at the PEO: a new hire may enroll in medical coverage within 30 calendar days of the hire date on file. A qualifying life event (such as marriage) lets an enrolled employee add a spouse within 31 days of the event, but only if the employee is already enrolled. Anyone else waits for open enrollment. If the client gave the PEO a wrong hire date, the 30-day window runs from the corrected hire date, provided the client's correction was made in writing.
+
+Facts: Priya Nandakumar was entered with a hire date of 2026-04-06. On 2026-04-22 the client's HR contact corrected the hire date in writing to 2026-04-20, the actual first day of work. Priya married on 2026-04-25. On 2026-05-15 she asked to enroll herself and her new spouse in medical coverage. She is not currently enrolled in anything. Open enrollment starts in November. Her job title is Dispatcher, and the client's group plan has 62 enrolled members.
+
+Question: How should the benefits team respond to Priya's request?
+
+Claim: The answer to the question "How should the benefits team respond to Priya's request?" is: 1) Deny both: the window from the original 2026-04-06 hire date closed on 2026-05-06.

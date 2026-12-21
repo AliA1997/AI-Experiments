@@ -1,0 +1,8 @@
+Situation:
+ok so here's the deal with comp claims: we've gotta get a claim to the carrier within 24 hours of it landing in the claims inbox, and the clock starts at the inbox timestamp, not when somebody finally opens the email. If it lands on a weekend or holiday, we get until 5 pm the next business day instead. Stuff that was just first aid (no stitches, nothing past first aid, no lost time) just gets logged, we don't send it.
+
+So Brightwater Logistics' supervisor emailed the claims inbox Saturday at 9:10 pm: warehouse guy Tomas Reyes sliced his hand on a box cutter, went to urgent care Saturday night, got stitches. Our desk opened it Monday at 8:00 am (normal business day, no holiday). It's now Monday 3:45 pm and nothing's gone to the carrier. FYI Tomas has been there two years, the urgent care is in network, and Brightwater's comp premium is paid up.
+
+Question: so what do we do next on this one?
+
+Claim: The next step on Tomas Reyes's claim is to report it to the carrier by 8:00 am on Tuesday.

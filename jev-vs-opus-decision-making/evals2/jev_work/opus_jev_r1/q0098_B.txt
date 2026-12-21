@@ -1,0 +1,86 @@
+Situation:
+Task note: Client timesheets are missing punches. Findings: (1) every missing punch was made between 23:00 and 23:59 local time; punches before 23:00 export fine; (2) the raw_punches table contains the missing punches with correct local times; (3) every device upload batch received an HTTP 200 response; (4) the problem is identical for clients in different time zones. Read the exporter below.
+
+// timeclock/exportTimesheet.ts
+import { DateTime } from "luxon";
+import { db } from "../db";
+import { logger } from "../logger";
+
+export interface RawPunch {
+  punchId: string;
+  employeeId: string;
+  punchedAtUtc: string; // ISO-8601, always UTC
+  direction: "IN" | "OUT";
+  deviceId: string;
+}
+
+export interface ClientConfig {
+  clientId: string;
+  timezone: string; // IANA zone, e.g. "America/Chicago"
+}
+
+const DAY_START_HOUR = 0;
+const DAY_END_HOUR = 23;
+
+// Returns the UTC bounds of one local work day for a client.
+function workDayWindow(day: string, tz: string) {
+  const local = DateTime.fromISO(day, { zone: tz });
+  const start = local.set({ hour: DAY_START_HOUR, minute: 0, second: 0 });
+  const end = local.set({ hour: DAY_END_HOUR, minute: 0, second: 0 });
+  return { startUtc: start.toUTC().toISO()!, endUtc: end.toUTC().toISO()! };
+}
+
+export async function loadPunchesForDay(cfg: ClientConfig, day: string): Promise<RawPunch[]> {
+  const { startUtc, endUtc } = workDayWindow(day, cfg.timezone);
+  const rows = await db.query<RawPunch>(
+    `SELECT punch_id AS punchId, employee_id AS employeeId,
+            punched_at_utc AS punchedAtUtc, direction, device_id AS deviceId
+       FROM raw_punches
+      WHERE client_id = $1
+        AND punched_at_utc >= $2
+        AND punched_at_utc <= $3
+      ORDER BY punched_at_utc`,
+    [cfg.clientId, startUtc, endUtc]
+  );
+  logger.debug({ clientId: cfg.clientId, day, count: rows.length }, "punches loaded");
+  return rows;
+}
+
+export interface TimesheetLine {
+  employeeId: string;
+  day: string;
+  hours: number;
+}
+
+export function pairPunches(punches: RawPunch[]): number {
+  let total = 0;
+  let openIn: DateTime | null = null;
+  for (const p of punches) {
+    const t = DateTime.fromISO(p.punchedAtUtc, { zone: "utc" });
+    if (p.direction === "IN") {
+      openIn = t;
+    } else if (openIn) {
+      total += t.diff(openIn, "hours").hours;
+      openIn = null;
+    }
+  }
+  return Math.round(total * 100) / 100;
+}
+
+export async function exportTimesheet(cfg: ClientConfig, day: string): Promise<TimesheetLine[]> {
+  const punches = await loadPunchesForDay(cfg, day);
+  const byEmployee = new Map<string, RawPunch[]>();
+  for (const p of punches) {
+    byEmployee.set(p.employeeId, [...(byEmployee.get(p.employeeId) ?? []), p]);
+  }
+  return [...byEmployee.entries()].map(([employeeId, list]) => ({
+    employeeId,
+    day,
+    hours: pairPunches(list),
+  }));
+}
+
+
+Question: Which explanation is consistent with all four findings?
+
+Claim: The explanation consistent with all four findings is that late-evening device clocks drift forward, so these punches are stamped in the next day's window.

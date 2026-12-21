@@ -1,0 +1,12 @@
+Situation:
+[Email] The client's manager wrote that the employee has given notice and will leave on a date two weeks from now, and asked the PEO to fix the pay quickly. The email also says the worksite is changing its break room schedule.
+
+[Client record] Employee 40117 is listed as Active at worksite 3 and has no termination entry.
+
+[Ticket] Ticket PAY-5120 for employee 40117 at the client Cedar Point Foods: the employee worked 14 overtime hours that were not paid, at $46.50 per hour, so $651.00 gross is owed. The same correction recovers a $180.00 gross bonus that was paid in error.
+
+[Policy] A payroll specialist may approve a pay correction alone only if the employee is Active and the net adjustment is under $500.00. A net adjustment of $500.00 or more, or any correction for a Terminated employee, requires the Payroll Manager. The net adjustment is the underpayment owed minus any overpayment being recovered in the same correction.
+
+Question: Who can approve this correction?
+
+Claim: The PAY-5120 correction must be approved by the Payroll Manager because the employee is leaving the client.

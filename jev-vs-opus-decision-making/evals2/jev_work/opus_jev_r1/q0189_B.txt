@@ -1,0 +1,62 @@
+Situation:
+Task note: Policy as written in the benefits handbook: employees accrue 80 PTO hours per year, spread evenly over 24 semi-monthly pay periods, and the balance may never exceed 120 hours after an accrual. A reviewer commented on your pto_accrual.py: '(1) per_period_accrual divides by 12, but pay periods are semi-monthly. (2) The cap is applied before the accrual is added, so a balance can end up above 120.'
+
+File: pto_accrual.py
+
+# pto_accrual.py - PTO accrual for worksite employees (policy: see task note)
+from decimal import Decimal, ROUND_HALF_UP
+
+ANNUAL_HOURS = Decimal("80")
+BALANCE_CAP = Decimal("120")
+PERIODS_PER_YEAR = 24          # semi-monthly pay periods
+
+
+def per_period_accrual(annual_hours=ANNUAL_HOURS):
+    # hours accrued for one full pay period
+    return (annual_hours / Decimal(12)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def next_balance(balance, periods_worked=1, annual_hours=ANNUAL_HOURS):
+    accrual = per_period_accrual(annual_hours) * Decimal(periods_worked)
+    return min(balance + accrual, BALANCE_CAP)
+
+
+def project_balance(balance, periods_ahead, annual_hours=ANNUAL_HOURS):
+    out = []
+    current = Decimal(balance)
+    for _ in range(periods_ahead):
+        current = next_balance(current, 1, annual_hours)
+        out.append(current)
+    return out
+
+
+def prorated_annual_hours(start_period, annual_hours=ANNUAL_HOURS):
+    # employees who start mid-year get a share of the annual hours
+    remaining = PERIODS_PER_YEAR - start_period + 1
+    return (annual_hours * Decimal(remaining) / Decimal(PERIODS_PER_YEAR)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+
+def hours_to_cap(balance, annual_hours=ANNUAL_HOURS):
+    step = per_period_accrual(annual_hours)
+    if step <= 0:
+        return None
+    gap = BALANCE_CAP - Decimal(balance)
+    if gap <= 0:
+        return 0
+    periods = int((gap / step).to_integral_value(rounding="ROUND_CEILING"))
+    return periods
+
+
+def summary_line(emp_id, balance):
+    nxt = next_balance(Decimal(balance))
+    return f"{emp_id}: {balance} -> {nxt} (cap {BALANCE_CAP})"
+
+
+if __name__ == "__main__":
+    print(summary_line("E-1042", "118.50"))
+
+Question: How should you respond to the review?
+
+Claim: You should respond to the review by accepting both comments, changing the divisor to 24 and moving the cap so it is applied before the accrual.

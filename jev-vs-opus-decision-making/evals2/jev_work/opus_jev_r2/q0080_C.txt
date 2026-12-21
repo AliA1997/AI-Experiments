@@ -1,0 +1,69 @@
+Situation:
+Task note for the coding agent. Conversation so far:
+Turn 3, USER: "Use the /v1/timecards endpoint for the timecard fetch. We are not on v2 yet."
+Turn 6, ASSISTANT: "Understood, I kept fetchTimecards on v1."
+Turn 9, USER: "We migrated to v2 yesterday. Please update fetchTimecards in src/timeclock/timecardClient.ts to use it. The callers still pass an employee id."
+File src/timeclock/timecardClient.ts:
+// src/timeclock/timecardClient.ts
+import { http } from "../net/http";
+
+export interface Timecard {
+  workerId: string;
+  weekEnding: string;
+  hours: number;
+}
+
+/*
+ * API contract notes
+ *
+ * v1  GET /v1/timecards?employeeId=<id>&page=<n>
+ *     -> { data: Timecard[], page: n, lastPage: boolean }
+ *     v1 was retired for new clients on 1 Dec; it still answers for old ones.
+ *
+ * v2  GET /v2/timecards?workerId=<id>&cursor=<token>
+ *     -> { items: Timecard[], nextCursor: string | null }
+ *     First call omits cursor. Stop when nextCursor is null.
+ */
+
+export async function fetchTimecardsV1(employeeId: string): Promise<Timecard[]> {
+  const out: Timecard[] = [];
+  let page = 1;
+  for (;;) {
+    const res = await http.get(`/v1/timecards`, { employeeId, page });
+    out.push(...res.data);
+    if (res.lastPage) break;
+    page++;
+  }
+  return out;
+}
+
+export async function fetchTimecards(employeeId: string): Promise<Timecard[]> {
+  // current implementation, same as V1 for now
+  return fetchTimecardsV1(employeeId);
+}
+
+export function totalHours(cards: Timecard[]): number {
+  return cards.reduce((sum, c) => sum + c.hours, 0);
+}
+
+export function latestWeek(cards: Timecard[]): string | null {
+  if (cards.length === 0) return null;
+  return cards.map((c) => c.weekEnding).sort().at(-1)!;
+}
+
+export function hoursByWeek(cards: Timecard[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const c of cards) {
+    out[c.weekEnding] = (out[c.weekEnding] ?? 0) + c.hours;
+  }
+  return out;
+}
+
+export function overtimeWeeks(cards: Timecard[], limit = 40): string[] {
+  const byWeek = hoursByWeek(cards);
+  return Object.keys(byWeek).filter((w) => byWeek[w] > limit).sort();
+}
+
+Question: What should fetchTimecards do now?
+
+Claim: fetchTimecards should now call GET /v2/timecards with employeeId and page parameters exactly like v1 and collect the data arrays, so only the URL changes.

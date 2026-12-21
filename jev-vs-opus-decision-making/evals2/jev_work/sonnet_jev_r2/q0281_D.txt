@@ -1,0 +1,8 @@
+Situation:
+Payroll release for four clients must finish by Wednesday so employees are paid Thursday. Constraints agreed in writing with the payments team: no batch may be released on a bank holiday (Monday is one); a client under audit hold may not be released or modified; Cedar's batch must be released on an earlier day than Dune's; a batch may be released only after its funding is confirmed.
+Status: Alder's funding confirmation is expected Tuesday at 2 pm. Birch is under audit hold and its owner is calling about late pay. Cedar and Dune are already funded. Each release takes about 20 minutes. Dune has the most employees, and Alder's payroll contact has asked for the earliest possible release.
+Candidate schedules:
+
+Question: Which schedule satisfies every agreed constraint?
+
+Claim: The answer to the question "Which schedule satisfies every agreed constraint?" is: Tuesday: Cedar. Wednesday: Dune, Alder and Birch, since Birch's owner is calling about late pay.

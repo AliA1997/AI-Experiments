@@ -1,0 +1,10 @@
+Situation:
+The PEO is closing out final pay for Dana Oyelaran, a worksite employee of the client Harbor Ridge Dental.
+
+PEO final-pay policy: accrued PTO is paid in the final check only if the client's handbook allows payout and the employee gave at least 10 calendar days' written notice. Payout is limited to 40 hours. When notice is shorter, the PEO must not pay the PTO unless the client has returned a signed Notice Waiver Form (form W-1); an email or verbal approval does not count as a waiver. When the PEO leaves a payout out for short notice, it must tell the client in writing that a signed W-1 would reverse the exclusion.
+
+Facts: Dana gave written notice on 2026-07-17 and her last day is 2026-07-25. Harbor Ridge's handbook allows PTO payout. Her accrued PTO balance is 46 hours at $27.50 per hour. She has worked at the client for six years. Harbor Ridge's office manager emailed the PEO: "Please be flexible and pay her everything, she was great." No W-1 has been received. The final check runs on 2026-07-30, and a client laptop has not yet been returned.
+
+Question: What should the PEO do about Dana's PTO in the final check?
+
+Claim: The answer to the question "What should the PEO do about Dana's PTO in the final check?" is: Pay 46 hours ($1,265.00) because the client's handbook allows payout and the office manager approved it.

@@ -1,0 +1,62 @@
+Situation:
+Task note: the payroll-tax team submits filings through one of three channels and records the percent accepted on the first try. Channel quality can change over time, so the rule for the picker is: judge each channel only by its last 4 results (all of them if it has fewer than 4) and take the channel with the highest such average.
+History in order: ach 94, wire 71, check 64, ach 96, ach 90, ach 93, ach 91, wire 73, check 61, ach 58, ach 52, wire 77, check 69, ach 54.
+pickArm is called for round 15.
+
+File: channelPicker.ts
+```typescript
+export interface Result {
+  arm: string;
+  score: number;
+}
+
+const ARMS = ["ach", "wire", "check"];
+const WINDOW = 12; // judge each arm on its last 4 results
+
+function resultsFor(history: Result[], arm: string): number[] {
+  return history.filter((r) => r.arm === arm).map((r) => r.score);
+}
+
+function windowMean(history: Result[], arm: string): number {
+  const xs = resultsFor(history, arm).slice(-WINDOW);
+  if (xs.length === 0) return Number.NEGATIVE_INFINITY;
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+export function pickArm(history: Result[]): string {
+  let best = ARMS[0];
+  for (const arm of ARMS) {
+    if (windowMean(history, arm) > windowMean(history, best)) {
+      best = arm;
+    }
+  }
+  return best;
+}
+
+export function table(history: Result[]): string[] {
+  return ARMS.map((arm) => {
+    const n = resultsFor(history, arm).length;
+    const m = windowMean(history, arm);
+    return `${arm.padEnd(6)} n=${n} windowMean=${m.toFixed(2)}`;
+  });
+}
+
+export function allTried(history: Result[]): boolean {
+  return ARMS.every((a) => resultsFor(history, a).length > 0);
+}
+
+export function lastRound(history: Result[]): number {
+  return history.length;
+}
+
+export function validate(history: Result[]): void {
+  for (const r of history) {
+    if (!ARMS.includes(r.arm)) throw new Error("unknown arm " + r.arm);
+    if (r.score < 0 || r.score > 100) throw new Error("bad score");
+  }
+}
+```
+
+Question: Which statement about pickArm for round 15 is correct?
+
+Claim: For round 15, pickArm returns ach, but the rule requires wire.

@@ -1,0 +1,67 @@
+Situation:
+Task note: Bug #5530: half-cent amounts in mid-month premium proration are rounded down instead of up. Fix it and verify the fix. Tools:
+1. read_file(path) - returns a file's text
+2. grep_repo(pattern) - text search across the repository
+3. apply_patch(diff) - edits files in the repository
+4. run_unit_tests(path) - runs pytest on a path
+5. call_payroll_api(method, path) - sends a request to the live payroll service
+
+The whole file is already in front of you (premium.py).
+
+"""premium.py - monthly workers' comp premium proration.
+
+Module-private: nothing outside this file imports _prorate_premium. This is
+enforced by the import-linter contract "premium-private" in CI.
+Tests: tests/test_premium.py covers every function here.
+"""
+from datetime import date
+from decimal import Decimal, ROUND_HALF_DOWN, ROUND_HALF_UP
+
+__all__ = ["monthly_premium"]
+
+
+def _days_in_month(d: date) -> int:
+    if d.month == 12:
+        nxt = date(d.year + 1, 1, 1)
+    else:
+        nxt = date(d.year, d.month + 1, 1)
+    return (nxt - date(d.year, d.month, 1)).days
+
+
+def _prorate_premium(full_premium: Decimal, start: date, month_of: date) -> Decimal:
+    """Premium owed when coverage starts mid-month (start day counts)."""
+    dim = _days_in_month(month_of)
+    if start.year != month_of.year or start.month != month_of.month:
+        return full_premium
+    days_covered = dim - start.day + 1
+    raw = full_premium * Decimal(days_covered) / Decimal(dim)
+    # BUG REPORT #5530: half-cent amounts are being rounded down
+    return raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_DOWN)
+
+
+def _apply_minimum(amount: Decimal, minimum: Decimal) -> Decimal:
+    return amount if amount >= minimum else minimum
+
+
+def monthly_premium(payroll: Decimal, rate_per_100: Decimal,
+                    start: date, month_of: date,
+                    minimum: Decimal = Decimal("25.00")) -> Decimal:
+    full = (payroll / Decimal(100) * rate_per_100).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP)
+    prorated = _prorate_premium(full, start, month_of)
+    return _apply_minimum(prorated, minimum)
+
+
+def describe(payroll: Decimal, rate_per_100: Decimal,
+             start: date, month_of: date) -> str:
+    p = monthly_premium(payroll, rate_per_100, start, month_of)
+    return f"{month_of:%Y-%m}: {p} (coverage from {start.isoformat()})"
+
+
+def describe_all(rows):
+    """rows: iterable of (payroll, rate, start, month_of)."""
+    return [describe(*r) for r in rows]
+
+Question: Which is the smallest set of tools that fully completes the task?
+
+Claim: The answer to the question "Which is the smallest set of tools that fully completes the task?" is: apply_patch, then run_unit_tests, then call_payroll_api to compare a live premium.

@@ -1,0 +1,26 @@
+{
+ "q0294": {
+  "A": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: It cannot be determined from what was provided, because the rate comes from rates.lookup_suta, which was not shown.",
+  "B": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 54.00, because the comment says the default rate is 2.7% and the taxable wages are 2,000.00.",
+  "C": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 0.00, because the wage base has already been reached.",
+  "D": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 189.00, because taxable wages equal the full 7,000.00 wage base at the 2.7% default rate."
+ },
+ "q0295": {
+  "A": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: It cannot be determined from what was provided, because the rate comes from rates.lookup_suta, which was not shown.",
+  "B": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 54.00, because the comment says the default rate is 2.7% and the taxable wages are 2,000.00.",
+  "C": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 0.00, because the wage base has already been reached.",
+  "D": "The answer to the question \"For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?\" is: 189.00, because taxable wages equal the full 7,000.00 wage base at the 2.7% default rate."
+ },
+ "q0299": {
+  "A": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay 62.5 hours at $24.80, which is $1,550, because the owner confirmed payout by phone.",
+  "B": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay 80 hours at $24.80, which is $1,984, the maximum allowed.",
+  "C": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay no PTO, because the handbook text on payout was not provided.",
+  "D": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Hold the final paycheck and ask the client to send the missing handbook page."
+ },
+ "q0300": {
+  "A": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay 62.5 hours at $24.80, which is $1,550, because the owner confirmed payout by phone.",
+  "B": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay 80 hours at $24.80, which is $1,984, the maximum allowed.",
+  "C": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Pay no PTO, because the handbook text on payout was not provided.",
+  "D": "The answer to the question \"What should the PEO do about Tanya's PTO payout?\" is: Hold the final paycheck and ask the client to send the missing handbook page."
+ }
+}

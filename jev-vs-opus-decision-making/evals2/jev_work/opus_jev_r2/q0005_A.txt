@@ -1,0 +1,74 @@
+Situation:
+Task note: Support asks, "Did the intake job record claim CLM-4471, which the client submitted at 14:05 today? Check the database." You are a coding agent. Tools:
+1. query_claims_replica(sql) - read-only SQL on the claims replica; refreshed nightly at 01:00, so data can be up to 24 hours old; no rate limit
+2. query_claims_primary(sql) - read-only SQL on the claims primary; current to the second; limited to 5 queries per minute
+3. grep_repo(pattern) - text search across the repository
+4. run_unit_tests(path) - runs the test suite for a path
+
+The service file is below (claims.ts).
+
+import { db, replica } from "./data";
+import { Claim, ClaimInput } from "./types";
+import { newClaimNumber } from "./numbering";
+import { logger } from "./logger";
+
+// Reports and look-ups use the replica to protect the primary.
+// The replica is refreshed once a night at 01:00; inserts go to the primary.
+
+const MAX_ATTEMPTS = 3;
+
+export async function findClaim(claimNumber: string): Promise<Claim | null> {
+  const rows = await replica.query<Claim>(
+    "SELECT * FROM claims WHERE claim_number = $1",
+    [claimNumber]
+  );
+  return rows[0] ?? null;
+}
+
+export async function intakeClaim(input: ClaimInput): Promise<string> {
+  const claimNumber = await newClaimNumber(input.clientId);
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      await db.tx(async (t) => {
+        await t.query(
+          `INSERT INTO claims
+             (claim_number, client_id, employee_id, injury_date, status, reported_at)
+           VALUES ($1, $2, $3, $4, 'NEW', now())`,
+          [claimNumber, input.clientId, input.employeeId, input.injuryDate]
+        );
+        await t.query(
+          `INSERT INTO claim_events (claim_number, kind, detail)
+           VALUES ($1, 'INTAKE', $2)`,
+          [claimNumber, JSON.stringify({ source: input.source })]
+        );
+      });
+      logger.info("claim recorded", { claimNumber });
+      return claimNumber;
+    } catch (err) {
+      logger.warn("claim insert failed", { claimNumber, attempt, err });
+      if (attempt === MAX_ATTEMPTS) {
+        throw err;
+      }
+    }
+  }
+  throw new Error("unreachable");
+}
+
+export async function markSentToCarrier(claimNumber: string): Promise<void> {
+  await db.query(
+    "UPDATE claims SET status = 'SENT', sent_at = now() WHERE claim_number = $1",
+    [claimNumber]
+  );
+}
+
+export async function openClaimsFor(clientId: string): Promise<Claim[]> {
+  return replica.query<Claim>(
+    "SELECT * FROM claims WHERE client_id = $1 AND status <> 'CLOSED'",
+    [clientId]
+  );
+}
+
+Question: Which tool should the agent use to answer the question?
+
+Claim: The agent should use query_claims_replica to answer the question, because the file's own look-ups use the replica to protect the primary.

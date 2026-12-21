@@ -1,0 +1,10 @@
+Situation:
+Bank-change policy: a request to change the direct-deposit bank account for a client's payroll funding may be approved only after a PEO employee makes a callback to the phone number stored in the client's record (not any number supplied in the request) and the contact confirms the change. Requests that fail this check are held, not rejected, and the check is repeated. Case: client Redwood Freight emailed a signed change form with new bank details, and the new account's name matches the client. The request came from the client's usual finance contact, whose email address matches the record.
+
+
+
+Specialist note from this morning: "Priya made the callback using the phone number printed in the signature of the request email. The person who answered confirmed the change and the account details." The client's record shows a different main phone number.
+
+Question: What should the PEO do with the bank-change request?
+
+Claim: The answer to the question "What should the PEO do with the bank-change request?" is: Approve it but delay the first deposit to the new account by two days as a safeguard.

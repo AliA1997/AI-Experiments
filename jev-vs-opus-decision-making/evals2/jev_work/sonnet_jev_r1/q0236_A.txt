@@ -1,0 +1,12 @@
+Situation:
+The PEO's onboarding team is testing five ways to remind new worksite employees to finish their onboarding packet, listed in this order: SMS, Email, Portal banner, Kiosk, Phone call. Each round, one channel is used for a batch of 10 new hires, and the number who finish within two days is recorded.
+
+Team rule for choosing the next channel: a channel with zero tries must be tried before any channel is tried a second time, whatever the results so far. If several channels are untried, take the one listed earliest. Once all five have been tried, take the channel with the highest average completions.
+
+History so far: round 1, SMS, 6 of 10. Round 2, Email, 9 of 10. Round 3, Portal banner, 4 of 10.
+
+Other facts: a phone call costs about $3 per new hire, against under $0.10 for the other channels. The kiosk is installed at only two of the client's worksites. Email has been the PEO's default channel for several years. The onboarding lead says she expects the phone call to do best.
+
+Question: Which channel should be used in round 4?
+
+Claim: The answer to the question "Which channel should be used in round 4?" is: Email, because it has the highest completion count so far.

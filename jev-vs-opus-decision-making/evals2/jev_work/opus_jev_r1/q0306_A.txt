@@ -1,0 +1,65 @@
+Situation:
+Task note: loading client HRIS enrollment file for client C-310. One call failed (see log at the bottom of the file). Decide the next call for this row.
+
+import csv
+import datetime as dt
+import requests
+
+API = "https://benefits.internal.peo.example/v1"
+
+# Source CSV comes from the client HRIS export.
+# Columns: emp_id, plan_code, start   (start is US format MM/DD/YYYY)
+# API: effective_date must be ISO YYYY-MM-DD. If omitted, the API defaults
+# to the first day of the NEXT month.
+
+
+def to_iso(raw: str) -> str:
+    """Convert the HRIS date string into ISO format."""
+    parsed = dt.datetime.strptime(raw.strip(), "%d/%m/%Y")
+    return parsed.date().isoformat()
+
+
+def build_payload(row: dict, use_iso: bool) -> dict:
+    payload = {
+        "employee_id": row["emp_id"],
+        "plan_code": row["plan_code"],
+    }
+    if use_iso:
+        payload["effective_date"] = to_iso(row["start"])
+    else:
+        payload["effective_date"] = row["start"].strip()
+    return payload
+
+
+def enroll_row(session: requests.Session, row: dict, use_iso: bool = False):
+    payload = build_payload(row, use_iso)
+    resp = session.post(f"{API}/enrollments", json=payload, timeout=20)
+    if resp.status_code == 400:
+        err = resp.json()
+        raise ValueError(f"{err['code']}: {err['message']}")
+    resp.raise_for_status()
+    return resp.json()
+
+
+def load_file(path: str):
+    session = requests.Session()
+    session.headers["Authorization"] = "Bearer <redacted>"
+    results = []
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                results.append(enroll_row(session, row))
+            except ValueError as exc:
+                results.append({"employee_id": row["emp_id"], "error": str(exc)})
+    return results
+
+
+# Run log (agent):
+#   enroll_row(row={"emp_id": "E-7731", "plan_code": "MED-PPO-2", "start": "01/05/2026"})
+#   -> ValueError: invalid_field: effective_date must be YYYY-MM-DD (received "01/05/2026")
+# Client confirms E-7731 starts coverage on January 5, 2026.
+
+
+Question: Which next call is correct for employee E-7731?
+
+Claim: The correct next call for E-7731 is enroll_row again with use_iso=True so the date is converted with the helper before it is sent.

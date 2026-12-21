@@ -1,0 +1,8 @@
+Situation:
+Policy for workers' compensation first reports: the PEO's claims desk must report a claim to the carrier within 24 hours of the notice reaching the claims inbox. The clock runs from the inbox timestamp, not from when staff open the message. If the notice arrives on a weekend or a holiday, the deadline becomes 5:00 pm on the next business day. Incidents that needed only first aid (no stitches, no treatment beyond first aid, no lost time) are logged and not reported to the carrier.
+
+Facts: A supervisor at the client Brightwater Logistics emailed the claims inbox on Saturday at 9:10 pm saying that warehouse associate Tomas Reyes cut his hand on a box cutter, went to urgent care on Saturday evening and received stitches. The claims desk opened the email on Monday at 8:00 am. Monday is a normal business day and not a holiday. It is now Monday at 3:45 pm and nothing has been sent to the carrier. Tomas has worked at the client for two years, the urgent care clinic is in network, and the client's workers' compensation premium is paid current.
+
+Question: What is the correct next step for the claims desk?
+
+Claim: The answer to the question "What is the correct next step for the claims desk?" is: Log the incident as first aid only and do not report it to the carrier.

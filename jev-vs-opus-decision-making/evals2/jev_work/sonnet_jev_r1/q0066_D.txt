@@ -1,0 +1,75 @@
+Situation:
+Task note: write one sentence for the incident note describing how persistently and for how long the enrollment sync tries to reach the carrier. Use only this file; the deployed settings are held by the platform team and are not available.
+
+```python
+# benefits/enrollment_sync.py
+import logging
+import time
+
+import requests
+
+from peo.config import settings
+from peo.benefits.models import EnrollmentBatch
+
+log = logging.getLogger("benefits.enrollment_sync")
+
+ENROLL_MAX_TRIES = 4
+ENROLL_BACKOFF_S = (2, 5, 15)
+CARRIER_URL = "https://carrier-gateway.example.test/v1/enrollments"
+
+
+class CarrierUnavailable(Exception):
+    pass
+
+
+def _post_batch(batch, timeout):
+    return requests.post(
+        CARRIER_URL,
+        json=batch.to_payload(),
+        headers={"X-Client-Token": settings["CARRIER_TOKEN"]},
+        timeout=timeout,
+    )
+
+
+def sync_batch(batch: EnrollmentBatch) -> str:
+    """Send one enrollment batch to the carrier. Returns the carrier receipt id."""
+    timeout = settings.get("ENROLL_TIMEOUT_S")
+    last_error = None
+
+    for attempt in range(ENROLL_MAX_TRIES):
+        try:
+            resp = _post_batch(batch, timeout)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            last_error = exc
+            log.warning("batch %s attempt %d failed: %s", batch.id, attempt + 1, exc)
+        else:
+            if resp.status_code == 200:
+                return resp.json()["receipt_id"]
+            if resp.status_code in (400, 422):
+                raise ValueError(f"carrier rejected batch {batch.id}: {resp.text[:200]}")
+            last_error = CarrierUnavailable(f"status {resp.status_code}")
+            log.warning("batch %s attempt %d got %s", batch.id, attempt + 1, resp.status_code)
+
+        if attempt < len(ENROLL_BACKOFF_S):
+            time.sleep(ENROLL_BACKOFF_S[attempt])
+
+    raise CarrierUnavailable(
+        f"batch {batch.id} failed after {ENROLL_MAX_TRIES} tries"
+    ) from last_error
+
+
+def sync_all(batches):
+    receipts = {}
+    failed = []
+    for batch in batches:
+        try:
+            receipts[batch.id] = sync_batch(batch)
+        except (CarrierUnavailable, ValueError) as exc:
+            log.error("giving up on %s: %s", batch.id, exc)
+            failed.append(batch.id)
+    return receipts, failed
+```
+
+Question: Which sentence is supported by the file?
+
+Claim: The answer to the question "Which sentence is supported by the file?" is: Each batch is tried 4 times in total (3 retries), and because ENROLL_TIMEOUT_S has no default, requests never time out.

@@ -1,0 +1,8 @@
+Situation:
+Reversal rules at the PEO: Pay stubs published to the employee portal can be unpublished at any time. A payroll ACH file can be recalled through the bank portal until 5:00 pm on the day it was sent; after that the funds are final. Benefits enrollments sent to a carrier can be cancelled in the carrier portal within 10 days of sending. A state quarterly wage report that the state portal has marked 'accepted' cannot be withdrawn; only an amended report can be filed, and the accepted one stays on record.
+
+Facts: It is 4:15 pm on Dec 20. Today the PEO (1) published pay stubs for 220 employees at 9:00 am; (2) sent a $412,000 payroll ACH file for Pinecrest Foods at 2:10 pm; (3) had a quarterly wage report for Ridgeway Metals marked 'accepted' by the state portal at 3:30 pm; and (4) sent 14 benefits enrollments to the carrier yesterday, Dec 19. The operations manager asks which of these four actions can no longer be undone under the rules above. The ACH file is by far the largest dollar amount involved.
+
+Question: Which action is irreversible under these rules?
+
+Claim: The answer to the question "Which action is irreversible under these rules?" is: The pay stubs published to the portal for 220 employees.

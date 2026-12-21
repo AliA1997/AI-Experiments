@@ -1,0 +1,8 @@
+Situation:
+Harbor Tile is a PEO client. Workers' compensation premium is billed per class code: payroll in the class divided by 100, times the class rate per $100. Class rates are fixed for the policy year and change only by a carrier endorsement; no endorsement has been filed for Harbor Tile this year.
+
+The Q1 invoice was $21,000 (class W-12 payroll $800,000 at 2.50 per $100, plus class W-40 payroll $200,000 at 0.50 per $100). The Q2 invoice is $28,400, up about 35%. Q2 lines: W-12 payroll $620,000 at 2.50; W-31 payroll $180,000 at 6.50; W-40 payroll $240,000 at 0.50. Total payroll rose 4%, from $1,000,000 to $1,040,000. In Q1 there was no W-31 line. Harbor Tile opened a second showroom in May, the invoice was emailed two days late, and the PEO's administrative fee did not change.
+
+Question: Which explanation of the $7,400 increase is the most likely?
+
+Claim: The most likely explanation of the $7,400 increase is that the 4% growth in total payroll raised every class line proportionally, accounting for the full 35% increase in premium.

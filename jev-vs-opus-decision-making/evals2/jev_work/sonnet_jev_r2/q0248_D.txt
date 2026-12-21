@@ -1,0 +1,8 @@
+Situation:
+The PEO's accounts-receivable team applies client payments to invoices. Rules: a payment is applied automatically only when its amount equals the invoice amount exactly; any other incoming payment is held as unapplied for three business days while the team determines the cause. The PEO's bank does not deduct fees from incoming ACH credits.
+
+Invoice INV-5521 to Cedar Ridge Dental Group is $18,640.00, due on the 5th. On the 7th the bank shows an ACH credit of $18,460.00 with the originator name 'CEDAR RIDGE DENTAL' and the memo 'PAYROLL FUNDING'. No remittance advice was received. Cedar Ridge's contact has not replied to an email sent on the 7th. Cedar Ridge has paid on time for 14 months, and its invoice history shows no credits or disputes. A collections agency list lists a different company with a similar name.
+
+Question: Which explanation of the $180 difference is best supported by the facts given?
+
+Claim: The answer to the question "Which explanation of the $180 difference is best supported by the facts given?" is: The cause cannot be assessed, because no remittance advice was received and the contact has not replied.

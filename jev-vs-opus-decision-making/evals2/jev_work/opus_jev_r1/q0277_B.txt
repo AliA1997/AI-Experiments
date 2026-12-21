@@ -1,0 +1,8 @@
+Situation:
+The PEO's claims agent is handling workers' compensation intake WC-3318 for the client Harbor Tile. The task is done when both of these hold: the claim record shows a carrier claim number, and the carrier has marked the first report of injury (FROI) as ACCEPTED. A courtesy summary email to the client is optional under policy and is not part of the completion condition.
+
+Facts: The injured worker, a tile setter, reported a wrist strain on 2026-12-14. The claim record shows carrier claim number CLM-88421, assigned at 09:48 today. The carrier's portal shows the FROI status as ACCEPTED as of 10:02 today. No adjuster has been assigned yet, and the carrier says assignment usually takes 1 to 2 days. The client has 63 employees. The worker's average weekly wage is on file. The agent has not sent the courtesy summary.
+
+Question: What should the agent do next?
+
+Claim: For WC-3318, the agent should next mark the task done and stop, because both completion conditions are already met.

@@ -1,0 +1,79 @@
+Situation:
+Task note for the coding agent: Reconcile the ledger against the bank's ACH return file for batch 7741. Done when the return file RET_7741.dat has been fetched and applied to the ledger.
+
+Action trace so far (today is Sunday 2026-12-20):
+1. read ach_returns.py
+2. connect(): first attempt raised AuthenticationException (Permission denied, publickey); the retry succeeded and the session is open
+3. list_returns(): RET_7738.dat, RET_7739.dat, RET_7740.dat
+4. ledger lookup: batch 7741 was submitted on Friday 2026-12-18 at 16:05 bank time
+5. fetch_return(sftp, 7741, ...) raised FileNotFoundError: RET_7741.dat
+
+Source file:
+
+import datetime as dt
+import logging
+import paramiko
+
+log = logging.getLogger("ach_returns")
+
+CUTOFF_HOUR = 15          # batches submitted at or after 15:00 bank time roll to the next business day
+RETURN_DIR = "/outbound/returns"
+HOLIDAYS = {dt.date(2026, 12, 25)}
+
+
+def is_business_day(d):
+    return d.weekday() < 5 and d not in HOLIDAYS
+
+
+def next_business_day(d):
+    d = d + dt.timedelta(days=1)
+    while not is_business_day(d):
+        d += dt.timedelta(days=1)
+    return d
+
+
+def processing_date(submitted_at):
+    """Day the bank processes the batch."""
+    d = submitted_at.date()
+    if not is_business_day(d) or submitted_at.hour >= CUTOFF_HOUR:
+        return next_business_day(d)
+    return d
+
+
+def expected_return_date(submitted_at):
+    """The bank posts the return file one business day after processing."""
+    return next_business_day(processing_date(submitted_at))
+
+
+def connect(host, user, key_path):
+    client = paramiko.SSHClient()
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    client.connect(host, username=user, key_filename=key_path, timeout=20)
+    return client.open_sftp()
+
+
+def list_returns(sftp):
+    return sorted(sftp.listdir(RETURN_DIR))
+
+
+def fetch_return(sftp, batch_id, dest):
+    name = f"RET_{batch_id}.dat"
+    if name not in list_returns(sftp):
+        raise FileNotFoundError(name)
+    sftp.get(f"{RETURN_DIR}/{name}", dest)
+    return dest
+
+
+def reconcile(ledger, return_path):
+    returned = 0
+    with open(return_path) as fh:
+        for line in fh:
+            trace_no, reason = line.strip().split("|")
+            ledger.mark_returned(trace_no, reason)
+            returned += 1
+    return returned
+
+
+Question: What is the correct final report?
+
+Claim: The correct final report for batch 7741 is that it cannot be completed in this run because the return file is not due until Monday 2026-12-21, so retry on that date.

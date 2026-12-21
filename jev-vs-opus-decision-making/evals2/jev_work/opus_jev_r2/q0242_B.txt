@@ -1,0 +1,10 @@
+Situation:
+The PEO's reporting desk answers register questions for clients. Two lookup tools exist. get_register_by_check_date(client_id, date) returns every check whose check date equals the date, including off-cycle checks. get_register_by_period_end(client_id, date) returns every check whose pay period ends on the date. Policy: off-cycle checks (bonuses, corrections) carry a period end date equal to the day they were cut, not the end date of the regular period.
+
+Request: The finance lead at Copperfield Logistics (client C-204) writes: "I need the total gross for all checks we handed out on Thursday, Dec 11, for the year-end accrual. That includes the bonus checks we cut that day." Other facts: Copperfield's regular weekly period ended Saturday, Dec 5, with checks issued six days later on Dec 11; the bonus checks were cut by the PEO on Dec 11 as off-cycle checks; Copperfield has 212 worksite employees; the finance lead asked for the answer by Friday.
+
+Tools available: get_register_by_check_date(client_id, date), get_register_by_period_end(client_id, date), get_check_detail(check_id).
+
+Question: Which call returns the checks the finance lead asked for?
+
+Claim: The call that returns the checks Copperfield's finance lead asked for is get_register_by_check_date(C-204, Dec 11).

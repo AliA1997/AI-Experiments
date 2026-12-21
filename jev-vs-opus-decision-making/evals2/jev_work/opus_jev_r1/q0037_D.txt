@@ -1,0 +1,6 @@
+Situation:
+A client, Larkspur Dental, asks the PEO to enroll a new hire, Marisol Vega, in health coverage before the carrier's open enrollment window closes at 5:00 pm today. Marisol's start date was 9 days ago. Policy: enrollments are submitted only through the carrier's broker portal. If the portal is unavailable, the enrollment specialist may submit through the carrier's fax line only with written approval from the carrier's account manager, and never through personal email. Late enrollments after 5:00 pm need a qualifying-event form. At 3:40 pm the portal returned "503 maintenance, restored Thursday 8:00 am"; the carrier's status page confirms the outage is planned. The specialist has tried twice and both attempts returned the same message. The account manager, Teo Brandt, is out until tomorrow and has not replied to a message sent at 3:45 pm. Larkspur has 14 employees and last year's renewal was on time. Marisol says she has an urgent doctor visit next week.
+
+Question: What is the best next step?
+
+Claim: The best next step for Marisol Vega's enrollment is to send the form to the carrier's general email address as a time-stamped record and file the qualifying-event form later.

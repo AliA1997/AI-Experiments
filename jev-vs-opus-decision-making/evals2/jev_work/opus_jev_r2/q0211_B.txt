@@ -1,0 +1,71 @@
+Situation:
+Task note: A client reports that 6 employees started on Monday and their onboarding packets were submitted in the portal that day. The weekly new-hires report for that week showed 0 hires when run on Friday. When the same week was re-run 10 days later it showed 6 hires. Other clients with hires that week also showed 0 on Friday. Read the code below.
+
+// reports/newHiresReport.ts
+import { db } from "../db";
+
+const COUNTABLE_STATUSES = ["ACTIVE", "ON_LEAVE"];
+
+export interface NewHireRow {
+  employeeId: string;
+  name: string;
+  hireDate: string;
+  status: string;
+}
+
+export async function newHiresForWeek(clientId: string, weekStart: Date, weekEnd: Date): Promise<NewHireRow[]> {
+  const rows = await db.employee.findMany({
+    where: {
+      clientId,
+      status: { in: COUNTABLE_STATUSES },
+      hireDate: { gte: weekStart, lte: weekEnd },
+    },
+    orderBy: { hireDate: "asc" },
+  });
+  return rows.map((r) => ({
+    employeeId: r.employeeId,
+    name: `${r.lastName}, ${r.firstName}`,
+    hireDate: r.hireDate.toISOString().slice(0, 10),
+    status: r.status,
+  }));
+}
+
+export async function newHireSummary(clientId: string, weekStart: Date, weekEnd: Date) {
+  const rows = await newHiresForWeek(clientId, weekStart, weekEnd);
+  return { clientId, weekStart, weekEnd, count: rows.length, rows };
+}
+
+// onboarding/lifecycle.ts
+export type EmployeeStatus =
+  | "PENDING_ONBOARDING"
+  | "ACTIVE"
+  | "ON_LEAVE"
+  | "TERMINATED";
+
+// Called when the client's HR admin submits the new-hire packet in the portal.
+// hireDate is saved here, from the packet's start date.
+export async function submitNewHirePacket(employeeId: string, startDate: Date) {
+  await db.employee.update({
+    where: { employeeId },
+    data: { hireDate: startDate, status: "PENDING_ONBOARDING" },
+  });
+}
+
+// Called by the payroll finalizer after an employee appears on a finalized pay run.
+export async function activateOnFirstPayroll(employeeId: string) {
+  const emp = await db.employee.findUnique({ where: { employeeId } });
+  if (emp?.status === "PENDING_ONBOARDING") {
+    await db.employee.update({ where: { employeeId }, data: { status: "ACTIVE" } });
+  }
+}
+
+// Called from the HRIS sync job; unrelated to hire dates or statuses.
+export async function syncDepartments(clientId: string) {
+  const depts = await fetchDepartmentsFromHris(clientId);
+  await db.department.upsertMany(depts);
+}
+
+
+Question: Which explanation is the most likely?
+
+Claim: The most likely explanation of the missing new hires is that the report's week bounds use a time zone that excludes Monday, corrected by the later re-run.

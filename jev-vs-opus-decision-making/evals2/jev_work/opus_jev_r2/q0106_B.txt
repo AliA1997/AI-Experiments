@@ -1,0 +1,61 @@
+Situation:
+Task note: Add a new pre-tax HSA deduction, read from the same elections dict under the key 'hsa'. Constraints agreed with the payments team: (1) garnishment must still be computed after every pre-tax deduction; (2) the signature of calculate_net_pay must not change and no other service may be edited.
+
+"""payroll/net_pay.py - deduction engine used by payroll, ACH and reporting services."""
+from decimal import Decimal
+
+PRE_TAX = {"medical", "dental", "k401"}
+
+# Deductions are applied in this order. Anything not listed here is never applied.
+DEDUCTION_ORDER = ["medical", "dental", "k401", "fica", "garnishment", "union_dues"]
+
+
+def _flat(name):
+    def handler(ctx):
+        return Decimal(str(ctx["elections"].get(name, 0)))
+    return handler
+
+
+def _fica(ctx):
+    return (ctx["wages"] * Decimal("0.0765")).quantize(Decimal("0.01"))
+
+
+def _garnishment(ctx):
+    # Garnishment is computed on wages remaining after all earlier deductions.
+    orders = ctx["garnishment_orders"]
+    if not orders:
+        return Decimal("0")
+    base = ctx["wages"]
+    pct = sum(Decimal(str(o["percent"])) for o in orders) / Decimal(100)
+    return (base * pct).quantize(Decimal("0.01"))
+
+
+HANDLERS = {
+    "medical": _flat("medical"),
+    "dental": _flat("dental"),
+    "k401": _flat("k401"),
+    "fica": _fica,
+    "garnishment": _garnishment,
+    "union_dues": _flat("union_dues"),
+}
+
+
+def calculate_net_pay(gross, elections, garnishment_orders):
+    """Returns (net, breakdown). Public API: three other services call this."""
+    wages = Decimal(str(gross))
+    breakdown = {}
+    for name in DEDUCTION_ORDER:
+        ctx = {
+            "wages": wages,
+            "elections": elections,
+            "garnishment_orders": garnishment_orders,
+        }
+        amount = HANDLERS[name](ctx)
+        breakdown[name] = amount
+        if name in PRE_TAX or name not in ("fica",):
+            wages -= amount
+    return wages, breakdown
+
+Question: Which change plan meets both agreed constraints and makes the deduction actually apply?
+
+Claim: The change plan that meets both constraints and makes the HSA deduction apply is to add _flat('hsa') to HANDLERS and 'hsa' to PRE_TAX, and add an hsa_amount parameter defaulting to 0 to calculate_net_pay.

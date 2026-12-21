@@ -1,0 +1,68 @@
+Situation:
+Task note: the benefits team sends open-enrollment reminders at one of three timings and records enrollments completed per 100 employees. Rule for the picker: take the timing with the highest average over all its results; an arm may be dropped only if it has at least 3 results and its average is more than 10 points below the best other arm's average. A single poor result never counts on its own.
+History as (arm, score) in order: tue_am 84, wed_am 74, thu_pm 62, tue_am 86, wed_am 76, tue_am 82, thu_pm 58, tue_am 85, wed_am 72, tue_am 38.
+pick_next is called for the next round.
+
+File: timing_picker.py
+```python
+"""Reminder-timing picker for open-enrollment nudges."""
+
+ARMS = ["tue_am", "wed_am", "thu_pm"]
+
+
+def scores(history, arm):
+    return [s for a, s in history if a == arm]
+
+
+def mean(xs):
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def collapsed(history, arm):
+    """True when an arm's results have collapsed and it should be skipped."""
+    xs = scores(history, arm)
+    if len(xs) < 2:
+        return False
+    prior = mean(xs[:-1])
+    return xs[-1] < 0.5 * prior
+
+
+def live_arms(history):
+    live = [a for a in ARMS if not collapsed(history, a)]
+    return live or list(ARMS)
+
+
+def pick_next(history):
+    live = live_arms(history)
+    return max(live, key=lambda a: mean(scores(history, a)))
+
+
+def report(history):
+    rows = []
+    for arm in ARMS:
+        xs = scores(history, arm)
+        flag = "SKIP" if arm not in live_arms(history) else "ok"
+        rows.append(f"{arm:7s} n={len(xs)} mean={mean(xs):6.2f} {flag}")
+    return rows
+
+
+def append_result(history, arm, score):
+    if arm not in ARMS:
+        raise ValueError(arm)
+    if not 0 <= score <= 100:
+        raise ValueError(score)
+    history.append((arm, score))
+    return history
+
+
+def best_mean(history):
+    return max(mean(scores(history, a)) for a in ARMS)
+
+
+def tries(history):
+    return {a: len(scores(history, a)) for a in ARMS}
+```
+
+Question: Which statement about pick_next(history) is correct?
+
+Claim: The answer to the question "Which statement about pick_next(history) is correct?" is: It returns thu_pm, and the rule requires wed_am.

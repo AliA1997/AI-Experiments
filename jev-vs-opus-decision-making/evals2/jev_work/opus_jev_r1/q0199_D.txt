@@ -1,0 +1,79 @@
+Situation:
+Task note: Payroll Ops wrote in ticket PAY-3381: "PTO accrues at 1 hour per 30 hours worked, overtime included, and nobody accrues until 90 days after hire." The file below is the current implementation. Review it before answering.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll.TimeOff
+{
+    public enum EmployeeStatus { Active, OnLeave, Terminated }
+
+    public sealed class Employee
+    {
+        public string Id { get; init; } = "";
+        public string ClientId { get; init; } = "";
+        public DateTime HireDate { get; init; }
+        public EmployeeStatus Status { get; init; }
+        public decimal PtoBalance { get; set; }
+    }
+
+    // Accrual for ticket PAY-3381.
+    public static class PtoAccrual
+    {
+        private const decimal HoursPerPtoHour = 30m;
+        private const decimal BalanceCap = 80m;
+        private const int WaitingDays = 90;
+        private const decimal RegularHoursLimit = 40m;
+
+        public static decimal Accrue(Employee e, decimal hoursWorked, DateTime periodEnd)
+        {
+            if (e.Status == EmployeeStatus.Terminated)
+            {
+                return e.PtoBalance;
+            }
+
+            if (e.HireDate.AddDays(WaitingDays) > periodEnd)
+            {
+                return e.PtoBalance;
+            }
+
+            var regular = Math.Min(hoursWorked, RegularHoursLimit);
+            var earned = Math.Round(regular / HoursPerPtoHour, 2);
+            var next = Math.Min(e.PtoBalance + earned, BalanceCap);
+            return Math.Round(next, 2);
+        }
+
+        public static IReadOnlyList<(string EmployeeId, decimal NewBalance)> RunBatch(
+            IEnumerable<Employee> employees,
+            IReadOnlyDictionary<string, decimal> hoursByEmployee,
+            DateTime periodEnd)
+        {
+            var results = new List<(string, decimal)>();
+            foreach (var e in employees.OrderBy(x => x.Id))
+            {
+                if (!hoursByEmployee.TryGetValue(e.Id, out var hours))
+                {
+                    hours = 0m;
+                }
+
+                var updated = Accrue(e, hours, periodEnd);
+                results.Add((e.Id, updated));
+            }
+
+            return results;
+        }
+
+        public static string Describe(Employee e, decimal updated)
+        {
+            var delta = updated - e.PtoBalance;
+            return delta == 0m
+                ? $"{e.Id}: no change ({e.PtoBalance:0.00})"
+                : $"{e.Id}: {e.PtoBalance:0.00} -> {updated:0.00}";
+        }
+    }
+}
+
+Question: Employee E-2207 was hired on 2026-01-10, is Active, and has a PTO balance of 77.50 hours. Accrue is called with 52 hours worked and periodEnd 2026-04-10 (2026 is not a leap year). Which statement about the value Accrue returns is FALSE?
+
+Claim: The FALSE statement about Accrue for E-2207 is that the balance becomes 79.23 because all 52 hours accrue at one hour per 30 hours worked.

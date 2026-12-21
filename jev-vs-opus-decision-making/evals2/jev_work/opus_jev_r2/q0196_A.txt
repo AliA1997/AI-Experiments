@@ -1,0 +1,64 @@
+Situation:
+Task note: Ticket 5120 asks what the unemployment-tax routine charges the PEO for one pay period. Facts: client C-204 has been with the PEO for 2 years, has an experience rate of 1.9% on file and is not suspended. Worker W-77 is not exempt, has 8,200.00 in wages so far this calendar year and a gross of 1,500.00 this period.
+
+File:
+
+# unemployment_tax.py
+from dataclasses import dataclass
+
+WAGE_BASE = 9000.00
+NEW_CLIENT_RATE = 0.027
+EXPERIENCE_TENURE_YEARS = 3
+
+
+@dataclass
+class Worker:
+    id: str
+    ytd_wages: float
+    exempt: bool = False
+
+
+@dataclass
+class ClientAccount:
+    id: str
+    years_with_peo: int
+    experience_rate: float
+    tax_suspended: bool = False
+
+
+def employer_rate(co):
+    # clients with 3+ years use their own experience rate; newer clients pay the flat new-client rate
+    if co.years_with_peo >= EXPERIENCE_TENURE_YEARS:
+        return co.experience_rate
+    return NEW_CLIENT_RATE
+
+
+def unemployment_tax_due(w, co, gross):
+    # tax applies only to wages up to the yearly wage base
+    if co.tax_suspended or w.exempt:
+        return 0.0
+    room = max(0.0, WAGE_BASE - w.ytd_wages)
+    taxable = min(gross, room)
+    return round(taxable * employer_rate(co), 2)
+
+
+def run_total(rows):
+    # rows: list of (Worker, ClientAccount, gross)
+    total = 0.0
+    for w, co, gross in rows:
+        total += unemployment_tax_due(w, co, gross)
+    return round(total, 2)
+
+
+def explain(w, co, gross):
+    room = max(0.0, WAGE_BASE - w.ytd_wages)
+    return {
+        "taxable": min(gross, room),
+        "rate": employer_rate(co),
+        "base": WAGE_BASE,
+    }
+
+
+Question: What does unemployment_tax_due return for W-77 and C-204?
+
+Claim: For W-77 and C-204, unemployment_tax_due returns 40.50.

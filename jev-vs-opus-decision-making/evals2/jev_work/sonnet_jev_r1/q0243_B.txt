@@ -1,0 +1,77 @@
+Situation:
+Task note: the payroll-exceptions team routes each batch to one of three queues and records the minutes it took to resolve (lower is better). Rule for the router: keep using the last queue, except that a queue may not be used more than 4 rounds in a row unless it has the lowest mean minutes; when that limit is hit, switch to the queue with the lowest mean minutes.
+History in order: round 1 Q1 30; round 2 Q2 22; round 3 Q3 26; round 4 Q1 31; round 5 Q1 29; round 6 Q1 32; round 7 Q1 30; round 8 Q1 28.
+pickQueue is called for round 9.
+
+File: queueRouter.ts
+```typescript
+export interface Round {
+  queue: string;
+  minutes: number;
+}
+
+const QUEUES = ["Q1", "Q2", "Q3"];
+const MAX_STREAK = 4;
+
+function minutesFor(history: Round[], queue: string): number[] {
+  return history.filter((r) => r.queue === queue).map((r) => r.minutes);
+}
+
+function mean(xs: number[]): number {
+  if (xs.length === 0) return Number.NaN;
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+function tailStreak(history: Round[]): number {
+  if (history.length === 0) return 0;
+  const last = history[history.length - 1].queue;
+  let n = 0;
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].queue !== last) break;
+    n++;
+  }
+  return n;
+}
+
+// Returns the queue with the lowest mean resolution time (lower is better).
+function bestQueue(history: Round[], queues: string[]): string {
+  let best = queues[0];
+  for (const q of queues) {
+    if (mean(minutesFor(history, q)) > mean(minutesFor(history, best))) {
+      best = q;
+    }
+  }
+  return best;
+}
+
+export function pickQueue(history: Round[]): string {
+  const last = history[history.length - 1].queue;
+  const best = bestQueue(history, QUEUES);
+  if (tailStreak(history) > MAX_STREAK && last !== best) {
+    return best;
+  }
+  return last;
+}
+
+export function describe(history: Round[]): string[] {
+  return QUEUES.map((q) => {
+    const xs = minutesFor(history, q);
+    return `${q}: n=${xs.length} mean=${mean(xs).toFixed(1)}`;
+  });
+}
+
+export function validate(history: Round[]): void {
+  for (const r of history) {
+    if (!QUEUES.includes(r.queue)) {
+      throw new Error(`unknown queue ${r.queue}`);
+    }
+    if (r.minutes <= 0) {
+      throw new Error("minutes must be positive");
+    }
+  }
+}
+```
+
+Question: Which statement about pickQueue for round 9 is correct?
+
+Claim: The answer to the question "Which statement about pickQueue for round 9 is correct?" is: It returns Q2, and the rule also requires Q2.

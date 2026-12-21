@@ -1,0 +1,8 @@
+Situation:
+Policy for final pay: the PTO payout rule follows the employee's WORK state, not the state where they live. The work state is recorded on the employee profile. In the state of Marlow, accrued unused PTO must be paid on the final check at the regular hourly rate. In the state of Wexford it is paid only if the client handbook promises it. Where state rules and a handbook conflict, the state rule wins. The specialist does not ask the client for information that is already on the employee profile.
+
+Ticket from the client, Copperfield Printing: "Process the final paycheck for Eli Navarro, last day Dec 11. Please include any PTO he is owed." The ticket does not name a state. Eli's profile shows: work state Marlow; home address in Wexford; hourly rate $31.00; accrued unused PTO 38.5 hours; no unpaid expense reimbursements. The Copperfield handbook says PTO is forfeited on departure. The client's HR manager is on vacation until the 15th.
+
+Question: What should the specialist do?
+
+Claim: The answer to the question "What should the specialist do?" is: Process the final check without PTO, because Eli lives in Wexford and the handbook says PTO is forfeited.

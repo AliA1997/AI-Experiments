@@ -1,0 +1,14 @@
+Situation:
+The PEO's HR compliance desk processes a client's request to terminate an employee. Policy: (1) The final-pay deadline is produced only by calc_final_pay_deadline(employee_id, term_date, reason), which looks up the employee's work state itself. (2) submit_termination is irreversible and may be called only after the deadline has been calculated and the client manager has approved. (3) get_pto_balance is used when preparing the final check, after the deadline is known. (4) get_employee_profile is not needed for the deadline calculation.
+
+Request: Dale Harmon, operations manager at Ridgeway Fabrication, writes: "We are letting go of employee E-5521 effective today, Dec 19, for attendance violations. Please process it right away." Other facts: E-5521 has 38 hours of unused PTO; Ridgeway pays by direct deposit every Friday; the PEO's standard response time is two business days; Dale's request came in by email at 3:40 pm.
+
+The tools are listed below in the order the desk's console shows them:
+1. submit_termination(employee_id, term_date)
+2. get_pto_balance(employee_id)
+3. get_employee_profile(employee_id)
+4. calc_final_pay_deadline(employee_id, term_date, reason)
+
+Question: Which tool should be called first?
+
+Claim: For the E-5521 termination, the first tool to call is get_employee_profile.

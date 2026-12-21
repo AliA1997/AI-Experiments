@@ -1,0 +1,77 @@
+Situation:
+Task note: audit question for the state unemployment (SUTA) module. The module `rates` is not included in this review package; only the file below was provided.
+
+from decimal import Decimal, ROUND_HALF_UP
+
+import rates  # rate tables are maintained by the tax team in another repo
+
+WAGE_BASE = Decimal("7000")
+CENT = Decimal("0.01")
+
+
+class SutaResult:
+    def __init__(self, taxable, rate, amount):
+        self.taxable = taxable
+        self.rate = rate
+        self.amount = amount
+
+
+def taxable_wages(gross, ytd):
+    remaining = WAGE_BASE - ytd
+    if remaining <= 0:
+        return Decimal("0")
+    return min(gross, remaining)
+
+
+def suta_for_period(state, gross, ytd):
+    # default rate is 2.7% for new employers; lookup_suta may return a
+    # different experience rate for the client
+    rate = rates.lookup_suta(state)
+    taxable = taxable_wages(gross, ytd)
+    amount = (taxable * rate).quantize(CENT, ROUND_HALF_UP)
+    return SutaResult(taxable, rate, amount)
+
+
+def suta_for_batch(state, rows):
+    results = []
+    for gross, ytd in rows:
+        results.append(suta_for_period(state, gross, ytd))
+    return results
+
+
+def total_amount(results):
+    return sum((r.amount for r in results), Decimal("0"))
+
+
+def ytd_after(ytd, result):
+    return ytd + result.taxable
+
+
+def is_capped(ytd, gross):
+    return ytd + gross >= WAGE_BASE
+
+
+def headroom(ytd):
+    return max(WAGE_BASE - ytd, Decimal("0"))
+
+
+def to_cents(value):
+    return int((value * 100).to_integral_value(ROUND_HALF_UP))
+
+
+def quarter_summary(client, state, quarter_rows):
+    lines = []
+    for gross, ytd in quarter_rows:
+        res = suta_for_period(state, gross, ytd)
+        lines.append(format_line(client, res))
+    return lines
+
+
+def format_line(client, result):
+    return "%s|%s|%s|%s" % (client, result.taxable, result.rate, result.amount)
+
+
+
+Question: For state 'FL', gross 2,000.00 and ytd 3,000.00, what amount does suta_for_period return?
+
+Claim: For FL, gross 2,000.00 and ytd 3,000.00, suta_for_period returns 0.00, because the wage base has already been reached.

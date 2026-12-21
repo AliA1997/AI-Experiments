@@ -1,0 +1,69 @@
+Situation:
+Task note: Larkspur Foods' timesheet TS-884 was submitted on Tuesday 2026-03-17 at 19:30 and the code put it in NEXT_CYCLE. The client's payroll admin says their agreement should have had the weekly cut-off on Tuesday instead of Monday, with the same 17:00 time and the same grace hours. Source file, payroll/cutoff.py:
+
+"""Timesheet cut-off classification for the weekly payroll run."""
+from datetime import datetime, time, timedelta
+
+WEEKDAYS = {"MON": 0, "TUE": 1, "WED": 2, "THU": 3, "FRI": 4}
+
+# All times are the client's local time. Naive datetimes are used throughout.
+CLIENT_RULES = {
+    "larkspur": {"cutoff_day": "MON", "cutoff_time": time(17, 0), "grace_hours": 4},
+    "harborline": {"cutoff_day": "WED", "cutoff_time": time(12, 0), "grace_hours": 0},
+}
+
+
+def week_start(ts: datetime) -> datetime:
+    monday = ts - timedelta(days=ts.weekday())
+    return monday.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def cutoff_for(client: str, ts: datetime) -> datetime:
+    rule = CLIENT_RULES[client]
+    day = week_start(ts) + timedelta(days=WEEKDAYS[rule["cutoff_day"]])
+    return datetime.combine(day.date(), rule["cutoff_time"])
+
+
+def deadline_for(client: str, ts: datetime) -> datetime:
+    rule = CLIENT_RULES[client]
+    return cutoff_for(client, ts) + timedelta(hours=rule["grace_hours"])
+
+
+def classify(client: str, submitted_at: datetime) -> str:
+    """CURRENT if the sheet makes this week's run, else NEXT_CYCLE."""
+    if submitted_at <= deadline_for(client, submitted_at):
+        return "CURRENT"
+    return "NEXT_CYCLE"
+
+
+def classify_batch(client: str, submissions):
+    return {sheet_id: classify(client, ts) for sheet_id, ts in submissions.items()}
+
+
+def run_label(client: str, submitted_at: datetime) -> str:
+    """Label of the payroll run a sheet lands in, e.g. 'larkspur-2026-03-16'."""
+    start = week_start(submitted_at)
+    if classify(client, submitted_at) == "NEXT_CYCLE":
+        start = start + timedelta(days=7)
+    return f"{client}-{start.date().isoformat()}"
+
+
+def explain(client: str, submitted_at: datetime) -> str:
+    deadline = deadline_for(client, submitted_at)
+    verdict = classify(client, submitted_at)
+    gap = submitted_at - deadline
+    if verdict == "CURRENT":
+        return f"on time, {abs(gap)} before the deadline"
+    return f"late by {gap}"
+
+
+def late_sheets(client: str, submissions):
+    return sorted(
+        sheet_id
+        for sheet_id, ts in submissions.items()
+        if classify(client, ts) == "NEXT_CYCLE"
+    )
+
+Question: Taking the admin's version as the rule (cut-off day TUE, everything else in CLIENT_RULES for Larkspur unchanged), how would TS-884 be classified, and why?
+
+Claim: The answer to the question "Taking the admin's version as the rule (cut-off day TUE, everything else in CLIENT_RULES for Larkspur unchanged), how would TS-884 be classified, and why?" is: NEXT_CYCLE, because the file puts Larkspur's cut-off on Monday and 19:30 on Tuesday is past it.

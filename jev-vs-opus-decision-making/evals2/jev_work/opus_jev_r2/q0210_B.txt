@@ -1,0 +1,61 @@
+Situation:
+Task note: the on-call engineer needs the cause of the failed paycheck build, using the SQL and the notes in the file.
+
+-- Month-end payroll, step 2 of 4.
+-- Owner: payroll-platform team. Reviewed 2026-01-12.
+-- Builds paycheck rows for the pay period from approved timesheets.
+-- paycheck has UNIQUE (emp_id, period_end)  (constraint uq_paycheck_emp_period)
+-- approved_timesheet has UNIQUE (emp_id, period_end) as well.
+-- employee_assignment: one row per assignment of an employee to a client;
+--   end_date IS NULL means the assignment is still open.
+
+INSERT INTO paycheck (emp_id, client_id, period_end, gross_pay, status)
+SELECT
+    t.emp_id,
+    ea.client_id,
+    t.period_end,
+    t.regular_hours * ea.hourly_rate
+      + t.overtime_hours * ea.hourly_rate * 1.5 AS gross_pay,
+    'DRAFT'
+FROM approved_timesheet AS t
+JOIN employee_assignment AS ea
+  ON ea.emp_id = t.emp_id
+ AND ea.client_id = t.client_id
+JOIN client AS c
+  ON c.client_id = ea.client_id
+WHERE t.period_end = @PeriodEnd
+  AND c.status = 'ACTIVE'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM paycheck AS p
+        WHERE p.emp_id = t.emp_id
+          AND p.period_end = t.period_end
+  );
+
+-- Not covered here: tax withholding lines and deductions are added in step 3
+-- by a separate script, so gross_pay is the only computed amount.
+-- Rates are hourly; salaried workers use a different script.
+--
+-- Data notes
+-- 1. Timesheets: 1,204 approved rows for @PeriodEnd = '2026-03-14'.
+-- 2. Employee 8841 was terminated from Client C-17 in January 2026 and rehired
+--    by the same client C-17 in February 2026.
+-- 3. employee_assignment rows for emp 8841:
+--      (8841, C-17, 2025-04-01, 2026-01-09, 24.50)
+--      (8841, C-17, 2026-02-16, NULL,       26.00)
+--
+-- Run result:
+--   Msg 2627: Violation of UNIQUE KEY constraint 'uq_paycheck_emp_period'.
+--   Cannot insert duplicate key in object 'paycheck'.
+--   The duplicate key value is (8841, 2026-03-14).
+--   Statement terminated; 0 rows inserted.
+--
+-- Question from the on-call: is the statement broken, or is the data?
+-- Nothing else wrote to paycheck for this period (checked 10:42).
+-- The NOT EXISTS check ran against an empty paycheck table.
+-- Timesheet row count for emp 8841: 1.
+
+
+Question: Which cause matches the evidence?
+
+Claim: The cause of the failed paycheck build is that approved_timesheet holds two approved rows for employee 8841 for this period, so the select returns a duplicate.

@@ -1,0 +1,8 @@
+Situation:
+PEO refund policy: client refund requests are approved by a payroll specialist when the month's total is up to $2,000.00, by a payroll manager when the total is above $2,000.00 and up to $10,000.00, and by the director when it is above $10,000.00. The month's total is this request plus all refunds to the same client already approved in the same calendar month; denied requests do not count. If the request exists because of a PEO processing error, the required approver is one level below what the total would otherwise require (the specialist level cannot go lower).
+
+Facts: Birchfield Tool requests a $1,700.00 refund on March 24 after the PEO double-posted a tax deposit. Earlier in March the PEO approved refunds to Birchfield of $6,500.00 (Mar 3) and $3,200.00 (Mar 17), and denied one of $4,000.00 (Mar 9). A $2,500.00 refund was approved in February. The client has been with the PEO for 6 years and pays by ACH.
+
+Question: Who must approve the Birchfield Tool refund?
+
+Claim: The answer to the question "Who must approve the Birchfield Tool refund?" is: A payroll manager and the director together.

@@ -1,0 +1,70 @@
+Situation:
+Task note: the client's HR lead asked whether the match can exceed the per-period limit, and the answer goes into the audit file.
+
+```python
+# retirement/match.py - employer 401(k) match for one pay period
+from decimal import Decimal, ROUND_HALF_UP
+
+ZERO = Decimal("0")
+CENT = Decimal("0.01")
+
+MATCH_RATE = Decimal("0.50")      # employer matches 50% of the employee deferral
+MATCH_CAP_PCT = Decimal("0.03")   # per-period match limit: 3% of period gross
+
+
+def _q(x):
+    return x.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def match_for_period(gross, deferral, shortfall_credit=ZERO, true_up=False):
+    """Return the employer match for one period.
+
+    gross            - period gross pay
+    deferral         - employee deferral taken this period
+    shortfall_credit - match owed from earlier periods (>= 0)
+    true_up          - True only on the quarter-end run
+    """
+    assert gross >= ZERO and deferral >= ZERO
+    assert shortfall_credit >= ZERO
+
+    base = min(deferral * MATCH_RATE, gross * MATCH_CAP_PCT)
+
+    if true_up:
+        base += shortfall_credit
+
+    return _q(base)
+
+
+def match_report_row(emp_id, gross, deferral, shortfall_credit, true_up):
+    amount = match_for_period(gross, deferral, shortfall_credit, true_up)
+    return {
+        "employee_id": emp_id,
+        "gross": str(_q(gross)),
+        "deferral": str(_q(deferral)),
+        "match": str(amount),
+        "true_up_run": true_up,
+    }
+
+
+def quarter_end_rows(records):
+    rows = []
+    for r in records:
+        rows.append(
+            match_report_row(
+                r["employee_id"], r["gross"], r["deferral"],
+                r.get("shortfall", ZERO), True,
+            )
+        )
+    return rows
+
+
+def regular_rows(records):
+    return [
+        match_report_row(r["employee_id"], r["gross"], r["deferral"], ZERO, False)
+        for r in records
+    ]
+```
+
+Question: Can match_for_period ever return more than 3% of the period's gross pay?
+
+Claim: match_for_period can never return more than 3% of the period's gross pay, because min() limits the match to 3% of gross in every case.

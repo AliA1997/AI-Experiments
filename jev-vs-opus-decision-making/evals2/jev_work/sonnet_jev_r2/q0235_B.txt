@@ -1,0 +1,6 @@
+Situation:
+A garnishment file for Willowbrook Foods was rejected by the payroll system: "REJECT 117: record 14 amount exceeds period limit." Record 14 is employee Dale Ortiz, amount submitted 390.00. Limits stated in the PEO's garnishment policy: (1) the court order for Dale sets 380.00 per pay period; (2) the legal cap is 25% of disposable earnings, where disposable earnings are gross pay minus required tax withholdings; Dale's gross pay is 2,400.00 and required withholdings are 800.00; (3) the order's lifetime total is 9,000.00 and 3,120.00 has been paid so far. The employee's bank is different from the one on the order, and Dale's address changed last month. The file's header total matches the sum of its records. Willowbrook Foods has 61 employees and 5 garnishment orders in total, and this is the first rejection this quarter.
+
+Question: Which cause matches the rejection?
+
+Claim: The answer to the question "Which cause matches the rejection?" is: The lifetime total on the order would be exceeded by this payment.

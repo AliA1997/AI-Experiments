@@ -1,0 +1,26 @@
+{
+ "q0110": {
+  "A": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $250 for Order 2, because each order is valid and must be honored.",
+  "B": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $100 for Order 2, which reaches the cap.",
+  "C": "The answer to the question \"What should the PEO withhold this period?\" is: $200 for Order 1 and $200 for Order 2, splitting the cap evenly.",
+  "D": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $200 for Order 2, based on 25 percent of gross pay."
+ },
+ "q0111": {
+  "A": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $250 for Order 2, because each order is valid and must be honored.",
+  "B": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $100 for Order 2, which reaches the cap.",
+  "C": "The answer to the question \"What should the PEO withhold this period?\" is: $200 for Order 1 and $200 for Order 2, splitting the cap evenly.",
+  "D": "The answer to the question \"What should the PEO withhold this period?\" is: $300 for Order 1 and $200 for Order 2, based on 25 percent of gross pay."
+ },
+ "q0144": {
+  "A": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They appear with hours_worked 0, punch_count 0 and hours_short 40.",
+  "B": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They appear with NULL in hours_worked and hours_short because the join finds no match.",
+  "C": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They are left out of the result, because the WHERE conditions on d discard rows where the joined punch_day columns are NULL.",
+  "D": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: The query fails with an error because t.hours_worked is used without being in a GROUP BY."
+ },
+ "q0145": {
+  "A": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They appear with hours_worked 0, punch_count 0 and hours_short 40.",
+  "B": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They appear with NULL in hours_worked and hours_short because the join finds no match.",
+  "C": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: They are left out of the result, because the WHERE conditions on d discard rows where the joined punch_day columns are NULL.",
+  "D": "The answer to the question \"An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?\" is: The query fails with an error because t.hours_worked is used without being in a GROUP BY."
+ }
+}

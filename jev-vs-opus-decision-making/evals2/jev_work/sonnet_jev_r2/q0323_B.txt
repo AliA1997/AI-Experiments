@@ -1,0 +1,66 @@
+Situation:
+Task note: A client success rep asks what clock-in value the system stores when a worksite employee at the client 'Harbor Dental' punches in at 8:07 (487 minutes since midnight). getClientConfig reads from the client configuration database; no config values are included in this task.
+
+// timesheetRounding.ts - rounds punches to the client's configured rule
+import { getClientConfig } from "./clientConfig";
+import { PunchPair } from "./types";
+
+// Used only by previewHours() for the quote tool, never by roundPunch().
+const PREVIEW_INCREMENT_MINUTES = 15;
+
+export interface RoundingRule {
+  incrementMinutes: number;
+  mode: "nearest" | "up" | "down";
+}
+
+function applyRule(minutes: number, rule: RoundingRule): number {
+  const inc = rule.incrementMinutes;
+  const rem = minutes % inc;
+  if (rem === 0) return minutes;
+  const down = minutes - rem;
+  switch (rule.mode) {
+    case "up":
+      return down + inc;
+    case "down":
+      return down;
+    default:
+      return rem * 2 >= inc ? down + inc : down;
+  }
+}
+
+export async function roundPunch(
+  clientId: string,
+  minutesSinceMidnight: number
+): Promise<number> {
+  const cfg = await getClientConfig(clientId);
+  const rule: RoundingRule | undefined = cfg.rounding;
+  if (!rule) {
+    return minutesSinceMidnight;
+  }
+  return applyRule(minutesSinceMidnight, rule);
+}
+
+export async function roundPair(clientId: string, pair: PunchPair): Promise<PunchPair> {
+  const start = await roundPunch(clientId, pair.startMinutes);
+  const end = await roundPunch(clientId, pair.endMinutes);
+  return { ...pair, startMinutes: start, endMinutes: end };
+}
+
+export function previewHours(pair: PunchPair): number {
+  const rule: RoundingRule = {
+    incrementMinutes: PREVIEW_INCREMENT_MINUTES,
+    mode: "nearest",
+  };
+  const start = applyRule(pair.startMinutes, rule);
+  const end = applyRule(pair.endMinutes, rule);
+  return (end - start) / 60;
+}
+
+export function paidMinutes(pair: PunchPair, unpaidBreak = 30): number {
+  return Math.max(0, pair.endMinutes - pair.startMinutes - unpaidBreak);
+}
+
+
+Question: What value does roundPunch('harbor-dental', 487) return?
+
+Claim: The answer to the question "What value does roundPunch('harbor-dental', 487) return?" is: 487, because no rounding is applied to the punch.

@@ -1,0 +1,68 @@
+Situation:
+Task note: Since Tuesday's deploy, GET /claims returns HTTP 500 for some requests. First hypothesis: the new nullable employer_id column is NULL on legacy claims and breaks serialization. Update from on-call: the traceback is 'binascii.Error: Non-base64 digit found' raised in decode_cursor; the failing requests are all page 2 or later; the claims on the failing pages have employer_id populated; page 2 requests succeed for most clients, and the cursors that fail all contain a '-' or '_' character.
+
+# claims_api/pagination.py
+import base64
+import json
+from dataclasses import dataclass
+
+from claims_api.models import Claim
+
+
+@dataclass
+class Cursor:
+    last_claim_id: str
+    employer_id: str | None
+
+
+def encode_cursor(cur: Cursor) -> str:
+    raw = json.dumps({"c": cur.last_claim_id, "e": cur.employer_id}).encode()
+    # v2.14: switched to URL-safe base64 so cursors survive in query strings.
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_cursor(token: str) -> Cursor:
+    padded = token + "=" * (-len(token) % 4)
+    raw = base64.b64decode(padded, validate=True)
+    data = json.loads(raw)
+    return Cursor(last_claim_id=data["c"], employer_id=data.get("e"))
+
+
+def list_claims(session, client_id: str, cursor: str | None, limit: int = 50):
+    query = session.query(Claim).filter(Claim.client_id == client_id)
+    if cursor:
+        cur = decode_cursor(cursor)
+        query = query.filter(Claim.claim_id > cur.last_claim_id)
+    items = query.order_by(Claim.claim_id).limit(limit + 1).all()
+    has_more = len(items) > limit
+    items = items[:limit]
+    next_cursor = None
+    if has_more:
+        last = items[-1]
+        next_cursor = encode_cursor(Cursor(last.claim_id, last.employer_id))
+    return {
+        "items": [serialize_claim(c) for c in items],
+        "next_cursor": next_cursor,
+    }
+
+
+def serialize_claim(c: Claim) -> dict:
+    return {
+        "claim_id": c.claim_id,
+        "employee_id": c.employee_id,
+        "employer_id": c.employer_id,   # nullable column added in v2.14
+        "status": c.status,
+        "injury_date": c.injury_date.isoformat(),
+    }
+
+
+# claims_api/views.py
+def get_claims(request):
+    client_id = request.auth.client_id
+    page = list_claims(request.db, client_id, request.args.get("cursor"))
+    return jsonify(page)
+
+
+Question: Given the update, what is the most likely cause?
+
+Claim: The answer to the question "Given the update, what is the most likely cause?" is: Cursors expire after a short time, so clients that wait before requesting page 2 send a cursor that can no longer be decoded.

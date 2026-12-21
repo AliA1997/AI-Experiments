@@ -1,0 +1,8 @@
+Situation:
+Policy for bonus runs: a bonus run needs four inputs before it is submitted: (1) the dollar amount for each employee, (2) the list of eligible employees, (3) the pay date, and (4) the withholding method, which is either "flat" (a fixed percentage on the bonus alone) or "aggregate" (the bonus is added to regular pay and taxed together). The two methods give different net amounts. If an input is unclear, the specialist asks one question that names the unclear input; asking about inputs already supplied is not allowed.
+
+Request from Cobalt Analytics: "Please run the Q4 bonus the same way as last time. The amounts are in the attached spreadsheet, the list of eligible employees is on its second tab, and we want it paid on December 19." The PEO's history for this client shows two earlier bonus runs this year: the Q2 run used the flat method, and the Q3 run used the aggregate method because the client asked for it. The spreadsheet is complete and opens without errors. The client's payroll contact is available by email today.
+
+Question: Which question should the specialist send to the client?
+
+Claim: The answer to the question "Which question should the specialist send to the client?" is: Ask the client which employees are eligible for the Q4 bonus this quarter.

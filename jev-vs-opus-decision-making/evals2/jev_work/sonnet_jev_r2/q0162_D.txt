@@ -1,0 +1,8 @@
+Situation:
+Direct-deposit rules at the PEO: a payroll file accepted by the bank by 17:00 Thursday posts to employees on Friday; a file accepted after that posts on the following Monday. If the bank rejects a file, the client's designated payroll administrator must approve a corrected file before it is resubmitted. The PEO's ACH submission service and the client-approval screen run on separate systems from the reporting portal.
+
+At Orion Machining, the PEO submitted the March 12 payroll file at 15:30 on Thursday. The bank rejected it at 16:20 because of an invalid routing number entered for one employee. The client's payroll administrator, Priya, was on a flight and could not be reached until Friday 09:00; she approved the corrected file at 09:10 and the bank accepted it at 09:30, so the pay posted on Monday. Separately, the PEO ran maintenance on its reporting portal from 22:00 to 23:30 on Thursday. Reports were unavailable during the window, but ACH submission and client approvals were unaffected. The client had also asked for a payroll register copy, which was delivered on Friday afternoon.
+
+Question: Had the Thursday-night reporting portal maintenance not taken place, when would the employees' pay have posted?
+
+Claim: The answer to the question "Had the Thursday-night reporting portal maintenance not taken place, when would the employees' pay have posted?" is: Monday, because the rejection and Priya's unavailability, not the maintenance, made the file miss the 17:00 Thursday acceptance.

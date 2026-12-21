@@ -1,0 +1,78 @@
+Situation:
+Task note: Per the policy ticket, a deposit-account change must trigger a hold for 5 business days, and a batch more than 25% above the client's prior average pay must be held. Review the code before answering.
+
+# payroll/release_gate.py
+# Decides whether a payroll batch can be released to the bank automatically
+# or must wait for a human approver.
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Optional
+
+AMOUNT_MULTIPLIER = 1.25      # batch may exceed prior average by 25%
+BANK_COOLDOWN_DAYS = 5        # days after a deposit-account change
+
+
+@dataclass
+class Client:
+    client_id: str
+    status: str               # "ACTIVE" or "SUSPENDED"
+
+
+@dataclass
+class Batch:
+    batch_id: str
+    client_id: str
+    total_cents: int
+    prior_avg_cents: int
+    bank_changed_on: Optional[date]
+    pay_date: date
+
+
+def days_since(d: date, today: date) -> int:
+    return (today - d).days
+
+
+def release_decision(batch: Batch, client: Client, today: date) -> str:
+    if client.status == "SUSPENDED":
+        return "REJECT"
+
+    if batch.bank_changed_on is not None:
+        if days_since(batch.bank_changed_on, today) < BANK_COOLDOWN_DAYS:
+            return "HOLD:new_bank"
+
+    limit = batch.prior_avg_cents * AMOUNT_MULTIPLIER
+    if batch.total_cents > limit:
+        return "HOLD:amount"
+
+    return "AUTO_RELEASE"
+
+
+def summarize(batches, clients, today: date) -> dict:
+    out = {}
+    for b in batches:
+        c = clients[b.client_id]
+        decision = release_decision(b, c, today)
+        out.setdefault(decision, []).append(b.batch_id)
+    return out
+
+
+def format_report(summary: dict) -> str:
+    lines = []
+    for decision in sorted(summary):
+        ids = ", ".join(sorted(summary[decision]))
+        lines.append(f"{decision}: {ids}")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    today = date(2026, 6, 8)
+    clients = {"K-77": Client("K-77", "ACTIVE")}
+    sample = [
+        Batch("B-001", "K-77", 90_000, 100_000, None, date(2026, 6, 12)),
+    ]
+    print(format_report(summarize(sample, clients, today)))
+
+Question: Batch B-412 belongs to client K-77 (status ACTIVE). Its total_cents is 131000 and prior_avg_cents is 100000. Its bank_changed_on is 2026-06-03 (a Wednesday) and release_decision is called with today = 2026-06-08 (a Monday). What does release_decision return for B-412?
+
+Claim: The answer to the question "Batch B-412 belongs to client K-77 (status ACTIVE). Its total_cents is 131000 and prior_avg_cents is 100000. Its bank_changed_on is 2026-06-03 (a Wednesday) and release_decision is called with today = 2026-06-08 (a Monday). What does release_decision return for B-412?" is: AUTO_RELEASE.

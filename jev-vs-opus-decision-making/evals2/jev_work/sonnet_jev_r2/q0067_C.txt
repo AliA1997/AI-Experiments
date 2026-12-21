@@ -1,0 +1,60 @@
+Situation:
+Task note: The migration below was run on Friday and inserted 40 rows because 40 client plans are ACTIVE and MEDICAL. On Monday a teammate runs the same file again against the same database. No rows in client_plans changed over the weekend.
+
+-- 2026_12_seed_plan_year.sql
+-- Seeds the 2027 plan-year rows for every client with an active medical plan.
+-- Idempotent: safe to re-run.
+
+CREATE TABLE IF NOT EXISTS benefit_plan_year (
+    id                    BIGSERIAL PRIMARY KEY,
+    client_id             INT  NOT NULL,
+    plan_code             TEXT NOT NULL,
+    plan_year             INT  NOT NULL,
+    open_enrollment_start DATE NOT NULL,
+    open_enrollment_end   DATE NOT NULL,
+    created_at            TIMESTAMP NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ix_bpy_client_year
+    ON benefit_plan_year (client_id, plan_year);
+
+INSERT INTO benefit_plan_year
+    (client_id, plan_code, plan_year, open_enrollment_start, open_enrollment_end)
+SELECT p.client_id,
+       p.plan_code,
+       2027,
+       DATE '2026-11-01',
+       DATE '2026-11-15'
+FROM client_plans AS p
+WHERE p.status = 'ACTIVE'
+  AND p.plan_type = 'MEDICAL';
+
+-- Rollback note: to undo, DELETE FROM benefit_plan_year WHERE plan_year = 2027;
+
+-- sanity check printed to the migration log
+SELECT plan_year, COUNT(*) AS rows_for_year
+FROM benefit_plan_year
+GROUP BY plan_year
+ORDER BY plan_year;
+
+-- row counts per client for the log
+SELECT client_id, COUNT(*) AS plans_seeded
+FROM benefit_plan_year
+WHERE plan_year = 2027
+GROUP BY client_id
+ORDER BY client_id;
+
+-- clients that have no row for 2027 (should be none after the insert)
+SELECT p.client_id
+FROM client_plans AS p
+LEFT JOIN benefit_plan_year AS b
+       ON b.client_id = p.client_id
+      AND b.plan_year = 2027
+WHERE p.status = 'ACTIVE'
+  AND p.plan_type = 'MEDICAL'
+  AND b.id IS NULL;
+
+
+Question: How many rows does benefit_plan_year hold for plan_year 2027 after the second run?
+
+Claim: The answer to the question "How many rows does benefit_plan_year hold for plan_year 2027 after the second run?" is: 80, because the insert has no guard and the table has no unique constraint on client and plan.

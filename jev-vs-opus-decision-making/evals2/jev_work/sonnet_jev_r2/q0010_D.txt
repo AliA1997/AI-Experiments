@@ -1,0 +1,10 @@
+Situation:
+Earlier in this thread the assistant told the payroll tax analyst: "Client Brightwater is a semiweekly depositor, so the deposit for its Saturday, March 14, 2026 payday is due the following Wednesday, March 18."
+
+The PEO's deposit schedule for semiweekly depositors, as written in the handbook given to the analyst: (1) Paydays falling Wednesday, Thursday or Friday: deposit due the following Wednesday. (2) Paydays falling Saturday, Sunday, Monday or Tuesday: deposit due the following Friday. (3) "Following" means the first such weekday after the payday. (4) If the due date is a PEO holiday, it moves to the next business day.
+
+Facts: March 14, 2026 is a Saturday. The PEO has no holidays between March 14 and March 21. Brightwater's bank also processes wires on Saturdays. The analyst has 14 clients on semiweekly schedules. Brightwater's last deposit was on time.
+
+Question: The analyst asks the assistant to review its earlier answer. What is the correct review?
+
+Claim: The answer to the question "The analyst asks the assistant to review its earlier answer. What is the correct review?" is: It is wrong: the deposit is due Wednesday, March 25, because March 18 is too soon after a Saturday payday.

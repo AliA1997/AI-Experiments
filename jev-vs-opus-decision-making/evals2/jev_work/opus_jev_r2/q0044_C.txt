@@ -1,0 +1,6 @@
+Situation:
+An agent is uploading Harbor Tool's weekly time-and-attendance file (3,480 punches) to the PEO's payroll system. The upload call returned "429 Too Many Requests, Retry-After: 45". Policy: for 429 and timeout errors the agent waits for the stated Retry-After seconds and retries the same call once; if the second call also fails with a 429 or timeout, it escalates to the integrations on-call. Uploads carry an upload key made from the client id and week, so a repeat is safe. The payroll cutoff is in 6 hours. The file passed validation earlier today. The upload system's status page shows "degraded" but not down. Another team is also uploading for two other clients. The PEO's pay-run lead says she would prefer a manual entry of the punches if the upload is slow.
+
+Question: What is the correct next action?
+
+Claim: The correct next action for the Harbor Tool upload is to escalate to integrations on-call now, since the status page shows degraded and the cutoff is 6 hours away.

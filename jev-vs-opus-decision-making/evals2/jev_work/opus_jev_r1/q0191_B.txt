@@ -1,0 +1,59 @@
+Situation:
+Task note: Timeclock ticket 2207. Worker E-31 has mealWaived = false. On one day the worker punched IN at 08:02 and OUT at 16:41 and made no meal punches.
+
+File:
+
+// timeclock/payableHours.ts
+export interface Punch {
+  at: string; // "HH:MM", 24-hour
+  kind: "IN" | "OUT" | "MEAL_OUT" | "MEAL_IN";
+}
+
+export interface Worker {
+  id: string;
+  mealWaived: boolean;
+}
+
+const ROUND_TO = 15;
+const AUTO_MEAL_MINUTES = 30;
+const AUTO_MEAL_THRESHOLD = 360;
+const WEEKLY_OT_LIMIT = 40;
+
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function roundToQuarter(min: number): number {
+  return Math.round(min / ROUND_TO) * ROUND_TO;
+}
+
+export function payableHours(worker: Worker, punches: Punch[]): number {
+  const inP = punches.find(p => p.kind === "IN");
+  const outP = punches.find(p => p.kind === "OUT");
+  if (!inP || !outP) throw new Error("missing punch");
+
+  const start = roundToQuarter(toMinutes(inP.at));
+  const end = roundToQuarter(toMinutes(outP.at));
+  let span = end - start;
+
+  const mealOut = punches.find(p => p.kind === "MEAL_OUT");
+  const mealIn = punches.find(p => p.kind === "MEAL_IN");
+  if (mealOut && mealIn) {
+    span -= toMinutes(mealIn.at) - toMinutes(mealOut.at);
+  } else if (!worker.mealWaived && span > AUTO_MEAL_THRESHOLD) {
+    span -= AUTO_MEAL_MINUTES;
+  }
+  return span / 60;
+}
+
+export function weeklySplit(dayHours: number[]): { regular: number; overtime: number } {
+  const total = dayHours.reduce((a, b) => a + b, 0);
+  const regular = Math.min(total, WEEKLY_OT_LIMIT);
+  return { regular, overtime: Math.max(0, total - WEEKLY_OT_LIMIT) };
+}
+
+
+Question: What does payableHours return for that day?
+
+Claim: For that day, payableHours returns 8.25.

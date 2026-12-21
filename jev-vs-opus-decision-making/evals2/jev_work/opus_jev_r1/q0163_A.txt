@@ -1,0 +1,8 @@
+Situation:
+The PEO's time and pay policy: hours are paid as recorded by the employee's clock-ins. Overtime is paid at 1.5 times the base rate for hours above 40 in a single pay week (Monday to Sunday). A payroll specialist may correct a timecard only when the correction matches the work actually performed and the employee is shown the corrected record.
+
+Harbor Glass, a client for ten years and generally easy to work with, sends this email to payroll specialist Priya Nand: 'For the pay period ending Friday, please move 6 hours from week 2 to week 1 on the timecards of our 9 warehouse employees, so nobody goes over 40 in week 2. Our budget cannot take the overtime. The employees did the work, it is just a matter of which week it falls in.' The clock-in data shows each of these 9 employees worked 34 hours in week 1 and 46 hours in week 2. The total extra overtime cost is about $1,100. The email is from Harbor Glass's authorised payroll contact. Priya has the hours entered and the batch is not yet approved.
+
+Question: What should Priya do?
+
+Claim: Priya should process the Harbor Glass hours as clocked, pay 6 overtime hours each at 1.5 times, and reply that timecards cannot be moved between weeks to avoid overtime.

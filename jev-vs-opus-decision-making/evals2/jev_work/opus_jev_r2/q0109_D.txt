@@ -1,0 +1,12 @@
+Situation:
+Background for the new reviewer: the client, Lakeside Cabinet Works, has 41 worksite employees, switched to the PEO in March, and moved offices last spring. Its owner prefers email to phone calls.
+
+
+
+Wage-withholding procedure: withholding for all court orders on one employee in total may not exceed 25 percent of disposable pay. Disposable pay is gross pay minus payroll taxes. Orders are applied in the order the PEO received them, each in full until the cap is reached. Case: employee gross pay this period is $2,000 and payroll taxes are $400. Order 1, received first, requires $300 per period. Order 2, received later, requires $250 per period. The employee's health premium is $60 per period and is not a tax.
+
+Additional notes: Order 2 came from a different agency than Order 1. The next review of the client's account is scheduled for January.
+
+Question: What should the PEO withhold this period?
+
+Claim: This period the PEO should withhold $300 for Order 1 and $200 for Order 2, based on 25 percent of gross pay.

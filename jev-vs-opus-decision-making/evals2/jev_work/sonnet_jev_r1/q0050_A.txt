@@ -1,0 +1,10 @@
+Situation:
+PEO expense-approval policy, effective this year: a reimbursement for a worksite employee of up to $500 may be approved by any PEO payroll specialist, but never by the specialist who entered it. A reimbursement above $500 needs the client's designated approver. The client approver's approval is also acceptable for any amount.
+
+
+
+Case: specialist Dana entered a mileage reimbursement of $430 for worksite employee Luis Ortega, who has been with the client for six years and drives the delivery route. Dana is the most senior specialist on the team and is on shift. Her colleague Priya Nair, also a payroll specialist, is on shift and has no open items. The client's designated approver is on leave until next Tuesday. The payroll cut-off is tomorrow at noon.
+
+Question: Who should approve the $430 reimbursement?
+
+Claim: The answer to the question "Who should approve the $430 reimbursement?" is: Dana, because $430 is under the $500 limit and she is the most senior specialist.

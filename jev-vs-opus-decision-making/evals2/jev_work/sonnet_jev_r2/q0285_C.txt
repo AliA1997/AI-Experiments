@@ -1,0 +1,8 @@
+Situation:
+PEO payroll policy: the PEO's payroll system supports hourly, salaried and commission pay. Any pay structure outside those three must be reviewed by Compliance before the first payroll is run, and the onboarding specialist may not choose a classification on the client's behalf.
+
+Harbor Point Seafoods, a prospective client with 22 deckhands and 4 captains on two fishing vessels, wants to start payroll next month. It pays a 'crew share': each crew member receives a fixed percentage of net catch revenue after fuel and provisions are deducted, and captains receive a larger percentage. Revenue varies by trip. The owner estimates that last year's deckhand pay averaged about $3,100 a month. Harbor Point is based in a state where the PEO already serves 140 clients, but its vessels are registered in another state. The owner wants the first payroll on the 1st. A sales rep notes that crew share 'works like commission'.
+
+Question: What should the onboarding specialist do?
+
+Claim: The answer to the question "What should the onboarding specialist do?" is: Decline the client, because crew-share pay is not hourly, salaried or commission.

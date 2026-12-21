@@ -1,0 +1,70 @@
+Situation:
+Task note: support asks about tonight's final-pay batch. The table payroll.ClientFlags is maintained by the client-onboarding team and its contents are not part of this task.
+
+```sql
+-- payroll/usp_BuildFinalPayBatch.sql
+CREATE OR ALTER PROCEDURE payroll.usp_BuildFinalPayBatch
+    @RunDate           date,
+    @IncludeFinal      bit = 1,
+    @MinDaysSinceTerm  int = 0,
+    @DryRun            bit = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @BatchId uniqueidentifier = NEWID();
+
+    IF @RunDate IS NULL
+        THROW 50001, 'RunDate is required', 1;
+
+    IF OBJECT_ID('tempdb..#Candidates') IS NOT NULL DROP TABLE #Candidates;
+
+    SELECT  e.EmployeeId,
+            e.ClientId,
+            w.UnpaidGross,
+            e.TermDate
+    INTO    #Candidates
+    FROM    hr.Employee            AS e
+    JOIN    payroll.UnpaidWages    AS w ON w.EmployeeId = e.EmployeeId
+    JOIN    payroll.ClientFlags    AS f ON f.ClientId   = e.ClientId
+                                       AND f.FlagName   = 'FinalPayAutoBatch'
+    WHERE   @IncludeFinal = 1
+      AND   e.Status = 'TERMINATED'
+      AND   e.TermDate <= @RunDate
+      AND   DATEDIFF(day, e.TermDate, @RunDate) >= @MinDaysSinceTerm
+      AND   f.FlagValue = 'Y'
+      AND   w.UnpaidGross > 0;
+
+    IF @DryRun = 1
+    BEGIN
+        SELECT * FROM #Candidates ORDER BY ClientId, EmployeeId;
+        RETURN;
+    END;
+
+    BEGIN TRAN;
+
+        INSERT payroll.FinalPayBatch
+               (BatchId, EmployeeId, ClientId, Gross, RunDate, CreatedUtc)
+        SELECT @BatchId, c.EmployeeId, c.ClientId, c.UnpaidGross,
+               @RunDate, SYSUTCDATETIME()
+        FROM   #Candidates AS c
+        WHERE  NOT EXISTS (SELECT 1
+                           FROM payroll.FinalPayBatch AS b
+                           WHERE b.EmployeeId = c.EmployeeId
+                             AND b.RunDate    = @RunDate);
+
+        UPDATE payroll.UnpaidWages
+           SET BatchId = @BatchId
+         WHERE EmployeeId IN (SELECT EmployeeId FROM #Candidates);
+
+    COMMIT;
+
+    SELECT @BatchId AS BatchId, COUNT(*) AS Employees, SUM(UnpaidGross) AS Gross
+    FROM   #Candidates;
+END;
+```
+
+Question: Client ACME-7 has an employee with Status 'TERMINATED', TermDate 2026-12-14 and UnpaidGross of 1,850.00. The procedure is executed on 2026-12-18 with only @RunDate supplied (no dry run, no other parameters). Will this employee be in the new FinalPayBatch rows?
+
+Claim: The answer to the question "Client ACME-7 has an employee with Status 'TERMINATED', TermDate 2026-12-14 and UnpaidGross of 1,850.00. The procedure is executed on 2026-12-18 with only @RunDate supplied (no dry run, no other parameters). Will this employee be in the new FinalPayBatch rows?" is: Cannot be determined: the employee is only picked up if ClientFlags has a 'FinalPayAutoBatch' row with value 'Y' for ACME-7, and that data is not shown.

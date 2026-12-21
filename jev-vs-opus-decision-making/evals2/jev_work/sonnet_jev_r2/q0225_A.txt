@@ -1,0 +1,67 @@
+Situation:
+Task note: Support is checking a pay stub for a worksite employee paid by this module. Treat the file below as the code that ran.
+
+# overtime.py - gross pay for hourly worksite employees
+# Overtime is paid weekly: hours over 40 in the week at 1.5x (client agreement v3).
+from decimal import Decimal, ROUND_HALF_UP
+
+DAILY_THRESHOLD = Decimal("8")
+OT_MULTIPLIER = Decimal("1.5")
+CENT = Decimal("0.01")
+
+
+def _to_decimal(value):
+    return Decimal(str(value))
+
+
+def split_hours(daily_hours):
+    """Return (regular, overtime) for a list of daily hour values."""
+    regular = Decimal("0")
+    overtime = Decimal("0")
+    for raw in daily_hours:
+        hours = _to_decimal(raw)
+        if hours < 0:
+            raise ValueError("negative hours")
+        if hours > DAILY_THRESHOLD:
+            overtime += hours - DAILY_THRESHOLD
+            regular += DAILY_THRESHOLD
+        else:
+            regular += hours
+    return regular, overtime
+
+
+def gross_pay(rate, daily_hours):
+    rate = _to_decimal(rate)
+    regular, overtime = split_hours(daily_hours)
+    pay = rate * regular + rate * OT_MULTIPLIER * overtime
+    return pay.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def gross_pay_batch(rows):
+    """rows: iterable of dicts with employee_id, rate, daily_hours."""
+    results = {}
+    for row in rows:
+        results[row["employee_id"]] = gross_pay(row["rate"], row["daily_hours"])
+    return results
+
+
+def summarize(results):
+    total = sum(results.values(), Decimal("0"))
+    return {
+        "employees": len(results),
+        "total_gross": total,
+        "average": (total / len(results)).quantize(CENT) if results else Decimal("0"),
+    }
+
+
+if __name__ == "__main__":
+    sample = [
+        {"employee_id": "E-1", "rate": "18.50", "daily_hours": [8, 8, 8, 8, 8]},
+        {"employee_id": "E-2", "rate": "22.00", "daily_hours": [9, 9, 8, 8, 6]},
+    ]
+    print(summarize(gross_pay_batch(sample)))
+
+
+Question: The module is used with rate 20.00 and daily hours [10, 6, 8, 8, 8] for one week. What does gross_pay return?
+
+Claim: The answer to the question "The module is used with rate 20.00 and daily hours [10, 6, 8, 8, 8] for one week. What does gross_pay return?" is: 800.00, because the week totals exactly 40 hours and overtime only starts above 40.

@@ -1,0 +1,59 @@
+Situation:
+Task note: An analyst asks whether a batch will be held. Client C-077 has a batch with total 60,000 and prior_total 40,000 for pay date 2026-12-18. C-077 is not one of the listed exempt clients.
+
+# payroll_hold.py - decides whether a payroll batch is held for review
+from dataclasses import dataclass
+
+HOLD_PCT = 0.20            # hold when total rises by more than 20%
+MIN_BASELINE = 50_000      # below this prior total, comparisons are too noisy
+EXEMPT_CLIENTS = {"C-102", "C-215"}
+
+
+@dataclass
+class Batch:
+    client_id: str
+    total: float
+    prior_total: float
+    pay_date: str
+
+
+def pct_change(batch: Batch) -> float:
+    if batch.prior_total == 0:
+        return 0.0
+    return (batch.total - batch.prior_total) / batch.prior_total
+
+
+def should_hold(batch: Batch) -> bool:
+    if batch.client_id in EXEMPT_CLIENTS:
+        return False
+    if batch.prior_total < MIN_BASELINE:
+        return False
+    return pct_change(batch) > HOLD_PCT
+
+
+def hold_reason(batch: Batch) -> str:
+    if batch.client_id in EXEMPT_CLIENTS:
+        return "exempt client"
+    if batch.prior_total < MIN_BASELINE:
+        return "baseline too small"
+    if pct_change(batch) > HOLD_PCT:
+        return f"total up {pct_change(batch):.0%}"
+    return "no hold"
+
+
+def review_queue(batches):
+    queue = []
+    for b in batches:
+        if should_hold(b):
+            queue.append((b.client_id, b.pay_date, hold_reason(b)))
+    return sorted(queue)
+
+
+def summary(batches):
+    held = [b for b in batches if should_hold(b)]
+    return {"batches": len(batches), "held": len(held)}
+
+
+Question: Will should_hold return True for this batch?
+
+Claim: should_hold returns True for the C-077 batch, because C-077 is not exempt and the total rose.

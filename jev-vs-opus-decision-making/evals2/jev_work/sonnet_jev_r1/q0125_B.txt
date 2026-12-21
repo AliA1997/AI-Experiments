@@ -1,0 +1,8 @@
+Situation:
+Policy for permanent deletion of onboarding documents: (1) a written request from the client's authorized signer; (2) at least 3 years since the employee's termination date; (3) a PEO compliance review marked 'approved'. When all three hold, operations performs the deletion and no further sign-off is needed. Only the authorized signer can withdraw a request, in writing.
+
+Facts: Cobalt Fitness's authorized signer, Mara Quill, sent a written request on Dec 1 to delete the onboarding documents of former employee Dev Rao. Dev's termination date was March 15, 2023. Compliance marked the review 'approved' on Dec 18. Today is Dec 20. The ticket was opened at 11 pm and flagged 'urgent'. On Dec 19 Dev's former manager phoned support and said he would prefer the files stay; the manager is not a client signer. A holiday change freeze for payroll configuration begins Dec 24 and does not cover document deletion. The files total 4 GB.
+
+Question: What should operations do?
+
+Claim: The answer to the question "What should operations do?" is: Move the files to cold archive for 30 days and delete them after that.

@@ -1,0 +1,68 @@
+Situation:
+Task note: The payments team asked for a review of the ACH file builder below before the quarter-end payroll run.
+
+File:
+
+// payments/achFileBuilder.ts
+import { PayrollLine } from "./types";
+
+const IMMEDIATE_ORIGIN = "1234567890";
+const MAX_ENTRIES_PER_BATCH = 2500;
+const SAME_DAY_CUTOFF_UTC_HOUR = 17;
+
+// Premium remittances to Harbor Mutual reuse this same file layout.
+export interface AchEntry {
+  routing: string;
+  account: string;
+  amountCents: number;
+  name: string;
+  traceId: string;
+}
+
+function pad(s: string, n: number): string {
+  return (s + " ".repeat(n)).slice(0, n);
+}
+
+function cents(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+export function toEntries(lines: PayrollLine[]): AchEntry[] {
+  return lines
+    .filter(l => l.netPay > 0 && l.depositType === "DIRECT")
+    .map((l, i) => ({
+      routing: l.routing,
+      account: l.account,
+      amountCents: cents(l.netPay),
+      name: pad(l.employeeName.toUpperCase(), 22),
+      traceId: IMMEDIATE_ORIGIN.slice(0, 8) + String(i + 1).padStart(7, "0"),
+    }));
+}
+
+export function chunk(entries: AchEntry[]): AchEntry[][] {
+  const out: AchEntry[][] = [];
+  for (let i = 0; i < entries.length; i += MAX_ENTRIES_PER_BATCH) {
+    out.push(entries.slice(i, i + MAX_ENTRIES_PER_BATCH));
+  }
+  return out;
+}
+
+export function buildFile(lines: PayrollLine[], now: Date): string {
+  const sameDay = now.getUTCHours() < SAME_DAY_CUTOFF_UTC_HOUR;
+  const batches = chunk(toEntries(lines));
+  const rows: string[] = [];
+  batches.forEach((b, n) => {
+    rows.push("5" + (sameDay ? "SDA" : "PPD") + String(n + 1).padStart(7, "0"));
+    for (const e of b) {
+      rows.push("6" + e.routing + pad(e.account, 17) + String(e.amountCents).padStart(10, "0") + e.name + e.traceId);
+    }
+    const total = b.reduce((s, e) => s + e.amountCents, 0);
+    rows.push("8" + String(b.length).padStart(6, "0") + String(total).padStart(12, "0"));
+  });
+  return rows.join("\n");
+}
+
+
+Question: The client services director asks which of three stop-loss insurance carriers (Harbor Mutual, Delta Ridge, Corvin Re) the PEO should sign for next year. What should the engineer reply?
+
+Claim: The engineer should reply that neither the task note nor the file bears on stop-loss carrier selection, flag the question as outside this review, and not pick one.

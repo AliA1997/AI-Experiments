@@ -1,0 +1,8 @@
+Situation:
+Onboarding rule: A new hire's first paycheck is released only when three items are complete: the signed offer letter, a pay election (direct deposit or pay card) and the tax withholding form. Exception: for clients flagged 'seasonal', if the withholding form is missing at the payroll cutoff, the check may be released with the PEO's default withholding applied and the specialist logs a follow-up task. No other item can be waived.
+
+Lakeshore Pools, a client flagged 'seasonal', hired Jonah Reyes on Monday. The payroll cutoff is Thursday at 3 p.m. As of Thursday 1 p.m. the signed offer letter is received, the pay election is received and the direct deposit is verified, but the withholding form has not arrived. Lakeshore's owner emailed asking for the check to be released 'no matter what'. Jonah banks with a credit union.
+
+Question: What should the specialist do?
+
+Claim: For Jonah Reyes's first paycheck, the specialist should release it with no withholding applied, because the owner asked for release no matter what.

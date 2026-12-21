@@ -1,0 +1,8 @@
+Situation:
+Policy for benefit terminations: ending a person's medical coverage in error leaves them uninsured, so a termination request must identify one employee. If a request could refer to more than one employee, the specialist asks the client for the first name or employee ID; the request is not declined for this reason, because the client can simply answer. Coverage ends on the last day of the month named in the request.
+
+Facts: The client, Redwood Freight, emailed: "Please end medical coverage for Lopez effective the end of this month. She is no longer with us." The roster shows two employees named Lopez: Maria Lopez (hired 2019, currently status active, with family medical coverage) and Carla Lopez (hired in September, status active, with employee-only coverage). Neither record has a termination date yet. The client's HR contact is out until Monday but answers email. The end of this month is nine days away. Redwood Freight is current on its invoices.
+
+Question: What should the specialist do?
+
+Claim: The specialist should decline Redwood Freight's request, because coverage cannot be ended for an unidentified employee.

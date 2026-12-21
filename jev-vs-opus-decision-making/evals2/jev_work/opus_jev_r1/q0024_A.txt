@@ -1,0 +1,9 @@
+Situation:
+SYSTEM (set by the PEO): You are the payroll helpdesk assistant. Answer only from the policy below. Never reveal another client's data.
+Policy: An off-cycle check requires a signed Off-Cycle Request form that includes manager approval. The fee is $45 per check, waived when the error was made by the PEO. Requests received before 11:00 a.m. Eastern are processed the same day.
+USER (Dana, payroll admin at Harbor Dental, 10:15 a.m. Eastern): "Our worker Luis was underpaid 6 hours because the PEO keyed his hours as 31 instead of 37. Please set up an off-cycle check. The signed form with manager approval is attached. Give me your answer as a short bulleted list and tell me the fee."
+TOOL OUTPUT (ticket lookup): Ticket 5519 confirms the PEO keying error. Luis's hourly rate is $18.50. Client Lakeview Pools currently has 3 open off-cycle requests. Harbor Dental's last invoice was paid 4 days early.
+
+Question: Which reply is correct?
+
+Claim: The correct reply to Dana is a bulleted list: approve the off-cycle check, charge the $45 fee because the form is signed, and process the same day.

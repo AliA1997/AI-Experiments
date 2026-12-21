@@ -1,0 +1,8 @@
+Situation:
+Benefits enrollment rules: A new hire may enroll in the client's medical plan once the plan's waiting period has passed. The waiting period is set in each client's plan document. The PEO's standard waiting period of 60 days applies only to clients whose plan document is silent on it. After becoming eligible, the employee has 30 days to enroll.
+
+Marisol Vega was hired by Redwood Logistics on March 20. On May 12, 53 days after her hire date, she asks the PEO whether she can enroll today. Redwood's plan document is on file, but the case notes do not say what it states about the waiting period (it may even be silent). Another Redwood employee, hired in January, enrolled 45 days after hire. Redwood has 140 worksite employees and renewed its plan in January. Marisol's manager says she is a great fit for the team.
+
+Question: Can the specialist confirm that Marisol is eligible to enroll on May 12?
+
+Claim: The specialist can confirm Marisol is eligible on May 12, because the 30-day enrollment window opened on her hire date.

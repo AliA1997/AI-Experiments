@@ -1,0 +1,8 @@
+Situation:
+The PEO bills a monthly platform fee per client, separate from the payroll processing fee, which is the same under both plans and is not part of this question. Plan Basic costs $95 per employee per month plus a $40 onboarding fee for each employee newly hired that month. Plan Gold costs $140 per employee per month and waives the onboarding fee; Gold requires at least 10 employees. Plan changes take effect on the first day of a month.
+
+Teakwood Builders had 12 employees in March 2026, 3 of whom were hired that month, and was on Plan Basic, so its March platform invoice was based on Basic pricing. Teakwood's contract renews in June, its March payroll processing fee was $410, and it holds a 5% volume discount that applies only to payroll processing fees. Teakwood's owner is comparing options for next year and asks you to answer a what-if.
+
+Question: Suppose Teakwood had been on Plan Gold for all of March 2026 instead of Plan Basic. What would its March platform invoice, excluding payroll processing, have been?
+
+Claim: On Plan Gold for all of March 2026, Teakwood's March platform invoice excluding payroll processing would have been $1,800.

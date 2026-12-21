@@ -1,0 +1,8 @@
+Situation:
+Benefits rules at the PEO: a worker becomes benefits-eligible 30 calendar days after the hire date. Medical deductions start with the first biweekly pay period whose start date is on or after the eligibility date. At this client, biweekly pay periods began on Monday, March 2, 2026 and start every 14 days after that (March 2, March 16, March 30, April 13, April 27, May 11). Employees of the client's Tampa office are paid weekly and follow a separate schedule that does not apply to the Orlando office.
+
+Dana Whitfield, an Orlando-office warehouse worker, was hired on Monday, March 9, 2026. Her eligibility date was therefore April 8, and her medical deductions started with the pay period beginning April 13. Dana's manager mentions that the client switched dental carriers on April 1 and that the client matches 401(k) contributions only after six months of service. HR also notes that Dana's offer letter was signed on March 2, a week before her hire date.
+
+Question: Had Dana been hired on Monday, March 16, 2026 instead (offer letter date unchanged), when would her medical deductions have started?
+
+Claim: The answer to the question "Had Dana been hired on Monday, March 16, 2026 instead (offer letter date unchanged), when would her medical deductions have started?" is: With the pay period beginning April 27.

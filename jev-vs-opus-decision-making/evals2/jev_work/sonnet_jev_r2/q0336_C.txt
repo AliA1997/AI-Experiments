@@ -1,0 +1,64 @@
+Situation:
+CONTEXT SUMMARY (auto-generated after the earlier conversation was compacted):
+"Objective (ticket PEO-4107): re-running onboarding task generation for the same hire must not create duplicate tasks. Done so far: introduced taskKey and the existing-key check. Not done: confirm that the check actually prevents duplicates after tasks have been worked. Side notes from stand-up, not requested: someone floated Slack notifications for new tasks; someone suggested running the job daily instead of hourly."
+Hint from QA, not yet verified: "We saw duplicate TAX_FORMS tasks for a hire whose first TAX_FORMS task had already been completed."
+
+FILE: generateOnboardingTasks.ts
+// onboarding/generateOnboardingTasks.ts
+import { db } from "../db";
+import { TaskTemplate, OnboardingTask } from "./types";
+
+const TEMPLATES: TaskTemplate[] = [
+  { code: "TAX_FORMS", title: "Collect tax forms", dueOffsetDays: 1 },
+  { code: "DIRECT_DEPOSIT", title: "Set up direct deposit", dueOffsetDays: 2 },
+  { code: "BENEFITS_INTRO", title: "Send benefits overview", dueOffsetDays: 3 },
+  { code: "POLICY_ACK", title: "Collect handbook acknowledgement", dueOffsetDays: 5 },
+];
+
+function taskKey(hireId: string, code: string): string {
+  return `${hireId}:${code}`;
+}
+
+async function loadExistingKeys(hireId: string): Promise<Set<string>> {
+  const rows = await db.query<OnboardingTask>(
+    "SELECT hire_id, template_code FROM onboarding_task " +
+      "WHERE hire_id = $1 AND status = 'OPEN'",
+    [hireId]
+  );
+  return new Set(rows.map((r) => taskKey(r.hire_id, r.template_code)));
+}
+
+export async function generateOnboardingTasks(
+  hireId: string,
+  startDate: Date
+): Promise<number> {
+  const existing = await loadExistingKeys(hireId);
+  let created = 0;
+  for (const t of TEMPLATES) {
+    const key = taskKey(hireId, t.code);
+    if (existing.has(key)) continue;
+    const due = new Date(startDate);
+    due.setDate(due.getDate() + t.dueOffsetDays);
+    await db.exec(
+      "INSERT INTO onboarding_task (hire_id, template_code, title, due_date, status) " +
+        "VALUES ($1, $2, $3, $4, 'OPEN')",
+      [hireId, t.code, t.title, due]
+    );
+    created++;
+  }
+  return created;
+}
+
+export async function runHourly(): Promise<void> {
+  const hires = await db.query<{ hire_id: string; start_date: Date }>(
+    "SELECT hire_id, start_date FROM hire WHERE start_date <= now() + interval '14 days'",
+    []
+  );
+  for (const h of hires) {
+    await generateOnboardingTasks(h.hire_id, h.start_date);
+  }
+}
+
+Question: Given the summary, which action should you take next?
+
+Claim: The answer to the question "Given the summary, which action should you take next?" is: Change runHourly to a daily job so that fewer re-runs happen and the number of duplicate tasks drops accordingly.

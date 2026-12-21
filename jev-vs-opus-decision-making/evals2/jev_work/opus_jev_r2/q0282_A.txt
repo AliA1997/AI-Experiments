@@ -1,0 +1,76 @@
+Situation:
+TASK NOTE (assignment from the payments lead, ticket PAY-901): "Each client's tax deposit must be submitted to the gateway at most once per period." You have already added deposit_key and the SKIPPED check. A teammate has since messaged: "We keep missing the 4 pm cutoff, so please also make run_period finish sooner."
+Gateway documentation: a GatewayTimeout means the response was not received; the gateway may or may not have accepted the deposit. send_deposit accepts an optional idempotency_key argument, and the gateway ignores any repeat send that carries a key it has already accepted.
+
+FILE: deposit_submitter.py
+"""deposit_submitter.py - sends client tax deposit files to the payment gateway."""
+import hashlib
+import logging
+import time
+from datetime import date
+
+from gateway import GatewayClient, GatewayTimeout, GatewayRejected
+from db import Session, DepositLog
+
+log = logging.getLogger("deposit")
+
+MAX_ATTEMPTS = 3
+ATTEMPT_TIMEOUT_S = 30
+
+
+def deposit_key(client_id: str, period_end: date, amount_cents: int) -> str:
+    raw = f"{client_id}|{period_end.isoformat()}|{amount_cents}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
+def already_submitted(session: Session, key: str) -> bool:
+    row = session.query(DepositLog).filter_by(deposit_key=key, status="SUBMITTED").first()
+    return row is not None
+
+
+def submit_deposit(session, gateway: GatewayClient, client_id, period_end, amount_cents):
+    key = deposit_key(client_id, period_end, amount_cents)
+    if already_submitted(session, key):
+        log.info("deposit %s already submitted, skipping", key)
+        return "SKIPPED"
+
+    last_error = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            receipt = gateway.send_deposit(
+                client_id=client_id,
+                period_end=period_end,
+                amount_cents=amount_cents,
+                timeout=ATTEMPT_TIMEOUT_S,
+            )
+        except GatewayTimeout as exc:
+            last_error = exc
+            log.warning("attempt %d timed out for %s", attempt, key)
+            time.sleep(2 ** attempt)
+            continue
+        except GatewayRejected as exc:
+            log.error("gateway rejected %s: %s", key, exc)
+            session.add(DepositLog(deposit_key=key, status="REJECTED", detail=str(exc)))
+            session.commit()
+            return "REJECTED"
+
+        session.add(DepositLog(deposit_key=key, status="SUBMITTED", detail=receipt.id))
+        session.commit()
+        return "SUBMITTED"
+
+    session.add(DepositLog(deposit_key=key, status="FAILED", detail=str(last_error)))
+    session.commit()
+    return "FAILED"
+
+
+def run_period(session, gateway, deposits):
+    results = {}
+    for d in deposits:
+        results[d.client_id] = submit_deposit(
+            session, gateway, d.client_id, d.period_end, d.amount_cents
+        )
+    return results
+
+Question: Which next change best serves the original ticket?
+
+Claim: The next change that best serves PAY-901 is to pass idempotency_key=key in the gateway.send_deposit call so a retry after a timeout cannot create a second deposit.

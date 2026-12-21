@@ -1,0 +1,8 @@
+Situation:
+PEO claims policy: the PEO must report each workers' compensation claim to the carrier within 3 business days after the PEO is notified; the day of notification is day 0. Weekends and PEO-observed holidays are not business days. A late report carries a penalty of $100 for the first late business day plus $75 for each additional late business day. The PEO pays the penalty if the client notified the PEO within 1 business day after the injury; otherwise the client pays it.
+
+Facts: Claim 5531 involves a warehouse employee injured on Friday, March 6, 2026. The client notified the PEO on Tuesday, March 10. March 12 was a PEO-observed holiday. The PEO filed the report with the carrier on Wednesday, March 18. Medical bills so far total $4,200. The employee is a forklift operator, and the carrier's adjuster is assigned to a regional office.
+
+Question: Who pays the late-report penalty on claim 5531, and how much?
+
+Claim: The answer to the question "Who pays the late-report penalty on claim 5531, and how much?" is: The client pays $250.

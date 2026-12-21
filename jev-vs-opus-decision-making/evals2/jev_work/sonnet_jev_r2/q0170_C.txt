@@ -1,0 +1,69 @@
+Situation:
+Task note: the onboarding team sends each day's new hires to one of three fingerprint sites and records how many finished that day. Rule for the picker: take the site with the highest average completions, but no site may be picked more than 3 rounds in a row; if the best site is blocked by that limit, take the site with the next-highest average.
+History as (site, completed) in order: north 38, east 52, west 47, east 57, east 55, west 49, east 58, east 54, east 56.
+pick_next is called for round 10.
+
+File: site_picker.py
+```python
+"""Fingerprint-site picker for new-hire screening."""
+
+SITES = ["north", "east", "west"]
+MAX_RUN = 3
+
+
+def results_for(history, site):
+    return [done for s, done in history if s == site]
+
+
+def mean(xs):
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def run_is_capped(history):
+    """True when the last MAX_RUN picks were all the same site."""
+    tail = history[-MAX_RUN:]
+    return len(tail) == MAX_RUN and len(set(tail)) == 1
+
+
+def ranked(history):
+    return sorted(SITES, key=lambda s: mean(results_for(history, s)), reverse=True)
+
+
+def pick_next(history):
+    order = ranked(history)
+    if run_is_capped(history):
+        blocked = history[-1][0]
+        order = [s for s in order if s != blocked]
+    return order[0]
+
+
+def averages(history):
+    return {s: round(mean(results_for(history, s)), 2) for s in SITES}
+
+
+def add_day(history, site, completed):
+    if site not in SITES:
+        raise ValueError(site)
+    history.append((site, completed))
+    return history
+
+
+def counts(history):
+    return {s: len(results_for(history, s)) for s in SITES}
+
+
+def untried(history):
+    return [s for s in SITES if not results_for(history, s)]
+
+
+def last_site(history):
+    return history[-1][0] if history else None
+
+
+def total_completed(history):
+    return sum(done for _, done in history)
+```
+
+Question: Which statement about pick_next(history) for round 10 is correct?
+
+Claim: The answer to the question "Which statement about pick_next(history) for round 10 is correct?" is: It returns north, and the rule requires north because it is the least tried.

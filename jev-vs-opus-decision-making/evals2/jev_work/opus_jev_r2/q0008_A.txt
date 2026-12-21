@@ -1,0 +1,61 @@
+Situation:
+Task note: For state XA, an annual taxable amount of exactly 50000 is taxed with the previous bracket instead of the 50000 bracket. Fix the bug with the smallest correct change. Four candidate diffs were proposed.
+
+File withholding/stateWithholding.ts:
+// withholding/stateWithholding.ts
+// Brackets come from the vendor feed file state_brackets.json, which a nightly
+// job overwrites. Never edit the data; fix the lookup code instead.
+// Rule (per this client's policy): a bracket applies when taxable >= bracket.min.
+
+export interface Bracket {
+  min: number;      // inclusive lower bound, dollars
+  baseTax: number;  // tax owed at min
+  rate: number;     // marginal rate above min
+}
+
+import brackets from "./state_brackets.json";
+
+export function findBracket(taxable: number, table: Bracket[]): Bracket {
+  let found = table[0];
+  for (const b of table) {
+    if (taxable > b.min) {
+      found = b;
+    }
+  }
+  return found;
+}
+
+export function annualWithholding(taxable: number, state: string): number {
+  const table = (brackets as Record<string, Bracket[]>)[state];
+  if (!table) {
+    throw new Error(`No bracket table for state ${state}`);
+  }
+  const b = findBracket(taxable, table);
+  return round2(b.baseTax + (taxable - b.min) * b.rate);
+}
+
+export function perPeriodWithholding(
+  taxable: number,
+  state: string,
+  periodsPerYear: number
+): number {
+  const annual = annualWithholding(taxable * periodsPerYear, state);
+  return round2(annual / periodsPerYear);
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+export function describeBracket(b: Bracket): string {
+  return `min=${b.min} base=${b.baseTax} rate=${b.rate}`;
+}
+
+// Example data row for state "XA" in state_brackets.json:
+//   { "min": 50000, "baseTax": 2100, "rate": 0.045 }
+// An annual taxable amount of exactly 50000 currently uses the PREVIOUS bracket.
+
+
+Question: Which candidate diff is the smallest one that correctly fixes the bug?
+
+Claim: The smallest correct fix is a 1-line diff changing the XA bracket min in state_brackets.json from 50000 to 49999.99.

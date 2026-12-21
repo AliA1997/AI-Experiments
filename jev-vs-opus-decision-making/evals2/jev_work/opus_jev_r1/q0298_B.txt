@@ -1,0 +1,10 @@
+Situation:
+Termination pay procedure: on a final paycheck, accrued unused PTO is paid out at the employee's hourly rate, up to 80 hours, only if the client's employee handbook provides for PTO payout. If the handbook does not provide for it, no PTO is paid. If the handbook text cannot be checked, the final paycheck is not released until it can.
+
+Case: Tanya Reyes, hourly rate $24.80, resigned and her last day was Friday. The payroll system shows 62.5 accrued unused PTO hours. The client uploaded its handbook as a scan, but page 14 of 31, which holds the PTO section, is missing from the upload; the table of contents lists "PTO payout" on page 14. The client's owner says by phone that "we always pay out". Tanya has worked for the client for three years and her final paycheck is due on the next regular pay date.
+
+
+
+Question: What should the PEO do about Tanya's PTO payout?
+
+Claim: For Tanya's PTO payout, the PEO should pay 80 hours at $24.80, which is $1,984, the maximum allowed.

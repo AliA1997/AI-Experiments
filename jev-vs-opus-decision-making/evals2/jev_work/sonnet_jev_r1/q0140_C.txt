@@ -1,0 +1,8 @@
+Situation:
+Debit rules at the PEO: the PEO debits each client's operating account on the morning of payroll funding. Return reason codes: R01 = insufficient funds, R03 = no account or unable to locate account, R04 = invalid account number, R02 = account closed.
+
+On Tuesday at 9:00 am the PEO debited $52,300.00 from Quarry Street Cafe's account for payroll funding. On Wednesday the debit came back. First hypothesis from the funding analyst: the routing number on file was entered wrongly. Update: the bank return carries code R01. The same routing and account numbers settled 18 consecutive payroll debits, and a $0.01 test debit sent this morning settled. Quarry Street's statement shows a balance of $41,200 at 9:00 am Tuesday; a $19,000 customer deposit posted at 4:15 pm Tuesday. The client's controller was on vacation Tuesday and the debit amount was $2,000 above the prior payroll.
+
+Question: Given the update, which explanation is the most likely?
+
+Claim: The answer to the question "Given the update, which explanation is the most likely?" is: The PEO submitted the Tuesday debit twice, and the bank returned the second one because the balance could not cover both.

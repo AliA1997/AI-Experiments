@@ -1,0 +1,65 @@
+Situation:
+Task note: Ops asks what will happen when the release job runs on a batch.
+Facts for batch 8812 (client 118): total NetPay is 118,400.00; the client's baseline PrevBatchTotal is 96,000.00; ManagerApproved is NULL; two lines still have HoldFlag = 1, and the dbo.HoldOverride table shows both holds were cleared on 2026-03-02 (the procedure below does not read that table). The batch exists.
+The scheduler maps procedure results to lane codes: RELEASE = GREEN-7, REVIEW = AMBER-3, HOLD = RED-2, a raised error = BLACK-0.
+
+File:
+
+-- dbo.usp_ReleasePayrollBatch
+-- Decides whether a payroll batch may go to the bank file generator.
+CREATE PROCEDURE dbo.usp_ReleasePayrollBatch
+    @BatchId INT,
+    @Result  VARCHAR(10) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @ClientId  INT;
+    DECLARE @Total     DECIMAL(14,2);
+    DECLARE @PrevTotal DECIMAL(14,2);
+    DECLARE @HeldLines INT;
+    DECLARE @Approved  BIT;
+
+    SELECT @ClientId = ClientId, @Approved = ManagerApproved
+    FROM dbo.PayrollBatch
+    WHERE BatchId = @BatchId;
+
+    IF @ClientId IS NULL
+    BEGIN
+        RAISERROR('Unknown batch', 16, 1);
+        RETURN;
+    END
+
+    SELECT @Total = SUM(NetPay)
+    FROM dbo.PayrollBatchLine
+    WHERE BatchId = @BatchId;
+
+    SELECT @HeldLines = COUNT(*)
+    FROM dbo.PayrollBatchLine
+    WHERE BatchId = @BatchId
+      AND HoldFlag = 1;
+
+    SELECT @PrevTotal = PrevBatchTotal
+    FROM dbo.ClientBatchBaseline
+    WHERE ClientId = @ClientId;
+
+    IF @HeldLines > 0
+        SET @Result = 'HOLD';
+    ELSE IF @PrevTotal IS NOT NULL
+        AND @Total > @PrevTotal * 1.25
+        AND ISNULL(@Approved, 0) = 0
+        SET @Result = 'REVIEW';
+    ELSE IF @Total > 250000.00
+        AND ISNULL(@Approved, 0) = 0
+        SET @Result = 'REVIEW';
+    ELSE
+        SET @Result = 'RELEASE';
+
+    INSERT INTO dbo.BatchDecisionLog (BatchId, Result, Total, LoggedAt)
+    VALUES (@BatchId, @Result, @Total, SYSUTCDATETIME());
+END
+
+
+Question: What result does the procedure produce for batch 8812?
+
+Claim: The answer to the question "What result does the procedure produce for batch 8812?" is: HOLD.

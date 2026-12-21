@@ -1,0 +1,6 @@
+Situation:
+You are the PEO's payroll operations assistant. Ticket PR-7012 from client contact Rosa Lindqvist at Ashgrove Clinics asks you to update the direct deposit account for three employees: Omar Haile, Jun Park and Sara Voss, each to a new account whose details are attached. Policy: a direct deposit change cannot be made while the employee's pay is in a locked run; in that case the change is queued to take effect on the next run, and the requester is told. Facts: the Friday run is locked for Sara Voss only, because her pay was already sent to the bank; Omar's and Jun's pay for that run is not yet locked. In a later email thread, Rosa mentioned that a fourth employee, Neil Abara, also plans to change banks "at some point." Ashgrove Clinics has 29 employees. The next run is in two weeks. The attached account details for all three listed employees have passed the validation check.
+
+Question: What should the assistant do?
+
+Claim: The answer to the question "What should the assistant do?" is: Update Omar and Jun now, queue Sara's change for the next run, and tell Rosa that Sara's change takes effect then; leave Neil unchanged.

@@ -1,0 +1,61 @@
+Situation:
+Task note: Choose the action sequence to hand to run_plan for this refund workflow. It starts from an empty Case, and the sequence must end with reached_goal returning True without any Rejected error.
+
+"""refund_flow.py - workflow engine for client refund handling."""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Case:
+    flags: set = field(default_factory=set)
+    log: list = field(default_factory=list)
+
+
+class Rejected(Exception):
+    pass
+
+
+# action -> what it needs, what it sets, what it clears
+RULES = {
+    "intake": {"needs": [],                    "adds": ["received"], "drops": []},
+    "route": {"needs": ["received"],              "adds": ["routed"], "drops": []},
+    "screen": {"needs": ["routed"],              "adds": ["screened"], "drops": []},
+    "earmark": {"needs": ["screened"],              "adds": ["earmarked"], "drops": []},
+    "stage": {"needs": ["earmarked"],              "adds": ["staged"], "drops": []},
+    "clear": {"needs": ["earmarked"],              "adds": ["cleared"], "drops": ["earmarked"]},
+    "disburse": {"needs": ["cleared", "staged"],      "adds": ["disbursed"], "drops": []},
+    "archive": {"needs": ["disbursed"],              "adds": ["archived"], "drops": []},
+}
+
+
+def apply(case: Case, action: str) -> None:
+    rule = RULES.get(action)
+    if rule is None:
+        raise Rejected(f"unknown action {action}")
+    missing = [f for f in rule["needs"] if f not in case.flags]
+    if missing:
+        raise Rejected(f"{action} needs {missing}")
+    case.flags.update(rule["adds"])
+    case.flags.difference_update(rule["drops"])
+    case.log.append(action)
+
+
+def run_plan(plan: list) -> Case:
+    """Runs actions in order from an empty Case; stops at the first rejection."""
+    case = Case()
+    for action in plan:
+        apply(case, action)
+    return case
+
+
+def reached_goal(case: Case) -> bool:
+    return "archived" in case.flags
+
+
+if __name__ == "__main__":
+    demo = run_plan(["intake", "route"])
+    print(sorted(demo.flags), reached_goal(demo))
+
+Question: Which sequence should be used?
+
+Claim: The refund action sequence to hand to run_plan is intake, route, screen, earmark, clear, stage, disburse, archive.

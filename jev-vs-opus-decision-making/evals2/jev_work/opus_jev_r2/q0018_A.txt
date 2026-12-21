@@ -1,0 +1,8 @@
+Situation:
+Payment approval policy for workers' compensation claims: payments below $5,000 can be approved by the claims adjuster alone. Payments from $5,000 up to and including $15,000 need a Risk analyst. Payments above $15,000 need the Risk VP. Exception: when the carrier has pre-authorized a payment in writing and will reimburse it in full, any payment of $5,000 or more is approved by a Risk analyst, whatever its size. Payments below $5,000 are always the adjuster's alone.
+
+Claim 7731 at Brightwater Dental involved a medical bill of $4,200. The carrier had pre-authorized the payment in writing (letter dated March 3) and agreed to reimburse it in full, and the adjuster approved the payment alone. The injured worker has 6 years of tenure, the claim reserve is $9,000, and the adjuster handling the claim is on his first week in the role.
+
+Question: Suppose the medical bill on claim 7731 had been $18,500 instead of $4,200, with the carrier's written pre-authorization and full reimbursement unchanged. Who would have had to approve the payment?
+
+Claim: An $18,500 pre-authorized payment on claim 7731 would have needed approval by the adjuster alone, as happened with the $4,200 payment.

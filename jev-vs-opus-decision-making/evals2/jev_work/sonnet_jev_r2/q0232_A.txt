@@ -1,0 +1,80 @@
+Situation:
+Task note: the month-end close for period 2026-09-30 stopped. The output of the previous run is at the bottom of the file. The lock is released now. Steps 0 and 1 already committed.
+
+import argparse
+import sys
+from datetime import date
+
+import db
+
+# Month-end payroll close. Each step is listed in order and runs inside its
+# own transaction. The checkpoint table stores the 0-based index of the last
+# step that committed.
+#
+# Step 0 and step 1 are NOT safe to run twice for the same period:
+#   - export_timesheets writes a new batch file with a new batch id
+#   - post_payroll_lines inserts rows with no unique key on (emp, period)
+
+
+def export_timesheets(period):
+    return db.run("EXPORT_TIMESHEETS", period)
+
+
+def post_payroll_lines(period):
+    return db.run("POST_PAYROLL_LINES", period)
+
+
+def apply_garnishments(period):
+    return db.run("APPLY_GARNISHMENTS", period)
+
+
+def post_gl_entries(period):
+    return db.run("POST_GL_ENTRIES", period)
+
+
+def lock_period(period):
+    return db.run("LOCK_PERIOD", period)
+
+
+STEPS = [
+    export_timesheets,
+    post_payroll_lines,
+    apply_garnishments,
+    post_gl_entries,
+    lock_period,
+]
+
+
+def run_pipeline(period: date, from_step: int = 0) -> None:
+    for idx, step in enumerate(STEPS):
+        if idx < from_step:
+            print(f"skip step {idx + 1}/{len(STEPS)} {step.__name__}")
+            continue
+        print(f"run  step {idx + 1}/{len(STEPS)} {step.__name__}")
+        step(period)
+        db.set_checkpoint(period, idx)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("period")
+    ap.add_argument("--from-step", type=int, default=0,
+                    help="0-based index of the first step to run")
+    args = ap.parse_args()
+    run_pipeline(date.fromisoformat(args.period), args.from_step)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+# Previous run output (period 2026-09-30):
+#   run  step 1/5 export_timesheets
+#   run  step 2/5 post_payroll_lines
+#   run  step 3/5 apply_garnishments
+#   OperationalError: lock wait timeout (held by session 5521)  -- transient, lock now released
+
+
+Question: Which command should the agent run next?
+
+Claim: The answer to the question "Which command should the agent run next?" is: python close.py 2026-09-30 --from-step 3.

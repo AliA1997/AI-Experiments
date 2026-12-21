@@ -1,0 +1,14 @@
+Situation:
+Your assignment, set by Wen Zhao (Client Services): get open-enrollment completion at client Cedar Ridge Dental (80 employees) to at least 85% (68 employees) by Nov 30. An employee counts as complete with a plan choice or a signed waiver. Below is the checkpoint log of the agent working this assignment. Each entry gives the status and the action the agent took after it.
+
+Checkpoint 1, Nov 17: 52 of 80 complete. Action: called the 28 employees with no election, starting with those who never opened the reminder email.
+
+Checkpoint 2, Nov 21: 61 of 80 complete. Action: re-ran the dependent-eligibility audit for all 80 employees to look for mismatched birth dates. The audit took two days, was not requested by Wen, and changed no employee's status.
+
+Checkpoint 3, Nov 26: 63 of 80 complete. Action: phoned the 17 employees with no election and offered to book a 10-minute enrollment call.
+
+Other facts: the Cedar Ridge office manager said she likes the audit reports; Nov 27 is a holiday and the client office is closed.
+
+Question: At which checkpoints did the action taken serve the assignment?
+
+Claim: The actions that served the Cedar Ridge assignment were those at checkpoints 1 and 2 only, since the checkpoint 3 calls came too late.

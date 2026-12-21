@@ -1,0 +1,26 @@
+{
+ "q0051": {
+  "A": "The answer to the question \"Who should approve the $430 reimbursement?\" is: Dana, because $430 is under the $500 limit and she is the most senior specialist.",
+  "B": "The answer to the question \"Who should approve the $430 reimbursement?\" is: Priya, because the amount is within the specialist limit and Dana entered the item.",
+  "C": "The answer to the question \"Who should approve the $430 reimbursement?\" is: The client's designated approver, so the approval waits until next Tuesday.",
+  "D": "The answer to the question \"Who should approve the $430 reimbursement?\" is: A payroll manager, because the client approver is unavailable and the item is close to the limit."
+ },
+ "q0052": {
+  "A": "The answer to the question \"Who should approve the $430 reimbursement?\" is: Dana, because $430 is under the $500 limit and she is the most senior specialist.",
+  "B": "The answer to the question \"Who should approve the $430 reimbursement?\" is: Priya, because the amount is within the specialist limit and Dana entered the item.",
+  "C": "The answer to the question \"Who should approve the $430 reimbursement?\" is: The client's designated approver, so the approval waits until next Tuesday.",
+  "D": "The answer to the question \"Who should approve the $430 reimbursement?\" is: A payroll manager, because the client approver is unavailable and the item is close to the limit."
+ },
+ "q0060": {
+  "A": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Compliant: BatchSize is 250 and the header and trailer are written separately, so Monday's run produces 5 files.",
+  "B": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 5 files.",
+  "C": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 249 fixes it and Monday's run produces 5 files.",
+  "D": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 6 files."
+ },
+ "q0061": {
+  "A": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Compliant: BatchSize is 250 and the header and trailer are written separately, so Monday's run produces 5 files.",
+  "B": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 5 files.",
+  "C": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 249 fixes it and Monday's run produces 5 files.",
+  "D": "The answer to the question \"Is the writer compliant, and if not, what is the correct fix for Monday's run?\" is: Not compliant: every full file has 252 lines; lowering BatchSize to 248 fixes it and Monday's run produces 6 files."
+ }
+}

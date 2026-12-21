@@ -1,0 +1,8 @@
+Situation:
+Benefits eligibility rules at the PEO: the enrollment invitation is sent automatically when a worksite employee (1) has been employed for at least 30 days and (2) averages 30 or more scheduled hours per week over the last 8 weeks. The invitation job runs nightly and has logged no errors this month. A client admin can suppress an invitation, but every suppression is recorded in the audit log with the admin's name.
+
+Marcus Bell started at Larkspur Dental on October 1. On November 20 (50 days later) he has received no enrollment invitation and has asked why. His timesheets show an average of 24.5 scheduled hours per week over the last 8 weeks. 14 other Larkspur employees hired the same month who average 30 or more hours each received an invitation. The audit log shows no suppression for Marcus. Marcus is the practice's only dental hygienist, and Larkspur recently switched dental carriers.
+
+Question: Which explanation of the missing invitation is the most likely?
+
+Claim: The most likely explanation of Marcus's missing invitation is that a client admin suppressed it by hand and the audit log failed to record it during the carrier switch.

@@ -1,0 +1,10 @@
+Situation:
+Tax-deposit rule: a client's tax liability is totaled each day since its last deposit; credits posted that day reduce the total. If the running total is $100,000 or more at the end of a business day, the PEO must deposit by the end of the next business day. Otherwise the deposit is due the following Friday.
+
+
+
+Case: the client's last deposit was made on the previous Friday. At the end of Monday the running total was $96,400. On Tuesday a payroll added $5,200 in new liability, and a credit of $1,100 was posted that same day. Another payroll worth about $20,000 of liability is scheduled for Thursday. The client has 212 employees, 14 of whom were hired last month. The deposit bank closes early on Wednesday.
+
+Question: By when must the PEO make the deposit?
+
+Claim: The answer to the question "By when must the PEO make the deposit?" is: By the end of Thursday, because the limit is reached at the end of Wednesday.

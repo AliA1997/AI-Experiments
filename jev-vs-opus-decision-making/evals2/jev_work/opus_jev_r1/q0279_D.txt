@@ -1,0 +1,10 @@
+Situation:
+Client Dunmore Tools was charged a $75 late-payment fee on its payroll funding because the client's ACH debit was returned on December 4. Dunmore's owner disputes the fee and asks for a reversal.
+
+PEO policy: A late-payment fee is reversed only if the delay was caused by the PEO, meaning the PEO transmitted the client's funding file to the bank after the 4:00 pm bank cutoff on the funding date. A fee is not reversed when the client's own bank account caused the return. Reversals of $50 or more require a supervisor's initials.
+
+Facts in the case notes: Dunmore approved its payroll in the portal at 3:40 pm on December 3. The funding date was December 4. The case note says "transmission log not yet attached." Dunmore has been a client for six years. The return code on the ACH item has not yet been copied into the case. Dunmore's owner says the portal was slow that afternoon.
+
+Question: What should the billing specialist do with the information in the case?
+
+Claim: The billing specialist should reverse the Dunmore fee after a supervisor's initials, because it is above $50.

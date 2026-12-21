@@ -1,0 +1,10 @@
+Situation:
+Harbor Ridge Dental, a client of the PEO, has an employee, Dana Oyelaran, whose final pay is now being prepared.
+
+Facts: Dana has six years of service. Her accrued PTO is 46 hours, valued at $27.50 per hour. The handbook at Harbor Ridge permits PTO payout. She submitted written notice on 2026-07-17 and works her last day on 2026-07-25. The client's office manager sent the PEO an email saying "Please be flexible and pay her everything, she was great." The PEO has not received a W-1. Her final check is scheduled for 2026-07-30. One client laptop is still outstanding.
+
+Rules the PEO follows: PTO goes into the final check only when the handbook permits payout and the employee gave written notice of at least 10 calendar days, with payout never above 40 hours. With shorter notice the PEO may pay only if the client has returned a signed Notice Waiver Form (W-1); emails and verbal approvals are not waivers. If the PEO excludes a payout because notice was short, it has to inform the client in writing that a signed W-1 would reverse the exclusion.
+
+Question: How should the PEO handle Dana's PTO in her final check?
+
+Claim: The PEO should hold Dana's whole final check until the client settles the laptop and sends either a W-1 or a refusal.

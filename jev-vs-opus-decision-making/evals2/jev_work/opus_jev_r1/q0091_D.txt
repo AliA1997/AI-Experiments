@@ -1,0 +1,86 @@
+Situation:
+Task note: Larkspur Foods paid its staff on Wednesday 2026-03-18. In February an engineer chose to register MonthlyScheduler rather than SemiweeklyScheduler for the whole service (the comment in the file says why). A finance lead wants to know what the other choice would have meant. 2026-03-18 is a Wednesday and 2026-03-25 is the following Wednesday. Source file:
+
+// Deposits/DepositScheduling.cs
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Peo.Tax.Deposits;
+
+public interface IDepositScheduler
+{
+    DateOnly DueDate(DateOnly payDate);
+}
+
+public sealed class ClientCalendar
+{
+    // Days on which the client's bank contact is closed; no deposit can be due on them.
+    private readonly HashSet<DateOnly> _closures;
+
+    public ClientCalendar(IEnumerable<DateOnly> closures) => _closures = new(closures);
+
+    public bool IsBusinessDay(DateOnly d) =>
+        d.DayOfWeek != DayOfWeek.Saturday &&
+        d.DayOfWeek != DayOfWeek.Sunday &&
+        !_closures.Contains(d);
+
+    public DateOnly OnOrNextBusinessDay(DateOnly d)
+    {
+        while (!IsBusinessDay(d)) d = d.AddDays(1);
+        return d;
+    }
+}
+
+public sealed class MonthlyScheduler : IDepositScheduler
+{
+    private readonly ClientCalendar _cal;
+    public MonthlyScheduler(ClientCalendar cal) => _cal = cal;
+
+    // Due on the 15th of the month after the pay date.
+    public DateOnly DueDate(DateOnly payDate)
+    {
+        var firstOfNext = new DateOnly(payDate.Year, payDate.Month, 1).AddMonths(1);
+        return _cal.OnOrNextBusinessDay(firstOfNext.AddDays(14));
+    }
+}
+
+public sealed class SemiweeklyScheduler : IDepositScheduler
+{
+    private readonly ClientCalendar _cal;
+    public SemiweeklyScheduler(ClientCalendar cal) => _cal = cal;
+
+    // Pay dates Wed-Fri are due the next Wednesday; pay dates Sat-Tue are due the next Friday.
+    public DateOnly DueDate(DateOnly payDate)
+    {
+        var target = payDate.DayOfWeek switch
+        {
+            DayOfWeek.Wednesday or DayOfWeek.Thursday or DayOfWeek.Friday => DayOfWeek.Wednesday,
+            _ => DayOfWeek.Friday
+        };
+        var d = payDate.AddDays(1);
+        while (d.DayOfWeek != target) d = d.AddDays(1);
+        return _cal.OnOrNextBusinessDay(d);
+    }
+}
+
+public static class DepositRegistration
+{
+    public static IServiceCollection AddDeposits(this IServiceCollection services)
+    {
+        var calendar = new ClientCalendar(new[]
+        {
+            new DateOnly(2026, 3, 25),   // Larkspur Foods plant closure day
+            new DateOnly(2026, 4, 3),
+        });
+        services.AddSingleton(calendar);
+
+        // Switched from SemiweeklyScheduler in February after duplicate filings.
+        services.AddSingleton<IDepositScheduler, MonthlyScheduler>();
+        return services;
+    }
+}
+
+Question: Had the engineer kept SemiweeklyScheduler registered instead, what due date would the code have returned for the 2026-03-18 pay date?
+
+Claim: With SemiweeklyScheduler registered, the code would have returned 2026-03-26 as the due date for the 2026-03-18 pay date.

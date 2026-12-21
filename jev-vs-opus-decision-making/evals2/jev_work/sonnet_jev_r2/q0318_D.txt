@@ -1,0 +1,6 @@
+Situation:
+The PEO's agent tried to open a payroll hold for a client using the tool call set_hold(client_id="HCT-0412", reason="dispute"). The tool replied: "Error: client HCT-0412 not found. Did you mean one of: HTC-0412, HCT-0214?" The request from the account manager reads: "Place a payroll hold on Harbor Tool & Co., the Tampa location, until the invoice dispute is resolved." Client master facts: HTC-0412 is Harbor Tool & Co., Tampa; HCT-0214 is Halcyon Cold Transport, Orlando; HTC-0421 is Harbor Tool & Co., Dallas (inactive since March). Policy: a hold changes pay for worksite employees, so the client id must match the client named in the request exactly, and if the match is not exact the agent must ask. A hold takes effect at the next payroll run, which is Friday. Today is Wednesday. The dispute amount is 18,200.00.
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Repeat the same call after a short wait, since an unknown-client error often means the client master has not synced yet.

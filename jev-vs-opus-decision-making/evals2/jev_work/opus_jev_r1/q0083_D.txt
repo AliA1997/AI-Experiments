@@ -1,0 +1,8 @@
+Situation:
+Time-off rules: A PTO request covering 3 or fewer workdays is approved automatically if the employee's balance covers it at 8 hours per workday. A request covering 4 or more workdays needs the client manager's approval. Client-observed holidays are not workdays and use no PTO.
+
+Tess Whitfield asks for PTO from Monday, December 22 through Friday, December 26. Her client, Summit Dental, observes both December 25 and December 26 as holidays. Tess's PTO balance is 26 hours. Last year one of her PTO requests was denied because of a staffing shortage. Summit's office manager is on vacation until January 2. Tess has worked at Summit for three years, and she submitted the request 20 days ahead through the employee portal. Her time zone matches the client's office.
+
+Question: How should the request be handled?
+
+Claim: Tess Whitfield's PTO request should be denied, because the balance of 26 hours is below the 32 hours needed for four workdays.

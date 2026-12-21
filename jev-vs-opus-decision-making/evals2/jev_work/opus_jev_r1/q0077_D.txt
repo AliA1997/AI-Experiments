@@ -1,0 +1,9 @@
+Situation:
+The client Westmark Logistics, with 40 employees, is moving to a new workers' comp carrier. The goal state is: new rates are assigned in payroll. Steps and prerequisites:
+S1 Freeze class code edits (none). S2 Export current classifications (none). S3 Get the new carrier's rate table (none). S4 Load the rate table (needs S3). S5 Map classifications to new codes (needs S2 and S4). S6 Client signs off the mapping (needs S5). S7 Bind the new policy (needs S6). S8 Assign rates in payroll (needs S7 and S1).
+Optional extras that may appear anywhere after their prerequisite and do not change the goal: X1 kickoff meeting (none); X2 courtesy email to employees (none); X3 parallel test payroll (needs S4); X4 carrier call (none).
+Management accepts a valid plan only if it has at most 1.25 times the steps of the shortest valid plan. Westmark's quoted rate is 1.9 percent and the carrier's office is closed on Fridays.
+
+Question: Which plan is both valid and acceptable to management?
+
+Claim: The Westmark plan that is both valid and acceptable to management is S1, S2, S3, S4, S5, S6, S7, S8 plus X1, X2 and X4 placed anywhere valid.

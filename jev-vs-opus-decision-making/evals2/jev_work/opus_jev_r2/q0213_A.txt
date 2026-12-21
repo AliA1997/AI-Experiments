@@ -1,0 +1,60 @@
+Situation:
+Task note: Picking up this migration runbook from a colleague who is out today. The agreed plan is in the file header. Decide what to do in the next deploy window.
+
+-- runbook/2026-11_rename_policyrates_classcode.sql
+-- Rename dbo.PolicyRates.ClassCode -> WcClassCode using expand/contract.
+-- Agreed plan: steps run strictly in numeric order, one step per deploy window.
+-- A step may only run when every step in its REQUIRES line is DONE.
+
+-- STEP 1: expand - add the new column
+-- STATUS: DONE (2026-11-02)
+-- REQUIRES: none
+ALTER TABLE dbo.PolicyRates ADD WcClassCode varchar(8) NULL;
+GO
+
+-- STEP 2: keep both columns in sync for writers that still use the old name
+-- STATUS: FAILED 2026-11-04 (Msg 156, incorrect syntax near 'WHEN'; batch rolled back,
+--         trigger trg_PolicyRates_SyncClass does not exist)
+-- REQUIRES: 1
+CREATE TRIGGER dbo.trg_PolicyRates_SyncClass
+ON dbo.PolicyRates
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE r
+       SET r.WcClassCode = CASE WHEN i.ClassCode IS NOT NULL THEN i.ClassCode END
+      FROM dbo.PolicyRates r
+      JOIN inserted i ON i.PolicyRateId = r.PolicyRateId
+     WHEN i.WcClassCode IS NULL;
+END
+GO
+
+-- STEP 3: backfill existing rows
+-- STATUS: READY (slow: about 40 minutes on 18M rows, start as early as possible)
+-- REQUIRES: 2
+UPDATE dbo.PolicyRates
+   SET WcClassCode = ClassCode
+ WHERE WcClassCode IS NULL;
+GO
+
+-- STEP 4: index the new column
+-- STATUS: PENDING
+-- REQUIRES: 3
+CREATE INDEX IX_PolicyRates_WcClassCode ON dbo.PolicyRates (WcClassCode);
+GO
+
+-- STEP 5: switch application reads to WcClassCode (app release, no SQL)
+-- STATUS: PENDING
+-- REQUIRES: 4
+
+-- STEP 6: contract - drop the old column
+-- STATUS: PENDING (earliest 14 days after step 5)
+-- REQUIRES: 5
+DROP TRIGGER dbo.trg_PolicyRates_SyncClass;
+ALTER TABLE dbo.PolicyRates DROP COLUMN ClassCode;
+GO
+
+Question: What is the correct next action?
+
+Claim: The correct next action on the rename runbook is to run step 3 now, because it is marked READY and its 40-minute backfill should start early.

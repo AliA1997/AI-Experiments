@@ -1,0 +1,66 @@
+Situation:
+Task note: Employee E-5412 was hired 2025-06-02, has status TERMINATED since 2026-02-10 and has no qualifying event on file. The check ran on 2026-03-12 against plan P-MED, whose enrollment window runs 2026-03-01 to 2026-03-31. The check returned REJECTED / TERMINATED. A reviewer wonders what the code would say without that one rule. Source file, benefits/eligibility.py:
+
+"""Benefits enrollment eligibility check."""
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Optional
+
+WAITING_DAYS = 30
+EVENT_LOOKBACK_DAYS = 30
+
+
+@dataclass
+class Employee:
+    emp_id: str
+    status: str                  # ACTIVE, LEAVE, TERMINATED
+    hire_date: date
+    qualifying_event_on: Optional[date] = None
+
+
+@dataclass
+class Plan:
+    plan_id: str
+    window_start: date
+    window_end: date
+
+
+@dataclass
+class Result:
+    status: str                  # ENROLLED or REJECTED
+    reason: str
+    effective: Optional[date]
+
+
+def first_of_next_month(d: date) -> date:
+    if d.month == 12:
+        return date(d.year + 1, 1, 1)
+    return date(d.year, d.month + 1, 1)
+
+
+def can_enroll(emp: Employee, plan: Plan, today: date) -> Result:
+    if emp.status == "TERMINATED":
+        return Result("REJECTED", "TERMINATED", None)
+
+    if (today - emp.hire_date).days < WAITING_DAYS:
+        return Result("REJECTED", "WAITING_PERIOD", None)
+
+    event = emp.qualifying_event_on
+    in_window = plan.window_start <= today <= plan.window_end
+    recent_event = event is not None and 0 <= (today - event).days <= EVENT_LOOKBACK_DAYS
+    if not in_window and not recent_event:
+        return Result("REJECTED", "WINDOW_CLOSED", None)
+
+    if recent_event:
+        effective = event            # a qualifying event is effective on the event date
+    else:
+        effective = first_of_next_month(today)
+    return Result("ENROLLED", "OK", effective)
+
+
+def enroll_all(employees, plan: Plan, today: date):
+    return {e.emp_id: can_enroll(e, plan, today) for e in employees}
+
+Question: Suppose the first rule (the TERMINATED check) did not exist in can_enroll, and everything else, including the data above, stayed the same. What would the code return for E-5412?
+
+Claim: The answer to the question "Suppose the first rule (the TERMINATED check) did not exist in can_enroll, and everything else, including the data above, stayed the same. What would the code return for E-5412?" is: REJECTED with reason TERMINATED, as it does today.

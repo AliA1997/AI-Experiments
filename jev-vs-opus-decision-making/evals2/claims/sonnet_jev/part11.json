@@ -1,0 +1,26 @@
+{
+ "q0063": {
+  "A": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Monday 17 August 2026; not consistent, because the loop adds days instead of subtracting, so the sign must be changed to reach Friday 14 August.",
+  "B": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Friday 14 August 2026; consistent, because the comment says the function rolls back to the preceding Friday.",
+  "C": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Saturday 15 August 2026; consistent, because 15 August is a scheduled date and is returned unchanged.",
+  "D": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Monday 17 August 2026; consistent, because the contract allows paying on the next business day."
+ },
+ "q0064": {
+  "A": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Monday 17 August 2026; not consistent, because the loop adds days instead of subtracting, so the sign must be changed to reach Friday 14 August.",
+  "B": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Friday 14 August 2026; consistent, because the comment says the function rolls back to the preceding Friday.",
+  "C": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Saturday 15 August 2026; consistent, because 15 August is a scheduled date and is returned unchanged.",
+  "D": "The answer to the question \"For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?\" is: Monday 17 August 2026; consistent, because the contract allows paying on the next business day."
+ },
+ "q0075": {
+  "A": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 980.00.",
+  "B": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 920.00.",
+  "C": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 940.00.",
+  "D": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 930.00."
+ },
+ "q0076": {
+  "A": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 980.00.",
+  "B": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 920.00.",
+  "C": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 940.00.",
+  "D": "The answer to the question \"What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?\" is: 930.00."
+ }
+}

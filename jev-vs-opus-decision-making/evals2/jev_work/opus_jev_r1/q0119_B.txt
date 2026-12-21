@@ -1,0 +1,63 @@
+Situation:
+Task note: You are reviewing the EF Core migration below before it is approved for production. Two things must be established first: (a) whether production still has employees whose ClassCode is null but LegacyClassCode is filled in (the backfill would matter), and (b) whether any other code in the repository still references LegacyClassCode. Tools:
+1. grep_repo(pattern) - text search across the repository
+2. query_prod_db_readonly(sql) - read-only SQL against production
+3. run_unit_tests(project) - runs the unit test projects (they use an in-memory database)
+4. apply_migration(env) - applies pending migrations to the named environment (dev, staging or prod)
+
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Peo.Hris.Data.Migrations
+{
+    // Drops Employees.LegacyClassCode now that ClassCode is the source of truth.
+    // Writers removed in PR #2211.
+    public partial class DropLegacyClassCode : Migration
+    {
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            // Backfill any rows the old import job never converted.
+            migrationBuilder.Sql(@"
+                UPDATE Employees
+                   SET ClassCode = LegacyClassCode
+                 WHERE ClassCode IS NULL
+                   AND LegacyClassCode IS NOT NULL;");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Employees_LegacyClassCode",
+                table: "Employees");
+
+            migrationBuilder.DropColumn(
+                name: "LegacyClassCode",
+                table: "Employees");
+        }
+
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<string>(
+                name: "LegacyClassCode",
+                table: "Employees",
+                type: "nvarchar(4)",
+                maxLength: 4,
+                nullable: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Employees_LegacyClassCode",
+                table: "Employees",
+                column: "LegacyClassCode");
+
+            // Values are not restored on rollback.
+        }
+    }
+}
+
+// Related: Employees.ClassCode was added in migration AddClassCode (2024-03).
+// ClassCode is nullable; payroll falls back to LegacyClassCode when it is null.
+// The nightly workers' comp premium job reads Employees through EmployeeRepository.
+// Rollback plan: re-run Down() and restore values from the nightly backup.
+// Reviewer checklist: (1) data check, (2) code check, (3) rollback check.
+
+Question: Which set of tool calls establishes (a) and (b) with no unnecessary calls?
+
+Claim: The tool calls that establish (a) and (b) with no unnecessary calls are run_unit_tests to check the in-memory data, plus grep_repo for LegacyClassCode.

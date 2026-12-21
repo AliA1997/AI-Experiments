@@ -1,0 +1,8 @@
+Situation:
+Workers' compensation first-report rule: The PEO must submit the first report of injury to the carrier within 5 business days after the client's employer-knowledge date, which is the date any client supervisor first learned of the injury. The knowledge date itself is day 0. Business days are Monday through Friday; only weekends are excluded, and client holidays are ignored. A late report costs the client a $250 fee.
+
+Warehouse worker Kofi Mensah was hurt on Monday, December 1. He told a client shift supervisor, Rina Tahl, on Thursday, December 4. Client HR first heard about the injury on Friday, December 5. The injury caused two lost workdays. The PEO started the claim intake form on Tuesday, December 9. The warehouse employs 85 worksite employees.
+
+Question: By what date must the PEO submit the first report to avoid the fee?
+
+Claim: The PEO must submit Kofi Mensah's first report by Thursday, December 11 to avoid the fee.

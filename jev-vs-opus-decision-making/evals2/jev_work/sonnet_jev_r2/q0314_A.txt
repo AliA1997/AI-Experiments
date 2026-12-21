@@ -1,0 +1,8 @@
+Situation:
+Claims payment rules: An adjuster may approve a medical payment alone only if the payment is within the adjuster's authority limit for that claim; otherwise it goes to the claims manager. No payment may exceed the claim's remaining reserve (reserve minus paid to date). The authority limit is recorded on each claim file and varies by adjuster seniority and claim type.
+
+Adjuster Priya Nandan received a $4,200 invoice from an in-network orthopedic clinic on claim 88213. The claim file shows a reserve of $18,000 and $9,100 paid to date. Priya has been an adjuster for two years. The authority-limit field on the claim file is blank in the extract the PEO has on hand. The claimant returned to work last week.
+
+Question: May Priya approve the $4,200 payment herself?
+
+Claim: The answer to the question "May Priya approve the $4,200 payment herself?" is: Cannot be determined: the remaining reserve covers it, but her authority limit for this claim is not shown.

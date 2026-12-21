@@ -1,0 +1,26 @@
+{
+ "q0180": {
+  "A": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: October 12, his hire date, as the client's HR lead stated.",
+  "B": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: December 11, the day he completes 60 calendar days.",
+  "C": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: January 1, the first day of the month after he completes 60 days.",
+  "D": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: November 1, the first day of the month after he is hired."
+ },
+ "q0181": {
+  "A": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: October 12, his hire date, as the client's HR lead stated.",
+  "B": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: December 11, the day he completes 60 calendar days.",
+  "C": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: January 1, the first day of the month after he completes 60 days.",
+  "D": "The answer to the question \"What coverage start date should the PEO give Marcus?\" is: November 1, the first day of the month after he is hired."
+ },
+ "q0202": {
+  "A": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: No, because the status must be 'approved' for any claim to be selected.",
+  "B": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: No, because claims with flaggedFraud set to true are always excluded.",
+  "C": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: Yes, but only if its status were 'approved'.",
+  "D": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: Yes, because remaining is 3000, which is at most 5000, and that alone satisfies the right-hand side of the || regardless of status or fraud flag."
+ },
+ "q0203": {
+  "A": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: No, because the status must be 'approved' for any claim to be selected.",
+  "B": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: No, because claims with flaggedFraud set to true are always excluded.",
+  "C": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: Yes, but only if its status were 'approved'.",
+  "D": "The answer to the question \"A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?\" is: Yes, because remaining is 3000, which is at most 5000, and that alone satisfies the right-hand side of the || regardless of status or fraud flag."
+ }
+}

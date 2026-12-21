@@ -1,0 +1,7 @@
+Situation:
+The PEO and its client Larkspur Machining agreed in writing on a four-step process for any disputed workers' comp claim: (1) get a written statement from the employee's supervisor; (2) get the treating clinic's records; (3) have the PEO's nurse case manager review both; (4) the claims lead issues the decision. Rule: agreed steps may not be dropped, merged, replaced or reordered, but extra steps may be added if the four agreed steps still happen in that order.
+A dispute arrived 5 days ago on a claim for a wrist injury; the decision is due in 12 days. The clinic usually takes 6 to 9 days to send records. The supervisor statement has not been requested. A new automated tool can produce a severity score in minutes, and the claims lead notes the employee has had two prior claims with Larkspur. A junior coordinator proposes four candidate runbooks.
+
+Question: Which candidate runbook complies with the agreed process?
+
+Claim: The runbook that complies with the agreed process is: request the supervisor statement and clinic records, replace the nurse review with the automated severity score, then the claims lead decides.

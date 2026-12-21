@@ -1,0 +1,12 @@
+Situation:
+The PEO's workers' compensation team routes new claims to one of three intake lanes (Alpha, Beta, Gamma) and records the days it took to close each batch. Fewer days is better.
+
+Rule for choosing the next lane: a lane may not be used more than 4 rounds in a row unless it has the lowest average days of the three. When a lane hits that limit and is not the lowest, switch to the lane with the lowest average days among the other two. Otherwise, take the lane with the lowest average days overall.
+
+History in order: round 1, Alpha, 12 days. Round 2, Beta, 8. Round 3, Gamma, 10. Round 4, Alpha, 13. Round 5, Alpha, 11. Round 6, Alpha, 12. Round 7, Alpha, 14. Round 8, Alpha, 13.
+
+Other facts: Alpha has the largest team and handles most of the PEO's volume. Beta has two adjusters, one of whom starts a leave next month. Gamma was added last quarter. The Alpha lane manager asks to keep Alpha because it has the most data.
+
+Question: Which lane should be used in round 9?
+
+Claim: The answer to the question "Which lane should be used in round 9?" is: Alpha, because its 6 results make its average the most reliable.

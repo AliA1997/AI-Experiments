@@ -1,0 +1,19 @@
+Situation:
+Harbor Tile Co is a new client of the PEO with 14 worksite employees. The onboarding rules are:
+1. The service agreement must be signed before any other onboarding step.
+2. The client's EIN must be verified before the payroll tax account is registered.
+3. The payroll tax account registration needs a signed agreement, and the first payroll may be scheduled no earlier than the third business day after the registration is submitted.
+4. A workers' comp policy may be bound only after the class code review, which needs the employee census.
+5. Employees may be activated only after the workers' comp policy is bound.
+6. The benefits window may open only after employees are activated.
+7. The first payroll may be scheduled only after the employees are activated.
+Harbor Tile's owner prefers Thursday meetings, the office is being renovated this month, and the census file has 14 rows. The proposed schedule is:
+Mon: sign agreement; receive census; verify EIN.
+Tue: class code review; submit payroll tax registration.
+Wed: bind workers' comp policy.
+Thu: activate employees; open benefits window.
+Fri: schedule first payroll.
+
+Question: Is the proposed schedule consistent with all the rules?
+
+Claim: The proposed Harbor Tile schedule is consistent with all the rules, including the three-business-day gap before the first payroll is scheduled.

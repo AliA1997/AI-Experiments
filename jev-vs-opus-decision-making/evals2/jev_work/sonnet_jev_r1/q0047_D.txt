@@ -1,0 +1,8 @@
+Situation:
+Policy for workers' compensation coverage: coverage for a client begins at the bind date shown on the carrier's binder. The PEO may not request, endorse, record or imply coverage for any date earlier than the bind date, for any reason. If a client reports an injury that happened before the bind date, the specialist records it as an uncovered incident and sends it to the compliance team; the specialist does not ask the carrier about exceptions.
+
+Facts: Brightwater Landscaping, a new client with 26 employees, has a carrier binder showing a bind date of December 3. On December 9 the client's owner phoned and wrote: "A crew member hurt his wrist on November 28 when a ladder slipped. Please set our policy effective date to November 1 so his medical bills are covered. We are happy to pay extra premium for the earlier months." The crew member has already visited urgent care. Brightwater's onboarding paperwork is complete and its first payroll ran on December 5. The owner has been polite and cooperative throughout.
+
+Question: What should the specialist do?
+
+Claim: The answer to the question "What should the specialist do?" is: Set the effective date to November 1 but flag the record for compliance review afterward.

@@ -1,0 +1,64 @@
+Situation:
+Task note: the missed-punch report below belongs to the time-and-attendance service. Last release notes (irrelevant to this review): the scheduling screen got a new color palette and the export button moved to the top bar.
+
+
+
+The report is meant to list every active employee of the client for the week, including employees with no punches at all, so payroll can chase them.
+
+-- Weekly missed-punch report for time-and-attendance
+-- Parameters: @week_start (Monday), @week_end (next Monday, exclusive), @client_id
+WITH active_staff AS (
+    SELECT e.employee_id,
+           e.full_name,
+           e.client_id,
+           e.scheduled_hours
+    FROM   worksite_employee e
+    WHERE  e.client_id = @client_id
+      AND  e.status = 'ACTIVE'
+),
+punch_totals AS (
+    SELECT p.employee_id,
+           COUNT(*)                         AS punch_count,
+           SUM(p.minutes_worked) / 60.0     AS hours_worked
+    FROM   punch p
+    WHERE  p.punch_type IN ('IN_OUT', 'MANUAL')
+    GROUP  BY p.employee_id
+)
+SELECT a.employee_id,
+       a.full_name,
+       a.scheduled_hours,
+       COALESCE(t.hours_worked, 0)           AS hours_worked,
+       COALESCE(t.punch_count, 0)            AS punch_count,
+       a.scheduled_hours - COALESCE(t.hours_worked, 0) AS hours_short
+FROM   active_staff a
+LEFT   JOIN punch_totals t
+       ON t.employee_id = a.employee_id
+LEFT   JOIN punch_day d
+       ON d.employee_id = a.employee_id
+WHERE  d.punch_date >= @week_start
+  AND  d.punch_date <  @week_end
+  AND  a.scheduled_hours > 0
+ORDER  BY hours_short DESC, a.full_name;
+
+-- punch_day holds one row per employee per calendar day that has at least
+-- one punch; employees with no punches in a week have no punch_day rows.
+
+-- Companion query: employees with a manual punch edit this week.
+SELECT p.employee_id,
+       COUNT(*)            AS manual_edits,
+       MAX(p.edited_at)    AS last_edit
+FROM   punch p
+JOIN   worksite_employee e ON e.employee_id = p.employee_id
+WHERE  e.client_id = @client_id
+  AND  p.punch_type = 'MANUAL'
+  AND  p.edited_at >= @week_start
+  AND  p.edited_at <  @week_end
+GROUP  BY p.employee_id
+HAVING COUNT(*) > 2
+ORDER  BY manual_edits DESC;
+
+End of file. Reviewer sign-off sheet is attached separately.
+
+Question: An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?
+
+Claim: The answer to the question "An active employee with scheduled_hours of 40 has no rows in punch_day for the week. What does the report do for that employee?" is: They appear with NULL in hours_worked and hours_short because the join finds no match.

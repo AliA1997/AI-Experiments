@@ -1,0 +1,10 @@
+Situation:
+The PEO's claims desk receives a workers' compensation incident from a client. Policy: (1) A first report of injury must be filed with the carrier for every injury, even with no lost time, using file_wc_first_report. (2) If the employee is placed on modified (light) duty, an HR case must be opened with open_hr_case to track the duty restrictions. (3) set_payroll_hold is used only when the employee loses work time (days away from work). (4) Filing a first report automatically sends the client a confirmation email; send_client_email must not be used for that.
+
+Incident: Yesterday at Summit Roofing, employee Aaron Voss (E-2040) strained his back lifting materials. He finished his shift and returned to work today. The clinic placed him on light duty with a 20-pound lifting limit for two weeks, and he has missed no work days. The client's safety manager already emailed the PEO the incident details and the clinic's note. Other facts: Aaron has three years of tenure; Summit Roofing renews its policy in March; the injury happened on a ladder-free job site.
+
+Tools available: file_wc_first_report(employee_id, incident), open_hr_case(employee_id, type), set_payroll_hold(employee_id), send_client_email(address, text), get_employee_profile(employee_id).
+
+Question: Which set of tools should be called now, with no extra calls?
+
+Claim: For Aaron Voss's incident, the tools to call now are file_wc_first_report and set_payroll_hold.

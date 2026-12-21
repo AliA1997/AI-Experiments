@@ -1,0 +1,8 @@
+Situation:
+The client Northgate Cabinets asks the PEO's payroll agent to run its biweekly payroll with a pay date of Thursday 2026-12-24 by direct deposit. Rules: (1) The direct deposit file must reach the bank 2 banking days before the pay date, which for 2026-12-24 is Tuesday 2026-12-22 by 16:00. (2) Payroll can be processed only from approved timesheets. (3) The PEO cannot approve timesheets on a client's behalf.
+
+Facts: The client's own policy, stated in their signed service form, is that their supervisors approve timesheets on Wednesday 2026-12-23 after the final shift closes. The bank is closed on Friday 2026-12-25, which does not affect a Thursday pay date. The direct deposit file for this client is small, about 60 employees, well under the bank's size limit. The client's tax deposit account is funded. Today is Sunday 2026-12-20, and the client is firm that both its approval date and the pay date cannot change.
+
+Question: If the agent concludes the request cannot be done, what is the real blocker to report?
+
+Claim: The answer to the question "If the agent concludes the request cannot be done, what is the real blocker to report?" is: The client's tax deposit account is not funded, so payroll cannot be processed for the 2026-12-24 pay date.

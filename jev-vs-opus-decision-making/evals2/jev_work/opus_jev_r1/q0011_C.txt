@@ -1,0 +1,6 @@
+Situation:
+You are the PEO's benefits operations assistant. Ticket BF-310: "Change the carrier file cutoff for Cedar Point Logistics from 4:00 pm to 3:00 pm Eastern." Policy: a configuration ticket changes only the clients named in it; other clients need their own tickets. Facts: carrier file cutoffs live in feeds.yaml. There is a global default of 4:00 pm that 41 clients inherit. Cedar Point Logistics currently inherits the default and has no override entry. Maple Row Foods, which uses the same carrier, has an open ticket BF-311 asking for a 2:00 pm cutoff, not yet approved. A carrier bulletin dated last month, which refers to the carrier's dental feed, says a 3:00 pm cutoff will apply "for new groups." Cedar Point Logistics was onboarded two years ago. The scheduler library in the repository is one minor version behind its latest release.
+
+Question: Which change should be made?
+
+Claim: The change for ticket BF-310 should be adding 3:00 pm Eastern overrides for Cedar Point Logistics and Maple Row Foods, since both use the same carrier and will need a change.

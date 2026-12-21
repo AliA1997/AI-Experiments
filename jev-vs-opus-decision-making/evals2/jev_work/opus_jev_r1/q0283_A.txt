@@ -1,0 +1,10 @@
+Situation:
+Policy for client contact and authority changes: (a) A change to a client's benefits contact only decides who receives informational notices; it can be undone in one click. For these, if the request is ambiguous, the specialist uses the best-supported reading, logs the assumption in the account notes and states in the reply which person was used; no question is needed. (b) A change to the payroll funding signer lets a person approve money movement. It requires the person's full name in the request; if it is not given, the specialist asks the client for the full name before changing anything. A signed signer form follows after the name is confirmed.
+
+Facts: Client Tidewater Marine employs two people named Dana: Dana Reyes, the office manager, and Dana Whitfield, the bookkeeper. Account notes say all benefits questions with this client have been handled by Dana Reyes. The client has 41 employees and has been with the PEO for three years. The email arrived from the general office address.
+
+Request: "Please change our benefits contact on file to Dana." 
+
+Question: What should the specialist do?
+
+Claim: The specialist should ask Tidewater Marine for the full name of the Dana before changing the benefits contact.

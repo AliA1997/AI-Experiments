@@ -1,0 +1,10 @@
+Situation:
+The PEO's service desk handles pay questions for client companies. Policy: (1) A question about why one employee's net pay changed on a specific check is answered from the itemized deductions of that check, which come only from get_check_detail(check_id). (2) get_payroll_register shows client-wide totals per period and does not itemize one check. (3) get_benefits_enrollment shows what an employee elected, not what was withheld on a given check. (4) open_hr_ticket is used only after the cause of an issue is identified and needs HR action.
+
+Request: Maria Okafor, payroll admin at Harbor Dental (a client), writes: "Tom Reyes's net pay on check CK-88213 dated Dec 11 was $212 lower than usual. He says nothing changed. Can you tell us why?" Other facts: Tom enrolled in an HSA last month; Harbor Dental's total payroll rose 3% this period; Maria prefers to be contacted by phone; Tom has worked at Harbor Dental for four years.
+
+Tools available: get_payroll_register(client_id, period), get_benefits_enrollment(employee_id), get_check_detail(check_id), open_hr_ticket(summary).
+
+Question: Which tool call should be made first?
+
+Claim: The first tool call for Tom Reyes's lower net pay is get_payroll_register for Harbor Dental's current period.

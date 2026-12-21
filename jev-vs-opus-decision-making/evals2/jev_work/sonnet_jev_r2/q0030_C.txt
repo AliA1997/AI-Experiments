@@ -1,0 +1,75 @@
+Situation:
+Task note for the coding agent: Generate the quarterly headcount report for a client and hand back its download path. Done when job 5521 is COMPLETE and DownloadPath(5521) returns a path.
+
+Action trace so far:
+1. submitted job 5521 through the report API
+2. WaitForComplete(5521, 1) -> false; ReadStatus(5521) returned null
+3. waited 10 s, WaitForComplete(5521, 1) -> false; ReadStatus(5521) returned null
+4. waited 10 s, WaitForComplete(5521, 1) -> false; ReadStatus(5521) returned null
+5. ran Get(5521) via a one-off call: ReportJob { Id = 5521, State = "COMPLETE", FinishedAt = 2026-12-20 09:14 }
+
+Source file:
+
+using System;
+using System.Data;
+using System.Threading;
+using Dapper;
+
+namespace Peo.Reporting
+{
+    public record ReportJob(int Id, string State, DateTime? FinishedAt);
+
+    public class ReportJobPoller
+    {
+        private readonly IDbConnection _db;
+        private readonly TimeSpan _interval;
+
+        public ReportJobPoller(IDbConnection db, TimeSpan interval)
+        {
+            _db = db;
+            _interval = interval;
+        }
+
+        // Jobs are written by the report worker, which sets column "state"
+        // to QUEUED, RUNNING, COMPLETE or FAILED.
+        public string? ReadStatus(int jobId)
+        {
+            return _db.QueryFirstOrDefault<string?>(
+                "SELECT status FROM report_jobs WHERE id = @id",
+                new { id = jobId });
+        }
+
+        public bool WaitForComplete(int jobId, int maxPolls)
+        {
+            for (var i = 0; i < maxPolls; i++)
+            {
+                var status = ReadStatus(jobId);
+                if (status == "COMPLETE") return true;
+                if (status == "FAILED") return false;
+                Thread.Sleep(_interval);
+            }
+            return false;
+        }
+
+        public ReportJob? Get(int jobId)
+        {
+            return _db.QueryFirstOrDefault<ReportJob>(
+                "SELECT id AS Id, state AS State, finished_at AS FinishedAt " +
+                "FROM report_jobs WHERE id = @id",
+                new { id = jobId });
+        }
+
+        public string DownloadPath(int jobId)
+        {
+            var job = Get(jobId);
+            if (job is null || job.State != "COMPLETE")
+                throw new InvalidOperationException("report not ready");
+            return $"/reports/{jobId}.pdf";
+        }
+    }
+}
+
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Declare the task done: job 5521 was submitted and the report API acknowledged it, so the download path can be assumed.

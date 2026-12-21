@@ -1,0 +1,64 @@
+Situation:
+Task note: Goal: file the quarter for one client and have its acknowledgement stored exactly once, without anything that does not contribute to that goal. The agent will call these exported functions in sequence for a quarter that has not been reconciled.
+
+// filing/quarterlyFiling.ts
+export interface Form {
+  clientId: string;
+  quarter: string;
+  wages: number;
+  validated: boolean;
+}
+
+const state = {
+  reconciled: new Set<string>(),
+  acked: new Set<string>(),
+};
+
+const key = (clientId: string, quarter: string) => `${clientId}:${quarter}`;
+
+export async function reconcileWages(clientId: string, quarter: string): Promise<void> {
+  // compares payroll register totals to the ledger and marks the quarter reconciled
+  state.reconciled.add(key(clientId, quarter));
+}
+
+export async function refreshBenefitCache(clientId: string): Promise<void> {
+  // rebuilds the benefits summary shown in the client portal; filing never reads it
+}
+
+export async function exportGlFeed(clientId: string, quarter: string): Promise<void> {
+  // pushes journal lines to the client's accounting system; filing never reads it
+}
+
+export async function buildForm(clientId: string, quarter: string): Promise<Form> {
+  if (!state.reconciled.has(key(clientId, quarter))) {
+    throw new Error("quarter not reconciled");
+  }
+  const wages = await loadRegisterWages(clientId, quarter);
+  return { clientId, quarter, wages, validated: false };
+}
+
+export function validateForm(form: Form): Form {
+  if (form.wages < 0) throw new Error("negative wages");
+  return { ...form, validated: true };
+}
+
+export async function recordAck(form: Form, ackId: string): Promise<void> {
+  const k = key(form.clientId, form.quarter);
+  if (state.acked.has(k)) throw new Error("AlreadyRecorded");
+  state.acked.add(k);
+  console.log(`ack ${ackId} stored for ${k}`);
+}
+
+export async function submitForm(form: Form): Promise<string> {
+  if (!form.validated) throw new Error("form not validated");
+  const ackId = await efileSend(form);
+  await recordAck(form, ackId); // submission stores its own acknowledgement
+  return ackId;
+}
+
+declare function loadRegisterWages(c: string, q: string): Promise<number>;
+declare function efileSend(f: Form): Promise<string>;
+
+Question: Which call sequence reaches the goal with no step that is irrelevant to it?
+
+Claim: The answer to the question "Which call sequence reaches the goal with no step that is irrelevant to it?" is: reconcileWages, buildForm, validateForm, submitForm.

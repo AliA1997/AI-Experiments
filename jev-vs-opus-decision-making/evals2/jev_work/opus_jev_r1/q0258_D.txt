@@ -1,0 +1,59 @@
+Situation:
+Task note: see below.
+-- report_headcount.sql
+-- Owner: payroll-reporting. Runs on the 1st of each month.
+-- @MonthEnd is the last day of the prior month.
+-- Task note: Finance asks whether employees who have already left a client
+-- are counted in the monthly headcount report.
+
+-- vw_worksite_employees is maintained in the shared schema repo
+-- and is not part of this file.
+
+-- 1. Headcount per client
+SELECT c.client_name,
+       COUNT(*) AS headcount
+FROM dbo.clients AS c
+JOIN dbo.vw_worksite_employees AS w
+  ON w.client_id = c.client_id
+WHERE w.hire_date <= @MonthEnd
+GROUP BY c.client_name
+ORDER BY c.client_name;
+
+-- 2. New hires in the month
+SELECT c.client_name,
+       COUNT(*) AS new_hires
+FROM dbo.clients AS c
+JOIN dbo.vw_worksite_employees AS w
+  ON w.client_id = c.client_id
+WHERE w.hire_date > DATEADD(MONTH, -1, @MonthEnd)
+  AND w.hire_date <= @MonthEnd
+GROUP BY c.client_name
+ORDER BY new_hires DESC;
+
+-- 3. Clients above 100 employees
+SELECT c.client_name,
+       COUNT(*) AS headcount
+FROM dbo.clients AS c
+JOIN dbo.vw_worksite_employees AS w
+  ON w.client_id = c.client_id
+WHERE w.hire_date <= @MonthEnd
+GROUP BY c.client_name
+HAVING COUNT(*) > 100;
+
+-- 4. Clients with no hires on record by month end
+SELECT c.client_name
+FROM dbo.clients AS c
+LEFT JOIN dbo.vw_worksite_employees AS w
+  ON w.client_id = c.client_id
+ AND w.hire_date <= @MonthEnd
+WHERE w.employee_id IS NULL
+ORDER BY c.client_name;
+
+-- 5. Audit row for the run
+INSERT INTO dbo.report_runs (report_name, month_end, run_at)
+VALUES ('headcount', @MonthEnd, SYSDATETIME());
+
+
+Question: Employee 5120 has status 'ACTIVE', hire_date 2023-02-01 and term_date 2026-11-10 (HR has not yet changed the status). The report runs with @MonthEnd = 2026-11-30. Is employee 5120 counted in query 1?
+
+Claim: Whether employee 5120 is counted in query 1 cannot be determined from this file alone.

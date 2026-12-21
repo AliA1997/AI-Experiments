@@ -1,0 +1,93 @@
+Situation:
+Task note: Carrier adjusters receive two identical new-claim emails for some claims. Findings: only claims created through the partner API are duplicated; claims entered on the client portal form produce one email; the two emails have the same subject and body and arrive within a second of each other. Read the code below.
+
+// Claims/ClaimIntakeService.cs
+using Microsoft.EntityFrameworkCore;
+
+namespace Peo.Claims;
+
+public sealed class ClaimCreatedEventArgs : EventArgs
+{
+    public Claim Claim { get; }
+    public string Channel { get; }
+    public ClaimCreatedEventArgs(Claim claim, string channel) { Claim = claim; Channel = channel; }
+}
+
+public sealed class ClaimIntakeService : IClaimIntakeService
+{
+    private readonly ClaimsDbContext _db;
+    public event EventHandler<ClaimCreatedEventArgs>? ClaimCreated;
+
+    public ClaimIntakeService(ClaimsDbContext db) => _db = db;
+
+    public async Task<Claim> CreateAsync(NewClaim request, string channel, CancellationToken ct)
+    {
+        var claim = new Claim
+        {
+            ClaimId = Guid.NewGuid(),
+            EmployeeId = request.EmployeeId,
+            InjuryDate = request.InjuryDate,
+            Description = request.Description,
+            Status = ClaimStatus.Reported,
+        };
+        _db.Claims.Add(claim);
+        await _db.SaveChangesAsync(ct);
+        ClaimCreated?.Invoke(this, new ClaimCreatedEventArgs(claim, channel));
+        return claim;
+    }
+}
+
+// Claims/ClaimNotifier.cs
+public sealed class ClaimNotifier
+{
+    private readonly IEmailSender _mail;
+    private readonly IAdjusterDirectory _adjusters;
+
+    public ClaimNotifier(IClaimIntakeService intake, IEmailSender mail, IAdjusterDirectory adjusters)
+    {
+        _mail = mail;
+        _adjusters = adjusters;
+        // Every new claim notifies the carrier adjuster, whatever the channel.
+        intake.ClaimCreated += async (_, e) => await NotifyAsync(e.Claim);
+    }
+
+    public async Task NotifyAsync(Claim claim)
+    {
+        var adjuster = await _adjusters.ForClaimAsync(claim);
+        await _mail.SendAsync(
+            to: adjuster.Email,
+            subject: $"New WC claim {claim.ClaimId}",
+            body: $"Employee {claim.EmployeeId} reported an injury on {claim.InjuryDate:d}.");
+    }
+}
+
+// Controllers/ClaimsApiController.cs
+[ApiController]
+[Route("api/claims")]
+public sealed class ClaimsApiController : ControllerBase
+{
+    private readonly IClaimIntakeService _intake;
+    private readonly ClaimNotifier _notifier;
+
+    public ClaimsApiController(IClaimIntakeService intake, ClaimNotifier notifier)
+    {
+        _intake = intake;
+        _notifier = notifier;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(NewClaim request, CancellationToken ct)
+    {
+        var claim = await _intake.CreateAsync(request, "api", ct);
+        await _notifier.NotifyAsync(claim);   // partner API clients expect the email right away
+        return CreatedAtAction(nameof(Get), new { id = claim.ClaimId }, claim);
+    }
+}
+
+// Controllers/ClaimsWebController.cs (client portal form) calls only
+// _intake.CreateAsync(request, "web", ct) and then redirects.
+
+
+Question: Which explanation is the simplest one that fits the findings?
+
+Claim: The answer to the question "Which explanation is the simplest one that fits the findings?" is: Two instances of the service run behind the load balancer and both react to the same claim, but only for partner API traffic because it is routed to both instances.

@@ -1,0 +1,75 @@
+Situation:
+Task note: A payroll analyst asks, "What exempt floor does withhold_amount use for a Texas (TX) order today?" You are a coding agent with the repository checked out and these tools:
+1. read_file(path) - returns a file's text
+2. run_unit_tests(path) - runs pytest on a path and returns pass/fail output only
+3. query_prod_db(sql) - read-only SQL against the production database
+4. apply_patch(diff) - edits files in the repository
+5. call_payroll_api(method, path) - sends a request to the live payroll service; documented endpoints are /orders, /paychecks and /batches
+
+Source file in front of you (garnishment.py):
+"""garnishment.py - amount withheld from a worksite employee's paycheck
+for a court-ordered garnishment.
+
+Exempt floors are mirrored from the garn_floor table in the production DB.
+"""
+import os
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+
+import yaml
+
+FLOORS_PATH = os.path.join(os.path.dirname(__file__), "config", "floors.yaml")
+_cache = None
+
+
+@dataclass
+class Order:
+    order_id: str
+    state: str
+    percent_cap: Decimal    # e.g. Decimal("0.25")
+    fixed_amount: Decimal   # per-period amount named in the order
+
+
+def _load_floors():
+    global _cache
+    if _cache is None:
+        with open(FLOORS_PATH, "r", encoding="utf-8") as fh:
+            raw = yaml.safe_load(fh)
+        _cache = {k: Decimal(str(v)) for k, v in raw.items()}
+    return _cache
+
+
+def floor_for(state):
+    floors = _load_floors()
+    return floors.get(state, floors["DEFAULT"])
+
+
+def disposable_pay(gross, taxes, other_deductions):
+    return gross - taxes - other_deductions
+
+
+def withhold_amount(order, gross, taxes, other_deductions):
+    disp = disposable_pay(gross, taxes, other_deductions)
+    floor = floor_for(order.state)
+    if disp <= floor:
+        return Decimal("0.00")
+    cap = disp * order.percent_cap
+    excess = disp - floor
+    amt = min(order.fixed_amount, cap, excess)
+    return amt.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def withhold_batch(orders_by_employee, paychecks):
+    """Returns {employee_id: Decimal} for one pay run."""
+    out = {}
+    for emp_id, orders in orders_by_employee.items():
+        pay = paychecks[emp_id]
+        total = Decimal("0.00")
+        for order in orders:
+            total += withhold_amount(order, pay.gross, pay.taxes, pay.other)
+        out[emp_id] = total
+    return out
+
+Question: Which single tool call should the agent make next to answer the analyst's question?
+
+Claim: The answer to the question "Which single tool call should the agent make next to answer the analyst's question?" is: read_file("config/floors.yaml") and look up the TX entry (or DEFAULT if absent).

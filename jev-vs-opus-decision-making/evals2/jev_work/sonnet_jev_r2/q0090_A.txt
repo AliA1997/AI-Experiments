@@ -1,0 +1,12 @@
+Situation:
+The PEO's onboarding team sends each day's new hires to one of three fingerprint sites (Site 1, Site 2, Site 3) and records how many completed that day.
+
+Rule for choosing the next site: take the site with the highest average completions per day, but no site may be used more than 3 rounds in a row. If the best site is blocked by that limit, take the site with the next-highest average.
+
+History in order: round 1 Site 1: 40. Round 2 Site 2: 55. Round 3 Site 3: 50. Round 4 Site 2: 60. Round 5 Site 2: 58. Round 6 Site 3: 52. Round 7 Site 2: 61. Round 8 Site 2: 57. Round 9 Site 2: 59.
+
+Other facts: Site 1 is closest to the client's head office. Site 3 closes early on Fridays. Site 2 has the shortest wait times. The team wants the three sites to have equal sample sizes eventually.
+
+Question: Which site should be used in round 10?
+
+Claim: The answer to the question "Which site should be used in round 10?" is: Site 2, because its average is far above the others.

@@ -1,0 +1,12 @@
+Situation:
+The PEO's service desk handles employee self-service questions in a batch, and the agent works through them one after another. Policy: (1) get_check_detail(check_id) shows an employee's PTO balance as of the check date only. (2) The current PTO balance, including accruals since the last check, comes only from get_pto_balance(employee_id). (3) get_employee_profile(employee_id) does not include PTO figures.
+
+Batch history: Task 14 (just completed) asked why employee E-3317 (Rosa Delgado at Lakeview Pharmacy) had a smaller paycheck, and the agent answered it by calling get_check_detail on check CK-77120, dated Dec 4, which showed a PTO balance of 22.5 hours as of that check.
+
+Task 15 (now): Rosa Delgado writes: "Thanks! One more thing: how many PTO hours do I have available today, Dec 20? I want to book Dec 29 off." Other facts: Rosa accrues PTO weekly; one more paycheck was issued to her on Dec 11 (CK-77455); Lakeview Pharmacy is closed on Dec 25; Rosa works part time.
+
+Tools available: get_check_detail(check_id), get_pto_balance(employee_id), get_employee_profile(employee_id).
+
+Question: What should the agent do for task 15?
+
+Claim: The answer to the question "What should the agent do for task 15?" is: Call get_employee_profile for E-3317 and report her PTO from the profile.

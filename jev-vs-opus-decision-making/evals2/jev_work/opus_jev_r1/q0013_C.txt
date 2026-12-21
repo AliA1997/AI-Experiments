@@ -1,0 +1,65 @@
+Situation:
+Task note: Finance suspects that for employees who changed class code in the middle of a month, vw_wc_premium_month counts some wages twice. Check the view and fix it if it double counts.
+
+File migrations/0147_wc_premium_view.sql:
+-- migrations/0147_wc_premium_view.sql (already deployed; schema excerpt + view)
+CREATE TABLE employee_class_history (
+    employee_id  INT      NOT NULL,
+    class_code   CHAR(4)  NOT NULL,
+    eff_from     DATE     NOT NULL,
+    eff_to       DATE     NOT NULL,   -- exclusive; 9999-12-31 means open ended
+    PRIMARY KEY (employee_id, eff_from),
+    CONSTRAINT ck_ech_range CHECK (eff_to > eff_from),
+    CONSTRAINT ex_ech_no_overlap
+        EXCLUDE USING gist (employee_id WITH =,
+                            daterange(eff_from, eff_to, '[)') WITH &&)
+);
+
+CREATE TABLE wc_rate (
+    class_code    CHAR(4)      NOT NULL,
+    rate_per_100  NUMERIC(8,4) NOT NULL,
+    eff_from      DATE         NOT NULL,
+    eff_to        DATE         NOT NULL,   -- exclusive
+    PRIMARY KEY (class_code, eff_from),
+    CONSTRAINT ck_rate_range CHECK (eff_to > eff_from),
+    CONSTRAINT ex_rate_no_overlap
+        EXCLUDE USING gist (class_code WITH =,
+                            daterange(eff_from, eff_to, '[)') WITH &&)
+);
+
+CREATE TABLE payroll_line (
+    line_id      BIGINT        PRIMARY KEY,
+    employee_id  INT           NOT NULL,
+    work_date    DATE          NOT NULL,
+    wc_wages     NUMERIC(12,2) NOT NULL
+);
+
+CREATE VIEW vw_wc_premium_month AS
+SELECT
+    date_trunc('month', pl.work_date)::date              AS premium_month,
+    pl.employee_id                                        AS employee_id,
+    ech.class_code                                        AS class_code,
+    SUM(pl.wc_wages)                                      AS wages,
+    r.rate_per_100                                        AS rate_per_100,
+    ROUND(SUM(pl.wc_wages) / 100.0 * r.rate_per_100, 2)   AS premium
+FROM payroll_line pl
+JOIN employee_class_history ech
+  ON  ech.employee_id = pl.employee_id
+  AND pl.work_date >= ech.eff_from
+  AND pl.work_date <  ech.eff_to
+JOIN wc_rate r
+  ON  r.class_code = ech.class_code
+  AND pl.work_date >= r.eff_from
+  AND pl.work_date <  r.eff_to
+GROUP BY
+    date_trunc('month', pl.work_date)::date,
+    pl.employee_id,
+    ech.class_code,
+    r.rate_per_100;
+
+-- Report consumers sum premium per premium_month across all rows.
+
+
+Question: What should the engineer do?
+
+Claim: The engineer should drop the wc_rate join from vw_wc_premium_month and apply the rate in a separate view, so the rate lookup cannot multiply payroll lines.

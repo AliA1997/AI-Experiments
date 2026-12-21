@@ -1,0 +1,76 @@
+Situation:
+Task note: tonight's workers' compensation payment run must only pay claims that are approved and not flagged for fraud, or that are under the review limit once approved.
+
+
+
+export type ClaimStatus = 'open' | 'review' | 'approved' | 'paid' | 'denied';
+
+export interface Claim {
+  id: string;
+  status: ClaimStatus;
+  reserve: number;
+  paidToDate: number;
+  flaggedFraud: boolean;
+  clientCode: string;
+}
+
+const PAY_LIMIT_WITHOUT_REVIEW = 5000;
+
+export function remaining(c: Claim): number {
+  return c.reserve - c.paidToDate;
+}
+
+export function isClosed(c: Claim): boolean {
+  return c.status === 'paid' || c.status === 'denied';
+}
+
+export function byClient(claims: Claim[], clientCode: string): Claim[] {
+  return claims.filter((c) => c.clientCode === clientCode);
+}
+
+export function totalReserve(claims: Claim[]): number {
+  return claims.reduce((sum, c) => sum + c.reserve, 0);
+}
+
+export function openCount(claims: Claim[]): number {
+  return claims.filter((c) => !isClosed(c)).length;
+}
+
+export function sumRemaining(claims: Claim[]): number {
+  return claims.reduce((sum, c) => sum + remaining(c), 0);
+}
+
+export function flagged(claims: Claim[]): Claim[] {
+  return claims.filter((c) => c.flaggedFraud);
+}
+
+export function groupByStatus(claims: Claim[]): Record<string, Claim[]> {
+  const out: Record<string, Claim[]> = {};
+  for (const c of claims) {
+    (out[c.status] ||= []).push(c);
+  }
+  return out;
+}
+
+export function describe(c: Claim): string {
+  return `${c.id} [${c.status}] remaining=${remaining(c)}`;
+}
+
+export function needsReview(c: Claim): boolean {
+  return c.flaggedFraud || remaining(c) > PAY_LIMIT_WITHOUT_REVIEW;
+}
+
+// Claims selected for tonight's payment run.
+export function nextPaymentBatch(claims: Claim[]): Claim[] {
+  return claims.filter(
+    (c) =>
+      c.status === 'approved' &&
+      !c.flaggedFraud ||
+      remaining(c) <= PAY_LIMIT_WITHOUT_REVIEW,
+  );
+}
+
+
+Question: A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?
+
+Claim: The answer to the question "A claim has status 'denied', flaggedFraud true, reserve 3000 and paidToDate 0. Is it included by nextPaymentBatch?" is: No, because the status must be 'approved' for any claim to be selected.

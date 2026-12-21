@@ -1,0 +1,81 @@
+Situation:
+Task note: a client's payroll specialist wants to know what the file below pays for one specific week before approving it.
+
+```python
+"""payroll/weekly_gross.py - weekly gross pay for hourly worksite employees."""
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+ZERO = Decimal("0")
+WEEKLY_OT_AFTER = Decimal("40")
+OT_MULTIPLIER = Decimal("1.5")
+
+
+@dataclass
+class DayEntry:
+    work_date: str
+    hours: Decimal
+    kind: str = "WORK"  # WORK or PTO
+
+
+@dataclass
+class ClientRules:
+    client_id: str
+    daily_ot_after: Decimal | None = None  # None = weekly rule only
+    pto_counts_toward_ot: bool = False
+
+
+def _q(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def validate(entries):
+    for e in entries:
+        if e.kind not in ("WORK", "PTO"):
+            raise ValueError(f"bad kind {e.kind}")
+        if e.hours < ZERO or e.hours > Decimal("24"):
+            raise ValueError(f"bad hours on {e.work_date}")
+
+
+def split_hours(entries, rules):
+    worked = [e for e in entries if e.kind == "WORK"]
+    pto = [e for e in entries if e.kind == "PTO"]
+    worked_total = sum((e.hours for e in worked), ZERO)
+    pto_total = sum((e.hours for e in pto), ZERO)
+
+    threshold_hours = worked_total
+    if rules.pto_counts_toward_ot:
+        threshold_hours += pto_total
+    weekly_ot = max(threshold_hours - WEEKLY_OT_AFTER, ZERO)
+
+    daily_ot = ZERO
+    if rules.daily_ot_after is not None:
+        daily_ot = sum(
+            (max(e.hours - rules.daily_ot_after, ZERO) for e in worked), ZERO
+        )
+
+    # an hour is never paid at overtime twice, so take the larger count
+    ot = max(weekly_ot, daily_ot)
+    ot = min(ot, worked_total)
+    regular = worked_total - ot
+    return regular, ot, pto_total
+
+
+def weekly_gross(entries, rate, rules):
+    validate(entries)
+    regular, ot, pto = split_hours(entries, rules)
+    pay = regular * rate
+    pay += ot * rate * OT_MULTIPLIER
+    pay += pto * rate  # PTO is always paid at the straight rate
+    return _q(pay)
+
+
+if __name__ == "__main__":
+    week = [DayEntry(f"2026-03-0{d}", Decimal("8")) for d in range(2, 7)]
+    print(weekly_gross(week, Decimal("20"), ClientRules("K-100")))
+```
+
+Question: Client K-204 uses ClientRules("K-204", daily_ot_after=Decimal("8")) with pto_counts_toward_ot left at its default. An employee earns $20.00 per hour and has entries: Monday to Friday WORK 9 hours each, and Saturday PTO 8 hours. What does weekly_gross return?
+
+Claim: For the K-204 employee, weekly_gross returns $1,190.00.

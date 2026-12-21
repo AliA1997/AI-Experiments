@@ -1,0 +1,61 @@
+Situation:
+Task note: Client 4417 ran this report for March 2026 (@PeriodStart 2026-03-01, @PeriodEnd 2026-03-31). The March open claims use class codes 5183, 8810 and 9014. Each of those three class codes has a row in ref.ClassRateFrozen for quarter '2026Q1'. Source file, rpt/usp_ClaimReserveSummary.sql:
+
+-- rpt.usp_ClaimReserveSummary
+-- Monthly workers' comp reserve summary per client, used by the Risk team.
+-- The reserve factor per class code comes from the frozen quarterly table.
+-- Live rates are refreshed every night at 01:00 by etl.usp_LoadRates.
+CREATE OR ALTER PROCEDURE rpt.usp_ClaimReserveSummary
+    @ClientId    INT,
+    @PeriodStart DATE,
+    @PeriodEnd   DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @QuarterKey CHAR(6) =
+        CONCAT(YEAR(@PeriodStart), 'Q', DATEPART(QUARTER, @PeriodStart));
+
+    CREATE TABLE #Rated (
+        ClaimId         INT           NOT NULL,
+        ClassCode       VARCHAR(8)    NOT NULL,
+        IncurredAmount  DECIMAL(12,2) NOT NULL,
+        ReserveFactor   DECIMAL(6,4)  NULL,
+        FactorSource    VARCHAR(6)    NOT NULL
+    );
+
+    INSERT INTO #Rated (ClaimId, ClassCode, IncurredAmount, ReserveFactor, FactorSource)
+    SELECT c.ClaimId,
+           c.ClassCode,
+           c.IncurredAmount,
+           COALESCE(f.ReserveFactor, l.ReserveFactor),
+           CASE WHEN f.ReserveFactor IS NOT NULL THEN 'FROZEN' ELSE 'LIVE' END
+    FROM claim.Claim AS c
+    LEFT JOIN ref.ClassRateFrozen AS f
+           ON f.ClassCode  = c.ClassCode
+          AND f.QuarterKey = @QuarterKey
+    LEFT JOIN ref.ClassRateLive AS l
+           ON l.ClassCode = c.ClassCode
+    WHERE c.ClientId   = @ClientId
+      AND c.ReportedOn >= @PeriodStart
+      AND c.ReportedOn <  DATEADD(DAY, 1, @PeriodEnd)
+      AND c.Status IN ('OPEN', 'REOPENED');
+
+    IF EXISTS (SELECT 1 FROM #Rated WHERE ReserveFactor IS NULL)
+        THROW 50001, 'Claim without a reserve factor in the requested period.', 1;
+
+    SELECT r.ClassCode,
+           COUNT(*)                              AS ClaimCount,
+           SUM(r.IncurredAmount)                 AS IncurredTotal,
+           SUM(r.IncurredAmount * r.ReserveFactor) AS ReserveTotal,
+           MIN(r.FactorSource)                   AS FactorSource
+    FROM #Rated AS r
+    GROUP BY r.ClassCode
+    ORDER BY r.ClassCode;
+
+    DROP TABLE #Rated;
+END
+
+Question: Suppose last night's etl.usp_LoadRates had failed and left ref.ClassRateLive empty when the report ran. How would the March result for client 4417 differ from the result actually produced?
+
+Claim: With ref.ClassRateLive empty, client 4417's March reserve totals would be lower, because the nightly load supplies the factors the reserve calculation multiplies.

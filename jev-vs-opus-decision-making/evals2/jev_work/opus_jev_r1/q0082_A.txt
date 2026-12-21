@@ -1,0 +1,70 @@
+Situation:
+Task note: the worksite employee sync stopped partway. State at the bottom of the file. 22,000 rows were committed and their audit rows exist. The agent must pick the next run; it must not redo committed rows because audit rows are appended every time.
+
+import argparse
+import json
+import logging
+import os
+
+import db
+
+log = logging.getLogger("sync")
+CHECKPOINT = "sync_checkpoint.json"
+
+
+def load_checkpoint() -> int:
+    if os.path.exists(CHECKPOINT):
+        with open(CHECKPOINT) as fh:
+            return json.load(fh)["last_batch"]
+    return 0
+
+
+def save_checkpoint(batch_no: int) -> None:
+    with open(CHECKPOINT, "w") as fh:
+        json.dump({"last_batch": batch_no}, fh)
+
+
+def process_batch(rows, lock_timeout):
+    with db.transaction(statement_timeout=lock_timeout) as tx:
+        for r in rows:
+            tx.upsert("worksite_employee", r["emp_id"], r)
+            # Not idempotent: appends a new audit row every time.
+            tx.insert("audit_log", {"emp_id": r["emp_id"], "action": "SYNC"})
+
+
+def sync(batch_size: int, resume: bool, lock_timeout: int) -> None:
+    rows = db.fetch_all("staging_worksite_employee")
+    # Batches are numbered from 1. On resume, the first (last_batch * batch_size)
+    # rows are skipped on the assumption that they were already committed.
+    done = load_checkpoint() if resume else 0
+    offset = done * batch_size
+    batch_no = done
+    for start in range(offset, len(rows), batch_size):
+        batch_no += 1
+        process_batch(rows[start:start + batch_size], lock_timeout)
+        save_checkpoint(batch_no)
+        log.info("batch %d committed", batch_no)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--batch-size", type=int, default=2000)
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--lock-timeout", type=int, default=30,
+                    help="statement timeout in seconds")
+    a = ap.parse_args()
+    sync(a.batch_size, a.resume, a.lock_timeout)
+
+
+if __name__ == "__main__":
+    main()
+
+# Last run: python sync.py --batch-size 2000
+#   batch 1..11 committed (each took 27-29s)
+#   batch 12: StatementTimeout: statement timeout of 30s exceeded
+#   sync_checkpoint.json = {"last_batch": 11}
+
+
+Question: Which next command is best?
+
+Claim: The best next command for the sync is python sync.py --resume --batch-size 500.

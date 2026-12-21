@@ -1,0 +1,14 @@
+Situation:
+The PEO's onboarding agent was asked to onboard four new worksite employees for the client Summit Bakery and report the status. An employee counts as onboarded only when all three hold: (1) I-9 section 2 is verified, (2) a payroll profile exists, and (3) a benefits eligibility date is set. Anything missing means that employee is not onboarded.
+
+Facts at the end of the run:
+- Ruiz: I-9 section 2 verified, payroll profile created, eligibility date set.
+- Okafor: I-9 section 2 verified, payroll profile created, no eligibility date set (the date field errored on save).
+- Lindqvist: payroll profile created, eligibility date set, I-9 section 2 not yet verified (employee's documents arrive tomorrow).
+- Tran: I-9 section 2 verified, payroll profile created, eligibility date set; the employee's emergency-contact form is still blank, which is not an onboarding requirement.
+
+Summit Bakery has 22 employees and runs two shifts. The run used 31 tool calls.
+
+Question: Which status report is correct?
+
+Claim: The answer to the question "Which status report is correct?" is: 2 of 4 onboarded: Ruiz and Okafor. Not onboarded: Lindqvist (I-9) and Tran (emergency-contact form blank).

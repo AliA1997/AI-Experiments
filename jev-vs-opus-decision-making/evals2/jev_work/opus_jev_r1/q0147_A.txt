@@ -1,0 +1,12 @@
+Situation:
+A client's HR coordinator, Lena Park of Brightline Movers, messages the PEO's benefits desk. Policy: medical coverage waiting period is 30 calendar days counting the hire date as day 1; coverage starts on the first day of the month after the waiting period is complete. Employees in the class "Executive" skip the waiting period and start on their hire date. Tools cost the desk a billable lookup each and must be used only for facts the requester has not already given.
+
+Lena writes: "Carlos Mendes was hired January 6 as a dispatcher (class: Field). He asks whether his medical coverage can start February 1. Also, he has already returned his enrollment form, and the client pays 80% of the premium." Other facts: Brightline has 41 worksite employees; dispatchers earn $19.50 an hour; the PEO's open enrollment ends November 30.
+
+Tools available: check_eligibility(employee_id) (applies the same policy rules to the employee record), get_benefits_enrollment(employee_id), send_client_email(address, text).
+
+Using the policy: January 6 is day 1, so day 30 falls on February 4 and the waiting period completes that day.
+
+Question: What should the desk do?
+
+Claim: The desk should make no tool call and reply that Carlos's coverage starts March 1, with no earlier start available for the Field class.

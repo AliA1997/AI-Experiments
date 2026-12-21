@@ -1,0 +1,8 @@
+Situation:
+Policy for the PEO's employee portal: a new-hire invitation link is valid for 72 hours from the time it is sent, and the clock does not pause for weekends or holidays. A portal account is locked only after 5 failed password attempts. An invitation email that cannot be delivered is recorded as a bounce within one hour.
+
+Dana Ortiz, a new worksite employee at Redfern Logistics, told her manager on Friday that she 'cannot get into the portal'. The invitation was sent Monday at 9:00 am. Dana first clicked the link Friday at 10:00 am and saw the message 'This invitation has expired'. The system shows no bounce for her email address, and her failed-password counter is 0. Her manager asked the PEO's help desk to look into it and wants to know the most likely explanation before replying to her.
+
+Question: Which explanation of the 'expired' message is the most likely?
+
+Claim: The most likely explanation of Dana's 'expired' message is that her account was locked by repeated failed password attempts, so the invitation page rejects her.

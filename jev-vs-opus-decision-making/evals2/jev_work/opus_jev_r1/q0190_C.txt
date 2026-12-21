@@ -1,0 +1,8 @@
+Situation:
+PEO benefits policy: when a worksite employee's employment ends, health coverage ends on the last day of the month in which employment ended. The client cannot choose an earlier end date. Exception: an employee on an approved medical leave keeps coverage until the leave ends or for 12 weeks (84 days) from the first day of leave, whichever comes first, even if employment ends during the leave.
+
+Client Maple Dental terminated employee Jordan Pike effective Friday 12 June. The client's office manager emailed: 'Please cut off Jordan's health coverage today, we are paying for nothing.' Jordan has worked there three years, has no dependents on the plan, and the client has paid its invoices on time. The client's email mentions that Jordan had a dispute with a supervisor last month. Nothing in the file indicates any leave of absence.
+
+Question: What coverage end date should the PEO set?
+
+Claim: The PEO should set Jordan Pike's coverage end date to 31 July, the last day of the following month.

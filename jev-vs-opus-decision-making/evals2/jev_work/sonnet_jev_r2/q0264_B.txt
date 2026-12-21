@@ -1,0 +1,71 @@
+Situation:
+Task note: Ops wants to run all eight onboarding steps for a new worksite employee in a hand-picked order, and runOnboarding must accept it without throwing. Review this file.
+
+// onboarding/stepRegistry.ts
+// Orchestrates new-hire onboarding for worksite employees.
+
+export type StepId =
+  | 'createEmployeeRecord'
+  | 'collectI9'
+  | 'assignJobCode'
+  | 'assignWorkersCompClass'
+  | 'enrollBenefits'
+  | 'setupDirectDeposit'
+  | 'addToPayroll'
+  | 'provisionTimeClock';
+
+export interface Step {
+  id: StepId;
+  dependsOn: StepId[];
+}
+
+// NOTE: workers comp class only needs the employee record, so it can run early.
+export const STEPS: Step[] = [
+  { id: 'createEmployeeRecord', dependsOn: [] },
+  { id: 'collectI9', dependsOn: ['createEmployeeRecord'] },
+  { id: 'assignJobCode', dependsOn: ['createEmployeeRecord'] },
+  { id: 'assignWorkersCompClass', dependsOn: ['createEmployeeRecord', 'assignJobCode'] },
+  { id: 'enrollBenefits', dependsOn: ['collectI9', 'assignWorkersCompClass'] },
+  { id: 'setupDirectDeposit', dependsOn: ['createEmployeeRecord'] },
+  { id: 'addToPayroll', dependsOn: ['setupDirectDeposit', 'assignWorkersCompClass'] },
+  { id: 'provisionTimeClock', dependsOn: ['assignJobCode'] },
+];
+
+const byId = new Map(STEPS.map((s) => [s.id, s] as const));
+
+export class OrderError extends Error {}
+
+export function validateOrder(order: StepId[]): void {
+  if (order.length !== STEPS.length) {
+    throw new OrderError(`expected ${STEPS.length} steps, got ${order.length}`);
+  }
+  if (new Set(order).size !== order.length) {
+    throw new OrderError('duplicate step in order');
+  }
+  const done = new Set<StepId>();
+  for (const id of order) {
+    const step = byId.get(id);
+    if (!step) throw new OrderError(`unknown step ${id}`);
+    for (const dep of step.dependsOn) {
+      if (!done.has(dep)) {
+        throw new OrderError(`${id} requires ${dep} to finish first`);
+      }
+    }
+    done.add(id);
+  }
+}
+
+export async function runOnboarding(
+  employeeId: string,
+  order: StepId[],
+  exec: (id: StepId, employeeId: string) => Promise<void>,
+): Promise<void> {
+  validateOrder(order);
+  for (const id of order) {
+    await exec(id, employeeId);
+  }
+}
+
+Question: Which order will validateOrder accept?
+
+Claim: The answer to the question "Which order will validateOrder accept?" is: createEmployeeRecord, collectI9, assignWorkersCompClass, assignJobCode, enrollBenefits, setupDirectDeposit, addToPayroll, provisionTimeClock.

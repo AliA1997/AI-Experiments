@@ -1,0 +1,64 @@
+Situation:
+Task note: the claims team tests three claim-notice wordings (alpha, beta, gamma); the reward is a clarity score from 0 to 100. The history is the INSERT list in the file below (14 rounds). The query should pick the next wording by the rule stated in its header comment. Run it for round 15.
+
+File: pick_next_arm.sql
+```sql
+-- pick_next_arm.sql (T-SQL)
+-- Rule from the task note: score = average reward + 30 / SQRT(pulls).
+-- The arm with the highest score is pulled next.
+
+CREATE TABLE #tries (
+    round_no INT         NOT NULL PRIMARY KEY,
+    arm      VARCHAR(10) NOT NULL,
+    reward   INT         NOT NULL
+);
+
+INSERT INTO #tries (round_no, arm, reward) VALUES
+ (1,  'alpha', 69),
+ (2,  'beta',  64),
+ (3,  'gamma', 40),
+ (4,  'alpha', 71),
+ (5,  'alpha', 70),
+ (6,  'beta',  66),
+ (7,  'alpha', 72),
+ (8,  'alpha', 68),
+ (9,  'beta',  65),
+ (10, 'alpha', 70),
+ (11, 'alpha', 71),
+ (12, 'beta',  67),
+ (13, 'alpha', 69),
+ (14, 'alpha', 70);
+
+WITH stats AS (
+    SELECT arm,
+           COUNT(*)                     AS pulls,
+           AVG(CAST(reward AS FLOAT))   AS avg_reward
+    FROM #tries
+    GROUP BY arm
+),
+scored AS (
+    SELECT arm,
+           pulls,
+           avg_reward,
+           avg_reward + 30.0 / pulls    AS score
+    FROM stats
+)
+SELECT TOP (1) arm
+FROM scored
+ORDER BY score DESC, pulls ASC;
+
+-- audit view for the dashboard
+SELECT arm,
+       COUNT(*)      AS pulls,
+       MIN(reward)   AS worst,
+       MAX(reward)   AS best
+FROM #tries
+GROUP BY arm
+ORDER BY arm;
+
+DROP TABLE #tries;
+```
+
+Question: Which statement about the arm the query returns, and the arm the stated rule gives, is correct?
+
+Claim: For round 15, the query returns alpha, and the stated rule also gives alpha.

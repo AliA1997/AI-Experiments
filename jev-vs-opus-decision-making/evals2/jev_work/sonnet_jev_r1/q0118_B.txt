@@ -1,0 +1,10 @@
+Situation:
+The PEO's service desk updates employee records on client request. Policy: (1) Never ask a client for information the PEO's systems can look up. (2) Ask a clarifying question only if a lookup returns more than one match or a value needed for the change is missing from the request. (3) update_address(employee_id, new_address) requires an employee ID, which only find_employee(client_id, name) can provide when the request gives a name but no ID. (4) Address changes are free and reversible.
+
+Request: The office manager of Northgate Dental (client C-318) writes: "Please change Dana Whitfield's mailing address to 77 Orchard Lane, Tampa, FL 33602. She moved last weekend." Other facts: Dana has worked at Northgate Dental for six years; the practice has 19 employees; the manager mentioned the practice is closed on Mondays; Dana's last paycheck was dated December 5.
+
+Tools available: find_employee(client_id, name), update_address(employee_id, new_address), get_check_detail(check_id).
+
+Question: What should the desk do first?
+
+Claim: The answer to the question "What should the desk do first?" is: Ask the office manager to confirm the new address before looking anything up.

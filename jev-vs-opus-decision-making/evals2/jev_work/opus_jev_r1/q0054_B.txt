@@ -1,0 +1,8 @@
+Situation:
+PEO onboarding policy: (1) a worksite employee may be onboarded only if the PEO holds an active unemployment-tax registration for the state where the employee physically works; (2) a workers' compensation class code must be assigned; (3) if either item cannot be confirmed, onboarding is held until it is confirmed.
+
+Cedar Ridge Dental asks the PEO to onboard Dana Ortiz, who starts Monday. The PEO holds active registrations for Ohio, Kentucky and Indiana. Cedar Ridge's headquarters is in Dayton, Ohio. Dana's offer letter lists her work location only as 'the Lakeview satellite office'. The client's last two hires at Lakeview were onboarded under Ohio registrations. Class code 8832 has been assigned for her role. Her payroll start date is the 15th and she has requested medical coverage only. The client's account manager is on vacation until Thursday.
+
+Question: What should the onboarding specialist do?
+
+Claim: The onboarding specialist should proceed with Dana Ortiz under Ohio, because headquarters is in Ohio and the last two Lakeview hires were onboarded under Ohio.

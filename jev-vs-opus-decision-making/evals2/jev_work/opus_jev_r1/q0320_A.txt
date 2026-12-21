@@ -1,0 +1,69 @@
+Situation:
+Task note (HR-512): "Add exportActiveRoster(clientId) that returns the client's active employees as RosterRow[] for the nightly vendor feed."
+
+File: roster.ts
+
+
+import { db } from "./db";
+
+export type EmployeeStatus = "active" | "terminated";
+
+export interface RawEmployee {
+  id: string;
+  clientId: string;
+  firstName: string;
+  lastName: string;
+  hireDate: string;                 // ISO date
+  terminationDate: string | null;   // ISO date or null
+}
+
+export interface Employee extends RawEmployee {
+  status: EmployeeStatus;
+}
+
+export interface RosterRow {
+  employeeId: string;
+  displayName: string;
+  hireDate: string;
+}
+
+// The ONLY place `status` is ever assigned. Every loader goes through it,
+// and nothing else in the codebase writes or caches a status value.
+export function normalize(raw: RawEmployee, _today: string): Employee {
+  const status: EmployeeStatus = raw.terminationDate !== null ? "terminated" : "active";
+  return { ...raw, status };
+}
+
+export async function loadEmployees(clientId: string, today: string): Promise<Employee[]> {
+  const rows: RawEmployee[] = await db.query(
+    "SELECT id, client_id AS clientId, first_name AS firstName, " +
+      "last_name AS lastName, hire_date AS hireDate, " +
+      "termination_date AS terminationDate " +
+      "FROM employees WHERE client_id = $1",
+    [clientId],
+  );
+  return rows.map((r) => normalize(r, today));
+}
+
+function toRow(e: Employee): RosterRow {
+  return {
+    employeeId: e.id,
+    displayName: `${e.lastName}, ${e.firstName}`,
+    hireDate: e.hireDate,
+  };
+}
+
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// Used by the vendor feed. Rows must be ordered by displayName.
+export function sortRows(rows: RosterRow[]): RosterRow[] {
+  return [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName));
+}
+
+// TODO(HR-512): exportActiveRoster
+
+Question: What should the coding agent do?
+
+Claim: For HR-512, the coding agent should proceed with a filter on status === "active", because in this code the alternative reading (no termination date) selects exactly the same employees.

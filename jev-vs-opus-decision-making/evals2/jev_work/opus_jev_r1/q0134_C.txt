@@ -1,0 +1,8 @@
+Situation:
+Rules: Any bulk overwrite of payroll deduction codes that the system cannot undo requires a restorable snapshot of the deduction table taken first. A preview run is optional and does not substitute for a snapshot. Snapshots are free and take about 10 minutes for tables under 5,000 rows.
+
+Facts: Summit Home Health's payroll director authorized in writing the overwrite of benefit deduction codes for 1,100 employees to the new plan-year codes. The payroll system has no undo for bulk overwrites. The pay run locks at 3:00 pm and it is now 12:20 pm. The deduction table has 3,900 rows. Last night's full backup exists, but restoring from it takes about 6 hours and rolls back all clients. The preview run takes 5 minutes. The payroll director has asked for a status update by 1:00 pm.
+
+Question: How should the specialist proceed?
+
+Claim: The specialist should run the preview, check the results, then run the Summit overwrite, since last night's backup is a fallback.

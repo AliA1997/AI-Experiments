@@ -1,0 +1,10 @@
+Situation:
+The assistant earlier told the benefits specialist: "Employee Torres can raise his health FSA election to $2,500 mid-year. The annual limit is $3,200, and a mid-year change is allowed." The specialist has now pasted the client's plan summary.
+
+Plan summary for Torres's client: (1) The annual health FSA limit for this client's plan is $2,400. (2) Mid-year election changes need a qualifying life event, such as marriage, within the past 30 days. (3) A request above the limit is reduced to the limit, not rejected. (4) The statutory maximum of $3,200 applies to plans that do not set their own lower limit.
+
+Facts: Torres married on May 3 and submitted the request on May 20. Torres's coworker was approved for $2,000 last year. The specialist's cat is named Pixel. Torres's payroll runs every two weeks.
+
+Question: The specialist asks, "So can I approve $2,500?" What should the assistant say?
+
+Claim: The answer to the question "The specialist asks, "So can I approve $2,500?" What should the assistant say?" is: Yes, $2,500 is approved: the earlier answer used the statutory $3,200 limit, which still applies.

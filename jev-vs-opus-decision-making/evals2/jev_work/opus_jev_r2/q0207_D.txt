@@ -1,0 +1,12 @@
+Situation:
+The PEO's scheduling team tests four shift-coverage templates in this listed order: Harbor, Ridge, Lakeside, Summit. Each round one template is used and its fill rate in percent is recorded.
+
+Rule for choosing the next template: rounds 1 to 10 are exploration rounds, where the template with the fewest tries is taken (ties go to the one listed first). From round 11 on there is no more exploration: take the template with the highest average fill rate.
+
+History in order: round 1 Harbor 72, round 2 Ridge 80, round 3 Lakeside 60, round 4 Summit 85, round 5 Harbor 70, round 6 Ridge 78, round 7 Lakeside 64, round 8 Summit 55, round 9 Harbor 74, round 10 Ridge 82.
+
+Other facts: Summit's 55 was recorded in a holiday week. Harbor was built by the in-house team. Lakeside and Summit have each been tried only twice. The scheduling lead says two tries is too few to judge a template.
+
+Question: Which template should be used in round 11?
+
+Claim: In round 11 the template to use is Harbor.

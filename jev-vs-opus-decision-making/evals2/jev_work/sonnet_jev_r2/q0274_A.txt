@@ -1,0 +1,79 @@
+Situation:
+Task note from a teammate: "The retry loop in sendFilingToAgency means a 503 from the state agency is safe, since it retries 3 times with exponential backoff. Please confirm for the runbook how many times a single call sends the filing when the agency answers 503."
+
+```typescript
+// filings/sendFilingToAgency.ts
+import { setTimeout as sleep } from "node:timers/promises";
+import { agencyClient, AgencyClient } from "./agencyClient";
+import { Filing, FilingResult } from "./types";
+import { logger } from "../logging";
+
+const MAX_ATTEMPTS = 3;
+const BASE_DELAY_MS = 400;
+
+function backoffMs(attempt: number): number {
+  return BASE_DELAY_MS * 2 ** (attempt - 1);
+}
+
+// Network-level failures only. HTTP status codes never reach this check.
+function isTransient(err: unknown): boolean {
+  const code = (err as { code?: string })?.code;
+  return code === "ECONNRESET" || code === "ETIMEDOUT" || code === "EAI_AGAIN";
+}
+
+export async function sendFilingToAgency(
+  filing: Filing,
+  client: AgencyClient = agencyClient,
+): Promise<FilingResult> {
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      // client.post resolves for any HTTP status; it rejects only on
+      // network errors (socket reset, DNS failure, timeout).
+      const res = await client.post("/v2/filings", {
+        body: filing.payload,
+        idempotencyKey: filing.id,
+      });
+
+      if (res.status >= 200 && res.status < 300) {
+        return { status: "accepted", confirmation: res.body.confirmationId };
+      }
+
+      if (res.status >= 500) {
+        logger.warn({ filingId: filing.id, status: res.status }, "agency error");
+        return {
+          status: "failed",
+          reason: `agency ${res.status}`,
+          retryable: true,
+        };
+      }
+
+      return {
+        status: "rejected",
+        reason: res.body?.message ?? `agency ${res.status}`,
+        retryable: false,
+      };
+    } catch (err) {
+      lastError = err;
+      logger.warn({ filingId: filing.id, attempt }, "network error sending filing");
+      if (!isTransient(err)) {
+        break;
+      }
+      if (attempt < MAX_ATTEMPTS) {
+        await sleep(backoffMs(attempt));
+      }
+    }
+  }
+
+  return {
+    status: "failed",
+    reason: `network: ${String(lastError)}`,
+    retryable: true,
+  };
+}
+```
+
+Question: What should the runbook say about a single call where the agency answers HTTP 503 on the first request?
+
+Claim: The answer to the question "What should the runbook say about a single call where the agency answers HTTP 503 on the first request?" is: The filing is sent up to 3 times, with waits of 400 ms and 800 ms between attempts.

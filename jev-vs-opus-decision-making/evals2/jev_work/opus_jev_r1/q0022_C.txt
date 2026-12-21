@@ -1,0 +1,83 @@
+Situation:
+Task note: the PEO tests four versions of the workers' compensation first-report form on new claims; each try gives a completeness score from 0 to 100. Rule for the picker: take the version with the highest average score per try; ties go to the version with more tries. History so far (in order of tries):
+Standard: 62, 64, 66, 60, 63, 65
+Guided: 70, 74, 72
+Express: 78, 80
+Legacy: 55, 57, 54, 56, 58
+NextArm is called with exactly this history.
+
+File: FormPicker.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Experiments;
+
+public record Trial(string Arm, int Score);
+
+public static class FormPicker
+{
+    private static readonly string[] Arms = { "Standard", "Guided", "Express", "Legacy" };
+
+    public static int Pulls(IReadOnlyList<Trial> history, string arm) =>
+        history.Count(t => t.Arm == arm);
+
+    public static double Total(IReadOnlyList<Trial> history, string arm) =>
+        history.Where(t => t.Arm == arm).Sum(t => (double)t.Score);
+
+    public static double Mean(IReadOnlyList<Trial> history, string arm)
+    {
+        int n = Pulls(history, arm);
+        return n == 0 ? 0.0 : Total(history, arm) / n;
+    }
+
+    /// <summary>
+    /// Picks the arm with the highest average score per try.
+    /// Ties go to the arm with more tries.
+    /// </summary>
+    public static string NextArm(IReadOnlyList<Trial> history)
+    {
+        var ranked = Arms
+            .Select(a => new
+            {
+                Arm = a,
+                Total = Total(history, a),
+                N = Pulls(history, a)
+            })
+            .OrderByDescending(x => x.Total)
+            .ThenByDescending(x => x.N)
+            .ToList();
+
+        return ranked[0].Arm;
+    }
+
+    public static IEnumerable<string> Report(IReadOnlyList<Trial> history)
+    {
+        foreach (var arm in Arms)
+        {
+            yield return $"{arm,-9} n={Pulls(history, arm)} " +
+                         $"total={Total(history, arm):F0} " +
+                         $"mean={Mean(history, arm):F2}";
+        }
+    }
+
+    public static bool EveryArmTried(IReadOnlyList<Trial> history) =>
+        Arms.All(a => Pulls(history, a) > 0);
+
+    public static void Validate(IReadOnlyList<Trial> history)
+    {
+        foreach (var t in history)
+        {
+            if (!Arms.Contains(t.Arm))
+                throw new ArgumentException($"unknown arm {t.Arm}");
+            if (t.Score < 0 || t.Score > 100)
+                throw new ArgumentOutOfRangeException(nameof(history));
+        }
+    }
+}
+```
+
+Question: Which statement about NextArm for this history is correct?
+
+Claim: For this history, NextArm returns Standard, but the rule requires Express.

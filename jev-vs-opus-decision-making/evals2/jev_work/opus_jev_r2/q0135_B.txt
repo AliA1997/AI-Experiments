@@ -1,0 +1,81 @@
+Situation:
+Task note: Payroll audit on the Dec 1-15 semi-monthly run (15 calendar days). Each of the 9 employees hired mid-period was underpaid by exactly one day of pay (period salary divided by 15). The 212 employees employed for the whole period matched to the cent. Hire dates come from the HRIS export as plain dates. Find the root cause by reading the file below.
+
+"""payroll/proration.py - prorated pay for mid-period hires and leavers (semi-monthly)."""
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+
+CENTS = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class PayPeriod:
+    start: date
+    end: date  # inclusive: the last day of the period
+
+    @property
+    def calendar_days(self) -> int:
+        return (self.end - self.start).days + 1
+
+
+@dataclass(frozen=True)
+class WorksiteEmployee:
+    employee_id: str
+    hire_date: date          # plain date from the HRIS export, no time zone
+    term_date: date | None
+    period_salary: Decimal   # gross pay for one full semi-monthly period
+
+
+def _to_cents(value: Decimal) -> Decimal:
+    # Round once, on the final amount only.
+    return value.quantize(CENTS, rounding=ROUND_HALF_UP)
+
+
+def daily_rate(emp: WorksiteEmployee, period: PayPeriod) -> Decimal:
+    return emp.period_salary / Decimal(period.calendar_days)
+
+
+def first_paid_day(emp: WorksiteEmployee, period: PayPeriod) -> date:
+    return max(emp.hire_date, period.start)
+
+
+def last_paid_day(emp: WorksiteEmployee, period: PayPeriod) -> date:
+    if emp.term_date is None:
+        return period.end
+    return min(emp.term_date, period.end)
+
+
+def paid_days(emp: WorksiteEmployee, period: PayPeriod) -> int:
+    start = first_paid_day(emp, period)
+    end = last_paid_day(emp, period)
+    if end < start:
+        return 0
+    return (end - start).days
+
+
+def prorated_pay(emp: WorksiteEmployee, period: PayPeriod) -> Decimal:
+    # Fast path: employed for the whole period gets the flat salary.
+    if emp.hire_date <= period.start and emp.term_date is None:
+        return _to_cents(emp.period_salary)
+    days = paid_days(emp, period)
+    return _to_cents(daily_rate(emp, period) * days)
+
+
+def build_register(employees, period: PayPeriod) -> list[dict]:
+    rows = []
+    for emp in employees:
+        rows.append(
+            {
+                "employee_id": emp.employee_id,
+                "period_start": period.start.isoformat(),
+                "period_end": period.end.isoformat(),
+                "gross": str(prorated_pay(emp, period)),
+            }
+        )
+    return rows
+
+
+Question: Which root cause is confirmed by the code and fits every audit finding?
+
+Claim: The root cause of the mid-period underpayments is that ROUND_HALF_UP is applied to the prorated amount, so fractions of a cent are dropped and every prorated employee ends up short by about one day of pay.

@@ -1,0 +1,77 @@
+Situation:
+Task note: Bug report 8841. A NullReferenceException is thrown in BenefitsEnrollmentService.GetElection when an employee has no election for the requested plan year. Fix the exception. The project has other files (EnrollmentController.cs, Peo.Benefits.csproj, ElectionRepository.cs) that you may open.
+
+File Services/BenefitsEnrollmentService.cs:
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Benefits
+{
+    public class ElectionSummary
+    {
+        public int EmployeeId { get; set; }
+        public int PlanYear { get; set; }
+        public string PlanName { get; set; }
+        public decimal EmployeePerPayPeriod { get; set; }
+    }
+
+    public interface IEnrollmentRepository
+    {
+        IEnumerable<Election> GetElections(int employeeId);
+    }
+
+    public class BenefitsEnrollmentService
+    {
+        private readonly IEnrollmentRepository _repo;
+
+        public BenefitsEnrollmentService(IEnrollmentRepository repo)
+        {
+            _repo = repo;
+        }
+
+        // Returns the employee's election for the plan year.
+        public ElectionSummary GetElection(int employeeId, int planYear)
+        {
+            var election = _repo.GetElections(employeeId)
+                .FirstOrDefault(e => e.PlanYear == planYear);
+
+            return new ElectionSummary
+            {
+                EmployeeId = employeeId,
+                PlanYear = planYear,
+                PlanName = election.Plan.Name,
+                EmployeePerPayPeriod = election.EmployeeCost / election.PayPeriodsPerYear
+            };
+        }
+
+        public string SummarizeForEmployee(int employeeId, int planYear)
+        {
+            var e = GetElection(employeeId, planYear);
+            if (e == null)
+            {
+                return "No election on file for " + planYear;
+            }
+            return e.PlanName + ": " + e.EmployeePerPayPeriod.ToString("C");
+        }
+
+        public string[] BuildCarrierRow(int employeeId, int planYear)
+        {
+            var e = GetElection(employeeId, planYear);
+            if (e is null)
+            {
+                return null;   // caller skips employees with no election
+            }
+            return new[]
+            {
+                e.EmployeeId.ToString(),
+                e.PlanName,
+                e.EmployeePerPayPeriod.ToString("F2")
+            };
+        }
+    }
+}
+
+
+Question: Which set of changes is right?
+
+Claim: The right set of changes for bug 8841 is to make GetElection return null when no election matches, and also enable nullable reference types in Peo.Benefits.csproj.

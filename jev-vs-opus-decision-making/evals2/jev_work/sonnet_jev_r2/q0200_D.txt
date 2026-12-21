@@ -1,0 +1,7 @@
+Situation:
+Open enrollment for the client Brightwater Foods was planned as follows: the window closes Friday; reminder emails go out three business days before the window closes; the file is transmitted to the carrier one business day after it closes. Today is Tuesday morning and the Tuesday reminder has not been sent yet.
+At 9:05 am the client's HR director writes: "Amendment: please extend the enrollment window by three business days; nothing else about the plan changes." The window currently has 212 employees enrolled out of 260 eligible. The PEO's benefits inbox also has two unrelated questions about dental plans, the carrier file format has not changed, last year's enrollment rate was 91 percent, and the HR director mentions that the break room vending contract is up for renewal.
+
+Question: What should happen next?
+
+Claim: The answer to the question "What should happen next?" is: Send the reminders today and again on Friday, and transmit the file to the carrier on Thursday.

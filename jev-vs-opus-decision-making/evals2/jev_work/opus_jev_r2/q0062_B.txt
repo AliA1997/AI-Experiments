@@ -1,0 +1,68 @@
+Situation:
+Contract excerpt for client Orion (signed): pay periods are semi-monthly, paid on the 15th and on the last day of the month; when a payday falls on a weekend the PEO pays on the preceding Friday.
+
+Task note: confirm that the scheduler below honors the contract.
+
+import calendar
+from datetime import date, timedelta
+
+
+def last_day(year, month):
+    return date(year, month, calendar.monthrange(year, month)[1])
+
+
+def scheduled_dates(year, month):
+    # Orion pays semi-monthly: the 15th and the last day of the month
+    return [date(year, month, 15), last_day(year, month)]
+
+
+def roll_to_business_day(d):
+    # Roll back to the preceding Friday when the date falls on a weekend
+    while d.weekday() >= 5:
+        d = d + timedelta(days=1)
+    return d
+
+
+def pay_dates_for_month(year, month):
+    return [roll_to_business_day(d) for d in scheduled_dates(year, month)]
+
+
+def pay_date_for_period_end(period_end):
+    for d in pay_dates_for_month(period_end.year, period_end.month):
+        if d >= roll_to_business_day(period_end) - timedelta(days=0):
+            return d
+    nxt = period_end.replace(day=1) + timedelta(days=32)
+    return pay_dates_for_month(nxt.year, nxt.month)[0]
+
+
+def next_pay_dates(start, count):
+    found = []
+    d = start
+    while len(found) < count:
+        for pd in pay_dates_for_month(d.year, d.month):
+            if pd >= start and pd not in found:
+                found.append(pd)
+        d = (d.replace(day=1) + timedelta(days=32)).replace(day=1)
+    return sorted(found)[:count]
+
+
+def weekday_name(d):
+    return calendar.day_name[d.weekday()]
+
+
+def format_schedule(year, month):
+    return ", ".join(f"{weekday_name(d)} {d.isoformat()}" for d in pay_dates_for_month(year, month))
+
+
+def is_pay_date(d):
+    return d in pay_dates_for_month(d.year, d.month)
+
+
+def days_until_pay(today):
+    return (pay_date_for_period_end(today) - today).days
+
+
+
+Question: For the period ending Saturday 15 August 2026, what does pay_dates_for_month(2026, 8)[0] return, and is it consistent with the contract?
+
+Claim: pay_dates_for_month(2026, 8)[0] returns Friday 14 August 2026, which is consistent with the contract because the comment says the function rolls back to the preceding Friday.

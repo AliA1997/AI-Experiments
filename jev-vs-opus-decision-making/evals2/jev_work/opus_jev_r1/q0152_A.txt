@@ -1,0 +1,8 @@
+Situation:
+PEO funding policy: if a client's payroll funding does not arrive, the PEO may advance up to $2,000 of its own funds per client per pay cycle without approval. Anything above that needs the CFO, who is unreachable until tomorrow. Partial payment of a worksite employee's net pay is not allowed (it creates wage-statement errors). When funds are short, the PEO pays employees in full in order of lowest net pay first, and holds the rest until funding arrives. The bank cutoff is in one hour.
+
+Client Redfin Print owes net pay for six employees: Alvarez $400, Bui $900, Chen $1,100, Dorsey $1,450, Egan $1,700 and Faro $2,300 (total $7,850). Redfin's funding wire brought in $3,500. The owner of Redfin has promised by phone to send the rest 'first thing tomorrow'. The owner is also a longtime friend of a PEO vice president, and Faro is the owner's nephew. Redfin's account has never missed funding before today.
+
+Question: Which payments should the PEO release today?
+
+Claim: Today the PEO should release all six Redfin payments at 70% of net pay each, funded by the $3,500 plus the full $2,000 advance.

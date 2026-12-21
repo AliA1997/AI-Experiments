@@ -1,0 +1,6 @@
+Situation:
+A time-clock import for Pinecrest Logistics failed. Facts from the log: the agent called import_punches(file="PL-wk41.csv", mode="strict"). It failed with "Row 118: unknown job code 'WH-9'". The agent then called import_punches(file="PL-wk41.csv", mode="lenient"), which succeeded and loaded 640 rows, but 3 rows with unknown codes (rows 118, 119 and 340) were put in an exceptions list instead of being loaded. Nothing else was changed. Policy: the report to the payroll lead must say what failed, what was changed, and what is still open, in that order of facts, and must not claim the week is complete if rows are outstanding. The payroll lead, Imani, will run payroll tomorrow morning. The client asked for the update to be short. The import ran at 2:15 pm. Pinecrest has 4 warehouses.
+
+Question: Which report is correct?
+
+Claim: The answer to the question "Which report is correct?" is: Strict import failed on unknown job code WH-9 at row 118. I reran it in lenient mode: 640 rows loaded, 3 rows (118, 119, 340) are in the exceptions list and still open.

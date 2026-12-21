@@ -1,0 +1,75 @@
+Situation:
+Release review: the benefits enrollment sync is being deployed tonight. Carrier API rule: two requests with the same idempotencyKey are treated as one submission; requests with different keys are separate submissions, each creating its own enrollment record. A timeout means the client stopped waiting, not that the carrier did nothing.
+
+
+
+import { createHash } from 'crypto';
+import { CarrierClient, EnrollmentRequest } from './carrier';
+import { Store } from './store';
+
+const MAX_ATTEMPTS = 3;
+const TIMEOUT_MS = 8000;
+
+export interface PendingEnrollment {
+  employeeId: string;
+  planCode: string;
+  effectiveDate: string;
+  attempts: number;
+}
+
+function isTimeout(err: unknown): boolean {
+  return err instanceof Error && err.name === 'TimeoutError';
+}
+
+function buildKey(p: PendingEnrollment, startedAt: number): string {
+  return createHash('sha256')
+    .update(`${p.employeeId}|${p.planCode}|${startedAt}`)
+    .digest('hex');
+}
+
+export async function submitPending(
+  p: PendingEnrollment,
+  carrier: CarrierClient,
+  store: Store,
+): Promise<string | null> {
+  while (p.attempts < MAX_ATTEMPTS) {
+    const startedAt = Date.now();
+    const req: EnrollmentRequest = {
+      employeeId: p.employeeId,
+      planCode: p.planCode,
+      effectiveDate: p.effectiveDate,
+      idempotencyKey: buildKey(p, startedAt),
+    };
+    try {
+      const res = await carrier.submit(req, { timeoutMs: TIMEOUT_MS });
+      await store.markSubmitted(p.employeeId, res.confirmationId);
+      return res.confirmationId;
+    } catch (err) {
+      p.attempts += 1;
+      await store.recordAttempt(p.employeeId, p.attempts, String(err));
+      if (!isTimeout(err)) {
+        throw err;
+      }
+    }
+  }
+  await store.markFailed(p.employeeId, 'max attempts reached');
+  return null;
+}
+
+export async function submitAll(
+  list: PendingEnrollment[],
+  carrier: CarrierClient,
+  store: Store,
+): Promise<number> {
+  let ok = 0;
+  for (const p of list) {
+    const id = await submitPending(p, carrier, store);
+    if (id) ok += 1;
+  }
+  return ok;
+}
+
+
+Question: A request times out after the carrier has already processed it. What does the code do on the next loop pass?
+
+Claim: After a timeout on an already-processed request, the retry reuses the same key, so the carrier treats it as the same submission and returns the original confirmation.

@@ -1,0 +1,76 @@
+Situation:
+Task note: "Gold-tier clients' overtime multiplier becomes 1.75 for pay periods that start on or after 2027-01-01. Standard and Silver stay at 1.50. Update the rate code."
+
+File: OvertimeRateTable.cs
+
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll.Overtime;
+
+public enum ClientTier { Standard, Silver, Gold }
+
+public sealed record OvertimeRate(ClientTier Tier, decimal Multiplier, DateOnly EffectiveFrom);
+
+public static class OvertimeRateTable
+{
+    // Append-only: rows are never edited or removed, because audits
+    // replay old pay periods against the row that applied at the time.
+    // Lookup picks the row with the latest EffectiveFrom that is on or
+    // before the FIRST day of the pay period (not the pay date).
+    private static readonly IReadOnlyList<OvertimeRate> Rates = new List<OvertimeRate>
+    {
+        new(ClientTier.Standard, 1.50m, new DateOnly(2024, 1, 1)),
+        new(ClientTier.Silver,   1.50m, new DateOnly(2024, 1, 1)),
+        new(ClientTier.Gold,     1.50m, new DateOnly(2024, 1, 1)),
+    };
+
+    public static decimal MultiplierFor(ClientTier tier, DateOnly periodStart)
+    {
+        var row = Rates
+            .Where(r => r.Tier == tier && r.EffectiveFrom <= periodStart)
+            .OrderByDescending(r => r.EffectiveFrom)
+            .FirstOrDefault();
+
+        if (row is null)
+        {
+            throw new InvalidOperationException($"No overtime rate for {tier} on {periodStart}");
+        }
+
+        return row.Multiplier;
+    }
+}
+
+public sealed record TimeEntry(decimal RegularHours, decimal OvertimeHours);
+
+public sealed class OvertimeCalculator
+{
+    private readonly decimal _hourlyRate;
+
+    public OvertimeCalculator(decimal hourlyRate)
+    {
+        if (hourlyRate <= 0) throw new ArgumentOutOfRangeException(nameof(hourlyRate));
+        _hourlyRate = hourlyRate;
+    }
+
+    public decimal RegularPay(TimeEntry entry) =>
+        Math.Round(entry.RegularHours * _hourlyRate, 2, MidpointRounding.AwayFromZero);
+
+    public decimal OvertimePay(TimeEntry entry, ClientTier tier, DateOnly periodStart)
+    {
+        var multiplier = OvertimeRateTable.MultiplierFor(tier, periodStart);
+        return Math.Round(
+            entry.OvertimeHours * _hourlyRate * multiplier,
+            2,
+            MidpointRounding.AwayFromZero);
+    }
+
+    public decimal GrossPay(TimeEntry entry, ClientTier tier, DateOnly periodStart) =>
+        RegularPay(entry) + OvertimePay(entry, tier, periodStart);
+}
+
+Question: What should the coding agent do next?
+
+Claim: The answer to the question "What should the coding agent do next?" is: Append a new Gold row at 1.75 with EffectiveFrom 2027-01-01 and leave every existing row unchanged.

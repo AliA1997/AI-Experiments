@@ -1,0 +1,8 @@
+Situation:
+Re-run fee policy: when a payroll run is re-run after the Wednesday 12:00 cutoff, the PEO charges the client an $85 re-run fee if the re-run was caused by a change the client made after the cutoff. Re-runs caused only by a PEO error are never charged. If a single re-run covers both kinds of cause, the fee applies only if a client-caused change was among them. Enterprise-tier clients have the fee waived; Standard-tier clients do not.
+
+Cobalt Logistics is a Standard-tier client. On Thursday morning the PEO re-ran Cobalt's payroll once. The re-run applied two changes: a pay-rate raise for a driver, which Cobalt's HR submitted at 14:00 on Wednesday, after the cutoff; and a fix to a state tax table that the PEO had loaded incorrectly. The tax-table fix would have required a re-run on its own. Cobalt was billed $85. Cobalt has 62 employees, entered a $500 bonus at 09:00 on Wednesday (before the cutoff, so it was part of the original run), and is paid weekly.
+
+Question: Had Cobalt's HR submitted the raise before the Wednesday cutoff, would Cobalt still have been billed the $85 re-run fee?
+
+Claim: The answer to the question "Had Cobalt's HR submitted the raise before the Wednesday cutoff, would Cobalt still have been billed the $85 re-run fee?" is: Yes, because the tax-table fix would still have forced a re-run after the cutoff, and the fee applies to any re-run after the cutoff.

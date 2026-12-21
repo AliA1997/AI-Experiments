@@ -1,0 +1,62 @@
+Situation:
+Task note: Client Sunrise Staffing (clientId 612) has 9,000 employees. The last full verification ran 20 days ago and succeeded for 7,800 of them; the other 1,200 were never verified or failed. Finance approved up to USD 500 for this run, and the goal is to have every employee verified within the last 30 days. Choose how to call verifyAddresses.
+
+// verifyAddresses.ts
+import { db } from "./db";
+import { addrApi } from "./addressVendor";
+import { log } from "./log";
+
+// Vendor price (contract AV-2026): USD 0.40 per lookup, billed per call,
+// including failed lookups. No refunds.
+const COST_PER_CALL_USD = 0.4;
+
+export interface VerifyOptions {
+  clientId: number;
+  cacheDays?: number;   // skip employees verified within this many days (default 7)
+  refresh?: boolean;    // ignore the cache entirely
+  limit?: number;       // max employees to process, taken in employee_id order
+  maxSpendUsd?: number; // only logs a warning when exceeded
+}
+
+export async function verifyAddresses(opts: VerifyOptions) {
+  const cacheDays = opts.cacheDays ?? 7;
+  const { rows } = await db.query(
+    `SELECT employee_id, line1, line2, city, state, zip, verified_at
+     FROM employee_address WHERE client_id = $1 ORDER BY employee_id`,
+    [opts.clientId]
+  );
+
+  const cutoff = Date.now() - cacheDays * 86400_000;
+  const todo = rows.filter(
+    (r) => opts.refresh || !r.verified_at || r.verified_at.getTime() < cutoff
+  );
+  const batch = opts.limit ? todo.slice(0, opts.limit) : todo;
+
+  const estimate = batch.length * COST_PER_CALL_USD;
+  log.info(`will call vendor ${batch.length} times, est. USD ${estimate.toFixed(2)}`);
+  if (opts.maxSpendUsd !== undefined && estimate > opts.maxSpendUsd) {
+    log.warn(`estimate exceeds maxSpendUsd ${opts.maxSpendUsd}`);
+  }
+
+  let ok = 0;
+  let failed = 0;
+  for (const r of batch) {
+    try {
+      const res = await addrApi.verify(r.line1, r.line2, r.city, r.state, r.zip);
+      await db.query(
+        "UPDATE employee_address SET verified_at = now(), std_line1 = $2 " +
+          "WHERE employee_id = $1",
+        [r.employee_id, res.standardizedLine1]
+      );
+      ok++;
+    } catch (e) {
+      failed++;
+    }
+  }
+  log.info(`done: ${ok} verified, ${failed} failed`);
+  return { ok, failed, spentUsd: (ok + failed) * COST_PER_CALL_USD };
+}
+
+Question: Which call should be made?
+
+Claim: The answer to the question "Which call should be made?" is: verifyAddresses({ clientId: 612, maxSpendUsd: 500 }).

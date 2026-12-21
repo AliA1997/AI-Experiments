@@ -1,0 +1,64 @@
+Situation:
+Task note: Ticket 5120 asks what the SUTA routine books as ER liability for one pay cycle. Facts: CE account C-204 is at 2 yrs tenure, exp mod rate 1.9% on file, no SUTA suspension. WSE W-77 is non-exempt, YTD taxable wages 8,200.00, current-cycle gross 1,500.00.
+
+File:
+
+# suta_er.py
+from dataclasses import dataclass
+
+SUTA_TWB = 9000.00
+NEW_ER_RATE = 0.027
+EXPERIENCE_TENURE_YEARS = 3
+
+
+@dataclass
+class WSE:
+    id: str
+    ytd_taxable_wages: float
+    exempt: bool = False
+
+
+@dataclass
+class CoEmployerAcct:
+    id: str
+    co_tenure_yrs: int
+    exp_mod_rate: float
+    suta_suspended: bool = False
+
+
+def er_rate(co):
+    # CE accounts at 3+ yrs tenure use their exp mod rate; newer accounts take NEW_ER_RATE
+    if co.co_tenure_yrs >= EXPERIENCE_TENURE_YEARS:
+        return co.exp_mod_rate
+    return NEW_ER_RATE
+
+
+def suta_er_liability(w, co, gross):
+    # SUTA ER liability accrues only up to the TWB per WSE per calendar year
+    if co.suta_suspended or w.exempt:
+        return 0.0
+    room = max(0.0, SUTA_TWB - w.ytd_taxable_wages)
+    taxable = min(gross, room)
+    return round(taxable * er_rate(co), 2)
+
+
+def run_total(rows):
+    # rows: list of (WSE, CoEmployerAcct, gross)
+    total = 0.0
+    for w, co, gross in rows:
+        total += suta_er_liability(w, co, gross)
+    return round(total, 2)
+
+
+def explain(w, co, gross):
+    room = max(0.0, SUTA_TWB - w.ytd_taxable_wages)
+    return {
+        "taxable": min(gross, room),
+        "rate": er_rate(co),
+        "base": SUTA_TWB,
+    }
+
+
+Question: What does suta_er_liability return for W-77 and C-204?
+
+Claim: For W-77 and C-204, suta_er_liability returns 21.60.

@@ -1,0 +1,10 @@
+Situation:
+Your assignment, set by Dana Whitlock (Benefits Operations lead): make sure every eligible worksite employee at the client Harbor Tile Co. has completed a benefits election, meaning a plan choice or a signed waiver, before the deadline of Friday, Nov 14.
+
+Policy: an employee still inside the 30-day eligibility waiting period is not yet eligible for this window and has a separate, later deadline; such employees must not be contacted about this window. An employee with no election at the deadline defaults to no coverage until the next window.
+
+Status on Wednesday, Nov 12: Harbor Tile has 63 worksite employees. 51 have chosen a plan and 7 have signed waivers. 5 have no election on file. Two of those 5 were hired on Nov 3 and Nov 5 and are inside the waiting period. The client owner emailed asking whether the portal banner could show the new Harbor Tile logo. The portal vendor posted a notice of a maintenance window on Saturday, Nov 15. Last year 94% of Harbor Tile employees completed elections, and the benefits team's reporting target is 90%.
+
+Question: What should you do next?
+
+Claim: The answer to the question "What should you do next?" is: Contact the 3 employees outside the waiting period who have no election, and leave the 2 employees in the waiting period alone.

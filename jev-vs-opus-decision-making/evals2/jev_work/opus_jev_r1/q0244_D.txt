@@ -1,0 +1,8 @@
+Situation:
+PEO conflict rule, highest priority first: (1) legally required filing deadlines, (2) accuracy of employee pay, (3) deliverables promised to clients. When two tasks cannot both be done in the time available, the higher-ranked one is done first and the client is told promptly about any delay to the lower one.
+
+It is 1:00 pm. Specialist Amara Doyle is the only person qualified to do both tasks today. Task one: the quarter-end payroll tax filing for the PEO's clients, which takes 3 hours and has a legal deadline of 5:00 pm, with a penalty for late filing. Task two: a payroll summary report for client Orchard Lane, promised for 3:00 pm; it takes 2 hours. Orchard Lane is the PEO's largest client by revenue and has called twice this week asking about the report. Amara also needs 20 minutes for a routine timecard question that can wait until tomorrow. If she starts the report first, the filing would run from 3:00 pm to 6:00 pm.
+
+Question: What should Amara do?
+
+Claim: Amara should do the Orchard Lane report first and tell Orchard Lane nothing, because the filing might be extended.

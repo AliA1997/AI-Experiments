@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jev with Claude Code</title>
+<meta name="claude:search" content="A proof-of-concept report on whether to pair the small Jev yes/no model with Claude Code (Opus). It shows accuracy, cost and consistency results from 336 decision-making test items, with bar charts and a when-to-use and when-not-to-use guide. Similar to an experiment write-up or benchmark summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#10201c,#e8efec);--mute:light-dark(#53625d,#9fb0aa);--line:light-dark(#dfe6e3,#24332e);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--track:light-dark(#eef2f0,#1b2824)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:#fff}
+.hero p{color:var(--lime);max-width:62ch;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,48px);align-items:start}
+.bar{margin:12px 0}.bar b{display:flex;justify-content:space-between;font-weight:600;gap:8px}
+.bar i{display:block;height:22px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:4px}
+.bar i span{display:block;height:100%;background:var(--lime);border-radius:3px}
+.bar.lo i span{background:var(--coral)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid rgba(255,255,255,.3);margin-top:28px}
+.figs div{padding:14px 12px 0 0}.figs strong{display:block;font:700 30px/1.1 "Inter Tight",sans-serif;color:#fff}.figs small{color:var(--lime);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,4vw,48px)}
+ul{padding-left:20px;margin:0}li{margin:8px 0}
+.yes h2{color:light-dark(#00634f,#9fe0c4)}.no h2{color:var(--coral)}
+.m{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.m .t{position:relative;height:14px;background:var(--track);border-radius:2px}
+.m .t span{position:absolute;inset:0 auto 0 0;background:var(--coral);border-radius:2px}
+.m em{font-style:normal;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.m.hot{font-weight:600}
+.note{color:var(--mute);font-size:14px}
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.cost div{border-top:3px solid var(--green);padding-top:10px}.cost strong{font:700 28px/1.1 "Inter Tight",sans-serif;display:block}
+:root[data-theme=dark] .cost div{border-color:#9fe0c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cost div{border-color:#9fe0c4}}
+@media(max-width:520px){.m{grid-template-columns:minmax(0,1fr) 4.5em}.m .t{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="in grid">
+ <div>
+  <h1>Keep Opus making the decisions. Use Jev only to screen.</h1>
+  <p>We gave 336 hard decision questions about code and business rules to Opus alone, and to Jev (a $0.042-per-million-token yes/no model) judging claims written by Opus or Sonnet. Opus was almost perfect. Jev was cheaper but got about 1 in 9 wrong, and did worst on long inputs.</p>
+ </div>
+ <div aria-label="Accuracy by setup">
+  <div class="bar"><b><span>Opus alone</span><span>99.7%</span></b><i><span style="width:99.7%"></span></i></div>
+  <div class="bar lo"><b><span>Sonnet writes claims, Jev judges</span><span>89.0%</span></b><i><span style="width:89%"></span></i></div>
+  <div class="bar lo"><b><span>Opus writes claims, Jev judges</span><span>88.7%</span></b><i><span style="width:88.7%"></span></i></div>
+  <div class="figs">
+   <div><strong>38 : 1</strong><small>questions only Opus got right vs only Jev (p &lt; 0.001)</small></div>
+   <div><strong>0 of 19</strong><small>metrics where Jev beat Opus</small></div>
+   <div><strong>~6.5×</strong><small>cheaper per correct answer (Sonnet + Jev)</small></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band"><div class="in cols">
+ <div class="yes">
+  <h2>Use Jev with Claude Code when</h2>
+  <ul>
+   <li><b>You need to screen many files or records with one yes/no question</b>, such as "does this file touch payroll tax?", and a miss is cheap because Opus checks the shortlist.</li>
+   <li><b>Each input is short.</b> Jev held up on inputs without filler and dropped as they grew.</li>
+   <li><b>Claims are cheap to write.</b> A fixed template ("The answer to Q is: option") worked as well as Opus's hand-written claims.</li>
+   <li><b>Budget beats accuracy</b>, for example a first pass over thousands of items where 89% is good enough.</li>
+  </ul>
+ </div>
+ <div class="no">
+  <h2>Don't use Jev when</h2>
+  <ul>
+   <li><b>It would make the final decision</b>, such as payroll release, claim approval or a code change. It was wrong 11% of the time where Opus was wrong 0.3%.</li>
+   <li><b>Opus is already in the loop.</b> Having Opus write claims for Jev cost about the same as Opus just answering ($1.75 vs $2.06) and was slower.</li>
+   <li><b>The input is long.</b> With 16k words of padding Sonnet + Jev fell to 10 of 16 correct. Opus stayed at 16.</li>
+   <li><b>You need repeatable answers.</b> Jev gave the same pick on two identical runs only 94–97% of the time.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--track)"><div class="in">
+ <h2>Where Jev lost the most</h2>
+ <p class="note">Each bar shows how many points Opus + Jev scored below Opus alone, out of 16 items per metric (48 for context length). The metrics not listed differed by 0 or 1 item.</p>
+ <div id="metrics"></div>
+ <p class="note">Only context length stayed significant after correcting for 19 tests (Holm p = 0.037). Exploration was predicted to favour Jev, but Opus won it.</p>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>What it cost to run all 336 questions</h2>
+ <div class="cost">
+  <div><strong>$2.06</strong>Opus alone: 99.7%, about 0.5M tokens</div>
+  <div><strong>$1.75</strong>Opus claims + Jev: 88.7%</div>
+  <div><strong>$0.28</strong>Sonnet template claims + Jev: 89.0%</div>
+  <div><strong>$0.12</strong>Jev's own share: 1,344 claims judged in about 2 minutes</div>
+ </div>
+ <p class="note">These are estimates from subagent token totals at assumed prices: Opus $4, Sonnet $3 and Jev $0.042 per million tokens.</p>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in cols">
+ <div>
+  <h2>How it was tested</h2>
+  <ul>
+   <li>19 metrics × 16 items, half code (C#, SQL, TypeScript, Python) and half business rules for a fictional PEO. Each item has one right answer, with keys spread evenly across A to D.</li>
+   <li>Context-length items were repeated with about 0, 6k and 16k words of irrelevant filler.</li>
+   <li>Opus answered blind to the key. Jev rated each option's claim and picked the highest. Each Jev setup ran twice.</li>
+   <li>Scoring used an exact sign test on paired answers, Holm correction, Wilson intervals and ECE. Round 1 (248 easier items) agreed: Opus 246, Jev 235.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Limits of this proof of concept</h2>
+  <ul>
+   <li>Opus hit its ceiling, so the test shows where Jev loses, not how much better Opus could be.</li>
+   <li>Claude subagents wrote the items and audited the keys (0 flagged), and the audit saw the keys, so it is not fully independent.</li>
+   <li>With 16 items per metric, only large gaps can reach significance. Opus ran once.</li>
+   <li>On long inputs, Opus used search instead of reading every word. That is a Claude Code advantage, not raw model ability.</li>
+   <li>This tested decisions, not Jev's designed job of finding code by description.</li>
+  </ul>
+ </div>
+</div></section>
+
+<script>
+{
+ const rows=[["Context-length degradation",48,10,1],["Exploration vs exploitation",16,7,0],["Distribution shift",16,6,0],["Calibration",16,3,0],["Counterfactuals",16,2,0],["Error recovery",16,2,0]];
+ document.getElementById("metrics").innerHTML=rows.map(([n,t,d,s])=>`<div class="m${s?" hot":""}"><span>${n}</span><div class="t"><span style="width:${d/t*100}%"></span></div><em>−${d} of ${t}</em></div>`).join("");
+}
+</script>
+</body>
+</html>

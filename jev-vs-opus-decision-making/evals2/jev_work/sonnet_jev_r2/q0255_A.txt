@@ -1,0 +1,25 @@
+Situation:
+PEO claims policy (rules):
+
+| Rule | Value |
+|---|---|
+| Report deadline | 3 business days after the PEO is notified (notification day = day 0) |
+| Non-business days | Weekends and PEO-observed holidays |
+| Late penalty | $100 for the first late business day, plus $75 for each additional late business day |
+| Who pays | PEO if the client notified the PEO within 1 business day after the injury; otherwise the client |
+
+Claim 5531 (facts):
+
+| Item | Value |
+|---|---|
+| Injury date | Friday, March 6, 2026 |
+| Client notified PEO | Tuesday, March 10 |
+| PEO-observed holiday | March 12 |
+| PEO filed with carrier | Wednesday, March 18 |
+| Medical bills so far | $4,200 |
+| Employee role | Forklift operator |
+| Carrier adjuster | Assigned to a regional office |
+
+Question: Who pays the late-report penalty on claim 5531, and how much?
+
+Claim: The answer to the question "Who pays the late-report penalty on claim 5531, and how much?" is: The PEO pays $175.

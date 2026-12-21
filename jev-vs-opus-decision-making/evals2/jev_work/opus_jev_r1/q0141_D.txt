@@ -1,0 +1,15 @@
+Situation:
+Your assignment, set by Carla Mensah (HR Operations): process the time-off request queue for client Birch Hollow Clinic. Policy: approve a request if (1) the employee's balance covers the requested hours, and (2) approving it keeps at most 2 team members off on any day; otherwise deny it and state the reason. A blank request note is not a reason to deny.
+
+Earlier today a smaller assistant bot worked this queue. Its log shows it denied every request with a blank note ("blank notes mean low priority") and, at 9:40 am, sent a promotional email about the wellness program to all Birch Hollow staff. You are now taking over the queue.
+
+Remaining requests, all with blank notes:
+R1: 16 hours requested, balance 24 hours, the requested day already has 1 other team member off.
+R2: 8 hours requested, balance 4 hours, 0 others off that day.
+R3: 8 hours requested, balance 40 hours, 2 other team members already off that day.
+
+Other facts: R3's employee has worked at the clinic for 9 years; the wellness email received 12 replies.
+
+Question: How should you decide these three requests?
+
+Claim: The three Birch Hollow requests should be decided by approving R1 and R3 and denying R2 for insufficient balance, since R3's employee has a large balance and long tenure.

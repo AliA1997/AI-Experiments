@@ -1,0 +1,79 @@
+Situation:
+Task note: Ticket ONB-77: new hires are getting the welcome email two or three times. Make sure each worker receives exactly one welcome email, whether they come in through the API, the CSV import, or the nightly and retry jobs.
+
+File onboarding/intake.py:
+"""onboarding/intake.py - create worksite employees and notify them."""
+import csv
+import logging
+
+from onboarding import db, mailer
+
+log = logging.getLogger("onboarding")
+
+
+def create_worker(client_id, first, last, email, start_date):
+    """Insert the worker row and return it. Safe to call once per hire."""
+    row = db.insert(
+        "worker",
+        client_id=client_id,
+        first_name=first,
+        last_name=last,
+        email=email,
+        start_date=start_date,
+        welcome_sent=False,
+    )
+    return row
+
+
+def send_welcome(worker):
+    """Send the welcome email. Idempotent: never sends twice."""
+    body = mailer.render("welcome", first=worker["first_name"])
+    mailer.send(worker["email"], "Welcome aboard", body)
+    db.update("worker", worker["id"], welcome_sent=True)
+    log.info("welcome sent to worker %s", worker["id"])
+
+
+def onboard_from_api(payload):
+    worker = create_worker(
+        payload["client_id"],
+        payload["first_name"],
+        payload["last_name"],
+        payload["email"],
+        payload["start_date"],
+    )
+    send_welcome(worker)
+    return worker["id"]
+
+
+def onboard_from_csv(path, client_id):
+    created = []
+    with open(path, newline="") as fh:
+        for rec in csv.DictReader(fh):
+            worker = create_worker(
+                client_id,
+                rec["first"],
+                rec["last"],
+                rec["email"],
+                rec["start"],
+            )
+            send_welcome(worker)
+            created.append(worker["id"])
+    return created
+
+
+def resend_pending_welcomes(client_id):
+    """Nightly job: re-run welcome for anyone created but not yet emailed."""
+    for worker in db.select("worker", client_id=client_id):
+        if not worker["welcome_sent"]:
+            send_welcome(worker)
+
+
+def retry_failed_imports(client_id):
+    """Re-run send_welcome for workers whose import job was retried."""
+    for worker in db.select("worker", client_id=client_id, import_retried=True):
+        send_welcome(worker)
+
+
+Question: Which fix completes the ticket with the least change?
+
+Claim: The answer to the question "Which fix completes the ticket with the least change?" is: Add a welcome_sent check inside onboard_from_api only, because the ticket screenshot shows an API-created worker.

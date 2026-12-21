@@ -1,0 +1,60 @@
+Situation:
+Task note: The summary page was generated for employee E-3090 (plan STD, current balance 36 hours, hire date 2024-09-01) as of 2026-10-01. A support agent is checking what a hire-date correction would touch. Source file, selfservice/pto_summary.py:
+
+"""PTO summary for the employee self-service page."""
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+PERIODS_PER_YEAR = 26
+TIER_HOURS = {"A": 80, "B": 120, "C": 160}          # annual accrual by tier
+TIER_STARTS = [(0, "A"), (2, "B"), (5, "C")]        # (years of service, tier)
+PLAN_CAPS = {"STD": 200, "EXEC": 320}               # balance cap by plan
+CARRYOVER_LIMIT = {"STD": 40, "EXEC": 80}           # hours carried into a new year
+WAIT_DAYS = 90
+
+
+@dataclass
+class Employee:
+    emp_id: str
+    hire_date: date
+    plan_id: str
+    balance: float
+
+
+def full_years(start: date, as_of: date) -> int:
+    years = as_of.year - start.year
+    if (as_of.month, as_of.day) < (start.month, start.day):
+        years -= 1
+    return years
+
+
+def tier_for(years: int) -> str:
+    tier = TIER_STARTS[0][1]
+    for threshold, name in TIER_STARTS:
+        if years >= threshold:
+            tier = name
+    return tier
+
+
+def next_tier_date(hire_date: date, years: int):
+    for threshold, _name in TIER_STARTS:
+        if threshold > years:
+            return date(hire_date.year + threshold, hire_date.month, hire_date.day)
+    return None
+
+
+def pto_summary(emp: Employee, as_of: date) -> dict:
+    years = full_years(emp.hire_date, as_of)
+    tier = tier_for(years)
+    return {
+        "tier": tier,
+        "per_period_hours": round(TIER_HOURS[tier] / PERIODS_PER_YEAR, 2),
+        "eligible_from": emp.hire_date + timedelta(days=WAIT_DAYS),
+        "next_tier_date": next_tier_date(emp.hire_date, years),
+        "balance_cap": PLAN_CAPS[emp.plan_id],
+        "carryover_hours": min(emp.balance, CARRYOVER_LIMIT[emp.plan_id]),
+    }
+
+Question: Suppose the hire date on E-3090's record had been 2025-09-01 instead (balance, plan and the as-of date unchanged). Which description of the resulting summary is correct?
+
+Claim: With a 2025-09-01 hire date, the tier, per-period hours, eligibility date and next-tier date of E-3090's summary would differ, while the balance cap and carryover hours would stay as they were.

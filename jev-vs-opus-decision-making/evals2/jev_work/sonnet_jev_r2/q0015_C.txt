@@ -1,0 +1,70 @@
+Situation:
+Task note: The nightly 401(k) contribution file was partly rejected by the recordkeeper with reason 'SSN_FORMAT'. 41 of 3,900 rows were rejected; the other 3,859 rows in the same file were accepted unchanged. The rejected rows' ssn fields have 8 characters. Employee ids, amounts and ZIP codes on rejected rows are fine, and HRIS stores ssn as text. Read the export below.
+
+# retirement/recordkeeper_export.py
+import csv
+import io
+from datetime import date
+
+HEADER = ["plan_id", "employer_id", "ssn", "last_name", "first_name",
+          "zip", "employee_deferral", "employer_match", "pay_date"]
+
+
+def _digits(value: str) -> str:
+    return "".join(ch for ch in value if ch.isdigit())
+
+
+def _zip5(value: str) -> str:
+    # Some HRIS rows lost leading zeros on ZIP codes; restore them.
+    return _digits(value).zfill(5)[:5]
+
+
+def _money(value) -> str:
+    return f"{float(value):.2f}"
+
+
+def build_row(plan_id: str, emp: dict, contrib: dict, pay_date: date) -> list[str]:
+    # HRIS stores ssn as text like "012-34-5678" or "012345678".
+    ssn_numeric = int(_digits(emp["ssn"]))
+    return [
+        plan_id,
+        emp["employer_id"],
+        str(ssn_numeric),
+        emp["last_name"].strip().upper(),
+        emp["first_name"].strip().upper(),
+        _zip5(emp["zip"]),
+        _money(contrib["deferral"]),
+        _money(contrib["match"]),
+        pay_date.isoformat(),
+    ]
+
+
+def build_file(plan_id: str, rows: list[tuple[dict, dict]], pay_date: date) -> str:
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, lineterminator="\r\n")
+    writer.writerow(HEADER)
+    for emp, contrib in rows:
+        if float(contrib["deferral"]) == 0 and float(contrib["match"]) == 0:
+            continue
+        writer.writerow(build_row(plan_id, emp, contrib, pay_date))
+    return buf.getvalue()
+
+
+def validate_before_send(content: str) -> list[str]:
+    problems = []
+    reader = csv.DictReader(io.StringIO(content))
+    for i, row in enumerate(reader, start=2):
+        if len(row["zip"]) != 5:
+            problems.append(f"line {i}: zip must be 5 chars")
+        if float(row["employee_deferral"]) < 0:
+            problems.append(f"line {i}: negative deferral")
+    return problems
+
+
+# Recordkeeper rule (from their spec sheet): ssn must be exactly 9 digits,
+# no dashes. Rejected rows are reported back as "SSN_FORMAT".
+
+
+Question: Which root cause is best supported by the code and the findings?
+
+Claim: The answer to the question "Which root cause is best supported by the code and the findings?" is: A byte-order mark or encoding problem corrupts the first character of the ssn field on some rows, shortening it to 8 characters.

@@ -1,0 +1,67 @@
+Situation:
+Task note (BEN-77): "Implement reminderTime so the enrollment reminder goes out 3 calendar days before enrollmentDeadline, at 9:00 AM in the client's time zone."
+
+File: enrollmentReminders.ts
+
+
+import { addDays, atLocalHour, subtractBusinessDays } from "./dates";
+import { Queue } from "./queue";
+import { Employee, loadEmployees } from "./employees";
+
+export interface BenefitPlanWindow {
+  planId: string;
+  clientId: string;
+  openEnrollmentStart: Date;   // first moment employees may elect
+  enrollmentDeadline: Date;    // last moment employees may elect (an instant)
+  clientTimeZone: string;      // IANA name, e.g. "America/Chicago"
+}
+
+// dates.ts (for reference)
+//   addDays(d: Date, n: number): Date          calendar days, n may be negative
+//   subtractBusinessDays(d: Date, n: number): Date   skips Sat/Sun only
+//   atLocalHour(d: Date, hour: number, tz: string): Date
+//       returns the instant at which the wall clock in `tz` reads `hour`:00
+//       on the calendar date that `d` falls on in `tz`; handles DST.
+
+// queue.ts (for reference)
+//   Queue.schedule(job: string, payload: object, at: Date): Promise<void>
+//       `at` is an absolute instant; the queue runs it at that moment.
+
+const REMINDER_JOB = "enrollment-reminder";
+
+export function reminderTime(w: BenefitPlanWindow): Date {
+  // TODO(BEN-77): when should the reminder go out?
+  throw new Error("not implemented");
+}
+
+export async function scheduleReminders(w: BenefitPlanWindow): Promise<number> {
+  const sendAt = reminderTime(w);
+  if (sendAt.getTime() <= Date.now()) {
+    return 0; // too late to remind
+  }
+  const employees: Employee[] = await loadEmployees(w.clientId);
+  let scheduled = 0;
+  for (const e of employees) {
+    if (e.status !== "active") continue;
+    if (e.hasElected(w.planId)) continue;
+    await Queue.schedule(
+      REMINDER_JOB,
+      { employeeId: e.id, planId: w.planId },
+      sendAt,
+    );
+    scheduled += 1;
+  }
+  return scheduled;
+}
+
+export async function sendNowForLateJoiner(w: BenefitPlanWindow, e: Employee) {
+  await Queue.schedule(
+    REMINDER_JOB,
+    { employeeId: e.id, planId: w.planId },
+    new Date(),
+  );
+}
+
+Question: What should the coding agent do next?
+
+Claim: For BEN-77, the coding agent should proceed using atLocalHour(addDays(w.enrollmentDeadline, -3), 9, w.clientTimeZone), since the file provides everything needed.

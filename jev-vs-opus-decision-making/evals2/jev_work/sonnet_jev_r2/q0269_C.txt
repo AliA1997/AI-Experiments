@@ -1,0 +1,80 @@
+Situation:
+Task note: The nightly job applies a -500 reserve adjustment to a list of claims through AdjustAll. One claim in the list, 4471, is Closed with Reserve 900 and PaidToDate 700. An engineer wants to know what happens to that claim and to the job.
+
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Claims
+{
+    public enum ClaimStatus { Open, Closed, Reopened }
+
+    public class Claim
+    {
+        public int ClaimId { get; set; }
+        public ClaimStatus Status { get; set; }
+        public decimal Reserve { get; set; }
+        public decimal PaidToDate { get; set; }
+    }
+
+    public interface IClaimRepository
+    {
+        void Save(Claim claim);
+    }
+
+    public interface ILogger
+    {
+        void Warn(string message);
+        void Info(string message);
+    }
+
+    public class ClaimReserveService
+    {
+        private readonly ILogger _log;
+        private readonly IClaimRepository _repo;
+
+        public ClaimReserveService(ILogger log, IClaimRepository repo)
+        {
+            _log = log;
+            _repo = repo;
+        }
+
+        /// <summary>
+        /// Adjusts the reserve by delta. Throws InvalidOperationException
+        /// if the claim is closed.
+        /// </summary>
+        public void AdjustReserve(Claim claim, decimal delta)
+        {
+            if (claim.Status == ClaimStatus.Closed)
+            {
+                _log.Warn($"Claim {claim.ClaimId} is closed; reserve unchanged.");
+                return;
+            }
+
+            var newReserve = claim.Reserve + delta;
+            if (newReserve < claim.PaidToDate)
+            {
+                newReserve = claim.PaidToDate;
+            }
+
+            claim.Reserve = newReserve;
+            _repo.Save(claim);
+            _log.Info($"Claim {claim.ClaimId} reserve now {newReserve}.");
+        }
+
+        public int AdjustAll(IEnumerable<Claim> claims, decimal delta)
+        {
+            var count = 0;
+            foreach (var claim in claims)
+            {
+                AdjustReserve(claim, delta);
+                count++;
+            }
+            return count;
+        }
+    }
+}
+
+
+Question: What happens for claim 4471 when AdjustAll processes it?
+
+Claim: The answer to the question "What happens for claim 4471 when AdjustAll processes it?" is: The reserve is lowered to 700 (floored at PaidToDate) and saved.

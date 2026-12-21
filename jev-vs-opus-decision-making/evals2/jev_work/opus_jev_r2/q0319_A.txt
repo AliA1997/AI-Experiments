@@ -1,0 +1,58 @@
+Situation:
+Task note: Account managers complain that some worksites are missing from the open-claims report. Ops says the LEFT JOIN is already there, so the report must be fine and the gaps are a data-load problem. Review the query before answering.
+
+-- rpt_worksite_open_claims.sql
+-- Monthly report for client account managers.
+-- One row per active worksite with its count of open workers' comp claims
+-- and total reserve. Worksites with zero open claims must still appear
+-- (that is why we LEFT JOIN).
+SET NOCOUNT ON;
+
+DECLARE @AsOf date = '2026-06-30';
+
+WITH active_sites AS (
+    SELECT w.worksite_id,
+           w.client_id,
+           w.site_name,
+           w.state_code
+    FROM dbo.worksite AS w
+    WHERE w.terminated_on IS NULL
+       OR w.terminated_on > @AsOf
+),
+client_names AS (
+    SELECT c.client_id,
+           c.display_name
+    FROM dbo.client AS c
+    WHERE c.status = 'ACTIVE'
+)
+SELECT cn.display_name        AS client_name,
+       s.site_name,
+       s.state_code,
+       COUNT(c.claim_id)      AS open_claims,
+       COALESCE(SUM(c.reserve_amount), 0) AS total_reserve
+FROM active_sites AS s
+JOIN client_names AS cn
+    ON cn.client_id = s.client_id
+LEFT JOIN dbo.wc_claim AS c
+    ON c.worksite_id = s.worksite_id
+WHERE c.status = 'OPEN'
+  AND c.reported_on <= @AsOf
+GROUP BY cn.display_name,
+         s.site_name,
+         s.state_code
+ORDER BY cn.display_name,
+         s.site_name;
+
+-- Notes
+-- * reserve_amount is stored in dollars, not cents.
+-- * wc_claim.status is one of OPEN, CLOSED, DENIED.
+-- * Output feeds the account-manager PDF; column order must not change.
+-- * Run on the 2nd business day of each month, after the carrier feed loads.
+-- * Worksites in state_code 'PR' are reported separately and are not
+--   filtered out here.
+-- * Account managers receive the PDF by email on the 3rd business day.
+-- * Rows are sorted by client, then site, for the PDF layout.
+
+Question: Worksites with no open claims, including worksites whose claims are all CLOSED or DENIED, must appear with 0 open claims and 0 reserve. Which change makes the query do that?
+
+Claim: The change that makes the open-claims report show worksites with 0 open claims is replacing COUNT(c.claim_id) with COUNT(*) and keeping the predicates in the WHERE clause.

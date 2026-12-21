@@ -1,0 +1,8 @@
+Situation:
+PEO workers' compensation claims rules: an examiner may deny a claim on their own authority only if the reserve is $25,000 or less AND no fraud indicator is present. The fraud indicators are: (a) the injury was reported more than 14 days after the date of injury, (b) a witness statement conflicts with the claimant's account, (c) the claimant had received a separation notice before filing. If any indicator is present, the examiner may not decide the claim and must send it to the Claims Director for sign-off; a denial decided without that sign-off is invalid.
+
+Examiner Luis Okoye has a claim for a back strain at client Westgate Foods. The reserve is set at $18,000. The date of injury was 2 June; the claimant told a supervisor on 3 June, but the written first report of injury was filed on 18 June. No witness statements conflict, and there is no separation notice. The client's supervisor says in an email: 'He was hurt playing basketball, not at work; deny it.' The claimant has been with the client for eleven years. Luis is fairly sure the claim is weak.
+
+Question: What should Luis do?
+
+Claim: The answer to the question "What should Luis do?" is: Deny the claim himself, because the $18,000 reserve is under the $25,000 limit and the supervisor has raised a concern.

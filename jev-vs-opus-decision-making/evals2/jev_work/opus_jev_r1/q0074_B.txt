@@ -1,0 +1,84 @@
+Situation:
+Context from last year's design doc (summary pasted by a teammate): "All clients pay overtime after 40 weekly hours at 1.5x."
+
+
+
+Current module from the time-and-attendance service:
+
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+ZERO = Decimal("0")
+
+
+class OvertimeRule:
+    def __init__(self, threshold, multiplier):
+        self.threshold = threshold
+        self.multiplier = multiplier
+
+
+DEFAULT_RULE = OvertimeRule(Decimal("40"), Decimal("1.5"))
+
+CLIENT_RULES = {
+    "harbor_dock": OvertimeRule(Decimal("44"), Decimal("1.25")),
+    "pelican_foods": OvertimeRule(Decimal("40"), Decimal("1.5")),
+    "summit_hvac": OvertimeRule(Decimal("48"), Decimal("1.5")),
+}
+
+
+def rule_for(client_code):
+    return CLIENT_RULES.get(client_code, DEFAULT_RULE)
+
+
+def weekly_gross(client_code, hourly_rate, hours):
+    rule = rule_for(client_code)
+    regular_hours = min(hours, rule.threshold)
+    overtime_hours = max(hours - rule.threshold, ZERO)
+    regular_pay = regular_hours * hourly_rate
+    overtime_pay = overtime_hours * hourly_rate * rule.multiplier
+    return (regular_pay + overtime_pay).quantize(CENT, ROUND_HALF_UP)
+
+
+def weekly_gross_with_bonus(client_code, hourly_rate, hours, bonus=ZERO):
+    base = weekly_gross(client_code, hourly_rate, hours)
+    return (base + bonus).quantize(CENT, ROUND_HALF_UP)
+
+
+def batch_gross(client_code, rows):
+    total = ZERO
+    for hourly_rate, hours in rows:
+        total += weekly_gross(client_code, hourly_rate, hours)
+    return total
+
+
+def hours_over_threshold(client_code, hours):
+    rule = rule_for(client_code)
+    return max(hours - rule.threshold, ZERO)
+
+
+def has_custom_rule(client_code):
+    return client_code in CLIENT_RULES
+
+
+def blended_rate(client_code, hourly_rate, hours):
+    if hours <= ZERO:
+        return ZERO
+    return (weekly_gross(client_code, hourly_rate, hours) / hours).quantize(CENT, ROUND_HALF_UP)
+
+
+def overtime_cost_share(client_code, hourly_rate, hours):
+    total = weekly_gross(client_code, hourly_rate, hours)
+    if total == ZERO:
+        return ZERO
+    regular = min(hours, rule_for(client_code).threshold) * hourly_rate
+    return ((total - regular) / total).quantize(CENT, ROUND_HALF_UP)
+
+
+def describe_rule(client_code):
+    r = rule_for(client_code)
+    return f"{client_code}: overtime after {r.threshold}h at x{r.multiplier}"
+
+
+Question: What does weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) return?
+
+Claim: weekly_gross('harbor_dock', Decimal('20'), Decimal('46')) returns 920.00.

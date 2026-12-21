@@ -1,0 +1,74 @@
+Situation:
+Task note: a reviewer must decide whether the earlier code review can be reused in the audit file.
+
+Earlier answer in this thread (from the assistant): "I reviewed ApplyGarnishment. The Math.Min calls cap the deduction at 25%, so an employee can never have more than 25% of disposable earnings taken."
+
+```csharp
+// Garnishments/GarnishmentCalculator.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll.Garnishments
+{
+    public sealed class GarnishmentCalculator
+    {
+        // Policy: total deduction per paycheck may not exceed 25% of
+        // disposable earnings (gross minus mandatory taxes).
+        private const decimal CapRate = 0.25m;
+
+        public decimal ApplyGarnishment(PayStub stub, GarnishmentOrder order)
+        {
+            if (order is null || !order.IsActive)
+            {
+                return 0m;
+            }
+
+            if (stub.Gross <= 0m)
+            {
+                return 0m;
+            }
+
+            decimal mandatoryTaxes = stub.Taxes.Sum(t => t.Amount);
+            decimal netBeforeGarnishment = stub.Gross - mandatoryTaxes;
+
+            // cap for this paycheck
+            decimal cap = Math.Round(stub.Gross * CapRate, 2);
+
+            decimal requested = order.FixedAmount
+                ?? Math.Round(netBeforeGarnishment * order.Percent, 2);
+
+            decimal deduction = Math.Min(requested, cap);
+            deduction = Math.Min(deduction, order.RemainingBalance);
+            deduction = Math.Min(deduction, netBeforeGarnishment);
+
+            if (deduction < 0m)
+            {
+                deduction = 0m;
+            }
+
+            order.RemainingBalance -= deduction;
+            stub.Deductions.Add(new Deduction("GARNISH", order.CaseNumber, deduction));
+            return deduction;
+        }
+
+        public IReadOnlyList<Deduction> ApplyAll(PayStub stub, IEnumerable<GarnishmentOrder> orders)
+        {
+            var applied = new List<Deduction>();
+            foreach (var order in orders.OrderBy(o => o.Priority))
+            {
+                decimal amount = ApplyGarnishment(stub, order);
+                if (amount > 0m)
+                {
+                    applied.Add(stub.Deductions.Last());
+                }
+            }
+            return applied;
+        }
+    }
+}
+```
+
+Question: Is that earlier answer correct?
+
+Claim: The answer to the question "Is that earlier answer correct?" is: Yes: Math.Min against the cap, the balance and net pay together keep every deduction at or below 25% of disposable earnings.

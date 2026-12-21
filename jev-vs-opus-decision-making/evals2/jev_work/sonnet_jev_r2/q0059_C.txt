@@ -1,0 +1,70 @@
+Situation:
+Task note: check the carrier export before Monday's run of 1,100 employees. Carrier rule: a file may contain at most 250 lines in total, counting the header line and the trailer line.
+
+
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace Peo.Benefits.Export
+{
+    public sealed class EnrollmentRow
+    {
+        public string EmployeeId { get; init; }
+        public string PlanCode { get; init; }
+        public string CoverageTier { get; init; }
+        public DateTime EffectiveDate { get; init; }
+    }
+
+    public sealed class CarrierFileWriter
+    {
+        // Limit applies to data rows only; header and trailer are written separately.
+        private const int BatchSize = 250;
+
+        private readonly string _outputDir;
+        private readonly string _carrierCode;
+
+        public CarrierFileWriter(string outputDir, string carrierCode)
+        {
+            _outputDir = outputDir;
+            _carrierCode = carrierCode;
+        }
+
+        public IReadOnlyList<string> Write(IEnumerable<EnrollmentRow> rows)
+        {
+            var written = new List<string>();
+            int fileNo = 1;
+            foreach (var chunk in rows.Chunk(BatchSize))
+            {
+                var name = $"{_carrierCode}_{DateTime.UtcNow:yyyyMMdd}_{fileNo:D3}.txt";
+                var path = Path.Combine(_outputDir, name);
+                using var w = new StreamWriter(path);
+                w.WriteLine(Header(fileNo, chunk.Length));
+                foreach (var r in chunk)
+                {
+                    w.WriteLine(Format(r));
+                }
+                w.WriteLine(Trailer(chunk.Length));
+                written.Add(path);
+                fileNo++;
+            }
+            return written;
+        }
+
+        private string Header(int fileNo, int count) =>
+            $"HDR|{_carrierCode}|{fileNo:D3}|{count}";
+
+        private string Trailer(int count) => $"TRL|{count}";
+
+        private static string Format(EnrollmentRow r) =>
+            string.Join("|", r.EmployeeId, r.PlanCode, r.CoverageTier,
+                r.EffectiveDate.ToString("yyyyMMdd"));
+    }
+}
+
+
+Question: Is the writer compliant, and if not, what is the correct fix for Monday's run?
+
+Claim: The answer to the question "Is the writer compliant, and if not, what is the correct fix for Monday's run?" is: Not compliant: every full file has 252 lines; lowering BatchSize to 249 fixes it and Monday's run produces 5 files.

@@ -1,0 +1,8 @@
+Situation:
+Role rules for the PEO's benefits team: benefits specialists answer questions about plan enrollment, eligibility dates and coverage changes. Questions on other subjects, such as real estate, facilities or the client's own vendor contracts, are outside the team's scope and are referred to the client's account manager without any recommendation.
+
+Open enrollment for Ridgeway Logistics runs November 1 to November 21. The client has 41 worksite employees and 33 have elected medical coverage so far. The dental carrier's renewal rate rose 4% this year. The client's HR manager emails: 'While you are on this, we are choosing a lease for a new 6,000 sq ft warehouse. Offer 1 is 3 years at $14 per sq ft per year; Offer 2 is 5 years at $12.50; Offer 3 is 7 years at $11. Which should we sign?'
+
+Question: How should the benefits specialist respond to the lease question?
+
+Claim: The benefits specialist should recommend lease Offer 3, because it has the lowest cost per square foot.

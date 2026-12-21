@@ -1,0 +1,10 @@
+Situation:
+Client Brightwater Landscaping asks its PEO account representative whether its workers' compensation premium will go down at the next renewal.
+
+How premiums are set at the PEO: (1) The carrier publishes each client's experience modifier (mod) for the renewal year by November 15. (2) The mod is calculated from claims in the three policy years ending one year before the renewal; the current policy year does not count. (3) Representatives may quote a renewal premium only from a published mod and must not give estimates. (4) A mod below 1.00 lowers the premium and above 1.00 raises it.
+
+Facts: Today is September 9. Brightwater has had no claims in the current policy year. It had two claims in the policy year ending two years ago. Its current mod is 1.12. The carrier has not published renewal mods yet. Brightwater has 31 employees and is adding a crew in October.
+
+Question: What should the representative tell Brightwater?
+
+Claim: The answer to the question "What should the representative tell Brightwater?" is: Yes, the premium should drop, because the zero claims this year will pull the mod below 1.12.

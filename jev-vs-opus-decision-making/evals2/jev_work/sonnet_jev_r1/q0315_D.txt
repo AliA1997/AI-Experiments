@@ -1,0 +1,8 @@
+Situation:
+Policy for mid-year benefit changes: an employee may change medical elections outside open enrollment only after a qualifying life event. The employee must request the change within 30 days of the event, with documentation attached. Exception: for marriage, the window is 60 days. An approved change takes effect on the first day of the month after the PEO receives the request. If the documentation is attached and the request is inside the window, the specialist approves without further questions; an escalation to the benefits manager is needed only when the request is outside the window.
+
+Facts: Priya Nandakumar, a worksite employee at a client in the logistics industry, married on October 25. The PEO received her request on December 3, with a copy of the marriage certificate attached, asking to add her spouse to her medical plan. Priya earns $52,000 a year and works in the dispatch department. Her client's plan year runs January to December. She had waived dependent coverage at open enrollment last year. Her spouse's current employer plan ends December 31.
+
+Question: What should the specialist do?
+
+Claim: The answer to the question "What should the specialist do?" is: Escalate to the benefits manager because the request falls outside the standard window.

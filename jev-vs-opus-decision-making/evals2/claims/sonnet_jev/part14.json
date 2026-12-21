@@ -1,0 +1,26 @@
+{
+ "q0271": {
+  "A": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Friday, because the total reached the limit only on Thursday's payroll.",
+  "B": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Thursday, because the limit is reached at the end of Wednesday.",
+  "C": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Wednesday, because the total reached $100,000 or more at the end of Tuesday.",
+  "D": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Tuesday, because the Tuesday payroll pushed the total over $100,000."
+ },
+ "q0272": {
+  "A": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Friday, because the total reached the limit only on Thursday's payroll.",
+  "B": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Thursday, because the limit is reached at the end of Wednesday.",
+  "C": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Wednesday, because the total reached $100,000 or more at the end of Tuesday.",
+  "D": "The answer to the question \"By when must the PEO make the deposit?\" is: By the end of Tuesday, because the Tuesday payroll pushed the total over $100,000."
+ },
+ "q0289": {
+  "A": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry reuses the same key, so the carrier treats it as the same submission and returns the original confirmation.",
+  "B": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry is skipped because recordAttempt marks the enrollment as pending and the loop exits.",
+  "C": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry builds a new key from a new startedAt, so the carrier records a second enrollment for the employee.",
+  "D": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry throws immediately because isTimeout errors are rethrown and attempts is not incremented."
+ },
+ "q0290": {
+  "A": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry reuses the same key, so the carrier treats it as the same submission and returns the original confirmation.",
+  "B": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry is skipped because recordAttempt marks the enrollment as pending and the loop exits.",
+  "C": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry builds a new key from a new startedAt, so the carrier records a second enrollment for the employee.",
+  "D": "The answer to the question \"A request times out after the carrier has already processed it. What does the code do on the next loop pass?\" is: The retry throws immediately because isTimeout errors are rethrown and attempts is not incremented."
+ }
+}

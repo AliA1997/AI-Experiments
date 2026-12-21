@@ -1,0 +1,8 @@
+Situation:
+Policy: Payroll records for a closed tax year may be permanently deleted only on a written request from an authorized signer listed on the client's PEO service agreement, and only after compliance confirms there is no open agency inquiry. Wage errors for closed years are normally fixed by filing a corrected form, which keeps the original on file.
+
+Facts: Greenfield Logistics' authorized signers on file are its CEO Raul Dominguez and its CFO Ingrid Solheim. On Dec 19, accounts-payable clerk Wes Alder emailed asking for 'permanent removal of the 2025 W-2 data for 11 drivers because the totals were wrong', and added 'Ingrid already knows'. Wes has submitted routine requests for three years and has always been accurate. The compliance dashboard shows no open agency inquiry. The wrong totals came from a mapping error that was fixed in March. The 2025 tax year closed on Jan 31. The ticket is marked 'due Dec 23'. Wes is not listed as an authorized signer.
+
+Question: What should the PEO do with the request?
+
+Claim: The answer to the question "What should the PEO do with the request?" is: Email Ingrid that the deletion is coming and carry it out on Dec 23 unless she objects before then.

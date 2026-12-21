@@ -1,0 +1,12 @@
+Situation:
+The PEO tests four timings for the weekly timesheet reminder sent to client supervisors: Mon 8am, Tue 8am, Thu 3pm and Fri noon. Each time a timing is used, the percentage of timesheets submitted on time is recorded.
+
+Rule for choosing the next timing: take the timing with the highest average on-time percentage over all of its tries. Recent results count the same as old ones.
+
+History in order: round 1, Mon, 70. Round 2, Tue, 60. Round 3, Thu, 85. Round 4, Mon, 80. Round 5, Tue, 70. Round 6, Tue, 70. Round 7, Fri, 75. Round 8, Mon, 90. Round 9, Tue, 65. Round 10, Thu, 85. Round 11, Tue, 60.
+
+Other facts: Tuesday 8am is the current default and several clients have asked to keep it. The Friday timing is the cheapest to send. The Monday 90 was recorded in a week with no public holidays. The reminder tool was upgraded after round 5.
+
+Question: Which timing should be used in round 12?
+
+Claim: The answer to the question "Which timing should be used in round 12?" is: Tue 8am.

@@ -1,0 +1,8 @@
+Situation:
+Policy for off-cycle payments: a payroll specialist may run an off-cycle check only when the request contains all four of: (1) written authorization from a client owner or officer, (2) the named employees, (3) the hours and rate to pay, and (4) the pay date the client wants on the check. If any item is missing, the specialist asks the client for exactly the missing item and makes no assumptions. A client whose invoices are more than 30 days overdue is placed on hold; shorter delays do not matter.
+
+Request received Tuesday from Larkspur Dental: "Please cut an off-cycle check for Hannah Ortiz, who was let go on Friday. Pay her final 22.5 hours at her usual rate of $24.10. Our owner's signed authorization is attached." The owner, Dr. Amin, is traveling this week and cannot be reached by phone. Larkspur's most recent invoice is 12 days overdue. The next regular payroll is on the 20th. Hannah's file shows she chose paper checks over direct deposit.
+
+Question: What should the specialist do?
+
+Claim: The specialist should ask Larkspur Dental to resend the owner's authorization, since the owner is traveling and cannot confirm by phone.

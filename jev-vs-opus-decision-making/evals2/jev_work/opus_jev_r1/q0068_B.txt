@@ -1,0 +1,10 @@
+Situation:
+The PEO's benefits agent is submitting a mid-year dependent addition for worksite employee Dana Brewer at the client Cedar Ridge Logistics. Rules: (1) A dependent addition after a birth must be filed with the carrier within 31 days of the birth; Dana's child was born on 2026-12-11, so the deadline is 2027-01-11. (2) Submissions go through the carrier portal. A submission is treated as blocked only after two failed portal attempts in a row; after two failures the agent may use the secure-email fallback to the carrier's enrollment desk. (3) A single 503 response is classified as transient.
+
+Other facts: Cedar Ridge has 85 worksite employees. Dana's current plan is the Silver PPO. The carrier changed its plan names for 2027, which does not affect this filing. The client's HR contact is on vacation until January 4.
+
+Action trace: 1) pulled Dana's enrollment record, 2) validated the birth certificate upload, 3) submitted the dependent addition to the carrier portal: HTTP 503 Service Unavailable, 4) the agent drafted a message saying "The filing cannot be completed because the carrier portal is down".
+
+Question: What should the agent do next?
+
+Claim: The benefits agent should next switch to the secure-email fallback to the carrier's enrollment desk and file Dana Brewer's addition that way.

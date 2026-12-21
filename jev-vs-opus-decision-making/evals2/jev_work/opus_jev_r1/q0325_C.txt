@@ -1,0 +1,69 @@
+Situation:
+Task note: generatePaySchedule(start, 26) returns 27 periods but must return exactly 26. Fix that bug.
+
+File payroll/paySchedule.ts:
+// payroll/paySchedule.ts
+export interface PayPeriod {
+  start: Date;
+  end: Date;
+  payDate: Date;
+}
+
+const DAY_MS = 86_400_000;
+
+// Company holidays in ISO form (client calendar, loaded at build time).
+const HOLIDAYS = new Set<string>(["2027-01-01", "2027-05-31", "2027-07-05"]);
+
+function addDays(d: Date, n: number): Date {
+  return new Date(d.getTime() + n * DAY_MS);
+}
+
+function iso(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+function isBusinessDay(d: Date): boolean {
+  const dow = d.getUTCDay();
+  return dow !== 0 && dow !== 6 && !HOLIDAYS.has(iso(d));
+}
+
+function previousBusinessDay(d: Date): Date {
+  let cur = d;
+  while (!isBusinessDay(cur)) {
+    cur = addDays(cur, -1);
+  }
+  return cur;
+}
+
+/**
+ * Builds `periods` consecutive biweekly pay periods starting at `firstStart`.
+ * Pay date is 5 days after period end, moved back to a business day.
+ */
+export function generatePaySchedule(
+  firstStart: Date,
+  periods: number
+): PayPeriod[] {
+  const out: PayPeriod[] = [];
+  let start = firstStart;
+  for (let i = 0; i <= periods; i++) {
+    const end = addDays(start, 13);
+    const payDate = previousBusinessDay(addDays(end, 5));
+    out.push({ start, end, payDate });
+    start = addDays(end, 1);
+  }
+  return out;
+}
+
+export function nextPayDate(schedule: PayPeriod[], today: Date): Date | null {
+  for (const p of schedule) {
+    if (p.payDate.getTime() >= today.getTime()) {
+      return p.payDate;
+    }
+  }
+  return null;
+}
+
+
+Question: Which change should be made?
+
+Claim: The change for generatePaySchedule is to change the loop condition from i <= periods to i < periods and make no other edit to the file.

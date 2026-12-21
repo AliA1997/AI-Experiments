@@ -1,0 +1,8 @@
+Situation:
+Tax deposit schedule rule: A client is placed on the next-day deposit schedule when its total payroll tax liability for the lookback quarter is $100,000 or more; otherwise it is on the monthly schedule. Exception: a client that joined the PEO during the lookback quarter is always on the monthly schedule until the next quarter begins.
+
+Pine Ridge Marine's payroll tax liability in the lookback quarter was July $29,000, August $37,000 and September $36,000. Pine Ridge Marine joined the PEO in 2023. Its sister company, Pine Ridge Outfitters, joined the PEO in August under a separate client record, with its own lookback liability of $18,000. The largest single payroll for Pine Ridge Marine was $41,000, and its liability so far this month is $35,000.
+
+Question: Which deposit schedule applies to Pine Ridge Marine?
+
+Claim: Pine Ridge Marine is on the monthly deposit schedule, because no single payroll reached $100,000.

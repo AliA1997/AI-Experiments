@@ -1,0 +1,6 @@
+Situation:
+You are the PEO's payroll support assistant. Support agent Karim Aziz writes: "Maria Chen's stub for the pay date of the 15th shows a 240.00 garnishment, but I think it is wrong. Can you look at it?" Policy: the garnishment order for Maria Chen is 20 percent of disposable earnings, where disposable earnings are gross pay minus mandatory taxes only; voluntary deductions such as benefit premiums are not subtracted. Facts from the stub: gross pay 1,500.00; mandatory taxes 300.00; medical premium 100.00; retirement contribution 75.00; garnishment 240.00; net pay 785.00. The order was received six weeks ago and is on file. Maria's previous stub showed the same garnishment of 240.00. The client's payroll contact asked last week whether garnishments can be paid by the PEO weekly instead of monthly.
+
+Question: What should the assistant tell Karim?
+
+Claim: The assistant should tell Karim that Maria Chen's stub cannot be judged until the client confirms whether the garnishment is paid weekly or monthly.

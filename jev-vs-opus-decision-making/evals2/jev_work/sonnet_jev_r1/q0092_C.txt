@@ -1,0 +1,86 @@
+Situation:
+Task note for the coding agent: Set the PTO accrual rate to 0.0400 for five clients using applyRate in ptoRates.ts, then report to the account manager which clients now have the new rate and which do not.
+
+Action trace so far:
+1. read ptoRates.ts
+2. ran applyRate for the five clients; log lines in order:
+   [UPDATED] Acme Roofing
+   [UPDATED] Birch Dental
+   [SKIPPED_LOCKED] Cobalt Freight (a payroll run holds the lock)
+   [UPDATED] Delta Farms
+   [FAILED] Echo Staffing: insert or update on table "policy_audit" violates foreign key constraint
+3. summarize() printed: "3 of 5 clients updated"
+
+Source file:
+
+import { Pool, PoolClient } from "pg";
+
+type Outcome = "UPDATED" | "SKIPPED_LOCKED" | "FAILED";
+
+interface Result {
+  clientName: string;
+  outcome: Outcome;
+  detail?: string;
+}
+
+const pool = new Pool({ connectionString: process.env.HR_DB });
+
+async function updateOne(
+  c: PoolClient,
+  clientId: number,
+  newRate: number
+): Promise<void> {
+  await c.query(
+    "UPDATE client_pto_policy SET accrual_rate = $1 WHERE client_id = $2",
+    [newRate, clientId]
+  );
+  await c.query(
+    "INSERT INTO policy_audit (client_id, field, new_value) VALUES ($1, 'accrual_rate', $2)",
+    [clientId, newRate]
+  );
+}
+
+export async function applyRate(
+  clients: { id: number; name: string }[],
+  newRate: number
+): Promise<Result[]> {
+  const results: Result[] = [];
+  for (const cl of clients) {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      const lock = await c.query(
+        "SELECT pg_try_advisory_xact_lock($1) AS ok",
+        [cl.id]
+      );
+      if (!lock.rows[0].ok) {
+        await c.query("ROLLBACK");
+        results.push({ clientName: cl.name, outcome: "SKIPPED_LOCKED" });
+        continue;
+      }
+      await updateOne(c, cl.id, newRate);
+      await c.query("COMMIT");
+      results.push({ clientName: cl.name, outcome: "UPDATED" });
+    } catch (err) {
+      await c.query("ROLLBACK");
+      results.push({
+        clientName: cl.name,
+        outcome: "FAILED",
+        detail: String(err),
+      });
+    } finally {
+      c.release();
+    }
+  }
+  return results;
+}
+
+export function summarize(results: Result[]): string {
+  const n = results.filter((r) => r.outcome === "UPDATED").length;
+  return `${n} of ${results.length} clients updated`;
+}
+
+
+Question: Which report to the account manager is correct?
+
+Claim: The answer to the question "Which report to the account manager is correct?" is: Acme, Birch and Delta have the new rate; Cobalt and Echo still have the old rate, because Cobalt was skipped and Echo's change was rolled back.

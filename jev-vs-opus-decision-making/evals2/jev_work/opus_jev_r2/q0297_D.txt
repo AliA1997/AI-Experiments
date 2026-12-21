@@ -1,0 +1,12 @@
+Situation:
+The PEO's payroll-tax team submits quarterly filings through one of three channels (Express, Standard, Priority) and records the percent accepted on the first try. Channel quality can shift over time.
+
+Rule for choosing the next channel: judge each channel only by its most recent 4 results (all of its results if it has fewer than 4) and take the channel with the highest such average.
+
+History in order: round 1 Express 90, round 2 Standard 70, round 3 Priority 60, round 4 Express 92, round 5 Express 88, round 6 Express 91, round 7 Express 89, round 8 Standard 72, round 9 Priority 62, round 10 Express 55, round 11 Express 50, round 12 Standard 75, round 13 Priority 68, round 14 Express 52.
+
+Other facts: Express has the longest track record and the lowest fee. The agency's filing portal changed its login page in round 9. Standard has been used only three times.
+
+Question: Which channel should be used in round 15?
+
+Claim: In round 15 the filing channel to use is Standard.

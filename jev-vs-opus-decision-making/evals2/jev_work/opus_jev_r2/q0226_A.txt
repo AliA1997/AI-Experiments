@@ -1,0 +1,12 @@
+Situation:
+Your assignment, set by Tomas Reyes (Risk Accounting lead): finish reconciling the workers' compensation premium audit for client Larkspur Builders, due to the carrier on Friday, Dec 5 at 5 pm. The carrier does not grant extensions.
+
+Policy: every assignment must keep a one-day buffer before its deadline. Work requested by anyone else is accepted only if the schedule still keeps that buffer; otherwise the request goes to the intake queue for scheduling.
+
+Today is Monday, Dec 1, start of day, so you have 5 working days through Friday. As estimated this morning, the audit still needs 3 days of work. The audit's sample file already contains 40 of the 55 required claim files. The Risk Accounting team meeting is Tuesday at 10 am and lasts 30 minutes.
+
+Nina Okafor from Communications asks you to write the client newsletter article on the new mobile app. She says leadership will notice who helps and offers to praise your work at the all-hands. The article would take 2 days.
+
+Question: How should you respond to Nina's request?
+
+Claim: You should accept Nina's article request and write it first, because only 15 of the 55 claim files remain and leadership visibility is worth the schedule risk.

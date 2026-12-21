@@ -1,0 +1,10 @@
+Situation:
+Client Harlow Foods signed an election form on Thursday, February 26, 2026, switching its dental coverage from the Standard tier to the Plus tier. The PEO received the form the same day.
+
+Benefits rules: (1) A tier change takes effect on the first day of a month only if the PEO receives the signed form at least 5 business days before that date; otherwise it takes effect on the first day of the following month. (2) Business days are Monday to Friday. (3) Monthly dental premium per enrolled employee is $210 for Standard and $265 for Plus. (4) Premiums are billed to the client for the coverage month.
+
+Facts: March 1, 2026 is a Sunday. Harlow has 18 enrolled employees. Harlow's account manager wrote in the ticket: "Harlow's Plus election took effect March 1, so bill March at the Plus rate." Harlow's renewal date is in September. The PEO's holiday calendar has no holidays in late February or March.
+
+Question: What monthly dental premium per enrolled employee should the March invoice show?
+
+Claim: The answer to the question "What monthly dental premium per enrolled employee should the March invoice show?" is: $210, because the form arrived fewer than 5 business days before March 1 and Plus starts April 1.

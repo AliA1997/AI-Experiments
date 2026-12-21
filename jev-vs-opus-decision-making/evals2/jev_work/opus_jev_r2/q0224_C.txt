@@ -1,0 +1,8 @@
+Situation:
+Safety review at the PEO. Rules: the PEO's risk team may recommend a safety intervention only when the cause of a claim increase is identified from the claim data; if two causes fit the data equally, the team must request more data first.
+
+Boyd Freight's open workers' compensation claims rose from 4 in September to 11 in October. All 7 new claims came from the Dayton warehouse, with injuries of varied kinds (strains, bruises, one laceration). Two things changed there in early October: a new forklift model went into service on October 2, and a new shift supervisor who actively encourages incident reporting started on October 9. The claim form has an 'equipment involved' field, but it was left blank on all 7 new claims. The warehouse has no near-miss log for the prior year. Hours worked were up 3% and the carrier's claim-handling fee is unchanged. A client newsletter named a safety-award winner at another site.
+
+Question: Which statement is best supported by the data?
+
+Claim: The new supervisor's encouragement of reporting is the cause of Boyd Freight's claim increase, because the injuries are minor and varied rather than forklift-specific.

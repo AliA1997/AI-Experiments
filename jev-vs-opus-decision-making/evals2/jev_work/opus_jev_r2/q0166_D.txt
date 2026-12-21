@@ -1,0 +1,68 @@
+Situation:
+Task note: After the plan-year change on Jan 1, the Dec 27 - Jan 10 pay run charged some employees two medical deductions. Findings: (1) every affected employee changed their medical plan with an effective date of Jan 1; (2) employees with no election change, or whose change was effective on Dec 27, were charged once; (3) all affected employees have status ACTIVE; (4) the run log total exceeds the carrier invoice by exactly the sum of the old-plan costs of the affected employees. The procedure below produced the run.
+
+-- payroll/sql/usp_period_benefit_deductions.sql
+-- Per-employee benefit deductions for one pay run.
+-- Elections are versioned: a change inserts a new row and sets end_date
+-- on the superseded row to the day before the new effective_date.
+
+CREATE OR ALTER PROCEDURE payroll.usp_period_benefit_deductions
+    @period_start DATE,
+    @period_end   DATE,
+    @pay_frequency VARCHAR(12)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    WITH active_employees AS (
+        SELECT e.employee_id, e.client_id, e.pay_frequency
+        FROM   hr.employees e
+        WHERE  e.status IN ('ACTIVE', 'ON_LEAVE')
+          AND  e.pay_frequency = @pay_frequency
+    ),
+    elections_in_period AS (
+        SELECT be.employee_id,
+               be.election_id,
+               be.plan_id,
+               be.coverage_tier,
+               be.effective_date,
+               be.end_date
+        FROM   benefits.elections be
+        WHERE  be.effective_date <= @period_end
+          AND  (be.end_date IS NULL OR be.end_date >= @period_start)
+    ),
+    plan_cost AS (
+        SELECT pr.plan_id, pr.coverage_tier, pr.employee_cost_per_period
+        FROM   benefits.plan_rates pr
+        WHERE  pr.rate_year = YEAR(@period_end)
+    ),
+    held AS (
+        SELECT h.employee_id
+        FROM   payroll.deduction_holds h
+        WHERE  h.released_at IS NULL
+    )
+    SELECT ae.employee_id,
+           ae.client_id,
+           eip.election_id,
+           eip.plan_id,
+           eip.coverage_tier,
+           pc.employee_cost_per_period AS deduction_amount
+    INTO   #period_deductions
+    FROM   active_employees ae
+    JOIN   elections_in_period eip ON eip.employee_id = ae.employee_id
+    JOIN   plan_cost pc            ON pc.plan_id = eip.plan_id
+                                  AND pc.coverage_tier = eip.coverage_tier
+    WHERE  ae.employee_id NOT IN (SELECT employee_id FROM held);
+
+    -- Reconciliation line written to the run log.
+    INSERT INTO payroll.run_log (run_id, step, amount)
+    SELECT NEWID(), 'benefit_deductions_total', SUM(deduction_amount)
+    FROM   #period_deductions;
+
+    SELECT * FROM #period_deductions ORDER BY client_id, employee_id;
+END;
+
+
+Question: Which explanation accounts for all four findings?
+
+Claim: The explanation for the double medical deductions is that the status filter includes ON_LEAVE employees, whose elections load a second time through the leave path.

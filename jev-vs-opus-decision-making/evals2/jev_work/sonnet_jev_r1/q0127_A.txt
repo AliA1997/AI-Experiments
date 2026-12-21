@@ -1,0 +1,8 @@
+Situation:
+Brightwell Foods is a PEO client with 214 worksite employees paid by direct deposit. Policy: the PEO releases the ACH file by 2:00 pm ET for next-day settlement. The PEO sends files through two ACH operators. Operator X accepts files until 4:30 pm ET. Operator Y accepts files until 2:00 pm ET and otherwise settles one day later. Each employee's bank is assigned to one operator.
+
+This Thursday, Brightwell's file was approved late and released at 3:40 pm ET. Friday morning, 183 employees saw their pay arrive. 31 employees, all at four credit unions, did not receive pay until Monday. Those four credit unions are assigned to Operator Y; all other banks are assigned to Operator X. Brightwell funded payroll on time, the file passed validation with no errors, and its HR director was out of office on Thursday. The PEO's help desk logged 12 calls about the delay.
+
+Question: Which explanation of the late pay for the 31 employees is the most likely?
+
+Claim: The answer to the question "Which explanation of the late pay for the 31 employees is the most likely?" is: The 31 employees' deposits were delayed because their funds were not delivered on the expected date, leaving them without pay until Monday.

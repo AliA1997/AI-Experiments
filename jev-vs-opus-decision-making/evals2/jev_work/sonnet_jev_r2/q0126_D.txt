@@ -1,0 +1,8 @@
+Situation:
+Benefits administration rules (BAR): For a Class B WSE, the waiting period (WP) is 60 calendar days counted from DOH, with DOH as day 1. The EDC (coverage effective date) is the first day of the month following WP completion. Class A WSEs have the WP waived, and their EDC is the first of the month following DOH. If the signed ENR (election) is received after the computed EDC, the EDC moves to the first of the month following receipt of the ENR. A QLE affects only dependent adds and does not change the WSE's own EDC.
+
+Facts: WSE Lena Ruiz is Class B with DOH January 20, 2026. Her ENR was e-signed and received on March 28, 2026. She had a QLE (marriage) on February 14. Her SUTA TWB is 31% consumed, her client is on a 3-year experience mod plan, and her WC class code is 8810.
+
+Question: What is Lena Ruiz's EDC?
+
+Claim: The answer to the question "What is Lena Ruiz's EDC?" is: May 1, 2026, because her ENR arrived after the waiting period ended.

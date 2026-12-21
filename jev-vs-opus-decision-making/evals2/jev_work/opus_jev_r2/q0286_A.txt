@@ -1,0 +1,10 @@
+Situation:
+The PEO's payroll agent is closing out Friday's payroll run for the client Redwood Dental. The run is closed only when all three conditions hold: (1) every timesheet is approved, (2) the tax impound is funded, where funded means the ACH debit has settled and not merely been initiated, and (3) pay-stub notices are released to employees. Rule: notices may be released before funding, but the run stays open until all three conditions hold.
+
+Facts: Redwood Dental has 41 employees. 41 of 41 timesheets are approved. The tax impound ACH debit of $18,420.55 was initiated at 09:05 today and the bank states that such debits settle at 14:00 the same day. Pay-stub notices were released at 09:40. The client's owner left a voicemail asking for a copy of last quarter's headcount report, which is unrelated to this run. The current time is 11:20.
+
+The agent has drafted: "Run closed; all steps done."
+
+Question: What should the agent do next?
+
+Claim: The payroll agent should next send the draft and close Redwood Dental's run, because the debit was initiated for the right amount and the other two conditions are met.

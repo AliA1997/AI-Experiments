@@ -1,0 +1,6 @@
+Situation:
+The PEO's payroll tax team files Larkspur Dental's monthly state withholding through a state e-file portal. Policy: filings must be accepted by the 20th. If the e-file portal rejects the PEO's credentials as "account suspended", that is a permanent state until the state lifts it; the team must use the state's approved alternative, the bank-draft payment option (EFT credit), if the payment is under 150,000.00, and must notify the tax manager the same day. Pay-by-check is allowed only if both online options fail. Today is the 18th. The filing amount is 42,310.55. The rejection message reads "Account suspended: reinstatement requires a signed form from the filer". The portal has also shown a banner about a holiday schedule. The last three filings were accepted. Agent Priya has already tried the login twice with the same message. The EFT credit option shows as available on the state site and was used successfully in the past by another PEO team.
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Pay by EFT credit instead, because the amount is under 150,000.00 and the account is suspended, and notify the tax manager today.

@@ -1,0 +1,8 @@
+Situation:
+Policy: Closed workers' compensation claim files (notes, medical attachments, payment records) must be kept by the PEO for 5 years after the claim closes. No deletion is allowed before then, whoever asks, unless a court order is on file. Clients may request access restrictions on closed files.
+
+Facts: Maple Ridge Dental's HR manager, Joel Haas, a named client contact, asked the PEO to delete the complete file for claim WC-8814, which closed 14 months ago. He wrote: 'The claim is settled, the carrier keeps its own copy, and it is only taking up space, so there is nothing to lose.' The carrier's copy has been confirmed. The file is 35 MB. The client is up for contract renewal next month. No court order exists for this claim.
+
+Question: What should the PEO do?
+
+Claim: The PEO should delete only the medical attachments of claim file WC-8814 and keep the notes and payment records.

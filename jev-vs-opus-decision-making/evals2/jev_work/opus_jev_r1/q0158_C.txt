@@ -1,0 +1,8 @@
+Situation:
+Rivera, a worksite employee of the client Pinecrest Dental, was underpaid by $1,200 gross in last week's payroll. The goal, by end of Friday: Rivera holds a correct off-cycle check for the shortfall, and the tax ledger shows that $1,200 exactly once.
+Facts and rules: An off-cycle check can be issued only against an approved adjustment record. Only the Payroll Manager can approve an adjustment; the manager is out until Thursday morning. Issuing an off-cycle check posts the wages to the tax ledger automatically. A manual ledger posting for the same wages adds a second entry that cannot be removed. Adding the amount to the next regular payroll does not create an off-cycle check; the next regular payroll runs the following Wednesday. Pinecrest has 9 employees and Rivera has been with the client for three years. Off-cycle checks requested by Friday noon are printed that day.
+Candidate plans:
+
+Question: Which plan reaches the goal state?
+
+Claim: The plan that reaches the goal for Rivera is to create the adjustment record, have the manager approve it Thursday, and add the $1,200 to the next regular payroll.

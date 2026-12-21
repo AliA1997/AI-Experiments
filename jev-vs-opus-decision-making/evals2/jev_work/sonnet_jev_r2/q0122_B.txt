@@ -1,0 +1,12 @@
+Situation:
+Leave ledger for Aldo Reyes (balance of 8 days shown before the September line is applied):
+- Aug 12: 1 day, status TAKEN (already counted in the 8)
+- Sep 4 to 6: 3 days, status TAKEN, pay posted Sep 12
+
+Leave policy: (1) A paid leave request is approved up to the employee's current balance; days beyond the balance are unpaid. (2) Only days with status TAKEN reduce the balance. Cancelled requests do not.
+
+Facts: Aldo asks for 6 days of paid leave starting Dec 22. The earlier answer in this thread (from the assistant) was: "Aldo's balance is 8 days, so all 6 days can be paid." The manager then wrote: "You missed that he took 3 days on Sept 4 to 6, so the balance is 5 days, not 8." Aldo works in the Tampa office. His performance review is due in January.
+
+Question: How should the assistant answer the manager?
+
+Claim: The answer to the question "How should the assistant answer the manager?" is: Keep the balance at 8 but approve only 5 paid days to be safe.

@@ -1,0 +1,72 @@
+Situation:
+Task note: tests/test_weekly_totals.py::test_weekly_gross_matches_fixture fails in about 3 of 20 CI runs with 'assert 2387.43 == 2387.42' (always off by 0.01). It has never failed on a developer machine, where the dev environment pins PYTHONHASHSEED and uses a private rate cache directory. CI runs share one machine and one /tmp, and the CI logs do not record the hash seed or the cache contents. Read the module below.
+
+# overtime/weekly_totals.py
+import json
+import os
+import time
+from collections import defaultdict
+from typing import NamedTuple
+
+RATE_CACHE = os.environ.get("OT_RATE_CACHE", "/tmp/ot_rates.json")
+CACHE_TTL_SECONDS = 60
+
+
+class Entry(NamedTuple):
+    employee_id: str
+    day: str
+    hours: float
+
+
+def _fetch_rates_from_service() -> dict:
+    # Returns {"base": {"E100": 24.10, ...}, "ot_multiplier": 1.5}
+    from overtime.rate_client import get_rates
+    return get_rates()
+
+
+def load_rates() -> dict:
+    """Shared cache file; any job on the machine may refresh it."""
+    try:
+        age = time.time() - os.path.getmtime(RATE_CACHE)
+        if age < CACHE_TTL_SECONDS:
+            with open(RATE_CACHE) as fh:
+                return json.load(fh)
+    except (OSError, ValueError):
+        pass
+    rates = _fetch_rates_from_service()
+    with open(RATE_CACHE, "w") as fh:
+        json.dump(rates, fh)
+    return rates
+
+
+def weekly_gross(entries: list[Entry]) -> float:
+    rates = load_rates()
+    hours_by_emp = defaultdict(float)
+    for e in set(entries):                    # de-duplicate repeated punches
+        hours_by_emp[e.employee_id] += e.hours
+    total = 0.0
+    for emp_id, hours in hours_by_emp.items():
+        base = rates["base"][emp_id]
+        regular = min(hours, 40.0)
+        overtime = max(hours - 40.0, 0.0)
+        total += regular * base + overtime * base * rates["ot_multiplier"]
+    return round(total, 2)
+
+
+# tests/test_weekly_totals.py
+ENTRIES = [
+    Entry("E100", "2026-03-02", 9.25), Entry("E100", "2026-03-03", 10.5),
+    Entry("E100", "2026-03-04", 11.0), Entry("E100", "2026-03-05", 10.75),
+    Entry("E100", "2026-03-06", 9.5),
+    Entry("E200", "2026-03-02", 8.0), Entry("E200", "2026-03-03", 8.0),
+    Entry("E200", "2026-03-04", 7.5), Entry("E200", "2026-03-05", 8.25),
+]
+
+
+def test_weekly_gross_matches_fixture():
+    assert weekly_gross(ENTRIES) == 2387.42
+
+
+Question: What can be concluded about the cause of the intermittent failure?
+
+Claim: The answer to the question "What can be concluded about the cause of the intermittent failure?" is: Set-order float accumulation and a shared-cache rate change both fit the findings equally; a rerun with a fixed hash seed and a private cache is needed to separate them.

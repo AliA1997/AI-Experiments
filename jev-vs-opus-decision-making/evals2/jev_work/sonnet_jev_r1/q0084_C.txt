@@ -1,0 +1,12 @@
+Situation:
+The PEO's HR-compliance team tests three wordings (P, Q, R) of the policy-acknowledgement reminder. Each round one wording is sent and an acknowledgement score from 0 to 100 is recorded.
+
+Rule for choosing the next wording: compute score = average result + 30 divided by the square root of the number of tries. Take the wording with the highest score. (The square root of 2 is about 1.41.)
+
+History in order: round 1 P 68, round 2 Q 64, round 3 R 62, round 4 P 72, round 5 P 71, round 6 Q 68, round 7 P 69, round 8 P 70, round 9 Q 65, round 10 P 73, round 11 P 67, round 12 Q 67, round 13 P 71, round 14 R 66, round 15 P 69.
+
+Other facts: P is the current default wording. Q was drafted by the legal team. R was first tested during a week when the HR portal was slow. The compliance lead says R has too few tries to judge.
+
+Question: Which wording should be sent in round 16?
+
+Claim: The answer to the question "Which wording should be sent in round 16?" is: Q, since it is the best balance of average and tries.

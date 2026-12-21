@@ -1,0 +1,10 @@
+Situation:
+Your assignment, set by Hana Ito (Client Onboarding manager): have all 38 employees of the new client Redfern Logistics fully set up, with tax forms and direct deposit entered, before Redfern's first payroll on Friday, Jan 9. First payroll dates cannot be moved once the client's bank verification has started, and it has started.
+
+Policy: any bulk-upload tool that touches bank account data must pass a 3-business-day security review before it is used on real employee data.
+
+It is Monday, Jan 5, start of day. Four business days remain, Monday through Thursday. Manual entry takes about 20 minutes per employee. Last week you began building a bulk-upload template. Finishing it would take 2 more days, and it would cut entry to about 3 minutes per employee. A teammate says the template "would be great for the next ten clients." The Redfern HR admin is out on Wednesday, and the client's logo files are already loaded.
+
+Question: What should you do?
+
+Claim: The answer to the question "What should you do?" is: Ask Hana to move Redfern's first payroll to Jan 16 so the template can be finished and reviewed before it is used.

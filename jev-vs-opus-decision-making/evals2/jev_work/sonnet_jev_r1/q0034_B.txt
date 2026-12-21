@@ -1,0 +1,10 @@
+Situation:
+Workers' compensation procedure: the first report of injury must be filed with the carrier within 3 business days of the day the client employer first knew of the injury. Business days are Monday to Friday; the PEO has no holidays in this period. The filing deadline is the end of the third business day after the day of knowledge (the day of knowledge itself is not counted).
+
+
+
+Case: a warehouse employee of the client strained a shoulder on Thursday afternoon. The shift supervisor learned of it on Friday morning and logged it in the client's own system. The client's HR contact emailed the PEO on Monday. The PEO claims specialist is reviewing it on Wednesday, and the employee has not yet seen a doctor. The client's policy manual says injuries should be reported to the PEO "promptly".
+
+Question: When is the carrier filing deadline, and what should the PEO do today (Wednesday)?
+
+Claim: The answer to the question "When is the carrier filing deadline, and what should the PEO do today (Wednesday)?" is: The deadline is Thursday, three business days after the PEO was told on Monday, so file tomorrow.

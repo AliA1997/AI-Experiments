@@ -1,0 +1,59 @@
+Situation:
+Nota de la tarea: Ticket 2207 del reloj de asistencia. El trabajador E-31 tiene comidaExenta = false. Un día marcó ENTRADA a las 08:02 y SALIDA a las 16:41 y no hizo marcas de comida.
+
+Archivo:
+
+// reloj/horasPagables.ts
+export interface Marca {
+  hora: string; // "HH:MM", 24 horas
+  tipo: "ENTRADA" | "SALIDA" | "COMIDA_SALIDA" | "COMIDA_ENTRADA";
+}
+
+export interface Trabajador {
+  id: string;
+  comidaExenta: boolean;
+}
+
+const REDONDEO = 15;
+const COMIDA_AUTOMATICA_MIN = 30;
+const UMBRAL_COMIDA_AUTOMATICA = 360;
+const LIMITE_SEMANAL_EXTRA = 40;
+
+function aMinutos(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function redondearAlCuarto(min: number): number {
+  return Math.round(min / REDONDEO) * REDONDEO;
+}
+
+export function horasPagables(trabajador: Trabajador, marcas: Marca[]): number {
+  const entrada = marcas.find(p => p.tipo === "ENTRADA");
+  const salida = marcas.find(p => p.tipo === "SALIDA");
+  if (!entrada || !salida) throw new Error("falta una marca");
+
+  const inicio = redondearAlCuarto(aMinutos(entrada.hora));
+  const fin = redondearAlCuarto(aMinutos(salida.hora));
+  let tramo = fin - inicio;
+
+  const comidaSale = marcas.find(p => p.tipo === "COMIDA_SALIDA");
+  const comidaEntra = marcas.find(p => p.tipo === "COMIDA_ENTRADA");
+  if (comidaSale && comidaEntra) {
+    tramo -= aMinutos(comidaEntra.hora) - aMinutos(comidaSale.hora);
+  } else if (!trabajador.comidaExenta && tramo > UMBRAL_COMIDA_AUTOMATICA) {
+    tramo -= COMIDA_AUTOMATICA_MIN;
+  }
+  return tramo / 60;
+}
+
+export function divisionSemanal(horasPorDia: number[]): { regular: number; extra: number } {
+  const total = horasPorDia.reduce((a, b) => a + b, 0);
+  const regular = Math.min(total, LIMITE_SEMANAL_EXTRA);
+  return { regular, extra: Math.max(0, total - LIMITE_SEMANAL_EXTRA) };
+}
+
+
+Question: ¿Qué devuelve horasPagables para ese día?
+
+Claim: Para ese día, horasPagables devuelve 8.75.

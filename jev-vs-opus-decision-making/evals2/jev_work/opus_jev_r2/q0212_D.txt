@@ -1,0 +1,8 @@
+Situation:
+Under the PEO's workers' compensation reporting policy, a client must report a workplace injury to the PEO's claims desk within 24 hours of the injury. A report made after 24 hours but within 72 hours is "late tier": the PEO bills the client a $150 late-report fee and the carrier is notified on the next business day. A report made after 72 hours is "escalated": the claim goes to the Risk team, no fee is billed, and the carrier is notified only after Risk signs off. A report within 24 hours is "standard": no fee and same-day carrier notification.
+
+At Pinecrest Marine, a warehouse worker twisted a knee at 08:00 on Monday, March 2. The shift supervisor, who was out on a delivery route, reported it to the claims desk at 10:00 on Thursday, March 5, so the claim was escalated to Risk. The estimated medical cost is $1,200 and the worker returned to light duty the next day. Pinecrest's contract includes a loyalty waiver of benefits-invoice fees, which does not cover workers' compensation fees. The claims desk was fully staffed all week, and the carrier's portal was down for two hours on Tuesday afternoon.
+
+Question: Had the supervisor reported the injury at 11:00 on Tuesday, March 3 instead, what would have happened?
+
+Claim: Had the supervisor reported at 11:00 on Tuesday, March 3, a $150 late-report fee would be billed and the claim also escalated to Risk.

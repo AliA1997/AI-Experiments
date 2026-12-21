@@ -1,0 +1,4 @@
+{"_note": "Approximate. Subagent total tokens x input price (Opus $4/M as in hypothesis.md, Sonnet $3/M) + Jev $0.042/M on ~2.9M tokens per run. Wall seconds: Opus = longest parallel answering agent; Jev cases = claim-writing agent + one jev run.",
+ "opus": {"tokens": 514581, "usd": 2.06, "seconds": 93},
+ "opus_jev": {"tokens": 407555, "jev_tokens": 2900000, "usd": 1.75, "seconds": 626},
+ "sonnet_jev": {"tokens": 54674, "jev_tokens": 2900000, "usd": 0.28, "seconds": 153}}

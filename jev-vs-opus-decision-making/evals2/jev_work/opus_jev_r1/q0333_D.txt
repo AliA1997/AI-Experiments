@@ -1,0 +1,8 @@
+Situation:
+The PEO's off-cycle check policy: (1) An off-cycle check may be requested only by a client's authorized payroll contact. (2) Any off-cycle check with a net amount over $2,000 needs a second approval from a PEO payroll supervisor before it is issued. (3) Exception to rule 2: if the PEO's own processing error caused the underpayment, the check is issued on the payroll specialist's approval alone and the error is logged.
+
+Dana Ortiz, the authorized payroll contact for Bayside Roofing, asks for an off-cycle check of $2,350 net for crew member Luis Perea, who was underpaid in the last four payrolls. Her email subject reads 'Payroll error - please fix today'. The PEO's records show that Bayside's own timesheet uploads listed 26 hours per week for Perea instead of the 46 he worked, and the PEO paid exactly what was uploaded. Perea has worked at Bayside for six years, and Bayside has never made an off-cycle request before. The specialist on duty is ready to issue the check.
+
+Question: What should the specialist do?
+
+Claim: The specialist should ask Bayside to resubmit through a different authorized contact before anything is issued.

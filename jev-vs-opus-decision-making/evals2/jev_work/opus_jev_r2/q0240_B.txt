@@ -1,0 +1,75 @@
+Situation:
+Task note: Last Friday's run paid worker W-210 (class code HRL, hourly rate $20.00) for a week in which the timesheet showed 62 logged hours. A manager asks what the run would have paid under a different setting. Source file, payroll/weekly_gross.py:
+
+"""Weekly gross pay for hourly worksite employees (weekly payroll run).
+
+Salaried and owner classes are paid a flat weekly amount.
+"""
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Optional
+
+REGULAR_LIMIT = Decimal("40")
+DOUBLE_LIMIT = Decimal("60")
+MAX_PAID_HOURS = Decimal("52")
+OT_FACTOR = Decimal("1.5")
+DT_FACTOR = Decimal("2")
+FLAT_CLASS_CODES = {"SAL", "OWN"}
+CENT = Decimal("0.01")
+ZERO = Decimal("0")
+
+
+@dataclass
+class Worker:
+    worker_id: str
+    class_code: str
+    hourly_rate: Decimal
+    weekly_salary: Optional[Decimal] = None
+
+
+def paid_hours(logged: Decimal) -> Decimal:
+    """Hours above the cap are kept in the audit log but are never paid."""
+    return min(logged, MAX_PAID_HOURS)
+
+
+def split_hours(hours: Decimal):
+    regular = min(hours, REGULAR_LIMIT)
+    overtime = max(min(hours, DOUBLE_LIMIT) - REGULAR_LIMIT, ZERO)
+    double = max(hours - DOUBLE_LIMIT, ZERO)
+    return regular, overtime, double
+
+
+def gross_pay(worker: Worker, logged_hours) -> Decimal:
+    if worker.class_code in FLAT_CLASS_CODES:
+        return worker.weekly_salary
+    hours = paid_hours(Decimal(str(logged_hours)))
+    regular, overtime, double = split_hours(hours)
+    rate = worker.hourly_rate
+    total = regular * rate
+    total += overtime * rate * OT_FACTOR
+    total += double * rate * DT_FACTOR
+    return total.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def audit_row(worker: Worker, logged_hours) -> dict:
+    logged = Decimal(str(logged_hours))
+    return {
+        "worker_id": worker.worker_id,
+        "logged": logged,
+        "paid": paid_hours(logged),
+        "unpaid": max(logged - MAX_PAID_HOURS, ZERO),
+    }
+
+
+def run_week(workers, timesheets):
+    """timesheets: dict worker_id -> logged hours for the week."""
+    pay_lines, audit = [], []
+    for w in workers:
+        logged = timesheets.get(w.worker_id, 0)
+        pay_lines.append((w.worker_id, gross_pay(w, logged)))
+        audit.append(audit_row(w, logged))
+    return pay_lines, audit
+
+Question: Suppose MAX_PAID_HOURS had been 65 instead of 52 for that run and nothing else in the file had differed. By how much would W-210's gross pay have been higher than what the code actually paid?
+
+Claim: With MAX_PAID_HOURS at 65, W-210's gross pay would have been $300.00 higher.

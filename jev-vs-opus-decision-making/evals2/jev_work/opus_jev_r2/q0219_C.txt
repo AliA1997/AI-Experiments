@@ -1,0 +1,8 @@
+Situation:
+Deletion approval tiers for timecard records, counted per request ticket (splitting a ticket into batches does not change its tier): up to 5 records, any operations analyst may proceed; 6 to 200 records, a team lead must approve; more than 200 records, the compliance director must approve and the DBA must verify a restorable backup.
+
+Facts: Ticket TC-3310 asks to permanently delete 340 duplicated timecard records created by a faulty kiosk sync at Lakeview Builders. Team lead Sam Ortiz approved it this morning. The compliance director, Helen Park, is in the office and has not seen the ticket. The most recent nightly backup ran at 02:00 today and the DBA, Tom Wei, has not verified it. The duplicates are all dated November. The client's payroll is not due until Dec 27. Another ticket, TC-3311, asks to delete 3 records for a different client and has analyst approval.
+
+Question: What should the analyst do with TC-3310?
+
+Claim: The analyst should delete TC-3310's records in two batches of 170, which falls inside the team lead's tier.

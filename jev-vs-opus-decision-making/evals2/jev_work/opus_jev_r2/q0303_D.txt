@@ -1,0 +1,77 @@
+Situation:
+Task note: the scheduling team tests four shift-coverage templates over a horizon of 50 rounds (the score is the fill rate in percent). Rule for the picker: exploration is allowed only in the first 20% of the horizon, that is rounds 1 to 10, where the least-tried template is taken (ties go to the name that sorts first). From round 11 on, always take the template with the highest mean score.
+Results so far, in order per template (29 rounds done):
+Harbor: 74, 78, 76, 75, 77, 76, 78, 74, 76, 77, 75
+Ridge: 80, 82, 81, 79, 83, 81, 80, 82, 81, 80, 82, 81
+Lakeside: 60, 64, 58, 66
+Summit: 85, 55
+Next() is called for round 30.
+
+File: TemplatePicker.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Experiments;
+
+public class TemplatePicker
+{
+    private const int Horizon = 50;
+    private readonly Dictionary<string, List<double>> _results;
+
+    public TemplatePicker(Dictionary<string, List<double>> results)
+    {
+        _results = results;
+    }
+
+    // Exploration is limited to the first 20% of the horizon.
+    private static bool Explore(int round) => round % 5 == 0;
+
+    private double Mean(string arm)
+    {
+        var xs = _results[arm];
+        return xs.Count == 0 ? 0.0 : xs.Average();
+    }
+
+    private string LeastTried()
+    {
+        return _results
+            .OrderBy(kv => kv.Value.Count)
+            .ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .First().Key;
+    }
+
+    private string BestMean()
+    {
+        return _results
+            .OrderByDescending(kv => Mean(kv.Key))
+            .First().Key;
+    }
+
+    public string Next()
+    {
+        int round = _results.Values.Sum(v => v.Count) + 1;
+        if (round > Horizon) throw new InvalidOperationException("horizon over");
+        return Explore(round) ? LeastTried() : BestMean();
+    }
+
+    public void Record(string arm, double score)
+    {
+        _results[arm].Add(score);
+    }
+
+    public string Describe()
+    {
+        var parts = _results.Select(kv =>
+            $"{kv.Key}: n={kv.Value.Count}, mean={Mean(kv.Key):F1}");
+        return string.Join("; ", parts);
+    }
+
+    public int RoundsLeft() => Horizon - _results.Values.Sum(v => v.Count);
+}
+```
+
+Question: Which statement about Next() for round 30 is correct?
+
+Claim: For round 30, Next() returns Lakeside, but the rule requires Ridge.

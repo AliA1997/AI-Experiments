@@ -1,0 +1,12 @@
+Situation:
+The PEO's benefits team tests three subject lines (X, Y, Z) for the enrollment-deadline email. Each time a line is sent, an open score from 0 to 100 is recorded.
+
+Rule for choosing the next line: take the line with the highest average open score over all of its tries. Recent results count the same as old ones, and no line is set aside because of one result.
+
+History: X: 80, 82, 78, 81, 40 (the 40 was the most recent result of any line). Y: 70, 72, 68. Z: 60, 55.
+
+Other facts: the 40 was recorded in the week of a company-wide holiday. Y was written by a senior copywriter. Z is the cheapest to produce. The benefits manager says a score of 40 looks like a warning sign.
+
+Question: Which line should be sent in the next round?
+
+Claim: In the next round the subject line to send is Y, revisiting X later.

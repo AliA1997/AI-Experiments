@@ -1,0 +1,75 @@
+Situation:
+Task note: A support rep asks in chat: "If a client uses the daily8 rule and an employee works [9, 13, 8, 4, 0] hours Monday to Friday, what does splitHours return?" You are a coding agent. Tools: read_file(path), grep_repo(pattern), run_unit_tests(path), eval_snippet(code) - runs TypeScript in a sandbox. Each tool call is billed to the team, so use a tool only when the answer cannot be worked out from what is already in front of you. The full file is below (overtime.ts).
+
+export type OtRule = "weekly40" | "daily8" | "none";
+
+export interface Split {
+  regular: number;
+  overtime: number;
+  doubleTime: number;
+}
+
+const DAILY_CAP = 8;
+const DT_THRESHOLD = 12;
+const WEEKLY_CAP = 40;
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function emptySplit(): Split {
+  return { regular: 0, overtime: 0, doubleTime: 0 };
+}
+
+function splitDay(hours: number): Split {
+  const s = emptySplit();
+  if (hours <= DAILY_CAP) {
+    s.regular = hours;
+    return s;
+  }
+  s.regular = DAILY_CAP;
+  if (hours <= DT_THRESHOLD) {
+    s.overtime = hours - DAILY_CAP;
+  } else {
+    s.overtime = DT_THRESHOLD - DAILY_CAP;
+    s.doubleTime = hours - DT_THRESHOLD;
+  }
+  return s;
+}
+
+export function splitHours(rule: OtRule, days: number[]): Split {
+  const total = emptySplit();
+  if (rule === "none") {
+    total.regular = days.reduce((a, b) => a + b, 0);
+    return total;
+  }
+  if (rule === "weekly40") {
+    const sum = days.reduce((a, b) => a + b, 0);
+    total.regular = Math.min(sum, WEEKLY_CAP);
+    total.overtime = Math.max(0, sum - WEEKLY_CAP);
+    return total;
+  }
+  for (const h of days) {
+    const d = splitDay(h);
+    total.regular += d.regular;
+    total.overtime += d.overtime;
+    total.doubleTime += d.doubleTime;
+  }
+  if (total.regular > WEEKLY_CAP) {
+    total.overtime += total.regular - WEEKLY_CAP;
+    total.regular = WEEKLY_CAP;
+  }
+  return {
+    regular: round2(total.regular),
+    overtime: round2(total.overtime),
+    doubleTime: round2(total.doubleTime),
+  };
+}
+
+export function formatSplit(s: Split): string {
+  return `${s.regular}R/${s.overtime}OT/${s.doubleTime}DT`;
+}
+
+Question: What is the best response?
+
+Claim: The answer to the question "What is the best response?" is: Call run_unit_tests("overtime.test.ts") and quote the daily8 case it prints.

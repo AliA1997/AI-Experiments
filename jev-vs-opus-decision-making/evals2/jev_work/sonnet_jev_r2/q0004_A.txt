@@ -1,0 +1,80 @@
+Situation:
+Task note: A reviewer is writing a risk table for claimActions.ts and must mark exactly one function whose main effect cannot be undone through anything in this file or its stated storage configuration.
+
+// claimActions.ts
+import { db } from "./db";
+import { bank } from "./bankClient";
+import { storage } from "./storage";
+import { audit } from "./audit";
+
+// infra/storage.json for bucket "peo-claim-attachments":
+//   versioning: enabled, noncurrent version retention: 365 days
+
+export async function archiveClaim(claimId: number, userId: number) {
+  await db.query(
+    "UPDATE claims SET status = 'ARCHIVED', archived_at = now() WHERE id = $1",
+    [claimId]
+  );
+  await audit.write("CLAIM_ARCHIVED", claimId, userId);
+}
+
+export async function restoreClaim(claimId: number, userId: number) {
+  await db.query(
+    "UPDATE claims SET status = 'OPEN', archived_at = NULL WHERE id = $1",
+    [claimId]
+  );
+  await audit.write("CLAIM_RESTORED", claimId, userId);
+}
+
+export async function removeAttachment(attachmentId: number, userId: number) {
+  const { rows } = await db.query(
+    "SELECT object_key FROM claim_attachments WHERE id = $1",
+    [attachmentId]
+  );
+  await storage.deleteObject("peo-claim-attachments", rows[0].object_key);
+  await db.query(
+    "UPDATE claim_attachments SET removed_at = now() WHERE id = $1",
+    [attachmentId]
+  );
+  await audit.write("ATTACHMENT_REMOVED", attachmentId, userId);
+}
+
+export async function releaseIndemnityPayment(claimId: number, userId: number) {
+  const { rows } = await db.query(
+    "SELECT payee_account, amount_cents FROM indemnity_payments " +
+      "WHERE claim_id = $1 AND state = 'APPROVED'",
+    [claimId]
+  );
+  for (const p of rows) {
+    // ACH credit is sent immediately; the bank API offers no recall or reversal
+    await bank.sendAchCredit(p.payee_account, p.amount_cents);
+    await db.query(
+      "UPDATE indemnity_payments SET state = 'SENT' " +
+        "WHERE claim_id = $1 AND payee_account = $2",
+      [claimId, p.payee_account]
+    );
+  }
+  await audit.write("INDEMNITY_RELEASED", claimId, userId);
+}
+
+export async function reassignAdjuster(
+  claimId: number,
+  adjusterId: number,
+  userId: number
+) {
+  const { rows } = await db.query(
+    "SELECT adjuster_id FROM claims WHERE id = $1",
+    [claimId]
+  );
+  await db.query("UPDATE claims SET adjuster_id = $2 WHERE id = $1", [
+    claimId,
+    adjusterId,
+  ]);
+  await audit.write("ADJUSTER_REASSIGNED", claimId, userId, {
+    previous: rows[0].adjuster_id,
+  });
+}
+
+Question: Which function is the irreversible one?
+
+Claim: The answer to the question "Which function is the irreversible one?" is: releaseIndemnityPayment.

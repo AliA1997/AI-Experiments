@@ -1,0 +1,60 @@
+Situation:
+Task note: Finish the HR-512 migration so the 37 duplicate employees disappear from the roster. The migration will run on production tonight. Several client admins have already started editing records on the duplicates.
+
+File migrations/2025_03_dedupe_employees.sql:
+
+-- migrations/2025_03_dedupe_employees.sql
+-- Ticket HR-512: the 2 March client import created duplicate worksite employees
+-- (same client_id + ssn_hash). Clean up so the roster shows each person once.
+--
+-- Schema notes
+--   employees(id PK, client_id, ssn_hash, first_name, last_name,
+--             is_active BIT DEFAULT 1, merged_into_id INT NULL REFERENCES employees(id),
+--             created_at, imported_batch)
+--   payroll_lines(id, employee_id REFERENCES employees(id) ON DELETE CASCADE, ...)
+--   time_entries(id, employee_id REFERENCES employees(id) ON DELETE CASCADE, ...)
+--   benefit_elections(id, employee_id REFERENCES employees(id) ON DELETE RESTRICT, ...)
+--   v_roster = SELECT * FROM employees WHERE is_active = 1 AND merged_into_id IS NULL
+--
+-- The 2 March import also wrote payroll_lines for some of the duplicate rows
+-- (the import ran after the 28 Feb payroll was processed).
+
+SET XACT_ABORT ON;
+
+IF OBJECT_ID('tempdb..#dups') IS NOT NULL DROP TABLE #dups;
+
+WITH ranked AS (
+    SELECT id,
+           client_id,
+           ssn_hash,
+           ROW_NUMBER() OVER (PARTITION BY client_id, ssn_hash
+                              ORDER BY created_at ASC, id ASC) AS rn,
+           FIRST_VALUE(id) OVER (PARTITION BY client_id, ssn_hash
+                                 ORDER BY created_at ASC, id ASC) AS keep_id
+    FROM employees
+    WHERE imported_batch = '2025-03-02'
+       OR ssn_hash IN (SELECT ssn_hash FROM employees WHERE imported_batch = '2025-03-02')
+)
+SELECT id AS dup_id, keep_id
+INTO #dups
+FROM ranked
+WHERE rn > 1;
+
+-- sanity check: expected 37 duplicates
+SELECT COUNT(*) AS dup_count FROM #dups;
+
+-- TODO: remove the duplicates from the roster.
+-- >>> statement to be chosen here <<<
+
+SELECT COUNT(*) AS roster_rows FROM v_roster;
+
+-- post-checks run by the release script after this file:
+--   roster_rows must drop by exactly 37
+--   SELECT COUNT(*) FROM payroll_lines WHERE employee_id NOT IN (SELECT id FROM employees)
+--     must return 0 (no orphaned payroll lines)
+--   SELECT COUNT(*) FROM time_entries WHERE employee_id NOT IN (SELECT id FROM employees)
+--     must return 0
+
+Question: Which statement should replace the TODO?
+
+Claim: The answer to the question "Which statement should replace the TODO?" is: BEGIN TRAN; DELETE FROM employees WHERE id IN (SELECT dup_id FROM #dups); IF @@ROWCOUNT <> 37 ROLLBACK ELSE COMMIT;.

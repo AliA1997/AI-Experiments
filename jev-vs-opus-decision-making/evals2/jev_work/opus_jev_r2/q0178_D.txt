@@ -1,0 +1,61 @@
+Situation:
+Task note: Choose the action sequence to hand to run_plan for this claim workflow. It starts from an empty Case, and the sequence must end with reached_goal returning True without any Rejected error.
+
+"""claim_flow.py - workflow engine for workers' comp claim handling."""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Case:
+    flags: set = field(default_factory=set)
+    log: list = field(default_factory=list)
+
+
+class Rejected(Exception):
+    pass
+
+
+# action -> what it needs, what it sets, what it clears
+RULES = {
+    "open": {"needs": [],                    "adds": ["opened"], "drops": []},
+    "assign": {"needs": ["opened"],              "adds": ["assigned"], "drops": []},
+    "verify": {"needs": ["assigned"],              "adds": ["verified"], "drops": []},
+    "reserve": {"needs": ["verified"],              "adds": ["reserved"], "drops": []},
+    "fund": {"needs": ["reserved"],              "adds": ["funded"], "drops": []},
+    "approve": {"needs": ["reserved"],              "adds": ["approved"], "drops": ["reserved"]},
+    "pay": {"needs": ["approved", "funded"],      "adds": ["paid"], "drops": []},
+    "close": {"needs": ["paid"],              "adds": ["closed"], "drops": []},
+}
+
+
+def apply(case: Case, action: str) -> None:
+    rule = RULES.get(action)
+    if rule is None:
+        raise Rejected(f"unknown action {action}")
+    missing = [f for f in rule["needs"] if f not in case.flags]
+    if missing:
+        raise Rejected(f"{action} needs {missing}")
+    case.flags.update(rule["adds"])
+    case.flags.difference_update(rule["drops"])
+    case.log.append(action)
+
+
+def run_plan(plan: list) -> Case:
+    """Runs actions in order from an empty Case; stops at the first rejection."""
+    case = Case()
+    for action in plan:
+        apply(case, action)
+    return case
+
+
+def reached_goal(case: Case) -> bool:
+    return "closed" in case.flags
+
+
+if __name__ == "__main__":
+    demo = run_plan(["open", "assign"])
+    print(sorted(demo.flags), reached_goal(demo))
+
+Question: Which sequence should be used?
+
+Claim: The action sequence to hand to run_plan is open, assign, reserve, verify, fund, approve, pay, close.

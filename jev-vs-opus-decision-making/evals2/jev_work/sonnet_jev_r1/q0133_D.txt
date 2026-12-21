@@ -1,0 +1,88 @@
+Situation:
+Task note: A teammate proposes this call sequence for one client's weekly run, starting from a fresh run with status OPEN and two timesheets, neither yet approved:
+approve_timesheets, lock_timesheets, calculate_gross, fund_run, calculate_taxes, generate_ach, release_payments.
+Before it is scheduled, check it against the code.
+
+# payroll/run_pipeline.py
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Status(str, Enum):
+    OPEN = "OPEN"
+    LOCKED = "LOCKED"
+    GROSSED = "GROSSED"
+    TAXED = "TAXED"
+    FUNDED = "FUNDED"
+    ACH_READY = "ACH_READY"
+    RELEASED = "RELEASED"
+
+
+@dataclass
+class Timesheet:
+    employee_id: str
+    hours: float
+    approved: bool = False
+
+
+@dataclass
+class PayrollRun:
+    client_id: str
+    status: Status = Status.OPEN
+    timesheets: list = field(default_factory=list)
+    gross_total: float = 0.0
+    tax_total: float = 0.0
+
+
+class PreconditionError(Exception):
+    pass
+
+
+def _require(run: PayrollRun, status: Status) -> None:
+    if run.status != status:
+        raise PreconditionError(f"run is {run.status}, needs {status}")
+
+
+def approve_timesheets(run: PayrollRun) -> None:
+    _require(run, Status.OPEN)
+    for t in run.timesheets:
+        t.approved = True
+
+
+def lock_timesheets(run: PayrollRun) -> None:
+    _require(run, Status.OPEN)
+    if not all(t.approved for t in run.timesheets):
+        raise PreconditionError("unapproved timesheets")
+    run.status = Status.LOCKED
+
+
+def calculate_gross(run: PayrollRun, rate: float = 20.0) -> None:
+    _require(run, Status.LOCKED)
+    run.gross_total = sum(t.hours * rate for t in run.timesheets)
+    run.status = Status.GROSSED
+
+
+def calculate_taxes(run: PayrollRun) -> None:
+    _require(run, Status.GROSSED)
+    run.tax_total = round(run.gross_total * 0.153, 2)
+    run.status = Status.TAXED
+
+
+def fund_run(run: PayrollRun) -> None:
+    """Pull funds from the client. Can be called any time after gross is calculated."""
+    _require(run, Status.TAXED)
+    run.status = Status.FUNDED
+
+
+def generate_ach(run: PayrollRun) -> None:
+    _require(run, Status.FUNDED)
+    run.status = Status.ACH_READY
+
+
+def release_payments(run: PayrollRun) -> None:
+    _require(run, Status.ACH_READY)
+    run.status = Status.RELEASED
+
+Question: At which call does the proposed sequence first raise a PreconditionError?
+
+Claim: The answer to the question "At which call does the proposed sequence first raise a PreconditionError?" is: None: every call in the sequence has its precondition met.

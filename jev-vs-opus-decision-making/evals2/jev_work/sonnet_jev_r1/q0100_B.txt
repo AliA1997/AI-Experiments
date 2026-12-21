@@ -1,0 +1,8 @@
+Situation:
+A worksite employee, Dina Okafor, was involuntarily terminated by client Larkspur Dental. Her PTO is paid out on termination under the PEO's payout policy, which reads: (1) PTO accrues at 1 hour per 30 hours worked; (2) a PTO balance above 40 hours at termination is paid as 40 hours; (3) payout requires 90 days of service, except that involuntarily terminated employees are paid out regardless of service length. Balance is accrued hours minus hours used.
+
+Facts: Dina was hired 70 days ago and worked 1,350 hours in that time. She used 12 PTO hours. Her hourly rate is $22.00. Her health plan elections were changed last month. Larkspur's office moved to a new address in October. Her manager says she was "a great employee." Larkspur pays its invoices on net-15 terms.
+
+Question: What PTO payout amount should be on Dina's final paycheck?
+
+Claim: The answer to the question "What PTO payout amount should be on Dina's final paycheck?" is: $726.00 (33 hours: 45 hours accrued less 12 used).

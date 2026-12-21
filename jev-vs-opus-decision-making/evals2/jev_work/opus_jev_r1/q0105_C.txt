@@ -1,0 +1,7 @@
+Situation:
+Policy for a newly reported workplace injury at a client: (1) make sure the employee has received medical care; (2) submit first notice to the workers' comp carrier within 24 hours, which needs the date of injury and the injured body part; (3) request a supervisor statement; (4) the carrier assigns an adjuster. A first notice with a blank or placeholder date of injury is rejected by the carrier and does not count.
+Friday 4:50 pm: the client's HR contact emails that Okafor, a forklift operator with six years of tenure, hurt a shoulder and has already been seen at urgent care and sent home. The email gives the body part but not the date of injury, and says the supervisor is on a flight until Monday. Okafor's class code is already on file, and the client has two other open claims this year.
+
+Question: What is the correct next action?
+
+Claim: The correct next action for Okafor's injury is to ask the carrier to assign an adjuster now, since care has already been received.

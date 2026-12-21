@@ -1,0 +1,75 @@
+Situation:
+Ticket PAY-2210. Standing compliance rule for this repo: no code path may write to the audit log any value read from the Employee record other than employee_id and status. Values computed inside the job (not read from an Employee) may be logged.
+Request: add a debug audit entry at the TODO so support can see how far off each mismatched gross is.
+
+from dataclasses import dataclass
+from decimal import Decimal
+import logging
+
+log = logging.getLogger("recon")
+
+
+@dataclass
+class Employee:
+    employee_id: str
+    status: str
+    pay_group: str
+    ssn_last4: str
+    hourly_rate: Decimal
+
+
+@dataclass
+class BatchLine:
+    employee_id: str
+    gross: Decimal
+    hours: Decimal
+
+
+def _audit(event, **fields):
+    parts = " ".join(f"{k}={v}" for k, v in sorted(fields.items()))
+    log.info("AUDIT %s %s", event, parts)
+
+
+def expected_gross(emp, line):
+    return (emp.hourly_rate * line.hours).quantize(Decimal("0.01"))
+
+
+def index_employees(employees):
+    return {e.employee_id: e for e in employees}
+
+
+def reconcile(employees, lines, tolerance=Decimal("0.05")):
+    by_id = index_employees(employees)
+    mismatches = []
+    for line in lines:
+        emp = by_id.get(line.employee_id)
+        if emp is None:
+            mismatches.append((line.employee_id, "unknown_employee"))
+            continue
+        if emp.status != "active":
+            mismatches.append((emp.employee_id, "inactive_paid"))
+            continue
+        delta = line.gross - expected_gross(emp, line)
+        if abs(delta) > tolerance:
+            # TODO(PAY-2210): add debug audit here
+            mismatches.append((emp.employee_id, "gross_mismatch"))
+    return mismatches
+
+
+def summarize(mismatches):
+    counts = {}
+    for _, kind in mismatches:
+        counts[kind] = counts.get(kind, 0) + 1
+    return counts
+
+
+def run(employees, lines):
+    result = reconcile(employees, lines)
+    _audit("recon_done", total=len(lines), bad=len(result))
+    return summarize(result)
+
+
+
+Question: Which change at the TODO satisfies the ticket and the rule?
+
+Claim: The change at the TODO that satisfies PAY-2210 and the rule is adding _audit('delta_check', employee=emp, delta=delta) inside the tolerance branch.

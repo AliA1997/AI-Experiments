@@ -1,0 +1,65 @@
+Situation:
+Task note: Payroll is checking one employee's balance after the next accrual run. Employee E-3301 has 6 years of tenure, a PTO balance of 131.0 hours carried over from a policy change, and is not on unpaid leave. One pay period is processed.
+
+# pto_accrual.py - per-pay-period PTO accrual
+from dataclasses import dataclass
+
+BASE_CAP_HOURS = 120.0
+SENIOR_CAP_HOURS = 160.0
+SENIOR_YEARS = 10
+ACCRUAL_PER_PERIOD = 3.0
+
+
+@dataclass
+class Employee:
+    employee_id: str
+    tenure_years: float
+    pto_balance: float
+    on_unpaid_leave: bool = False
+
+
+def cap_for(emp: Employee) -> float:
+    if emp.tenure_years >= SENIOR_YEARS:
+        return SENIOR_CAP_HOURS
+    return BASE_CAP_HOURS
+
+
+def accrue(emp: Employee, periods: int = 1) -> float:
+    """Return the employee's balance after the given number of periods."""
+    if emp.on_unpaid_leave:
+        return emp.pto_balance
+    cap = cap_for(emp)
+    balance = emp.pto_balance
+    for _ in range(periods):
+        balance = min(balance + ACCRUAL_PER_PERIOD, cap)
+    return balance
+
+
+def apply_accrual(employees, periods: int = 1):
+    updated = {}
+    for emp in employees:
+        updated[emp.employee_id] = accrue(emp, periods)
+    return updated
+
+
+def hours_to_cap(emp: Employee) -> float:
+    return max(0.0, cap_for(emp) - emp.pto_balance)
+
+
+def periods_until_cap(emp: Employee) -> int:
+    remaining = hours_to_cap(emp)
+    if remaining == 0:
+        return 0
+    return int(-(-remaining // ACCRUAL_PER_PERIOD))
+
+
+def report_line(emp: Employee) -> str:
+    return (
+        f"{emp.employee_id}: balance={emp.pto_balance:.1f} "
+        f"cap={cap_for(emp):.1f} periods_to_cap={periods_until_cap(emp)}"
+    )
+
+
+Question: What balance does accrue(E-3301) return for one period?
+
+Claim: The answer to the question "What balance does accrue(E-3301) return for one period?" is: 120.0 hours.

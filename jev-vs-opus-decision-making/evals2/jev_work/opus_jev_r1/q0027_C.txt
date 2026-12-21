@@ -1,0 +1,10 @@
+Situation:
+Question for the reviewer: should the held year-end bonus run for client Brightwater Dental be released today?
+
+
+
+Policy: a bonus run is released as a whole or not at all. It is released only when (a) the client's signed authorization lists a total that matches the payroll register total, or differs from it by no more than 1 percent of the authorization total, and (b) the client's funding has been received. Facts: the signed authorization lists a total of $118,400. The payroll register total is $121,900, because the client added one employee's $3,500 bonus after signing. Funding for $121,900 was received this morning. The bonuses were announced to staff on Friday and the employees' next regular pay date is in nine days. The payroll specialist notes the client has used the PEO for four years without a missed deposit.
+
+Question: What should the reviewer do with the held bonus run?
+
+Claim: The reviewer should release the whole Brightwater Dental bonus run, because the $3,500 difference is within the allowed variance.

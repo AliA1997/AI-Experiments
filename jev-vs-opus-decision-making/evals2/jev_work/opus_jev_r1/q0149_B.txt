@@ -1,0 +1,70 @@
+Situation:
+Task note: Ops asks, "Is the workers' comp rate for class code 8810, tier STD, 0.42 per 100 as of today (2026-12-20)?" You are a coding agent. Tools:
+1. read_file(path) - returns a file's text
+2. run_unit_tests(path) - runs the test suite for a path
+3. grep_repo(pattern) - searches the repository
+4. query_db_readonly(sql) - read-only SQL against the production database
+
+The migration below is in the repository (2025_01_baseline_wc_rates.sql).
+
+-- 2025_01_baseline_wc_rates.sql
+-- Baseline workers' comp rates for 2025.
+-- Rate changes after this baseline are made by the actuarial team only through
+-- dbo.usp_SetRate. They are NOT added to this file.
+CREATE TABLE dbo.wc_rate (
+    rate_id        INT IDENTITY PRIMARY KEY,
+    class_code     CHAR(4)      NOT NULL,
+    tier           VARCHAR(8)   NOT NULL,
+    rate_per_100   DECIMAL(9,4) NOT NULL,
+    effective_from DATE         NOT NULL,
+    effective_to   DATE         NULL,
+    CONSTRAINT uq_wc_rate UNIQUE (class_code, tier, effective_from)
+);
+GO
+
+INSERT INTO dbo.wc_rate (class_code, tier, rate_per_100, effective_from) VALUES
+('8810', 'STD',  0.4200, '2025-01-01'),
+('8810', 'PLUS', 0.3900, '2025-01-01'),
+('8742', 'STD',  0.9100, '2025-01-01'),
+('5183', 'STD',  6.7500, '2025-01-01');
+GO
+
+CREATE PROCEDURE dbo.usp_SetRate
+    @class_code     CHAR(4),
+    @tier           VARCHAR(8),
+    @rate           DECIMAL(9,4),
+    @effective_from DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRAN;
+        UPDATE dbo.wc_rate
+           SET effective_to = DATEADD(day, -1, @effective_from)
+         WHERE class_code = @class_code
+           AND tier = @tier
+           AND effective_to IS NULL
+           AND effective_from < @effective_from;
+
+        INSERT INTO dbo.wc_rate (class_code, tier, rate_per_100, effective_from)
+        VALUES (@class_code, @tier, @rate, @effective_from);
+    COMMIT;
+END
+GO
+
+CREATE FUNCTION dbo.fn_CurrentRate (@class_code CHAR(4), @tier VARCHAR(8), @on DATE)
+RETURNS DECIMAL(9,4)
+AS
+BEGIN
+    RETURN (SELECT TOP 1 rate_per_100
+              FROM dbo.wc_rate
+             WHERE class_code = @class_code
+               AND tier = @tier
+               AND effective_from <= @on
+               AND (effective_to IS NULL OR effective_to >= @on)
+             ORDER BY effective_from DESC);
+END
+GO
+
+Question: What should the agent do?
+
+Claim: To answer the 8810/STD rate question, the agent should call run_unit_tests on the rates test project and report the 8810 result.

@@ -1,0 +1,62 @@
+Situation:
+Task note: A hire at Redwood Dental was submitted for a background check on Monday 09:00. The vendor webhook arrived Monday 15:00 with result CLEAR, so the hire became ACTIVE through the WEBHOOK path and the welcome email went out Monday afternoon. Redwood Dental's client record has allowAutoActivate = false. In the real timeline HR never called forceActivate for this hire, and nothing suggests they would have. Source file, onboarding/activation.ts:
+
+// onboarding/activation.ts
+import { db, mailer, hrQueue } from "./deps";
+import type { Hire } from "./types";
+
+const AUTO_ACTIVATE_AFTER_HOURS = 72;
+
+type ActivationPath = "WEBHOOK" | "SWEEP" | "OVERRIDE";
+
+export async function onBackgroundCheckWebhook(payload: {
+  hireId: string;
+  result: "CLEAR" | "FLAGGED";
+}): Promise<void> {
+  const hire = await db.hires.get(payload.hireId);
+  if (!hire || hire.status !== "CHECK_PENDING") return;
+
+  if (payload.result === "FLAGGED") {
+    hire.status = "ON_HOLD";
+    await db.hires.save(hire);
+    await hrQueue.push({ hireId: hire.id, reason: "CHECK_FLAGGED" });
+    return;
+  }
+  await activate(hire, "WEBHOOK");
+}
+
+// Runs at the top of every hour.
+export async function hourlySweep(now: Date): Promise<void> {
+  const pending = await db.hires.findByStatus("CHECK_PENDING");
+  for (const hire of pending) {
+    const ageHours = (now.getTime() - hire.submittedAt.getTime()) / 3_600_000;
+    if (ageHours < AUTO_ACTIVATE_AFTER_HOURS) continue;
+
+    const client = await db.clients.get(hire.clientId);
+    if (!client.allowAutoActivate) {
+      await hrQueue.push({ hireId: hire.id, reason: "CHECK_OVERDUE" });
+      continue;
+    }
+    await activate(hire, "SWEEP");
+  }
+}
+
+export async function forceActivate(hireId: string, hrUser: string): Promise<void> {
+  const hire = await db.hires.get(hireId);
+  if (!hire) throw new Error("unknown hire");
+  await db.audit.write({ hireId, hrUser, action: "FORCE_ACTIVATE" });
+  await activate(hire, "OVERRIDE");
+}
+
+async function activate(hire: Hire, via: ActivationPath): Promise<void> {
+  hire.status = "ACTIVE";
+  hire.activatedVia = via;
+  hire.activatedAt = new Date();
+  await db.hires.save(hire);
+  await mailer.send(hire.email, "welcome-to-the-team", { name: hire.firstName });
+  await db.tasks.create({ hireId: hire.id, kind: "BENEFITS_ENROLLMENT" });
+}
+
+Question: Suppose the vendor webhook for this hire had never arrived. Would the welcome email still have been sent by Friday 09:00 of that week?
+
+Claim: The answer to the question "Suppose the vendor webhook for this hire had never arrived. Would the welcome email still have been sent by Friday 09:00 of that week?" is: Yes, because the hourly sweep would have activated the hire once 72 hours had passed, which is Thursday 09:00.

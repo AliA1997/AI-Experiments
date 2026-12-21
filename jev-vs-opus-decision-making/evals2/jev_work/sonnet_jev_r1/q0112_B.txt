@@ -1,0 +1,8 @@
+Situation:
+The PEO runs pay-card accounts for worksite employees. Policy: (1) A client's payroll admin may ask the PEO to close a terminated employee's pay-card account. Closing blocks all new loads and the PEO can reopen the account within 60 days at no charge. (2) On day 61 after closing, the account is purged automatically; a purge deletes the account and its transaction history and cannot be reversed. (3) A manual purge before day 61 needs compliance sign-off and is reserved for fraud or court orders.
+
+Facts: Orchard Dental's payroll admin, Teresa Oyelaran, emailed that Kevin Brandt quit on Dec 12 and asked that his pay-card account 'be gotten rid of so nothing else lands on it'. The account balance is $0.00. Kevin's final paycheck was already paid by direct deposit to his bank account. Teresa's email is flagged high priority and her signature reads 'Payroll Admin (authorized)'. Orchard Dental has been a client for four years and has 61 worksite employees. A pay-card vendor outage is scheduled for Dec 22.
+
+Question: What should the operations specialist do?
+
+Claim: The answer to the question "What should the operations specialist do?" is: Ask Orchard Dental's owner to countersign Teresa's request before doing anything to the account.

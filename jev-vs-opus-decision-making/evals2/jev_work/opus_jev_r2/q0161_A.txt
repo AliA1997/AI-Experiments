@@ -1,0 +1,85 @@
+Situation:
+Task note: the onboarding team picks which reminder channel to use for each batch of 10 new hires. ARMS order is sms, email, portal, phone. Rule for the picker: a channel with zero tries must be taken before any channel is tried a second time, whatever the results so far; among untried channels the earliest in ARMS goes first. Afterwards the channel with the highest mean completion rate is taken.
+An operator seeded the history by hand before round 4: Result(sms, 6 of 10), Result(email, 9 of 10), Result(sms, 5 of 10). The picker is now called for round 4.
+
+File: channel_picker.py
+```python
+"""Reminder-channel picker for onboarding packet follow-ups."""
+from collections import Counter
+from dataclasses import dataclass
+
+ARMS = ["sms", "email", "portal", "phone"]
+SWEEP_ROUNDS = len(ARMS) + 2
+
+
+@dataclass
+class Result:
+    arm: str
+    completed: int
+    sent: int
+
+    @property
+    def rate(self):
+        return self.completed / self.sent if self.sent else 0.0
+
+
+def pulls(history):
+    return Counter(r.arm for r in history)
+
+
+def mean_rate(history, arm):
+    rows = [r for r in history if r.arm == arm]
+    if not rows:
+        return 0.0
+    return sum(r.rate for r in rows) / len(rows)
+
+
+def best_arm(history):
+    return max(ARMS, key=lambda a: mean_rate(history, a))
+
+
+def pick_next(history):
+    """Sweep first: an arm with zero tries is taken before any arm is retried.
+
+    Among untried arms the earliest one in ARMS wins. Once every arm has been
+    tried at least once, take the arm with the highest mean completion rate.
+    """
+    n = len(history)
+    if n < len(ARMS):
+        # still in the sweep: walk the arm list in order
+        return ARMS[n]
+    return best_arm(history)
+
+
+def summarize(history):
+    counts = pulls(history)
+    lines = []
+    for arm in ARMS:
+        lines.append(f"{arm:7s} tries={counts[arm]} mean={mean_rate(history, arm):.2f}")
+    return "\n".join(lines)
+
+
+def log_pick(history, logger):
+    choice = pick_next(history)
+    logger.info("round=%d pick=%s", len(history) + 1, choice)
+    logger.debug("state:\n%s", summarize(history))
+    return choice
+
+
+def sweep_done(history):
+    counts = pulls(history)
+    return all(counts[a] > 0 for a in ARMS)
+
+
+def sweep_deadline_missed(history):
+    return len(history) >= SWEEP_ROUNDS and not sweep_done(history)
+
+
+def export_rows(history):
+    for i, r in enumerate(history, start=1):
+        yield {"round": i, "arm": r.arm, "rate": round(r.rate, 3)}
+```
+
+Question: Which statement about pick_next(history) for round 4 is correct?
+
+Claim: For round 4, pick_next(history) returns portal, the earliest untried channel, so the code follows the rule here.

@@ -1,0 +1,26 @@
+{
+ "q0312": {
+  "A": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Approve it, because the callback was made, the form is signed and the account name matches.",
+  "B": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Hold it and repeat the callback using the phone number in the client's record.",
+  "C": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Approve it but delay the first deposit to the new account by two days as a safeguard.",
+  "D": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Reject it as fraudulent because the phone number in the email differs from the record."
+ },
+ "q0313": {
+  "A": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Approve it, because the callback was made, the form is signed and the account name matches.",
+  "B": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Hold it and repeat the callback using the phone number in the client's record.",
+  "C": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Approve it but delay the first deposit to the new account by two days as a safeguard.",
+  "D": "The answer to the question \"What should the PEO do with the bank-change request?\" is: Reject it as fraudulent because the phone number in the email differs from the record."
+ },
+ "q0329": {
+  "A": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, delta=delta) inside the tolerance branch.",
+  "B": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, pay_group=emp.pay_group, delta=delta) inside the tolerance branch.",
+  "C": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee=emp, delta=delta) inside the tolerance branch so the whole record is available.",
+  "D": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, rate=emp.hourly_rate) inside the tolerance branch."
+ },
+ "q0330": {
+  "A": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, delta=delta) inside the tolerance branch.",
+  "B": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, pay_group=emp.pay_group, delta=delta) inside the tolerance branch.",
+  "C": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee=emp, delta=delta) inside the tolerance branch so the whole record is available.",
+  "D": "The answer to the question \"Which change at the TODO satisfies the ticket and the rule?\" is: Add _audit('delta_check', employee_id=emp.employee_id, status=emp.status, rate=emp.hourly_rate) inside the tolerance branch."
+ }
+}
