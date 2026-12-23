@@ -1,0 +1,15 @@
+Situation:
+Larkspur Care Group (420 employees) asked the PEO's safety team to assess Safe Lift, the PEO's new lifting course. In January, Larkspur made Safe Lift mandatory for every new hire assigned to its memory-care wing, which had opened three months earlier. Its rehabilitation and long-term-care wings kept their existing orientation. The carrier's 2025 loss report, distributed on March 2, contains this table of annualized claims per 100 full-time equivalents:
+
+Work area | Trained staff | Trained rate | Untrained staff | Untrained rate
+Memory care | 60 | 3.0 | 80 | 3.1
+Rehabilitation | 20 | 1.8 | 80 | 1.9
+Long-term care | 20 | 1.5 | 160 | 1.6
+
+Across all areas combined, trained staff show 2.46 claims per 100 FTE and untrained staff 2.05. The safety committee's standing rule places a program on the review agenda when its overall participant rate is more than 15% above the nonparticipant rate; the committee then decides whether to suspend. Memory-care aides use mechanical lifts and transfer residents far more often than other staff, and the wing's new hires are younger than the rest of the site. Separately, the carrier's account manager emailed that a 3% safety-program discount expires April 30, and a nursing supervisor wrote that the course sessions felt rushed.
+
+The committee meets March 6 and has the training rosters, area assignments and claim dates.
+
+Question: What should the safety committee recommend about Safe Lift?
+
+Claim: The answer to the question "What should the safety committee recommend about Safe Lift?" is: Suspend Safe Lift in memory care only, since that area has the highest rates and most of the trained staff.

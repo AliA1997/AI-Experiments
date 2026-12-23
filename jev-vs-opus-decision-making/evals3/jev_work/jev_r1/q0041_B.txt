@@ -1,0 +1,84 @@
+Situation:
+You are exporting Q1 benefit deductions for client Larkspur Dental. The previous quarter's file is already in place and you ran the export to replace it with the Q1 data. The output and the file check are below.
+
+$ wc -l exports/benefits_2025Q1.csv
+1181 exports/benefits_2025Q1.csv
+$ python export_deductions.py --db payroll.db --client larkspur-dental --start 2025-01-01 --end 2025-04-01 --out exports/benefits_2025Q1.csv
+Wrote 1204 rows to temporary file
+Traceback (most recent call last):
+  File "/srv/exports/export_deductions.py", line 60, in <module>
+    main()
+  File "/srv/exports/export_deductions.py", line 56, in main
+    write_csv(rows, args.out)
+  File "/srv/exports/export_deductions.py", line 47, in write_csv
+    os.replace(tmp_path, target_path)
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'exports\\benefits_2025Q1.csv'
+
+Source file export_deductions.py:
+```python
+"""Export Q1 benefit deductions for one client to a verified CSV."""
+import argparse
+import csv
+import os
+import sqlite3
+import tempfile
+
+EXPECTED_COLUMNS = ("employee_id", "deduction_code", "amount_cents")
+
+
+def fetch_rows(db_path, client_id, quarter_start, quarter_end):
+    con = sqlite3.connect(db_path)
+    try:
+        return con.execute(
+            """
+            SELECT employee_id, deduction_code, amount_cents
+            FROM benefit_deductions
+            WHERE client_id = ?
+              AND paid_on >= ?
+              AND paid_on < ?
+            ORDER BY employee_id, deduction_code
+            """,
+            (client_id, quarter_start, quarter_end),
+        ).fetchall()
+    finally:
+        con.close()
+
+
+def write_csv(rows, target_path):
+    directory = os.path.dirname(os.path.abspath(target_path))
+    fd, tmp_path = tempfile.mkstemp(
+        prefix=".export-", suffix=".csv", dir=directory
+    )
+    written = 0
+    with os.fdopen(fd, "w", newline="", encoding="utf-8") as tmp:
+        writer = csv.writer(tmp)
+        writer.writerow(EXPECTED_COLUMNS)
+        for row in rows:
+            writer.writerow(row)
+            written += 1
+        tmp.flush()
+        os.fsync(tmp.fileno())
+    print(f"Wrote {written} rows to temporary file")
+    os.replace(tmp_path, target_path)
+    print(f"Published {target_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--db", required=True)
+    parser.add_argument("--client", required=True)
+    parser.add_argument("--start", required=True)
+    parser.add_argument("--end", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    rows = fetch_rows(args.db, args.client, args.start, args.end)
+    write_csv(rows, args.out)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Question: Which status update to the operations lead is accurate?
+
+Claim: The answer to the question "Which status update to the operations lead is accurate?" is: Export failed at the replace: the CSV keeps its 1,180 rows and the 1,204 new rows sit in a temp file.

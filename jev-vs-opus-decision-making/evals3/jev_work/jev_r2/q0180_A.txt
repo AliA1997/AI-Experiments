@@ -1,0 +1,63 @@
+Situation:
+Deduction audit query — ticket PAY-8814 (client Calder & Finch)
+
+A developer wants to release the query below as the monthly deduction audit for the December 2026 pay period. The report has returned 0 rows since Monday's staging import. The developer says zero rows confirms every active deduction setup posted a deduction this period and asks to release it. Monday's staging import included several unmatched bank lines, which the loader stores before matching them to employees.
+
+```sql
+-- payroll/deduction_audit.sql
+-- Report: active deduction setups with no posting in the pay period
+-- Owner: payroll engineering
+-- Last updated: 2026-11-04
+-- Notes:
+--   - Run after the pay period closes on the fifth business day.
+--   - active = 1 means the deduction is currently elected.
+--   - Scope is limited to one client and one pay period.
+-- Indexes: deduction_setups(client_id, active), deduction_postings(client_id, pay_period)
+
+/*
+Schema excerpt (PostgreSQL 15)
+  deduction_setups (
+    setup_id        bigint primary key,
+    employee_id     text not null,
+    client_id       text not null,
+    deduction_code  text not null,
+    effective_date  date not null,
+    active          smallint not null
+  )
+  deduction_postings (
+    posting_id      bigint primary key,
+    employee_id     text,              -- nullable while an import row is staged
+    client_id       text not null,
+    pay_period      text not null,
+    amount          numeric(12,2) not null,
+    source          text not null      -- 'payroll' or 'bank_import'
+  )
+*/
+
+WITH setups AS (
+    SELECT ds.employee_id,
+           ds.deduction_code
+    FROM deduction_setups ds
+    WHERE ds.client_id = :client_id
+      AND ds.active = 1
+      AND ds.effective_date <= :period_end
+),
+posted AS (
+    SELECT dp.employee_id
+    FROM deduction_postings dp
+    WHERE dp.client_id = :client_id
+      AND dp.pay_period = :pay_period
+)
+SELECT s.employee_id,
+       s.deduction_code
+FROM setups s
+WHERE s.employee_id NOT IN (
+    SELECT p.employee_id
+    FROM posted p
+)
+ORDER BY s.employee_id, s.deduction_code;
+```
+
+Question: What should the reviewer do before this query is released?
+
+Claim: The answer to the question "What should the reviewer do before this query is released?" is: Release it; zero rows confirms every active setup posted a deduction this period.

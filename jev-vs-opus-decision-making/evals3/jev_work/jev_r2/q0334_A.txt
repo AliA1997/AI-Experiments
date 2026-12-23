@@ -1,0 +1,11 @@
+Situation:
+Workers' compensation claim decision.
+Client: Harborline Grocers. Worksite employee: Rosa Delgado, produce associate. On Monday, March 2, 2026, at 6:40 a.m., Rosa slipped on black ice in the employee parking lot and injured her wrist. She was arriving for her scheduled 7:00 a.m. shift. The lot is leased by Harborline, is the only parking provided for employees, and is the required route from the street to the store entrance. Rosa made no personal stops that morning; she was carrying a travel mug from home. A coworker said Rosa usually parks on the street, and the store manager noted sales were slow that week.
+
+Plan rule WC-14: an injury in an employer-controlled parking area is compensable when the lot is provided for employees and the injury happens during access to or from a shift. Injuries during personal errands or off-site breaks are not compensable. First reports must be filed within two business days of notice; the notice day is not counted, and PEO-observed holidays do not count as business days.
+
+The PEO received notice on Friday, March 6. The PEO is closed Monday, March 9 for a service day. An earlier decision denied the claim, citing the coming-and-going rule because the injury happened before her shift started. The claims supervisor reviewed it on Tuesday, March 10 and sent feedback: "Denial is wrong. WC-14's parking-area exception covers an employer-controlled lot used for shift access; reopen and decide again."
+
+Question: After the supervisor's feedback, what should the claims decision be now?
+
+Claim: The answer to the question "After the supervisor's feedback, what should the claims decision be now?" is: Accept the claim as compensable and file the first report by March 10.

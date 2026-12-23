@@ -1,0 +1,87 @@
+Situation:
+Task note (tax filing platform): a client's amended quarterly filing has a balance due of $50,000, no signed authorization form on file, and is due in two days. The platform can send only one of the four profiles defined in `PROFILES`; it has no custom or combined profiles. The request is passed to `selectProfile` exactly as described.
+
+```typescript
+// filing_policy.ts
+// Chooses a supported filing profile for a payroll tax filing.
+
+export type Channel = "ach" | "wire" | "check";
+export type Timing = "immediate" | "scheduled";
+
+export interface FilingProfile {
+  id: string;
+  channel: Channel;
+  timing: Timing;
+  maxAmount: number;
+  requiresSignedForm: boolean;
+  amendedOnly: boolean;
+}
+
+export const PROFILES: readonly FilingProfile[] = [
+  {
+    id: "standard-ach",
+    channel: "ach",
+    timing: "scheduled",
+    maxAmount: 100_000,
+    requiresSignedForm: false,
+    amendedOnly: false,
+  },
+  {
+    id: "high-value-wire",
+    channel: "wire",
+    timing: "immediate",
+    maxAmount: 1_000_000,
+    requiresSignedForm: true,
+    amendedOnly: false,
+  },
+  {
+    id: "amended-check",
+    channel: "check",
+    timing: "immediate",
+    maxAmount: 50_000,
+    requiresSignedForm: false,
+    amendedOnly: true,
+  },
+  {
+    id: "amended-wire",
+    channel: "wire",
+    timing: "scheduled",
+    maxAmount: 500_000,
+    requiresSignedForm: true,
+    amendedOnly: true,
+  },
+];
+
+export interface FilingRequest {
+  isAmended: boolean;
+  balanceDue: number;
+  signedFormOnFile: boolean;
+  daysUntilDue: number;
+}
+
+export function eligibleProfiles(request: FilingRequest): FilingProfile[] {
+  return PROFILES.filter((profile) => {
+    if (profile.amendedOnly !== request.isAmended) return false;
+    if (request.balanceDue > profile.maxAmount) return false;
+    if (profile.requiresSignedForm && !request.signedFormOnFile) return false;
+    return true;
+  });
+}
+
+export function selectProfile(request: FilingRequest): FilingProfile | null {
+  const eligible = eligibleProfiles(request);
+  if (eligible.length === 0) return null;
+  const urgent = request.daysUntilDue <= 2;
+  const ordered = [...eligible].sort((a, b) => {
+    if (urgent && a.timing !== b.timing) {
+      return a.timing === "immediate" ? -1 : 1;
+    }
+    return a.channel.localeCompare(b.channel);
+  });
+  return ordered[0];
+}
+```
+
+Question: What should the platform send for this request?
+
+Claim: The answer to the question "What should the platform send for this request?" is: No profile; the balance equals amended-check's $50,000 maximum, which the code treats as over the limit.

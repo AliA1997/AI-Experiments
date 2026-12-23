@@ -1,0 +1,14 @@
+{
+"q0051":{"answer":"D","conf":0.97,"why":"The half day is not more than half, so there are three lost-time days."},
+"q0052":{"answer":"B","conf":0.99,"why":"No written reassignment exists and the filing deadline is imminent."},
+"q0053":{"answer":"B","conf":0.99,"why":"Inclusive days are 7/28 and away-from-zero rounding gives 100.57."},
+"q0054":{"answer":"B","conf":0.97,"why":"May was fully paid by the rolled June 1 deadline and June was still in grace."},
+"q0055":{"answer":"A","conf":0.99,"why":"T-422 is the only ticket with a valid client approval."},
+"q0056":{"answer":"D","conf":0.97,"why":"Any purge needs approver confirmation and covered records must be kept."},
+"q0057":{"answer":"A","conf":0.99,"why":"Procedure says get a new token and retry the same fileId."},
+"q0058":{"answer":"B","conf":0.95,"why":"Simulating the code gives short 1, benefits 2 and manager_note 4."},
+"q0059":{"answer":"B","conf":0.98,"why":"Day 60 is April 4, rolling to April 6, before the April 7 postmark."},
+"q0060":{"answer":"A","conf":0.99,"why":"The correct premium is 58.70 versus 52.17, and all periods must be fixed."},
+"q0061":{"answer":"A","conf":0.98,"why":"The form missed the June 11 cutoff and Patricia is only noted."},
+"q0062":{"answer":"B","conf":0.99,"why":"A blank pay_type maps to hourly and pays 80 times 31.20."}
+}

@@ -1,0 +1,21 @@
+Situation:
+Time and attendance correction request (shift lead chat, Saturday 18:40)
+Client: Juniper Street Bakery, Oakview kiosk. Shift lead Tessa Nguyen writes: "Renata Silva's record for today shows 9.5 hours with no meal break deduction, but she clocked out for about 40 minutes around noon. Can you fix it? The kiosk closed early because of a delivery delay and the manager is on vacation until Wednesday."
+
+Payroll records for Juniper Street show the current pay run for the week ending 2026-03-14 is still open and closes Wednesday 2026-03-18 at 17:00. Renata's raw punches for 2026-03-14 are: clock-in 07:00, clock-out 12:00, clock-in 12:40, final clock-out 16:30. The site's posted schedule lists a 30-minute unpaid meal break for shifts over six hours. The Oakview kiosk has four other hourly employees; none of them have open corrections. The shift lead has asked twice today for the correction to be applied before she leaves.
+
+Available tools:
+- `time_punches_get`: Returns raw clock punches for one employee and shift date.
+- `meal_break_deduction_apply`: Applies a meal-break deduction to one shift when raw punches show an unpaid gap; deducts the scheduled break length.
+- `adjustment_note_add`: Adds a manual adjustment note to a time record; required only when the correction exceeds 0.5 hours or when the gap cannot be matched to a punch.
+- `manager_approval_add`: Requests manager approval for a time correction; required only when the correction changes a closed pay run.
+- `shift_schedule_get`: Returns the posted shift schedule for a site and week.
+- `pay_run_status_get`: Returns pay run open and close dates for a client.
+
+Time and attendance SOP: To correct a missed meal-break deduction, pull the employee's punches for the shift date, then apply the deduction when the punches confirm an unpaid gap. The correction is the amount deducted, which is the scheduled break length, not the recorded gap. A manual adjustment note is required only when the correction exceeds 0.5 hours or the gap cannot be matched to a punch. Manager approval is required only when the correction changes a closed pay run.
+
+Which tool calls should the analyst make?
+
+Question: Which tool calls should the analyst make?
+
+Claim: The answer to the question "Which tool calls should the analyst make?" is: Call `meal_break_deduction_apply` and `adjustment_note_add`

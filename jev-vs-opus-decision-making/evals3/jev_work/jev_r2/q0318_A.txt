@@ -1,0 +1,10 @@
+Situation:
+Internal desk note saved by a former payroll specialist in the Cedar & Vine Restaurants folder: "Cedar & Vine deposits payroll taxes monthly on the 15th of the following month. Use that schedule for all their filings unless someone says otherwise." Payroll clerk Tomas Reyes saw this note while preparing the Tuesday, March 31, 2026 pay date, and the client's owner mentioned on a call that "we have always paid monthly." The run covers 84 hourly and 12 salaried employees at two restaurant locations, and the prior quarter's filings went through without a penalty.
+
+
+
+Client setup record for Cedar & Vine Restaurants (signed 2025-11-04): depositor status is semiweekly. The PEO service schedule says the signed client setup record and the depositor schedule stated in it govern over desk notes or verbal statements. Semiweekly deposit rule: for pay dates falling on Wednesday through Friday, the deposit is due the following Wednesday; for pay dates falling on Saturday through Tuesday, the deposit is due the following Friday. If a due date falls on a weekend or on a date in the state revenue holiday calendar, the due date moves to the next business day. State revenue holiday calendar: Friday, April 3, 2026 is a state holiday.
+
+Question: What is the correct deposit deadline for the Tuesday, March 31, 2026 pay date?
+
+Claim: The answer to the question "What is the correct deposit deadline for the Tuesday, March 31, 2026 pay date?" is: Use the semiweekly schedule; the deposit is due Monday, April 6, 2026.

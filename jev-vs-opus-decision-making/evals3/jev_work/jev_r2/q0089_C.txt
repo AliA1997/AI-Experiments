@@ -1,0 +1,96 @@
+Situation:
+Ticket DOC-4412: Cedar Grove Logistics wants the nightly document-retention job switched from DryRun to Live at tonight's 23:00 deploy. Records policy requires that records of employees who have not separated are never archived or deleted, and that any document on legal hold must take the archive path regardless of category. Review RetentionCleaner.cs and choose the change that must be deployed with the switch.
+
+```csharp
+// RetentionCleaner.cs
+// Nightly document-retention job for client workspaces.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Documents.Retention;
+
+public enum RunMode { DryRun, Live }
+
+public sealed class RetentionSettings
+{
+    // New deployments start with this setting.
+    public RunMode Mode { get; set; } = RunMode.Live;
+    public int RetentionYears { get; set; } = 7;
+}
+
+public sealed class EmployeeDocument
+{
+    public Guid Id { get; set; }
+    public Guid ClientId { get; set; }
+    public string Category { get; set; } = ""; // PAYROLL, TAX, W2, BENEFITS, I9
+    public DateTime CreatedUtc { get; set; }
+    public DateTime? SeparatedUtc { get; set; }
+    public bool IsLegalHold { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class ArchiveBatch
+{
+    public List<Guid> Archived { get; } = new();
+    public List<Guid> Deleted { get; } = new();
+}
+
+public interface IDocumentStore
+{
+    IReadOnlyList<EmployeeDocument> ListActive(Guid clientId);
+    void Archive(Guid documentId, DateTime archivedUtc);
+    void Delete(Guid documentId);
+}
+
+public sealed class RetentionCleaner
+{
+    private readonly IDocumentStore _store;
+    private readonly RetentionSettings _settings;
+
+    public RetentionCleaner(IDocumentStore store, RetentionSettings settings)
+    {
+        _store = store;
+        _settings = settings;
+    }
+
+    public ArchiveBatch Run(Guid clientId, DateTime nowUtc)
+    {
+        var batch = new ArchiveBatch();
+        var cutoff = nowUtc.AddYears(-_settings.RetentionYears).Date;
+
+        foreach (var doc in _store.ListActive(clientId))
+        {
+            if (!IsPastRetention(doc, cutoff))
+            {
+                continue;
+            }
+
+            if (_settings.Mode == RunMode.DryRun || RequiresArchiveOnly(doc))
+            {
+                _store.Archive(doc.Id, nowUtc);
+                batch.Archived.Add(doc.Id);
+                continue;
+            }
+
+            _store.Delete(doc.Id);
+            batch.Deleted.Add(doc.Id);
+        }
+
+        return batch;
+    }
+
+    private static bool IsPastRetention(EmployeeDocument doc, DateTime cutoff) =>
+        (doc.SeparatedUtc ?? doc.CreatedUtc) <= cutoff;
+
+    // Legal holds and tax originals always take the archive path.
+    private static bool RequiresArchiveOnly(EmployeeDocument doc) =>
+        doc.IsLegalHold && doc.Category != "TAX" && doc.Category != "W2"
+        || doc.Category == "BENEFITS";
+}
+```
+
+Question: Which change must be made before switching the job to Live?
+
+Claim: The answer to the question "Which change must be made before switching the job to Live?" is: Archive whenever IsLegalHold is true regardless of category, and change the default Mode to DryRun.

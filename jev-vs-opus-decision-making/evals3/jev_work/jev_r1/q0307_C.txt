@@ -1,0 +1,8 @@
+Situation:
+At 9:00 a.m. the operator was given the daily assignment: "For the Knightstone PEO payroll run: confirm all 62 hourly timesheets against the client-approved schedule, loaded this morning as version v3, fix discrepancies, and lock the run by 4 p.m. Thursday. Salaried timesheets and Grand Mesa's run are not part of this task. Do not approve scheduled hours above the approved schedule without the client's written exception."
+
+During the morning: 62 hourly timesheets were loaded; 9 show discrepancies (4 missing punches, 3 scheduled days with no hours, 2 days scheduled above the approved schedule). At 10:05 a client HR representative emailed a draft schedule v4 marked 'for discussion only, not approved'. At 11:30 the warehouse lead emailed that the two over-schedule days should be treated as approved overtime; no written exception from the client is attached. A teammate says the team is spot-checking only 10% of timesheets this month, though no contract change says so. A teammate also updated the pay-code reference table at 10:20 a.m. The client's controller asked about direct deposit for a new hire. The lock button is enabled and it is 2:15 p.m. Thursday. Grand Mesa's payroll is scheduled for Friday.
+
+Question: At this checkpoint, which statement most accurately restates the original objective?
+
+Claim: The answer to the question "At this checkpoint, which statement most accurately restates the original objective?" is: Confirm the 62 hourly timesheets against schedule v3, resolve discrepancies under the written-exception rule, and lock by 4 p.m.

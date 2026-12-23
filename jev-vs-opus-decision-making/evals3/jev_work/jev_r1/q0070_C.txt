@@ -1,0 +1,13 @@
+Situation:
+Workers' comp filing note, client Bramblewood Landscaping. The overnight filing automation called the carrier's claim API, POST /claims/batch, for batch WC-88214 covering 14 claims. The response was HTTP 200 with this body:
+{"batch":"WC-88214","status":"REJECTED","code":"POLICY_LAPSED","message":"Policy WC-44821 is not active on the injury date 2025-03-14"}
+
+Carrier filing guide: a batch counts as filed only when status is ACCEPTED. A REJECTED batch creates no claim numbers and is not queued for adjudication. The carrier rejects an entire batch if any claim fails validation, and a rejected batch must be resubmitted whole; individual claims cannot be split out. Special case: a REJECTED response with code DUPLICATE_BATCH means the batch id was already accepted and must be recorded as filed with its existing claim numbers.
+
+PEO procedure: a REJECTED response with any code other than DUPLICATE_BATCH must be recorded as not filed and routed to the claims analyst on duty with the batch id and code. Do not resubmit until the analyst resolves or withdraws the failing claim.
+
+Facts: claim 7 is for Dana Whitfield, injured 2025-03-14. Policy WC-44821 shows cancellation effective 2025-03-01 with no reinstatement. Claims 1 to 6 and 8 to 14 reference policies active on their injury dates. The carrier status page reports normal API response times. The analyst on duty is Priya Natarajan. Last month the same endpoint returned 502s during a carrier deployment. Yesterday a different batch for the same client returned DUPLICATE_BATCH and was recorded as filed under its original claim numbers. The automation's runbook ends with a step that marks any HTTP 200 batch as filed.
+
+Question: What should the automation do next?
+
+Claim: The answer to the question "What should the automation do next?" is: Withdraw claim 7 and resubmit claims 1-6 and 8-14 as a new batch so filing stays on schedule.

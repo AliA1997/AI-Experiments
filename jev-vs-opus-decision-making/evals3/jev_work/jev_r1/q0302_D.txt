@@ -1,0 +1,18 @@
+Situation:
+Payroll correction task note - Client: Sunridge Property Management.
+
+The two-week pay period ended Saturday, June 13, 2026, and the client cutoff for the Monday June 15 pay run was Friday, June 12 at 5:00 pm. Maintenance technician Victor Alvarez is non-exempt and earns $24.00/hr. His approved time record for the period shows 40.0 hours: 34.0 hours on the regular weekday schedule plus 6.0 hours on Saturday, June 6. His June 15 pay stub shows 34.0 hours paid. Two separate edits explain the 6.0-hour gap: (1) the PEO's time-import job dropped the 4.0 Saturday hours for his worksite during the import, confirmed by a PEO incident ticket; (2) the client's timekeeper deleted 2.0 weekday hours on June 9 without a completed time-change form. The approved hours include no overtime and no other adjustments apply. The client discovered the gap on Tuesday, June 16, and Sonja in client services confirmed both causes that same day.
+
+PEO payroll policy PY-6:
+- Corrections caused by a PEO error are paid in an off-cycle run within one business day of confirmation, even after the client cutoff.
+- Corrections caused by client error, including undocumented client time edits, wait for the next regular payroll run.
+- When one underpayment has both causes, the hours are split by cause and each portion follows the rule for its cause.
+- The next regular payroll for this client is Monday, June 29.
+
+The client's HR lead wrote: "I'd prefer you not wait for June 29 at all. Run the whole $144.00 off-cycle right now so Victor doesn't wait for any of it."
+
+The client's 401(k) plan audit is June 22, and Victor has requested PTO for July 3-10.
+
+Question: What should the PEO payroll team do for Victor Alvarez?
+
+Claim: The answer to the question "What should the PEO payroll team do for Victor Alvarez?" is: Pay $48.00 off-cycle within one business day and $96.00 on June 29; PEO and client causes split 2.0 and 4.0 hours respectively.

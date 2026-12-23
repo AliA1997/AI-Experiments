@@ -1,0 +1,93 @@
+Situation:
+Task: build the ACH direct deposit file for payroll batch PB-0313 (client Alder Creek) using the module below. Completion means build_with_retry returns an AchFile.
+
+Trace of actions by the agent:
+1. Ran build_with_retry(batch, settings) and got RuntimeError: timeout after 3 attempts building ACH file; the console printed three lines of "ach build attempt n failed; retrying".
+2. Queried the batch header for PB-0313: status = 'Open', employee_count = 5120.
+3. Queried SELECT employee_id, net_pay_cents FROM payroll.batch_lines WHERE batch_id = 'PB-0313' AND net_pay_cents < 0; one row returned: (4471, -12500).
+4. Checked company settings: ach_originator_id = 'PEO-ALDR-001'.
+
+The agent must stop and report why the ACH file could not be built.
+
+```python
+# ach_builder/close_batch.py
+"""Build the ACH export for a payroll batch, validating before the file is created."""
+
+from dataclasses import dataclass
+from typing import Any
+
+MAX_ACH_EMPLOYEES = 5000
+
+
+class BatchStateError(Exception):
+    pass
+
+
+class EmptyBatchError(Exception):
+    pass
+
+
+class NegativeNetPayError(Exception):
+    def __init__(self, employee_id: int, net_pay_cents: int) -> None:
+        super().__init__(f"employee {employee_id} has net pay {net_pay_cents} cents")
+        self.employee_id = employee_id
+        self.net_pay_cents = net_pay_cents
+
+
+class FileTooLargeError(Exception):
+    pass
+
+
+class MissingOriginatorError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class AchFile:
+    batch_id: str
+    employee_count: int
+    total_cents: int
+
+
+def validate_batch(batch: dict[str, Any], settings: dict[str, Any]) -> None:
+    if batch.get("status") != "Open":
+        raise BatchStateError(f"batch status is {batch.get('status')}")
+    employees = batch.get("employees") or []
+    if len(employees) == 0:
+        raise EmptyBatchError("batch has no employees")
+    for emp in employees:
+        if emp["net_pay_cents"] < 0:
+            raise NegativeNetPayError(emp["employee_id"], emp["net_pay_cents"])
+    if len(employees) > MAX_ACH_EMPLOYEES:
+        raise FileTooLargeError(
+            f"{len(employees)} employees exceeds limit {MAX_ACH_EMPLOYEES}"
+        )
+    if not settings.get("ach_originator_id"):
+        raise MissingOriginatorError("ach_originator_id is not configured")
+
+
+def build_ach_file(batch: dict[str, Any], settings: dict[str, Any]) -> AchFile:
+    validate_batch(batch, settings)
+    employees = batch["employees"]
+    total = sum(emp["net_pay_cents"] for emp in employees)
+    return AchFile(batch["batch_id"], len(employees), total)
+
+
+def build_with_retry(
+    batch: dict[str, Any], settings: dict[str, Any], attempts: int = 3
+) -> AchFile:
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return build_ach_file(batch, settings)
+        except Exception as exc:  # noqa: BLE001 - reporting wrapper
+            last_error = exc
+            print(f"ach build attempt {attempt} failed; retrying")
+    raise RuntimeError(
+        f"timeout after {attempts} attempts building ACH file"
+    ) from last_error
+```
+
+Question: Which blocker should the agent report?
+
+Claim: The answer to the question "Which blocker should the agent report?" is: Employee 4471 has a net pay of negative $125.00, which fails batch validation.

@@ -1,0 +1,14 @@
+{
+"q0421":{"answer":"A","conf":0.98,"why":"25% gives $300, less $150 already withheld."},
+"q0422":{"answer":"A","conf":0.99,"why":"GrossWages is passed instead of taxable wages."},
+"q0423":{"answer":"B","conf":0.97,"why":"No input carries department codes and schema changes are frozen."},
+"q0424":{"answer":"C","conf":0.97,"why":"Prevention clears both floors with joint net $146,000."},
+"q0425":{"answer":"A","conf":0.98,"why":"Soft delete and archive can be undone; purge destroys the unversioned object."},
+"q0426":{"answer":"B","conf":0.7,"why":"The request is timely and the policy gives a June 1 effective date, though B's stated rationale says 'after submission' instead of after the event."},
+"q0427":{"answer":"A","conf":0.98,"why":"All three eligibility conditions are met."},
+"q0428":{"answer":"B","conf":0.98,"why":"The joins can drop or duplicate rows and no reconciliation was shown."},
+"q0429":{"answer":"A","conf":0.98,"why":"No fixed amount is available, so withhold nothing and request the writ."},
+"q0430":{"answer":"C","conf":0.98,"why":"Three lost days meets the repeat-claimant threshold of three."},
+"q0431":{"answer":"A","conf":0.98,"why":"The received_date filter drops the order's row."},
+"q0432":{"answer":"C","conf":0.98,"why":"Two current-period adjustments remain unimported."}
+}

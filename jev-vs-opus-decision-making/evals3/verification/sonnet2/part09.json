@@ -1,0 +1,14 @@
+{
+"q0099":{"answer":"B","conf":0.98,"why":"The final round-4 row is a defect with zero trailing cooperation."},
+"q0100":{"answer":"A","conf":0.95,"why":"The sub-agent expands includes and returns only paths, unlike the verbose reporter."},
+"q0101":{"answer":"A","conf":0.99,"why":"230 active unprocessed punches falls in the team-lead tier."},
+"q0102":{"answer":"D","conf":0.99,"why":"10% of $748 is the lowest cap and the report is still required."},
+"q0103":{"answer":"D","conf":0.97,"why":"The override sets 45+15 and can be read immediately."},
+"q0104":{"answer":"A","conf":0.99,"why":"Ten worksite employees qualifies and the grandfather rule does too."},
+"q0105":{"answer":"D","conf":0.97,"why":"Daily time rounds to 7.0, giving 42 hours with 2 overtime."},
+"q0106":{"answer":"C","conf":0.99,"why":"The request missed the Monday cutoff and only the label changes."},
+"q0107":{"answer":"C","conf":0.8,"why":"The instruction says to start from the tag and the current edits drop rows and misorder columns."},
+"q0108":{"answer":"D","conf":0.98,"why":"The Friday cutoff passed and only Cedar Grove is in scope."},
+"q0109":{"answer":"C","conf":0.97,"why":"The NULL-status amendment is dropped by SQL, and the contract date rolls from March 5 to 6."},
+"q0110":{"answer":"D","conf":0.98,"why":"Gross $1,380 less the 15% cap of $207."}
+}

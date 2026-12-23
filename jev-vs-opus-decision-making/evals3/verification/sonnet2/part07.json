@@ -1,0 +1,14 @@
+{
+"q0075":{"answer":"D","conf":0.96,"why":"Only an anniversary comparison with the March 1 rule fixes both boundary records."},
+"q0076":{"answer":"D","conf":0.99,"why":"54 days late is two periods at $210 each with no waiver."},
+"q0077":{"answer":"A","conf":0.8,"why":"The request mixes two statuses and she does not meet the 40-hour schedule for holiday pay."},
+"q0078":{"answer":"B","conf":0.98,"why":"Week one is $1,012 and week two $1,102."},
+"q0079":{"answer":"C","conf":0.99,"why":"The tag is not a dictionary key, so the shared prefix is used."},
+"q0080":{"answer":"C","conf":0.99,"why":"The third business day is April 8 and the same account cannot be reused."},
+"q0081":{"answer":"A","conf":0.95,"why":"The code counts holiday hours toward 40, giving 2.5 overtime hours."},
+"q0082":{"answer":"A","conf":0.98,"why":"This is a routine calendar confirmation and the cutoff date is not a closure."},
+"q0083":{"answer":"B","conf":0.95,"why":"The older creditor order leaves $50 of the $200 weekly cap."},
+"q0084":{"answer":"A","conf":0.98,"why":"Fifty paid hours include 10 premium hours for $1,320, and the request must be reported."},
+"q0085":{"answer":"C","conf":0.97,"why":"The duplicate sms_v2 mapping makes 7 sends and integer division gives 0."},
+"q0086":{"answer":"A","conf":0.97,"why":"The deadline was March 12 and filing was six calendar days after knowledge."}
+}

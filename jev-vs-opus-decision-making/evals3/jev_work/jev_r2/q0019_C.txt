@@ -1,0 +1,23 @@
+Situation:
+Larkspur Dental Group enrolls about 60 new worksite employees each month through the PEO. The benefits team is piloting four welcome-packet delivery options: Email, SMS, Voice and Paper. The initial round is complete, so every option has been sent at least once. The review date is March 11.
+
+The team's playbook has four rules for choosing the next send:
+1. A reply counts only if it came from a unique recipient and was received on or after March 1; duplicate replies and pre-March replies are ignored.
+2. An option is under-tried if it has fewer than 5 sends and at least one counted reply. While any option is under-tried, the next two sends go to the eligible under-tried option with the fewest sends.
+3. A channel is on hold if the client or vendor requested a pause within the last 14 days; held channels cannot receive any send under rule 2 or rule 4 until the pause expires.
+4. If no option is eligible under rule 2, the next send goes to the channel with the highest counted reply rate among channels with at least 8 sends, ignoring held channels.
+
+Pilot records:
+Option | Sends | Logged replies | Duplicate replies | Pre-March replies | Last counted reply
+Email | 9 | 5 | 2 | 1 | March 9
+SMS | 6 | 3 | 1 | 0 | March 10
+Voice | 3 | 2 | 0 | 1 | March 6
+Paper | 1 | 1 | 0 | 0 | March 3
+
+The client's office manager asked on March 4 to pause Paper packets until the worksite moves on March 20. A vendor invoice shows Paper stock arrived March 2. The March 1 refresh changed the packet cover, not the tracking links. Two of Email's counted replies came on March 9.
+
+Which option must receive the next send?
+
+Question: Which option must receive the next send?
+
+Claim: The answer to the question "Which option must receive the next send?" is: Send the next packet by Paper.

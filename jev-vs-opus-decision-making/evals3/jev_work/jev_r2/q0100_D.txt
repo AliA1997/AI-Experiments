@@ -1,0 +1,91 @@
+Situation:
+Ticket DATA-771: produce the list of client import templates whose expanded content still references the deprecated TAX_LEGACY column. My first instinct was to grep the shared drive inline since it is just a string match. The reporter below is the only scanner in my workspace. The bulk-scan sub-agent searches the same shared drive, expands includes the same way, and returns only the matching template paths, capped at 100 lines.
+
+```python
+"""Inventory of client import templates on the shared drive.
+
+Client folders live under shared:/client_imports/<client>/ and each holds
+20 to 90 .tpl files. The November 2026 snapshot has 41 client folders and
+2,317 template files. Templates may include shared fragments from _common/,
+so the effective column list is only known after expansion.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+TEMPLATE_ROOT = Path("shared:/client_imports")
+COMMON_DIR = "_common"
+LEGACY_COLUMN = "TAX_LEGACY"
+
+
+@dataclass
+class Template:
+    path: Path
+    lines: list[str]
+    includes: list[str]
+
+
+def read_template(path: Path) -> Template:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    includes = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("include:"):
+            includes.append(stripped.split(":", 1)[1].strip())
+    return Template(path=path, lines=lines, includes=includes)
+
+
+def expand(template: Template, depth: int = 0) -> list[str]:
+    if depth > 6:
+        return template.lines
+    expanded: list[str] = []
+    for line in template.lines:
+        if line.strip().startswith("include:"):
+            name = line.split(":", 1)[1].strip()
+            fragment = read_template(TEMPLATE_ROOT / COMMON_DIR / name)
+            expanded.extend(expand(fragment, depth + 1))
+        else:
+            expanded.append(line)
+    return expanded
+
+
+def client_folders(root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in root.iterdir()
+        if path.is_dir() and path.name != COMMON_DIR
+    )
+
+
+def report_templates(root: Path) -> None:
+    for folder in client_folders(root):
+        for path in sorted(folder.glob("*.tpl")):
+            template = read_template(path)
+            expanded = expand(template)
+            print(f"=== {path} ({len(expanded)} lines) ===")
+            hit = False
+            for number, line in enumerate(expanded, start=1):
+                if LEGACY_COLUMN in line:
+                    hit = True
+                    print(f"{number:5d}: {line}")
+            if hit:
+                print("\n".join(expanded))
+
+
+def count_templates(root: Path) -> int:
+    return sum(
+        len(list(folder.glob("*.tpl")))
+        for folder in client_folders(root)
+    )
+
+
+if __name__ == "__main__":
+    total = count_templates(TEMPLATE_ROOT)
+    print(f"Scanning {total} templates across {TEMPLATE_ROOT}")
+    report_templates(TEMPLATE_ROOT)
+```
+
+Question: What is the best way to get the list of affected templates?
+
+Claim: The answer to the question "What is the best way to get the list of affected templates?" is: Split the folders: scan half inline now, hand the other half to the sub-agent.

@@ -1,0 +1,12 @@
+Situation:
+Payroll run note, client Marlowe Dental Group. Pay run PR-2025-0418 covers 37 employees. The first submission was rejected by validation because employee E-2291 had no hourly rate. In that original batch, E-2291 was paid $0.00 and E-2304 was paid at the old rate of $18.00 for 24 hours, and the batch total net pay was $147,980.20. The analyst corrected two items and resubmitted: E-2291's missing rate was set to $22.60 per hour with 32 hours on the run, and E-2304's rate was corrected from $18.00 to $19.50 per hour for the same 24 hours. The payroll system returned a receipt showing batch PR-2025-0418, status ACCEPTED, reference PAY-88241.
+
+Deduction rule: the only deduction on these two corrections is 401(k) withholding of 6% of gross pay, rounded to the nearest cent (half-up). No other deductions or caps apply.
+
+PEO procedure: after any resubmission, the run is complete only when the pay-run ledger shows exactly one accepted batch for the run id with the expected net total and the bank shows exactly one matching ACH debit. The ledger syncs every 30 minutes.
+
+Facts: the bank and the ledger are both available for review. A colleague says the acceptance receipt is sufficient proof and the ledger will catch up overnight. Another colleague suggests resubmitting once more to be sure the corrected rates are included. The bank's ACH cutoff is 15:00 and it is 11:40. E-2291's corrected rate was approved by client HR yesterday. The run's gross total rose by $759.20 after the corrections.
+
+Question: What must the analyst confirm before marking the incident recovered?
+
+Claim: The answer to the question "What must the analyst confirm before marking the incident recovered?" is: The acceptance receipt exists for PR-2025-0418, since the ledger updates on a later overnight cycle.

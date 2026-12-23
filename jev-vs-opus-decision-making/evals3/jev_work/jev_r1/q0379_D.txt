@@ -1,0 +1,15 @@
+Situation:
+Renata Cho, safety manager at client Sunfield Grocers, emails the PEO claims team. A former worksite employee, Marcus Bell, filed a workers' compensation claim (CLM-88213) on March 10 at 4:40 p.m. The claim was denied and never paid; it includes two wage statements and an incident report. Bell left the company eight months ago. Cho asks that CLM-88213 be “permanently deleted from the system” because the claim “was never filed and Marcus is gone,” and says Bell told her he did not mind.
+
+The claims system also shows a second claim, CLM-88247, created for Marcus Bell on March 13 at 9:15 a.m. with the same incident details and no payments or wage statements. The state claim log lists both claim numbers. Cho mentions the client's insurance renewal is next month and the broker has asked for a clean claim list.
+
+Claims policy:
+- Claim records are kept for ten years after the incident date, even if denied, withdrawn or voided; voided and denied claims still appear in the state claim log.
+- Permanent deletion is available only for a duplicate claim that was created within 72 hours of the original, has no payments, and is approved by the claims supervisor.
+- Any other mistake in a claim is corrected by voiding it with a reason and creating a new claim; attachments stay with the claim.
+
+What should the claims assistant do?
+
+Question: What should the claims assistant do?
+
+Claim: The answer to the question "What should the claims assistant do?" is: Void CLM-88213 with a reason so it is removed from the client's clean claim list.

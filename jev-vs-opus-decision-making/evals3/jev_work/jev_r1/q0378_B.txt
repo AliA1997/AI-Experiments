@@ -1,0 +1,10 @@
+Situation:
+Copperfield Logistics asked the PEO to launch its new time-clock app for the yard team and the office team. Before work started, Copperfield's operations director and the PEO account manager signed a launch constraint sheet containing four rules: (1) the payroll impact test must be completed before the supervisor briefing occurs; (2) the supervisor briefing must occur before either team's pilot begins; (3) the yard team's pilot must begin before the office team's pilot; (4) the geofence check must stay enabled for both pilots.
+
+Employee notices were also discussed and appear at the end of each drafted plan. Copperfield's facilities manager sent an email asking that the office team go first because those staff sit closer to the main office, but he did not sign the constraint sheet and the operations director did not reply. The account manager wants the launch finished before Copperfield's busy season in March, and a separate benefits renewal for Copperfield is due in April and has nothing to do with the time-clock launch. The client's safety committee meets on the last Friday of each month.
+
+The implementation lead drafted four launch plans. In the plans, 'payroll testing' is the payroll impact test, 'supervisor briefing' is the briefing, and 'yard pilot' and 'office pilot' are the two pilots.
+
+Question: Which plan follows every constraint in the signed constraint sheet?
+
+Claim: The answer to the question "Which plan follows every constraint in the signed constraint sheet?" is: Supervisor briefing → payroll testing → yard pilot → office pilot → notices; geofence enabled

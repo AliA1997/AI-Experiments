@@ -1,0 +1,82 @@
+Situation:
+Ticket T&A-760: PTO accrual question for worksite employee Denise Okafor at client Meridian Field Services. The pay period is June 16-30, 2025.
+
+Denise's time entries for the period (employeeId EMP-2481 on every row):
+- 2025-06-28: regular 86, overtime 0, PTO 0
+- 2025-06-30: regular 10, overtime 5, PTO 0
+- 2025-07-01: regular 12, overtime 0, PTO 0
+- 2025-06-20: regular 8, overtime 0, PTO 8
+
+Four analysts each drafted an answer to the client's question about the number printed on the stub.
+
+Candidate 1: 4.5 hours.
+
+Candidate 2: 4.0 hours. The plan caps regular hours at 80 per pay period, so the 86-hour entry and the 10-hour entry total 96 regular hours and drop to 80. At 0.05 hours per regular hour that is 4.0, already a quarter-hour step.
+
+Candidate 3: 5.0 hours. All worked entries for the employee count: the 86-hour entry caps at 80, the 10-hour entry adds 10, and the July 1 entry adds 12, giving 102 regular hours. Multiplying by 0.05 gives 5.1, which rounds down to 5.0.
+
+Candidate 4: 4.75 hours. The 86-hour entry caps at 80, and the 10-hour day plus the paid-leave day's 8 regular hours bring the total to 98 regular hours. Multiplying by 0.05 gives 4.9, which rounds down to 4.75.
+
+The plan rules are in the file header, but the stub is produced by the function below.
+
+```ts
+// src/accrual/ptoAccrual.ts
+// PTO accrual for hourly worksite employees at client Meridian Field Services.
+// Plan rules:
+//   - Accrual is 0.05 PTO hours per regular hour worked.
+//   - Up to 80 regular hours count per pay period.
+//   - Overtime hours do not accrue. An entry with any PTO hours is a paid
+//     leave day and is skipped entirely.
+//   - The period result is rounded down to the nearest quarter hour.
+
+export interface TimeEntry {
+  employeeId: string;
+  workedDate: string; // ISO yyyy-mm-dd
+  regularHours: number;
+  overtimeHours: number;
+  ptoHours: number;
+}
+
+const PERIOD_CAP_HOURS = 80;
+const ACCRUAL_PER_REGULAR_HOUR = 0.05;
+const QUARTER_HOUR = 0.25;
+
+function inPeriod(entry: TimeEntry, startIso: string, endIso: string): boolean {
+  return entry.workedDate >= startIso && entry.workedDate <= endIso;
+}
+
+function countRegularHours(entries: TimeEntry[]): number {
+  let total = 0;
+  for (const entry of entries) {
+    if (entry.ptoHours > 0) continue;
+    total += Math.min(entry.regularHours, PERIOD_CAP_HOURS);
+    // overtimeHours are deliberately not added to the accrual base
+  }
+  return total;
+}
+
+function roundDownToQuarter(hours: number): number {
+  return Math.floor(hours / QUARTER_HOUR) * QUARTER_HOUR;
+}
+
+export function ptoAccrualForPeriod(
+  employeeId: string,
+  entries: TimeEntry[],
+  periodStartIso: string,
+  periodEndIso: string,
+): number {
+  const mine = entries.filter(
+    (e) => e.employeeId === employeeId && inPeriod(e, periodStartIso, periodEndIso),
+  );
+  const regular = countRegularHours(mine);
+  const raw = regular * ACCRUAL_PER_REGULAR_HOUR;
+  const rounded = roundDownToQuarter(raw);
+  return Number(rounded.toFixed(2));
+}
+```
+
+Which candidate answer states the value the function returns for Denise Okafor in the period June 16-30, 2025?
+
+Question: Which candidate answer states the value the function returns for Denise Okafor in the period June 16-30, 2025?
+
+Claim: The answer to the question "Which candidate answer states the value the function returns for Denise Okafor in the period June 16-30, 2025?" is: Candidate 1: 4.5 hours

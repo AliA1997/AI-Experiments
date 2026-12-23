@@ -1,0 +1,17 @@
+Situation:
+Lumen Roofing has signed a service agreement with the PEO and wants its first Arden worksite paid through the PEO this Friday. The worksite state identification number is assigned, the power of attorney is on file, and the treasury team completed Lumen's bank verification last week. Lumen's home-state registration in Calder is active, Calder is on the PEO's reciprocity list, and Lumen's registration fee in Arden has not been paid.
+
+The PEO's worksite rules give these actions and preconditions:
+- Clear a past-due PEO invoice: allowed when an invoice is past due and the client's bank verification is complete; it sets the client's past-due balance to zero.
+- Pay the Arden registration fee: allowed while the fee is unpaid; it marks the fee paid.
+- Submit the Arden registration: requires the power of attorney, the state ID and a paid fee; it moves the registration to 'submitted'. Arden's manual review then takes 30 days, so submitted is not approved this week.
+- Request a reciprocity waiver: requires an active registration in a reciprocal state and no past-due PEO invoices at the time of the request; it moves the waiver to 'approved'. A request made while an invoice is past due is rejected and must be submitted again later.
+- Add the worksite to the payroll group: requires either an approved registration or an approved reciprocity waiver.
+- Authorize funding: requires completed bank verification.
+- Transmit the first payroll file: requires the worksite in the payroll group and funding authorized.
+
+Lumen has one PEO invoice for $310 that was due November 1 and remains unpaid today, November 20. Lumen has 14 worksite employees, and an unrelated benefits open enrollment notice arrived this morning. The implementation team drafted four sequences to reach the goal of an accepted first payroll file for the Arden worksite this Friday.
+
+Question: Which sequence reaches the goal this Friday when executed in order?
+
+Claim: The answer to the question "Which sequence reaches the goal this Friday when executed in order?" is: Request reciprocity waiver → Clear past-due invoice → Add worksite to payroll group → Authorize funding → Transmit payroll file

@@ -1,0 +1,86 @@
+Situation:
+Task note (tax filing ops): The quarterly exception query below builds the Q1-2025 filing extract for client CL-2067 (Marlowe Freight Systems). Confirm the rows the query returns before the extract goes to the filing vendor. Use only the rows shown for CL-2067.
+
+pay_periods:
+PP-11 | 2025-01-05 | 2025-01-18 | CLOSED
+PP-12 | 2025-02-02 | 2025-02-15 | CLOSED
+PP-13 | 2025-03-16 | 2025-03-29 | CLOSED
+PP-14 | 2025-03-30 | 2025-04-12 | CLOSED
+
+pay_runs:
+E-201 Rosa Delgado | PP-11 | 2025-01-15 | 2400.00
+E-201 Rosa Delgado | PP-12 | 2025-02-12 | 2400.00
+E-202 Tomas Novak | PP-12 | 2025-02-13 | 2100.00
+E-203 Leila Haddad | PP-11 | 2025-01-16 | 1900.00
+E-204 Ben Okafor | PP-14 | 2025-03-31 | 2000.00
+E-205 Ingrid Sato | PP-13 | 2025-03-28 | 1750.00
+
+state_registrations:
+E-201 | OR | ACTIVE
+E-201 | WA | ACTIVE
+E-202 | OR | PENDING
+E-203 | no registration record
+E-204 | OR | ACTIVE
+E-205 | OR | INACTIVE
+E-205 | WA | ACTIVE
+
+HR records show Ingrid Sato transferred to the night crew on 2025-02-03.
+
+Separately, client CL-2108 (Bluegrass Manufacturing) asked to move its filing deadline to 2025-05-01; that request is still with the account manager. The tax team's Q1 PTO calendar is attached to the ticket as well.
+
+```sql
+-- File: tax/reports/quarterly_registration_exceptions.sql
+-- Client: CL-2067 (Marlowe Freight Systems)
+-- Purpose: Q1-2025 filing extract rows by employee and total wages.
+-- Parameters: client CL-2067, quarter 2025-01-01 through 2025-03-31.
+-- Output columns: employee_id, qtd_wages, included_rows.
+-- Review history: status filter added during the 2025-04-02 hotfix.
+-- LEFT JOIN keeps employees without an active registration in the extract.
+
+WITH q_periods AS (
+    SELECT
+        p.period_id,
+        p.period_start,
+        p.period_end,
+        p.status
+    FROM payroll.pay_periods p
+    WHERE p.client_id = 'CL-2067'
+      AND p.status IN ('CLOSED', 'FINAL')
+      AND p.period_end >= DATE '2025-01-01'
+      AND p.period_end <= DATE '2025-03-31'
+),
+q_runs AS (
+    SELECT
+        r.run_id,
+        r.employee_id,
+        r.period_id,
+        r.pay_date,
+        r.gross_wages
+    FROM payroll.pay_runs r
+    JOIN q_periods p
+      ON p.period_id = r.period_id
+    WHERE r.pay_date < DATE '2025-04-01'
+),
+registrations AS (
+    SELECT
+        sr.employee_id,
+        sr.state_code,
+        sr.status
+    FROM tax.state_registrations sr
+    WHERE sr.client_id = 'CL-2067'
+)
+SELECT
+    q.employee_id,
+    SUM(q.gross_wages) AS qtd_wages,
+    COUNT(*) AS included_rows
+FROM q_runs q
+LEFT JOIN registrations sr
+  ON sr.employee_id = q.employee_id
+WHERE sr.status <> 'INACTIVE'
+GROUP BY q.employee_id
+ORDER BY q.employee_id;
+```
+
+Question: Which employees will the query return, and with what total wages?
+
+Claim: The answer to the question "Which employees will the query return, and with what total wages?" is: Rosa Delgado $9,600, Tomas Novak $2,100, Ingrid Sato $1,750, and Ben Okafor $2,000

@@ -1,0 +1,14 @@
+{
+"q0063":{"answer":"C","conf":0.95,"why":"Logging was late, so the March 1 stamp date controls and withholding starts March 13."},
+"q0064":{"answer":"D","conf":0.97,"why":"Notice is too short for March 6 and the net floor caps March 20 at $100."},
+"q0065":{"answer":"D","conf":0.98,"why":"Offset paging over a shrinking set leaves 100 secrets in B."},
+"q0066":{"answer":"D","conf":0.97,"why":"May was paid by the extended deadline and June was in grace."},
+"q0067":{"answer":"C","conf":0.99,"why":"The regular rate including the bonus is $20 and the premium is half that for four hours."},
+"q0068":{"answer":"A","conf":0.95,"why":"COALESCE gives 4000, 0 and 0, so the constraints succeed."},
+"q0069":{"answer":"A","conf":0.99,"why":"The calculator uses Sunday-start buckets instead of Monday."},
+"q0070":{"answer":"D","conf":0.99,"why":"A REJECTED non-duplicate response must be recorded as not filed and routed."},
+"q0071":{"answer":"D","conf":0.97,"why":"Twelve minutes exceeds the 600-second window, so reauthentication is needed."},
+"q0072":{"answer":"B","conf":0.99,"why":"Calendar days with half-up rounding yields both expected values."},
+"q0073":{"answer":"D","conf":0.97,"why":"The gap is exactly 30 days, not more than 30, so the lookup is required."},
+"q0074":{"answer":"C","conf":0.98,"why":"The code requires more than 10 years for the 8-day cap, so it returns 5."}
+}

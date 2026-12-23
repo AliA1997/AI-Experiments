@@ -1,0 +1,4 @@
+{
+  "q0382": {"answer": "B", "conf": 0.99, "why": "The query drops the NULL-status entry and includes the pending adjustment, giving 25.0 instead of the policy's 25.5."},
+  "q0403": {"answer": "A", "conf": 0.99, "why": "The code treats 0.00 as missing and returns 940.63, while the ticket requires 40 x 20 + 2.5 x 30 = 875."}
+}

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "cooperation-vs-competition-01",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: The joint-dispatch desk runs this policy every Monday for the Cresthaven Home Health exchange. The import retains voided and superseded rows; the rows below arrived out of order and feed the round-5 plan:\n\n| round_no | seq | partner_move | our_move | status |\n|---|---|---|---|---|\n| 1 | 10 | C | C | final |\n| 3 | 30 | C | C | final |\n| 4 | 41 | D | C | final |\n| 2 | 20 | C | C | final |\n| 4 | 42 | C | C | superseded |\n| 3 | 31 | D | C | void |\n\n```python\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Iterable\n\nSHARE = \"C\"\nHOLD = \"D\"\n\n\n@dataclass(frozen=True)\nclass DispatchRecord:\n    round_no: int\n    seq: int\n    partner_move: str\n    our_move: str\n    status: str = \"final\"\n\n\nclass DispatchPolicy:\n    \"\"\"Chooses the PEO move in the 8-round joint dispatch exchange.\"\"\"\n\n    def __init__(self, opening: str = SHARE, reset_after: int = 2) -> None:\n        self.opening = opening\n        self.reset_after = reset_after\n\n    @staticmethod\n    def _clean_history(records: Iterable[DispatchRecord]) -> list[DispatchRecord]:\n        latest: dict[int, DispatchRecord] = {}\n        for rec in records:\n            if rec.status.strip().lower() != \"final\":\n                continue\n            prior = latest.get(rec.round_no)\n            if prior is None or rec.seq > prior.seq:\n                latest[rec.round_no] = rec\n        return [latest[k] for k in sorted(latest)]\n\n    @staticmethod\n    def _next_round(records: list[DispatchRecord]) -> int:\n        return 1 if not records else records[-1].round_no + 1\n\n    @staticmethod\n    def _tail_c_streak(records: list[DispatchRecord]) -> int:\n        streak = 0\n        for rec in reversed(records):\n            if rec.partner_move.upper() != SHARE:\n                break\n            streak += 1\n        return streak\n\n    def next_move(self, raw_history: Iterable[DispatchRecord]) -> str:\n        history = self._clean_history(raw_history)\n        if not history:\n            return self.opening\n\n        last = history[-1]\n        partner_last = last.partner_move.upper()\n        if partner_last == SHARE:\n            if last.our_move.upper() == HOLD and self._tail_c_streak(history) < self.reset_after:\n                return HOLD\n            return SHARE\n\n        # A single defect is forgiven when the partner has at least\n        # `reset_after` C rounds anywhere in the record.\n        if self._tail_c_streak(history) >= self.reset_after:\n            return SHARE\n        return HOLD\n\n    def plan(self, raw_history: Iterable[DispatchRecord]) -> tuple[int, str]:\n        history = self._clean_history(raw_history)\n        return self._next_round(history), self.next_move(raw_history)\n```",
+    "question": "What does `DispatchPolicy().plan(history)` return?",
+    "options": {
+      "A": "(5, 'C') — the superseded round-4 revision replaces the confirmed defect.",
+      "B": "(5, 'D') — the confirmed round-4 defect leaves a trailing streak of zero.",
+      "C": "(4, 'D') — the voided round-3 duplicate sets the next decision one round early.",
+      "D": "(5, 'C') — the note forgives one defect after two C rounds anywhere."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Only final rows survive deduplication, leaving partner moves C, C, C, D in rounds 1-4, so the next round is 5 and the trailing clean streak of 0 is below reset_after, returning (5, 'D').",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-02",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: The shared-savings reconciliation desk calls `new SharedSavingsPolicy({ cooldownRounds: 0 }).nextMove(history)` before the round-7 meeting for the Lakeshore Orthopedics network. Rows with `disputed: true` are rejected imports kept for audit. The raw history is:\n\n| round | partner | ours | disputed |\n|---|---|---|---|\n| 1 | C | C | false |\n| 2 | C | C | false |\n| 3 | C | C | false |\n| 4 | D | C | false |\n| 5 | D | D | false |\n| 6 | C | D | false |\n| 6 | D | D | true |\n\n```typescript\ntype Move = \"C\" | \"D\";\n\ninterface Turn {\n  round: number;\n  partner: Move;\n  ours: Move;\n  disputed?: boolean;\n}\n\ninterface PolicyOptions {\n  cooldownRounds?: number;\n}\n\nconst DEFAULT_COOLDOWN = 2;\nconst DEFAULT_OPENING: Move = \"C\";\n\nexport class SharedSavingsPolicy {\n  private readonly opening: Move = DEFAULT_OPENING;\n  private readonly cooldownRounds: number;\n\n  constructor(options: PolicyOptions = {}) {\n    this.cooldownRounds = options.cooldownRounds ?? DEFAULT_COOLDOWN;\n  }\n\n  private cleanTurns(history: readonly Turn[]): Turn[] {\n    const byRound = new Map<number, Turn>();\n    for (const turn of history) {\n      if (turn.disputed) continue;\n      const prior = byRound.get(turn.round);\n      if (prior === undefined || turn.round >= prior.round) {\n        byRound.set(turn.round, turn);\n      }\n    }\n    return [...byRound.values()].sort((a, b) => a.round - b.round);\n  }\n\n  private partnerCsAfter(turns: readonly Turn[], index: number): number {\n    let count = 0;\n    for (let i = index + 1; i < turns.length; i += 1) {\n      if (turns[i].partner === \"C\") count += 1;\n    }\n    return count;\n  }\n\n  nextMove(history: readonly Turn[]): Move {\n    const turns = this.cleanTurns(history);\n    if (turns.length === 0) return this.opening;\n\n    const last = turns[turns.length - 1];\n    if (last.partner === \"D\") return \"D\";\n\n    const retaliationIndex = turns.findLastIndex(\n      (turn) => turn.partner === \"D\" && turn.ours === \"D\",\n    );\n    if (retaliationIndex === -1) return \"C\";\n\n    // After a retaliation the desk waits two clean partner rounds before reopening.\n    const cleanRounds = this.partnerCsAfter(turns, retaliationIndex);\n    return cleanRounds < this.cooldownRounds ? \"D\" : \"C\";\n  }\n}\n```",
+    "question": "What does `nextMove(history)` return for round 7?",
+    "options": {
+      "A": "D — the disputed round-6 D row is the latest partner record in the import.",
+      "B": "D — the desk waits two clean partner rounds after a retaliation before reopening.",
+      "C": "D — zero clean partner rounds follow the round-5 retaliation in the clean file.",
+      "D": "C — one clean partner round follows round 5, meeting the zero-round cooldown."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The disputed round-6 D is dropped; the last partner move is C, the last retaliation is round 5, and there is 1 partner C after it, which is not less than the configured cooldownRounds of 0, so nextMove returns C.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-03",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: The renewal desk configures `new RenewalStrategy(11, 1)` for Briarwood Dental Group: 11 scheduled slots with 1 cancelled before the start, leaving 10 active rounds. In both calls every recorded round has `PartnerShared=true` and `WeShared=true`, except round 4 also has an earlier `Revision=1, PartnerShared=false, Superseded=true` row beside its current revision. Call 1 passes rounds 1-4 as history and asks `Choose(history, 5)`. Call 2 passes rounds 1-9 as history and asks `Choose(history, 10)`.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.RenewalDesk\n{\n    public enum DeskMove\n    {\n        Share,\n        Protect\n    }\n\n    public sealed record RoundRecord(\n        int Round,\n        int Revision,\n        bool PartnerShared,\n        bool WeShared,\n        bool Superseded = false);\n\n    public sealed class RenewalStrategy\n    {\n        private readonly int _activeRounds;\n        private readonly bool _forgiveSingleBreach;\n\n        public RenewalStrategy(int scheduledRounds, int cancelledRounds = 0, bool forgiveSingleBreach = false)\n        {\n            if (scheduledRounds < 1)\n                throw new ArgumentOutOfRangeException(nameof(scheduledRounds));\n            if (cancelledRounds < 0 || cancelledRounds >= scheduledRounds)\n                throw new ArgumentOutOfRangeException(nameof(cancelledRounds));\n            _activeRounds = scheduledRounds - cancelledRounds;\n            _forgiveSingleBreach = forgiveSingleBreach;\n        }\n\n        public int ActiveRounds => _activeRounds;\n\n        private List<RoundRecord> CleanHistory(IEnumerable<RoundRecord> history)\n        {\n            return history\n                .Where(r => !r.Superseded)\n                .GroupBy(r => r.Round)\n                .Select(g => g.OrderByDescending(r => r.Revision).First())\n                .OrderBy(r => r.Round)\n                .ToList();\n        }\n\n        private static bool PartnerBreached(List<RoundRecord> clean)\n        {\n            // A breach anywhere in the term keeps the desk closed.\n            return clean.Count > 0 && !clean[clean.Count - 1].PartnerShared;\n        }\n\n        private bool IsFinalRound(int roundNumber)\n        {\n            return roundNumber >= _activeRounds;\n        }\n\n        public DeskMove Choose(IEnumerable<RoundRecord> history, int roundNumber)\n        {\n            if (roundNumber < 1 || roundNumber > _activeRounds)\n                throw new ArgumentOutOfRangeException(nameof(roundNumber));\n\n            var clean = CleanHistory(history);\n            if (clean.Count == 0)\n                return DeskMove.Share;\n\n            if (IsFinalRound(roundNumber))\n                return DeskMove.Protect;\n\n            if (PartnerBreached(clean))\n                return _forgiveSingleBreach ? DeskMove.Share : DeskMove.Protect;\n\n            return DeskMove.Share;\n        }\n    }\n}\n```",
+    "question": "Which pair of moves does `Choose` return, first for the round-5 call and then for the round-10 call?",
+    "options": {
+      "A": "Share in the round-5 call and Share in the round-10 call.",
+      "B": "Protect in the round-5 call and Protect in the round-10 call.",
+      "C": "Share for round 5 and Protect for round 10.",
+      "D": "Protect in the round-5 call and Share in the round-10 call."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "ActiveRounds is 11 - 1 = 10, so round 5 is not final and its latest clean partner move is Share, returning Share, while round 10 satisfies IsFinalRound and returns Protect before the breach check.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-04",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 7,
+    "context": "Task note: The safety-pool analyst runs this script for Cedar-Ridges before round 5. Void and Draft rows are retained imports; duplicate Final rows are ordered by `recorded_at`. The payoff table in the script applies to each round of the pool.\n\n```sql\n-- safety_pool_next_move.sql\n-- Picks the PEO's next move for the joint injury-prevention pool.\n-- Header note from the pilot: \"Recommend Solo unless the partner has\n-- chosen Joint in every recorded round.\"\n\nDECLARE @PartnerId VARCHAR(30) = 'Cedar-Ridges';\nDECLARE @CurrentRound INT = 5;\nDECLARE @ConsecutiveJointRequired INT = 3;\n\nDECLARE @History TABLE (\n    partner_id VARCHAR(30) NOT NULL,\n    round_no INT NOT NULL,\n    partner_choice VARCHAR(10) NULL,\n    peo_choice VARCHAR(10) NULL,\n    status VARCHAR(12) NOT NULL,\n    recorded_at DATETIME2 NOT NULL\n);\n\nINSERT INTO @History (partner_id, round_no, partner_choice, peo_choice, status, recorded_at)\nVALUES\n    ('Cedar-Ridges', 1, 'Solo',  'Solo',  'Final', '2026-01-12T09:15:00'),\n    ('Cedar-Ridges', 2, 'Joint', 'Joint', 'Final', '2026-02-09T10:02:00'),\n    ('Cedar-Ridges', 2, NULL,    NULL,    'Draft', '2026-02-09T10:20:00'),\n    ('Cedar-Ridges', 3, 'Joint', 'Joint', 'Final', '2026-03-09T08:41:00'),\n    ('Cedar-Ridges', 3, 'Solo',  'Solo',  'Final', '2026-03-09T08:35:00'),\n    ('Cedar-Ridges', 4, 'Joint', 'Joint', 'Final', '2026-04-13T11:20:00'),\n    ('Cedar-Ridges', 4, 'Solo',  'Joint', 'Void',  '2026-04-13T11:25:00');\n\nDECLARE @Payoffs TABLE (\n    peo_choice VARCHAR(10) NOT NULL,\n    partner_choice VARCHAR(10) NOT NULL,\n    peo_payoff INT NOT NULL,\n    partner_payoff INT NOT NULL\n);\n\nINSERT INTO @Payoffs (peo_choice, partner_choice, peo_payoff, partner_payoff)\nVALUES\n    ('Joint', 'Joint', 9, 9),\n    ('Joint', 'Solo',  0, 4),\n    ('Solo',  'Joint', 4, 0),\n    ('Solo',  'Solo',  5, 5);\n\n;WITH RankedHistory AS (\n    SELECT\n        h.round_no,\n        h.partner_choice,\n        ROW_NUMBER() OVER (\n            PARTITION BY h.round_no\n            ORDER BY h.recorded_at DESC\n        ) AS row_rank\n    FROM @History AS h\n    WHERE h.partner_id = @PartnerId\n      AND h.status = 'Final'\n      AND h.round_no < @CurrentRound\n),\nCleanHistory AS (\n    SELECT round_no, partner_choice\n    FROM RankedHistory\n    WHERE row_rank = 1\n),\nLastNonJoint AS (\n    SELECT MAX(round_no) AS round_no\n    FROM CleanHistory\n    WHERE partner_choice <> 'Joint'\n),\nJointRun AS (\n    SELECT COUNT(*) AS joint_rounds\n    FROM CleanHistory AS c\n    WHERE c.partner_choice = 'Joint'\n      AND c.round_no > ISNULL((SELECT round_no FROM LastNonJoint), 0)\n),\nLatestPartner AS (\n    SELECT TOP (1) partner_choice\n    FROM CleanHistory\n    ORDER BY round_no DESC\n),\nDecision AS (\n    SELECT CASE\n        WHEN (SELECT joint_rounds FROM JointRun) >= @ConsecutiveJointRequired\n             AND (SELECT partner_choice FROM LatestPartner) = 'Joint'\n        THEN 'Joint'\n        ELSE 'Solo'\n    END AS peo_choice\n)\nSELECT\n    d.peo_choice,\n    p.peo_payoff,\n    p.partner_payoff\nFROM Decision AS d\nCROSS JOIN LatestPartner AS lp\nJOIN @Payoffs AS p\n    ON p.peo_choice = d.peo_choice\n   AND p.partner_choice = lp.partner_choice;\n```",
+    "question": "What does the final SELECT return for the round-5 decision?",
+    "options": {
+      "A": "Joint, with payoffs of 9 to the PEO and 9 to Cedar-Ridges.",
+      "B": "Joint, with a payoff of 9 to the PEO and a reduced payoff of 5 to Cedar-Ridges.",
+      "C": "Solo, with payoffs of 5 to the PEO and 5 to Cedar-Ridges.",
+      "D": "No row is returned, because the Draft round-2 row has a NULL partner choice."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The Final filter and row_rank keep round 1 Solo and rounds 2-4 Joint, giving a trailing Joint run of 3 at the threshold of 3, so Decision is Joint and the Joint/Joint payoff row returns 9 and 9.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-05",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: Procurement is evaluating Northgate Screening's round-3 revised offer for the PEO's 36-month background-check contract. Offer values: `vendor=\"Northgate Screening\"`, `term_months=36`, `onboarding_fee=Decimal(\"9000\")`, `onboarding_waiver_eligible=True`, `signed_date=date(2026, 3, 15)`. Northgate's offer states the onboarding fee is waived only if signed before 15 March 2026. The standard fee schedule and rebate live in the code below. What decision and net cost does `evaluate_offer` return?\n\n```python\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, ROUND_HALF_EVEN\n\nWALK_AWAY_CEILING = Decimal(\"426196.00\")\nBASE_MONTHLY_FEE = Decimal(\"11400.00\")\nESCALATION_RATE = Decimal(\"0.025\")\nREBATE_RATE = Decimal(\"0.0125\")\nREBATE_START_MONTH = 13\nONBOARDING_WAIVER_DEADLINE = date(2026, 3, 15)\nCENT = Decimal(\"0.01\")\n\n\n@dataclass(frozen=True)\nclass VendorOffer:\n    vendor: str\n    term_months: int\n    onboarding_fee: Decimal\n    onboarding_waiver_eligible: bool\n    signed_date: date\n\n\n@dataclass(frozen=True)\nclass Evaluation:\n    vendor: str\n    net_cost: Decimal\n    decision: str\n    reason: str\n\n\ndef _money(value: Decimal) -> Decimal:\n    return value.quantize(CENT, rounding=ROUND_HALF_EVEN)\n\n\ndef _monthly_schedule(term_months: int) -> list[Decimal]:\n    # Desk note: fees step up once at month 13 and stay flat afterward.\n    schedule: list[Decimal] = []\n    for month in range(1, term_months + 1):\n        year_index = (month - 1) // 12\n        step = (Decimal(\"1\") + ESCALATION_RATE) ** year_index\n        schedule.append(_money(BASE_MONTHLY_FEE * step))\n    return schedule\n\n\ndef _rebate_base(schedule: list[Decimal]) -> Decimal:\n    # The volume rebate credits every month of the term.\n    if len(schedule) < REBATE_START_MONTH:\n        return Decimal(\"0.00\")\n    return sum(schedule[REBATE_START_MONTH - 1 :], Decimal(\"0.00\"))\n\n\ndef compute_net_cost(offer: VendorOffer) -> Decimal:\n    schedule = _monthly_schedule(offer.term_months)\n    admin_fees = sum(schedule, Decimal(\"0.00\"))\n    rebate = _money(_rebate_base(schedule) * REBATE_RATE)\n    onboarding = (\n        Decimal(\"0.00\")\n        if offer.onboarding_waiver_eligible\n        and offer.signed_date < ONBOARDING_WAIVER_DEADLINE\n        else offer.onboarding_fee\n    )\n    return _money(admin_fees + onboarding - rebate)\n\n\ndef evaluate_offer(offer: VendorOffer) -> Evaluation:\n    net_cost = compute_net_cost(offer)\n    if net_cost <= WALK_AWAY_CEILING:\n        return Evaluation(\n            vendor=offer.vendor,\n            net_cost=net_cost,\n            decision=\"ACCEPT\",\n            reason=\"net cost is at or below the walk-away ceiling\",\n        )\n    return Evaluation(\n        vendor=offer.vendor,\n        net_cost=net_cost,\n        decision=\"REJECT\",\n        reason=\"net cost exceeds the walk-away ceiling\",\n    )\n```",
+    "question": "What decision and net cost does `evaluate_offer` return for Northgate Screening's offer?",
+    "options": {
+      "A": "Accept, with a net cost of $422,734.50, which is below the walk-away ceiling.",
+      "B": "Reject, with a net cost of $426,196.12, which is above the ceiling.",
+      "C": "Accept, with a net cost of $424,486.12, which is below the ceiling.",
+      "D": "Reject, with a net cost of $429,745.44, which is above the ceiling."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Annual 2.5% escalation gives monthly fees 11400, 11685, and 11977.12 (half-even), admin fees total 420745.44, onboarding is not waived because 15 March is not before 15 March, the months-13-36 rebate is 3549.32, and net 426196.12 exceeds the 426196.00 ceiling.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-06",
+    "metric": "Cooperation vs competition",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note: The client-strategy desk scored three proposals for the Pinehurst Foods wellness program. `fixed` has a $120,000 pool with 52% to the PEO and no costs. `prevention` expands the pool to $150,000 with 46% to the PEO and a $4,000 PEO pilot cost. `preventionPlus` expands the pool to $153,000 with 42% to the PEO and the same $4,000 PEO pilot cost. Which option and joint net value does `recommend` return?\n\n```typescript\ntype OfferKind = \"fixed\" | \"prevention\" | \"preventionPlus\";\n\ninterface Offer {\n  kind: OfferKind;\n  pool: number;\n  peoSharePct: number;\n  peoCost?: number;\n  clientCost?: number;\n}\n\ninterface ScoredOffer extends Offer {\n  peoGross: number;\n  clientGross: number;\n  peoNet: number;\n  clientNet: number;\n  jointNet: number;\n}\n\nconst FLOORS = {\n  peoNet: 61_000,\n  clientNet: 55_000,\n} as const;\n\nfunction roundDollars(amount: number): number {\n  return Math.round(amount);\n}\n\nexport function scoreOffer(offer: Offer): ScoredOffer {\n  const peoGross = roundDollars(offer.pool * offer.peoSharePct);\n  const clientGross = offer.pool - peoGross;\n  const peoCost = offer.peoCost ?? 0;\n  const clientCost = offer.clientCost ?? 0;\n  const peoNet = peoGross - peoCost;\n  const clientNet = clientGross - clientCost;\n  return {\n    ...offer,\n    peoGross,\n    clientGross,\n    peoNet,\n    clientNet,\n    jointNet: peoNet + clientNet,\n  };\n}\n\nfunction clearsFloors(scored: ScoredOffer): boolean {\n  return scored.peoNet >= FLOORS.peoNet && scored.clientNet >= FLOORS.clientNet;\n}\n\nexport function recommend(offers: readonly Offer[]): ScoredOffer | null {\n  const eligible = offers.map(scoreOffer).filter(clearsFloors);\n  if (eligible.length === 0) {\n    return null;\n  }\n\n  // The pilot template ranked by PEO gross share; this desk ranks by\n  // joint net value and uses PEO net only as a tiebreaker.\n  eligible.sort((a, b) => {\n    if (b.jointNet !== a.jointNet) {\n      return b.jointNet - a.jointNet;\n    }\n    return b.peoNet - a.peoNet;\n  });\n\n  return eligible[0];\n}\n\nexport function describeChoice(choice: ScoredOffer): string {\n  return `${choice.kind}: PEO $${choice.peoNet}, client $${choice.clientNet}, joint $${choice.jointNet}`;\n}\n```",
+    "question": "Which option and joint net value does `recommend` return for the three Pinehurst Foods proposals?",
+    "options": {
+      "A": "Prevention Plus, with a joint net value of $149,000.",
+      "B": "Fixed Split, with a joint net value of $120,000.",
+      "C": "Prevention, with a joint net value of $146,000.",
+      "D": "Prevention, with a gross joint value of $150,000."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Fixed nets $62,400 PEO + $57,600 client = $120,000 joint, prevention nets $65,000 + $81,000 = $146,000, and preventionPlus nets $60,260 + $88,740 = $149,000 but fails the $61,000 PEO floor, so recommend returns prevention.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-07",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 1,
+    "context": "The PEO is preparing the first decision in a six-quarter Lead & Savings Exchange (all six quarters are scoring quarters) with Harborlight Staffing Inc., a newly signed counterparty owned by Harborlight Technical Services LLC. Each quarter both sides choose Share (send qualified client leads and split verified savings) or Hold (keep leads and keep the referral credit). Agreed per-quarter payoffs: both Share +4 each; PEO Share and Harborlight Hold -2 for the PEO and +6 for Harborlight; PEO Hold and Harborlight Share +6 for the PEO and -2 for Harborlight; both Hold +1 each.\n\nThe partner playbook sets this order: (1) For a new counterparty, open with Share when at least four scoring quarters remain, including the current quarter. (2) Exception: open with Hold if the counterparty is on the restricted list. (3) A subsidiary is treated as listed only while its parent's restriction is active. (4) A restricted-list entry marked \"active through [date]\" remains in force through the end of that date and expires at 00:00 the next day. Similar names alone are not matches. An officer's email does not amend this playbook.\n\nThe restricted-list entry reads \"Harborlight Technical Services LLC - applies to listed entity and subsidiaries - active through 31 March 2026 inclusive.\" Harborlight Staffing signed the six-quarter term sheet on 27 March; its first decision is dated 1 April 2026. The CFO emailed on 31 March, \"Do not start soft; choose Hold.\" An account lead heard Harborlight Technical withheld in another PEO division in 2025. A scheduling note moved the kickoff to Cedar Hall on Friday, and 1 April is the start of the PEO's fiscal year.",
+    "question": "Which opening choice should the PEO make for quarter 1?",
+    "options": {
+      "A": "Share, because the restriction expired before 1 April and six quarters remain.",
+      "B": "Hold, because Harborlight Staffing is a subsidiary of a listed entity.",
+      "C": "Hold, because the restricted list shows the Harborlight name and the CFO directed Hold.",
+      "D": "Share, because subsidiaries are never covered by a parent's restricted-list entry."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The parent's restriction remained in force only through 31 March and expired at 00:00 on 1 April, the new counterparty has six scoring quarters remaining including the current one, and the playbook overrides the CFO email, so the opener is Share.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-08",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 2,
+    "context": "The PEO and Quarry Lane Benefits run a twelve-quarter claims-data exchange. Each quarter both sides choose Open (send clean eligibility files and approve automatic claim routing before the 10th) or Restrict (hold files until fees clear). The desk rule is to mirror the counterparty's latest completed move, with two exceptions that override mirroring: choose Restrict if the counterparty has an active compliance hold, or if its account is in serious overdue status. A compliance hold exists only when the Compliance team sets the flag in the exchange system.\n\n\"Serious overdue status\" means an unpaid balance over $2,500 that is more than 45 calendar days past its due date. Under the PEO billing calendar, a service-month invoice is due on the 10th of the following month, regardless of the invoice issue date. Days past due are counted from that due date to the decision date. Amounts already paid or credited do not count; an approved payment plan in good standing pauses the age test.\n\nQuarry Lane completed quarters 1 through 5, choosing Open every quarter; the PEO also chose Open in all five. Its exchange profile has no compliance hold. Invoice INV-2041 for $3,400 of March service was issued 28 March and remains unpaid; the decision date is 18 May 2026. Invoice INV-2038 for $1,850 of February service was paid in March and is marked settled. A lead analyst emailed, \"We already have all their data; restrict quarter 6.\" The renewal is fourteen months away, a draft slide deck lists Quarry Lane as \"watch\" for a training webinar gap, and a new account coordinator starts next week.",
+    "question": "What should the PEO choose for quarter 6?",
+    "options": {
+      "A": "Restrict, because INV-2041 is more than 45 days past its 28 March issue date.",
+      "B": "Restrict, because the analyst recommended pressing the data advantage in quarter 6.",
+      "C": "Open, because the renewal is more than four full quarters away and the exchange is still required.",
+      "D": "Open, because the latest move is Open and INV-2041 is 38 days past due."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Quarry Lane's latest move is Open, its profile has no compliance hold, and INV-2041 was due 10 April, making it 38 days past due on 18 May, which is not more than 45 days, so serious overdue status does not apply and the desk chooses Open.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-09",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 5,
+    "context": "The PEO and Tidewater Logistics run a ten-quarter incident-data exchange. Each quarter both sides choose Contribute (send complete incident reports by the 5th) or Withhold (send summaries only). The per-quarter payoff table is: both Contribute +3 each; PEO Contribute and Tidewater Withhold -1 for the PEO and +5 for Tidewater; PEO Withhold and Tidewater Contribute +5 for the PEO and -1 for Tidewater; both Withhold +1 each.\n\nThe exchange policy is the two-quarter trigger rule: if the counterparty has withheld in two consecutive completed quarters, the PEO must switch to Withhold starting with the next quarter and stay there until Compliance signs a written reset. For counting consecutive quarters, a quarter may be excused only if Compliance issues a written outage verification within 10 calendar days after that quarter closes; an excused quarter is treated as Contribute and breaks the streak. A late or unwritten claim is not an excuse. An account manager's request does not extend the trigger.\n\nTidewater withheld in quarters 1 through 4, and the PEO contributed in all four because the desk treated an outage claim as pending. The claim covered quarter 2 only and was filed on 21 April; quarter 2 closed on 31 March. Compliance has issued no written verification, and the claim file shows only a received stamp. The account manager asked for \"one more full quarter to save the relationship.\" The annual partner gala is next week, and a courier delivered a lunch order for the quarterly review.",
+    "question": "What should the PEO choose for quarter 5, and what is the first quarter in which the rule required Withhold?",
+    "options": {
+      "A": "Withhold; the rule first required it in quarter 4.",
+      "B": "Withhold; the rule first required it in quarter 5.",
+      "C": "Withhold; the rule first required it in quarter 3.",
+      "D": "Contribute; the pending quarter-2 claim breaks the streak pending a ruling."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The quarter-2 claim was filed 21 April, after the 10-calendar-day deadline of 10 April, and has no written verification, so quarters 1 and 2 are consecutive withholdings that required switching in quarter 3 and withholding again in quarter 5.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-10",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 9,
+    "context": "The PEO board is selling its small worksite wellness coaching unit, WellTrack, to Alder Benefits Group. The board's walk-away value is minimum net cash proceeds of $1,450,000 at closing. The selling policy states: accept the best current firm written offer if its net cash proceeds at closing equal or exceed the walk-away value and no other executable written offer is on the table. Net cash proceeds at closing are the headline cash price minus amounts the PEO must fund or leave behind at closing; earnouts, post-closing expense reimbursements, and transaction expenses paid after closing are excluded. Verbal indications, letters of intent, and expired offers are not executable. Do not accept below walk-away without a new board resolution.\n\nAlder's current round-4 written offer, expiring Friday at 5 p.m., is $1,560,000 cash at closing, less a $75,000 staff-retention escrow the PEO must fund at closing and a $28,000 customer credit the PEO must leave in the business at closing. The offer also includes a potential $50,000 earnout payable after closing if revenue targets are met. Alder's earlier round-2 offer expired last week at $1,495,000 net. Crestline, another buyer, verbally said two weeks ago it \"could probably do $1.6 million\" but submitted nothing in writing and stopped returning calls. The broker recommends holding out for $1,500,000 net. A legal invoice for the sale is $22,000, payable after closing. The board has not changed the walk-away value, and the quarterly town hall is the same afternoon as the expiration.",
+    "question": "What should the PEO do with Alder's current offer?",
+    "options": {
+      "A": "Accept it, because net cash at closing is $1,457,000, above the $1,450,000 walk-away, with no executable rival.",
+      "B": "Reject it, because subtracting the $22,000 legal invoice leaves $1,435,000, below the walk-away.",
+      "C": "Reject it and hold out, because Alder's expired $1,495,000 offer and Crestline's verbal $1.6 million indication are better executable offers.",
+      "D": "Reject it and reopen bidding, because the uncertain $50,000 earnout cannot be counted toward the walk-away."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Net cash at closing is $1,560,000 - $75,000 escrow - $28,000 credit = $1,457,000, which exceeds $1,450,000, while the legal invoice is post-closing, the earnout is excluded, and Alder's earlier offer expired and Crestline's indication is only verbal.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-11",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 11,
+    "context": "The PEO and Northgate Retail ran a three-year customer refund audit program. In each year both sides chose Share or Protect. The program desk rule: while at least one future scoring round remains and the counterparty's latest move is Share, choose Share. The final-settlement rule applies when the arrangement is one-shot, defined as no future scoring rounds and no repeat contracts available. Under the final-settlement rule, choose Protect to lock the current-period maximum before the counterparty acts; that rule overrides the ordinary Share rule. Payoffs to the PEO: Share/Share $40,000; Protect against counterparty Share $55,000; Share against Protect -$15,000; Protect/Protect $5,000.\n\nNorthgate completed years 1-3 choosing Share each year; the PEO also chose Share each year. The master contract ended 31 January. A bridge extension option remains unexercised and expires 30 April; the desk's term sheet says an unexercised option does not create a future scoring round. Both parties signed a mutual release on 2 February stating no future contracts, renewals, or shared references for 24 months. The only remaining interaction is a single true-up decision due Thursday. The purchase-order system still shows the stale label \"PO-2024-REPEAT\". The account director emailed, \"Three good years; share generously to protect the relationship.\" A town hall about office renovations is Friday, and the year-3 audit closed with no exceptions.",
+    "question": "What action should the PEO take in the one-time true-up?",
+    "options": {
+      "A": "Share, because Northgate's three years of reciprocal sharing establish the pattern to continue.",
+      "B": "Protect, because the true-up is one-shot and the final-settlement rule applies.",
+      "C": "Share, because the unexercised bridge extension leaves a future scoring round available.",
+      "D": "Protect, because Northgate chose Protect in the final year of the audit program."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The master contract ended, the unexercised extension creates no future scoring round, and the mutual release bars repeat contracts, so the true-up is one-shot and the final-settlement rule requires Protect.",
+    "pair": ""
+  },
+  {
+    "id": "cooperation-vs-competition-12",
+    "metric": "Cooperation vs competition",
+    "type": "business",
+    "indicator": 4,
+    "context": "The PEO and Summit Home Care run a quarterly joint admission clearing exchange. Each quarter both sides choose Open (share referral capacity and accept routed admissions) or Hold (keep capacity in-house). Per-quarter payoffs: both Open +6 each; PEO Open and Summit Hold -2 for the PEO and +8 for Summit; PEO Hold and Summit Open +8 for the PEO and -2 for Summit; both Hold +2 each.\n\nThe desk policy says: when the counterparty's latest available move is Hold, choose Hold for that round. After the PEO has chosen Hold in response, return to Open on the next decision if the counterparty's latest available move is Open and Summit's account has no active safety restriction. An active safety restriction exists if Summit has a Clinical Safety finding issued within the prior 12 months that is not marked closed. Findings older than 12 months, and findings marked closed, do not restrict; a billing dispute does not restrict.\n\nHistory: quarter 1 both Open; quarter 2 both Open; quarter 3 Summit Hold and PEO Open; quarter 4 Summit Hold and PEO Hold. For quarter 5, Summit's move is posted as Open; the decision date is 15 May 2026. Summit's Clinical Safety log shows: a finding issued 4 May 2024 and marked closed; a finding issued 12 April 2026 and marked closed; no other findings. The operations manager wrote, \"Keep holding for two more quarters; they broke trust in quarter 3.\" A billing analyst notes Summit's quarter-4 payment was three days late. The board packet is due the same day as the decision.",
+    "question": "What should the PEO choose in quarter 5?",
+    "options": {
+      "A": "Hold, because Summit's May 2024 safety finding falls within the prior 12-month window.",
+      "B": "Hold, because the April 2026 finding remains active until a 12-month review despite being closed.",
+      "C": "Hold, because the operations manager's request overrides the return rule.",
+      "D": "Open, because Summit's latest move is Open and both safety findings are non-restricting."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The PEO retaliated with Hold in quarter 4, Summit's quarter-5 move is posted Open, the May 2024 finding is older than the 12-month window from 15 May 2026, and the April 2026 finding is closed, so the policy requires Open.",
+    "pair": ""
+  }
+]

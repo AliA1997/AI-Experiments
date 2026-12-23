@@ -1,0 +1,80 @@
+Situation:
+Task note: Time-and-attendance review for client Bluerock Roofing. The eligibility rule counts an employee as eligible when 2025 hours reach 1,560, using non-voided worked hours from 2025, all paid leave, and approved hour adjustments.
+Employees for client NORTHGATE: E101, E102, E103, E104.
+time_entries (client NORTHGATE):
+E101: 2025-03-10 520.0 voided=0; 2025-07-14 480.0 voided=0; 2025-11-03 500.0 voided=0
+E102: 2025-04-01 800.0 voided=0; 2025-09-15 710.0 voided=0; 2026-01-02 40.0 voided=0
+E103: 2025-02-10 600.0 voided=0; 2025-06-02 600.0 voided=0; 2025-10-20 380.0 voided=0
+E104: 2025-05-05 650.0 voided=0; 2025-08-18 500.0 voided=0; 2025-12-01 375.0 voided=0; 2025-12-15 60.0 voided=1
+leave_entries: E101 SICK 40.0; E102 SICK 30.0; E104 SICK 50.0
+leave_codes: VAC paid=1; SICK paid=1; UNPAID paid=0; NULL leave_type paid=0
+hour_adjustments: E101 approved=1 10.0; E102 approved=1 25.0; E104 approved=1 20.0; E104 approved=0 40.0
+
+Other messages in the ops queue this week:
+Facilities: the north lot shuttle leaves at 6:40 and 7:10 starting April 1.
+Accounts payable: invoice #4482 from Crestline Uniforms is on hold pending a purchase order number.
+Benefits: the open enrollment fair has moved to the second-floor training room.
+IT: the laptop refresh for claims staff is scheduled for the last week of April.
+Safety committee: the quarterly meeting is moved to Thursday; bring your badge.
+
+```sql
+-- File: timeattendance/benefit_hours.sql
+-- Client: NORTHGATE (Bluerock Roofing)
+-- Purpose: 2025 benefit-eligible hours review queue.
+-- Last changed: 2026-02-24 by J. Alvarez
+
+WITH period AS (
+    SELECT DATE '2025-01-01' AS start_date,
+           DATE '2025-12-31' AS end_date
+),
+worked AS (
+    SELECT t.employee_id,
+           SUM(t.hours) AS worked_hours
+    FROM time_entries t
+    CROSS JOIN period p
+    WHERE t.work_date >= p.start_date
+      AND t.work_date <= p.end_date
+      AND t.voided = 0
+      AND t.client_id = 'NORTHGATE'
+    GROUP BY t.employee_id
+),
+paid_leave AS (
+    SELECT l.employee_id,
+           SUM(l.hours) AS leave_hours
+    FROM leave_entries l
+    WHERE l.leave_type NOT IN (
+        SELECT c.leave_type
+        FROM leave_codes c
+        WHERE c.paid = 0
+    )
+    GROUP BY l.employee_id
+),
+adjusted AS (
+    SELECT e.employee_id,
+           COALESCE(w.worked_hours, 0) AS worked_hours,
+           COALESCE(pl.leave_hours, 0) AS leave_hours,
+           COALESCE(a.adjust_hours, 0) AS adjust_hours
+    FROM employees e
+    LEFT JOIN worked w ON w.employee_id = e.employee_id
+    LEFT JOIN paid_leave pl ON pl.employee_id = e.employee_id
+    LEFT JOIN (
+        SELECT employee_id, SUM(hours) AS adjust_hours
+        FROM hour_adjustments
+        WHERE approved = 1
+        GROUP BY employee_id
+    ) a ON a.employee_id = e.employee_id
+    WHERE e.client_id = 'NORTHGATE'
+)
+SELECT employee_id,
+       worked_hours,
+       leave_hours,
+       adjust_hours,
+       worked_hours + leave_hours + adjust_hours AS eligible_hours
+FROM adjusted
+WHERE worked_hours + leave_hours + adjust_hours >= 1560
+ORDER BY employee_id;
+```
+
+Question: Which employees does this query return for the 2025 review?
+
+Claim: The answer to the question "Which employees does this query return for the 2025 review?" is: E103 and E104; E102 falls short because its January 2026 entry is outside the period.

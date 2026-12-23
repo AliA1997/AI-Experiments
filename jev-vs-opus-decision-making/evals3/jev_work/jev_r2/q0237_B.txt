@@ -1,0 +1,107 @@
+Situation:
+Task note: Benefits administration is pricing the 2026-03-16 to 2026-03-31 semi-monthly pay period. Using the module and the record below, decide what the module returns for this employee.
+
+```python
+"""benefits_deduction.py — semi-monthly benefit deductions.
+
+Deductions are prorated by calendar days of the pay period on which
+coverage is effective. The plan effective date applies to new hires;
+the coverage effective date applies to open-enrollment changes.
+"""
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class Plan:
+    code: str
+    label: str
+    monthly_premium: Decimal
+
+
+@dataclass(frozen=True)
+class EnrollmentRecord:
+    employee_id: str
+    name: str
+    citizenship: str
+    plan_code: str | None
+    coverage_tier: str
+    change_reason: str  # NEW_HIRE or OPEN_ENROLLMENT
+    hire_date: date
+    plan_effective_date: date | None        # used for NEW_HIRE
+    coverage_effective_date: date | None    # used for OPEN_ENROLLMENT
+
+
+PLANS = {
+    "MED-PPO": Plan("MED-PPO", "Medical PPO", Decimal("120.00")),
+    "DENT-LOW": Plan("DENT-LOW", "Dental Low", Decimal("18.40")),
+    "VIS-STD": Plan("VIS-STD", "Vision Standard", Decimal("6.25")),
+}
+
+TIER_FACTOR = {
+    "employee": Decimal("1.00"),
+    "employee_child": Decimal("1.35"),
+    "employee_spouse": Decimal("1.65"),
+}
+
+
+def money(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def effective_on(record: EnrollmentRecord) -> date | None:
+    if record.change_reason == "NEW_HIRE":
+        return record.plan_effective_date
+    if record.change_reason == "OPEN_ENROLLMENT":
+        return record.coverage_effective_date
+    raise ValueError(f"Unknown change reason {record.change_reason}")
+
+
+def period_deduction(
+    record: EnrollmentRecord,
+    period_start: date,
+    period_end: date,
+) -> Decimal | None:
+    """Return the deduction for the pay period, or None if it cannot be priced."""
+    if not record.plan_code:
+        return Decimal("0.00")
+    plan = PLANS.get(record.plan_code)
+    if plan is None:
+        raise ValueError(f"Unknown plan {record.plan_code}")
+    effective = effective_on(record)
+    if effective is None:
+        return None
+    period_days = (period_end - period_start).days + 1
+    if effective > period_end:
+        return Decimal("0.00")
+    if effective <= period_start:
+        billable_days = period_days
+    else:
+        billable_days = (period_end - effective).days + 1
+    factor = TIER_FACTOR.get(record.coverage_tier, Decimal("1.00"))
+    semi_monthly = plan.monthly_premium * factor / Decimal(2)
+    return money(semi_monthly * Decimal(billable_days) / Decimal(period_days))
+
+
+RECORD = EnrollmentRecord(
+    employee_id="E-55821",
+    name="Iryna Kovalenko",
+    citizenship="Ukraine",
+    plan_code="MED-PPO",
+    coverage_tier="employee",
+    change_reason="OPEN_ENROLLMENT",
+    hire_date=date(2024, 9, 3),
+    plan_effective_date=date(2026, 3, 20),
+    coverage_effective_date=None,
+)
+
+if __name__ == "__main__":
+    print(period_deduction(RECORD, date(2026, 3, 16), date(2026, 3, 31)))
+```
+
+Question: What does period_deduction return for the record shown and the 2026-03-16 to 2026-03-31 period?
+
+Claim: The answer to the question "What does period_deduction return for the record shown and the 2026-03-16 to 2026-03-31 period?" is: No deduction is returned; the open-enrollment path needs coverage_effective_date, which is unset.

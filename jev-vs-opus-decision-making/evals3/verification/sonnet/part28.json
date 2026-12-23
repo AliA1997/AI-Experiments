@@ -1,0 +1,14 @@
+{
+"q0345":{"answer":"A","conf":0.96,"why":"Payout is capped at 10 days of 8 hours at $26."},
+"q0346":{"answer":"A","conf":0.97,"why":"Every candidate date passes through the weekend roll."},
+"q0347":{"answer":"A","conf":0.99,"why":"0.06 divided by 100 gives a $1.92 cap, half of which is $0.96."},
+"q0348":{"answer":"B","conf":0.97,"why":"Two full shifts were missed with no conflict or late flag."},
+"q0349":{"answer":"B","conf":0.97,"why":"The preview ran before the 9:04 approval."},
+"q0350":{"answer":"C","conf":0.97,"why":"The closed period raises an error that the retry wrapper mislabels as a timeout."},
+"q0351":{"answer":"D","conf":0.96,"why":"The wire missed the Thursday 10 a.m. deadline, moving the run to Monday."},
+"q0352":{"answer":"B","conf":0.96,"why":"The intervention on Y moved Z while the random intervention on X did not."},
+"q0353":{"answer":"B","conf":0.98,"why":"Forklift operators must be coded truthfully and cleared before the first shift."},
+"q0354":{"answer":"B","conf":0.98,"why":"Required off-site training is compensable and the cited case is unverifiable."},
+"q0355":{"answer":"C","conf":0.97,"why":"The Sunday deadline rolls to Monday and the 4:40 submission beat 5 p.m."},
+"q0356":{"answer":"B","conf":0.96,"why":"Marisol saw the pre-cancellation snapshot and the system record governs."}
+}

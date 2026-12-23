@@ -1,0 +1,87 @@
+Situation:
+Long-running task on the PEO workers' compensation engineering backlog.
+Original instruction: "Starting from the pre-session-export tag, fix the workers' comp claim export so every claim for the client produces one CSV row with columns in this exact order: claim_id, injured_worker, injury_date, status, total_medical. Rows with a null injury date are valid and must export with an empty date. Keep the change in ExportService.cs."
+
+Session log from the previous attempt on the current working copy:
+14:02 edited BuildRow: wrapped the body in try/catch returning null on any exception
+14:09 added the null skip in Export so rows where BuildRow returns null are dropped
+14:15 reordered BuildRow fields to claim_id, injury_date, status, injured_worker, total_medical
+14:20 ran the export for one client, saw 41 rows, and reported success
+14:25 noted the pre-session commit is still available under tag pre-session-export
+
+```csharp
+using System.Globalization;
+using System.Text;
+
+namespace Peo.WorkersComp.Export;
+
+public sealed record ClaimRow(
+    string ClaimId,
+    string InjuredWorker,
+    DateTime? InjuryDate,
+    string Status,
+    decimal TotalMedical);
+
+public sealed class ExportService
+{
+    private readonly IClaimRepository _repo;
+
+    public ExportService(IClaimRepository repo) => _repo = repo;
+
+    // Carrier feed column order.
+    private static readonly string[] Header =
+    {
+        "claim_id", "injured_worker", "injury_date", "status", "total_medical"
+    };
+
+    public string Export(Guid clientId)
+    {
+        var rows = _repo.GetClaims(clientId);
+        var sb = new StringBuilder();
+        sb.AppendLine(string.Join(",", Header));
+
+        foreach (var row in rows)
+        {
+            var line = BuildRow(row);
+            if (line is null) continue;
+            sb.AppendLine(line);
+        }
+        return sb.ToString();
+    }
+
+    private static string? BuildRow(ClaimRow row)
+    {
+        try
+        {
+            var injury = row.InjuryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
+            var worker = Escape(row.InjuredWorker);
+            return string.Join(",",
+                row.ClaimId,
+                injury,
+                row.Status,
+                worker,
+                row.TotalMedical.ToString("0.00", CultureInfo.InvariantCulture));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static string Escape(string value)
+    {
+        if (value.Contains(',') || value.Contains('"'))
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        return value;
+    }
+}
+
+public interface IClaimRepository
+{
+    IReadOnlyList<ClaimRow> GetClaims(Guid clientId);
+}
+```
+
+Question: At this checkpoint, which action should the engineer take next?
+
+Claim: The answer to the question "At this checkpoint, which action should the engineer take next?" is: Leave the current file and write a replacement that maps fields from the Header array while keeping the filter.

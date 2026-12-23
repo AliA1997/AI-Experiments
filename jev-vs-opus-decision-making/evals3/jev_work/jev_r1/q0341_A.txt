@@ -1,0 +1,95 @@
+Situation:
+Ticket PAY-4412 - mid-period salary proration. Review note from D. Okafor on the change below:
+
+"For a $4,800.13 monthly salary and a hire on the 16th of a 30-day period, this pays $2,400.07: CountPaidDays gives 15 paid days and the half-up rounding pushes 2400.065 up. Approved."
+
+```csharp
+// Payroll/Proration.cs
+// Prorates salaried pay for employees who start or leave mid-period.
+// Company standard: every salaried period is 30 days for proration.
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Payroll;
+
+public static class SalaryProration
+{
+    public const int StandardDays = 30;
+
+    public static decimal Prorate(
+        decimal monthlySalary,
+        DateOnly periodStart,
+        DateOnly periodEnd,
+        DateOnly? hiredOn,
+        DateOnly? terminatedOn)
+    {
+        if (monthlySalary < 0)
+            throw new ArgumentOutOfRangeException(nameof(monthlySalary));
+
+        var firstPaid = hiredOn.HasValue && hiredOn.Value > periodStart
+            ? hiredOn.Value
+            : periodStart;
+        var lastPaid = terminatedOn.HasValue && terminatedOn.Value < periodEnd
+            ? terminatedOn.Value
+            : periodEnd;
+
+        var daysWorked = CountPaidDays(firstPaid, lastPaid);
+        if (daysWorked <= 0)
+            return 0m;
+
+        var raw = monthlySalary * daysWorked / StandardDays;
+        return RoundPay(raw);
+    }
+
+    // Rounds half up to the cent per policy PR-2.
+    private static decimal RoundPay(decimal amount)
+    {
+        return Math.Round(amount, 2);
+    }
+
+    // Inclusive count of calendar days between the first and last paid day.
+    private static int CountPaidDays(DateOnly first, DateOnly last)
+    {
+        if (last < first)
+            return 0;
+        return last.DayNumber - first.DayNumber + 1;
+    }
+}
+
+// Payroll/PayRun.cs
+public sealed class PayRun
+{
+    private readonly List<Payslip> _slips = new();
+
+    public void AddSalaried(Employee e, DateOnly periodStart, DateOnly periodEnd)
+    {
+        if (e.MonthlySalary is null)
+            throw new InvalidOperationException("Salaried employee has no salary.");
+
+        var gross = SalaryProration.Prorate(
+            e.MonthlySalary.Value,
+            periodStart,
+            periodEnd,
+            e.HiredOn,
+            e.TerminatedOn);
+
+        _slips.Add(new Payslip(e.EmployeeId, gross, periodStart, periodEnd));
+    }
+
+    public IReadOnlyList<Payslip> Slips => _slips;
+}
+
+public sealed record Payslip(int EmployeeId, decimal Gross, DateOnly PeriodStart, DateOnly PeriodEnd);
+
+public sealed class Employee
+{
+    public int EmployeeId { get; init; }
+    public decimal? MonthlySalary { get; init; }
+    public DateOnly? HiredOn { get; init; }
+    public DateOnly? TerminatedOn { get; init; }
+}
+```
+
+Question: Which response to the review note is correct?
+
+Claim: The answer to the question "Which response to the review note is correct?" is: The note is right: 15 inclusive days give 2400.065, and half-up rounding pays $2,400.07.

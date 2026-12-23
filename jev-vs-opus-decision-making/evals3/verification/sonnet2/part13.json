@@ -1,0 +1,14 @@
+{
+"q0151": {"answer": "C", "conf": 0.99, "why": "The latest passport row expires inside the window with a NULL receipt flag, so it is PENDING and the hire is HOLD."},
+"q0152": {"answer": "B", "conf": 0.95, "why": "The -R plan rate comes from the supplied provider whose vendor data is not shown."},
+"q0153": {"answer": "D", "conf": 0.97, "why": "The active plan year is 2024-2025 and only the dental line was requested."},
+"q0154": {"answer": "D", "conf": 0.97, "why": "Rotation fires 6, 3 and 1 times across thirds, and send 32 uses cursor 9, which is sms."},
+"q0155": {"answer": "D", "conf": 0.98, "why": "The standard forbids omitting unresolved rows, and IS DISTINCT FROM also keeps NULL statuses."},
+"q0156": {"answer": "B", "conf": 0.98, "why": "80% capped at $1,500 and then limited by the $1,300 remaining annual cap."},
+"q0157": {"answer": "B", "conf": 0.97, "why": "The Saturday deadline rolls to Monday 5pm and it is still 4:30pm."},
+"q0158": {"answer": "A", "conf": 0.95, "why": "Week start and daily overtime settings come from unavailable config."},
+"q0159": {"answer": "A", "conf": 0.93, "why": "Keeping full precision and using half-even yields 50.00."},
+"q0160": {"answer": "D", "conf": 0.99, "why": "The quarantine counts and domains match the missing records."},
+"q0161": {"answer": "C", "conf": 0.98, "why": "Adding the net deltas of 679.81 and 33.84 gives 148,693.85."},
+"q0162": {"answer": "A", "conf": 0.98, "why": "It satisfies queue retry, idempotency and unchanged schema."}
+}

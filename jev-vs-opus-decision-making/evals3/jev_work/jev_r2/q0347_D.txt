@@ -1,0 +1,76 @@
+Situation:
+Task note (PAY-5012): Retro export for a 3% cost-of-living increase. Both employees started with the same CurrentGross as BaseGross: EMP-4102 at 2600.00 and EMP-4118 at 4125.50. Policy says exactly one 3% increase applies to each employee. The export log shows:
+
+TOTAL=6927.26
+EMP-4102,2758.34
+EMP-4118,4376.74
+
+A separate ticket about direct-deposit cutoffs is still open.
+
+```csharp
+// Payroll/RetroAdjustment.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ThePeo.Payroll;
+
+public sealed class PayLine
+{
+    public string EmployeeId { get; init; } = "";
+    public decimal BaseGross { get; init; }
+    public decimal CurrentGross { get; set; }
+}
+
+public sealed class RetroBatch
+{
+    private readonly List<PayLine> _lines = new();
+
+    public RetroBatch(IEnumerable<PayLine> lines) => _lines.AddRange(lines);
+
+    // Applies a cost-of-living increase and returns the adjusted lines.
+    public IEnumerable<PayLine> ApplyIncrease(decimal percent)
+    {
+        foreach (var line in _lines)
+        {
+            line.CurrentGross = Money.Round(line.CurrentGross * (1m + percent));
+            yield return line;
+        }
+    }
+
+    public IEnumerable<PayLine> Lines => _lines;
+}
+
+public static class Money
+{
+    // Rounds to the nearest cent; exact half-cent values go to the even cent.
+    public static decimal Round(decimal value) =>
+        Math.Round(value, 2, MidpointRounding.ToEven);
+}
+
+public static class RetroExport
+{
+    public static void Run()
+    {
+        var batch = new RetroBatch(new[]
+        {
+            new PayLine { EmployeeId = "EMP-4102", BaseGross = 2600.00m, CurrentGross = 2600.00m },
+            new PayLine { EmployeeId = "EMP-4118", BaseGross = 4125.50m, CurrentGross = 4125.50m },
+        });
+
+        var adjusted = batch.ApplyIncrease(0.03m);
+        var total = adjusted.Sum(l => l.CurrentGross);
+        var rows = adjusted.Select(l => $"{l.EmployeeId},{l.CurrentGross:0.00}").ToArray();
+
+        Console.WriteLine($"TOTAL={total:0.00}");
+        foreach (var row in rows)
+            Console.WriteLine(row);
+    }
+
+    public static void Main() => Run();
+}
+```
+
+Question: Which explanation best accounts for the logged total and rows?
+
+Claim: The answer to the question "Which explanation best accounts for the logged total and rows?" is: The yield return resets the iterator on each enumeration, so Sum applies the raise once while the Select pass reads the original CurrentGross values instead of the raised values.

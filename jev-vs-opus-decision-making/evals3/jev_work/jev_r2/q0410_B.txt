@@ -1,0 +1,62 @@
+Situation:
+Task note: Client Cedarline Logistics terminated an employee with termination reason VOLUNTARY. Payroll needs the final PTO payout from `TerminationPayout(13, 30m, 5.5m, 27.31m, "VOLUNTARY")`.
+An accounts analyst's ticket note reads: 'I checked this call and the payout comes out to $423.31.'
+
+```csharp
+// Payroll/PtoPayoutCalculator.cs
+// Termination PTO payout for client Cedarline Logistics.
+
+namespace Peo.Payroll;
+
+public sealed class PtoPayoutCalculator
+{
+    private const decimal AnnualAccrualHours = 80m;
+    private const int PayPeriodsPerYear = 26;
+    private const decimal CarryoverCapHours = 40m;
+
+    // Accrual is earned in equal amounts each pay period.
+    public decimal AccruedHours(int payPeriodsWorked)
+    {
+        var perPeriod = AnnualAccrualHours / PayPeriodsPerYear;
+        return Math.Round(payPeriodsWorked * perPeriod, 2, MidpointRounding.AwayFromZero);
+    }
+
+    public decimal CarryoverHours(decimal carriedOverHours)
+    {
+        return Math.Round(Math.Min(carriedOverHours, CarryoverCapHours), 2, MidpointRounding.AwayFromZero);
+    }
+
+    public decimal BalanceHours(int payPeriodsWorked, decimal usedHours, decimal carriedOverHours)
+    {
+        var accrued = AccruedHours(payPeriodsWorked);
+        var carry = CarryoverHours(carriedOverHours);
+        var balance = accrued + carry - usedHours;
+        return Math.Round(Math.Max(balance, 0m), 2, MidpointRounding.ToEven);
+    }
+
+    public bool IsEligible(string terminationReason)
+    {
+        return !string.Equals(terminationReason, "FOR_CAUSE", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Standard rounding: half a cent rounds away from zero.
+    public decimal Payout(decimal balanceHours, decimal hourlyRate, bool eligible)
+    {
+        if (!eligible || balanceHours <= 0m)
+            return 0m;
+        return Math.Round(balanceHours * hourlyRate, 2, MidpointRounding.ToEven);
+    }
+
+    public decimal TerminationPayout(int payPeriodsWorked, decimal usedHours, decimal carriedOverHours, decimal hourlyRate, string terminationReason)
+    {
+        if (!IsEligible(terminationReason))
+            return 0m;
+        var balance = BalanceHours(payPeriodsWorked, usedHours, carriedOverHours);
+        return Payout(balance, hourlyRate, true);
+    }
+}
+```
+
+Question: What does `TerminationPayout(13, 30m, 5.5m, 27.31m, "VOLUNTARY")` return?
+
+Claim: The answer to the question "What does `TerminationPayout(13, 30m, 5.5m, 27.31m, "VOLUNTARY")` return?" is: $423.30, because the balance is 15.50 hours and half a cent rounds to the even cent.

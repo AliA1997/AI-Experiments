@@ -1,0 +1,33 @@
+Situation:
+TICKET NF-2291 | CLIENT Northfield Fabrication | QUEUE payroll.ops | STATUS open
+
+SERVICE SCHEDULE (excerpt)
+field                      value
+workweek                   Mon 00:00 - Sun 23:59
+daily_ot_after_hours       8
+weekly_ot_after_hours      40
+meal_deduction_minutes     30 when clock span > 6h and no meal punch
+meal_deduction_on_<=6h     none
+holiday_counts_to_40       no
+holiday_hours_worked       no
+ot_premium                 1.5x
+
+TIME FILE, week 2025-06-29..2025-07-05 (Marcus Bell, non-exempt; no meal punches)
+day   in        out
+Mon   08:00     17:30
+Tue   08:00     16:30
+Wed   08:00     16:00
+Thu   08:00     17:00
+Fri   HOLIDAY   8.0 paid holiday hours, no work
+Sat   09:00     14:00
+
+EMAIL THREAD
+Shift lead, Mon 09:14: "Friday's team lunch ran long. Do we add that time to Marcus's week?"
+Client office manager, Mon 11:02: "Friday is a paid holiday, so please count it toward the 40-hour mark."
+Payroll ops, Mon 11:20: "Policy reminder: hours actually worked over 40 in the week are weekly overtime; this client also elected daily overtime over 8 hours actually worked in a day. Daily overtime hours are not paid a second time as weekly overtime. The 30-minute unpaid meal deduction applies only when the clock-in to clock-out span is more than 6 hours and there is no separate meal punch; shifts of 6 hours or less get no meal deduction. Paid holiday hours are not worked, do not count toward either overtime threshold, and are paid at straight time. Non-exempt overtime is 1.5x base."
+HR note filed separately: Priya Nair, another operator on a different client record, had 2.0 hours unpaid leave on Wednesday.
+Prior week note: Marcus worked 41.0 hours last week; already processed in period 24.
+
+Question: For ticket NF-2291, what should payroll pay for Marcus Bell's week?
+
+Claim: The answer to the question "For ticket NF-2291, what should payroll pay for Marcus Bell's week?" is: Pay 1.5 overtime hours and 44.5 straight-time hours

@@ -1,0 +1,20 @@
+Situation:
+Tax filing desk note (Thursday, 2026-03-19, 11:05)
+Client: Pinehurst Grocers. The mailroom logged a state withholding penalty notice this morning under notice ID SW-27-88410 and scanned the cover page. The scanned page shows a proposed penalty of $1,240 and a response deadline of 2026-04-18. The notice is addressed to Pinehurst Grocers, and the client's signed service agreement includes the penalty-responsibility addendum. Elena Vasquez, a first-month tax specialist, has been asked by the client's controller what the company should do about it. A senior colleague told Elena that the PEO always eats state penalties, so there is no need to look anything up before answering. The mailroom's log entry is the only record that shows the assessed amount and the actual response deadline used by the filing team.
+
+Available tools:
+- `tax_notice_lookup`: Returns the logged state or federal tax notice record by notice ID, with assessed amount, response deadline and assigned analyst.
+- `tax_notice_attach`: Attaches a scanned notice PDF to an existing notice record.
+- `penalty_payment_draft`: Creates a penalty payment draft for an approved notice; does not submit payment.
+- `abatement_request_create`: Creates a penalty abatement request for an approved notice.
+- `filing_history_get`: Returns filed payroll tax returns and payment dates for a client and quarter.
+- `tax_account_status`: Returns a state tax account's status and filing frequency for a client.
+- `client_agreement_summary`: Returns signed service agreement sections for a client, including penalty responsibility.
+
+Filing desk SOP: A notice may be answered without the notice record only when all three conditions hold: the notice is addressed directly to the client, the client's service agreement includes the penalty-responsibility addendum, and the gap between today and the response deadline is more than 30 calendar days. In that case the specialist replies to the client that the client handles the notice and calls no tool. In every other case the specialist must call `tax_notice_lookup` before replying to the client or drafting a payment or abatement request. The logged record, not the scanned cover page, establishes the assessed amount and the response deadline.
+
+What should Elena do next?
+
+Question: What should Elena do next?
+
+Claim: The answer to the question "What should Elena do next?" is: No tool call; reply that Pinehurst handles the notice under the addendum

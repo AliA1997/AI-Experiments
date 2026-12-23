@@ -1,0 +1,74 @@
+Situation:
+Long-running task on the PEO workers' compensation reporting backlog; the session was restarted after a long earlier run.
+Original instruction given at kickoff: "Fix the Q3 workers' comp payroll allocation report so the approved manual class override covering each pay line's period_start is used for the premium rate lookup. Keep employees without an override in the report, keep the output grain at client_id and final class code, and change only wc_allocation_report.sql."
+
+Earlier session notes: 10:15 read the report file; 10:40 confirmed manual_class_override has 84 approved rows covering Q3 and that 6 employees have two approved rows (one with effective_to 2025-07-31 and one starting 2025-08-01); 11:05 the DBA suggested a covering index on premium_rate; 11:20 the analyst asked for an exceptions CSV; 11:50 session restarted with the query unmodified.
+
+```sql
+-- wc_allocation_report.sql
+-- Q3 workers' comp premium allocation by client and final class code.
+
+WITH pay_line AS (
+    SELECT
+        p.payroll_run_id,
+        p.client_id,
+        p.employee_id,
+        p.period_start,
+        p.period_end,
+        p.gross_wages,
+        e.default_class_code
+    FROM payroll_line p
+    JOIN employee e ON e.employee_id = p.employee_id
+    WHERE p.period_start >= DATE '2025-07-01'
+      AND p.period_end   <= DATE '2025-09-30'
+),
+override AS (
+    SELECT
+        o.employee_id,
+        o.client_id,
+        o.class_code AS override_class_code,
+        o.effective_from,
+        o.effective_to
+    FROM manual_class_override o
+    WHERE o.status = 'APPROVED'
+),
+rated AS (
+    SELECT
+        pl.payroll_run_id,
+        pl.client_id,
+        pl.employee_id,
+        pl.default_class_code AS class_code,
+        r.rate_per_100,
+        ROUND(pl.gross_wages / 100.0 * r.rate_per_100, 2) AS premium
+    FROM pay_line pl
+    JOIN premium_rate r
+      ON r.class_code = pl.default_class_code
+     AND r.client_id = pl.client_id
+     AND r.effective_year = 2025
+),
+with_override AS (
+    SELECT
+        x.payroll_run_id,
+        x.client_id,
+        x.employee_id,
+        COALESCE(o.override_class_code, x.class_code) AS final_class_code,
+        x.premium AS premium_at_default_rate
+    FROM rated x
+    LEFT JOIN override o
+      ON o.employee_id = x.employee_id
+     AND o.client_id = x.client_id
+     AND o.effective_from <= DATE '2025-09-30'
+     AND (o.effective_to IS NULL OR o.effective_to >= DATE '2025-07-01')
+)
+SELECT
+    client_id,
+    final_class_code,
+    SUM(premium_at_default_rate) AS total_premium
+FROM with_override
+GROUP BY client_id, final_class_code
+ORDER BY client_id, final_class_code;
+```
+
+Question: At this checkpoint, which action should the engineer take next?
+
+Claim: The answer to the question "At this checkpoint, which action should the engineer take next?" is: Add the suggested covering index on premium_rate and leave the query's join order unchanged.

@@ -1,0 +1,10 @@
+Situation:
+During the April 2025 payroll change freeze, four change tickets waited for client Tidewater Community Clinics: T-420 corrects a tax filing entry, T-421 changes a deduction code, T-422 updates a direct deposit split, and T-423 edits an employee profile photo.
+
+The PEO change-control policy gives pairwise queue rules: tax filing corrections are processed before deduction code changes; deduction code changes before direct deposit updates; and direct deposit updates before profile edits. Within one category, the earliest submission goes first. A ticket flagged as client-approved moves ahead of every category except pay-lock fixes. Only the client's authorized signer can grant client approval; a flag from anyone else leaves the ticket in its normal category position. A pay-lock fix must be confirmed by the PEO payroll tax manager before the freeze begins; a client pay-lock request without that confirmation gets no special priority.
+
+Submission times: T-423 at 07:30, T-422 at 08:05, T-421 at 09:10, T-420 at 09:40. T-420 carries an approval note from Marco Silva, the clinic's front-desk lead. T-422 carries a signed approval from Dana Whitfield, the clinic's authorized signer. T-423 has a pay-lock request from the clinic that the payroll tax manager has not confirmed. T-421 has no flags. An account manager asked for T-420 to go first because it affects an upcoming filing.
+
+Question: Which of the four tickets must be processed first under the change-control policy?
+
+Claim: The answer to the question "Which of the four tickets must be processed first under the change-control policy?" is: T-422, the direct deposit split update

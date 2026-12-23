@@ -1,0 +1,121 @@
+Situation:
+Ticket ADJ-2091 - adjustment batch review
+Evaluator inputs for the batch: IClock.Today = 2026-03-10; client rules for CL-882: GraceDays = 1, MaxCreditWithoutReview = 75.00, SkipZeroNet = true. Batch: ClientId 'CL-882', IdempotencyKey ' ADJ-4471 ' (with leading and trailing spaces), lines (+120.00, effective 2026-03-09), (+0.00, effective 2026-03-01) and (-30.00, effective 2026-03-12). The ledger implementation below already contains committed key 'adj-4471' for client CL-882. The service runs the code below.
+
+Source file: AdjustmentEvaluator.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll.Adjustments
+{
+    public enum Disposition
+    {
+        CommitNow,
+        Reprocess,
+        Quarantine,
+        SkipPost
+    }
+
+    public sealed record AdjustmentLine(decimal Amount, DateTime EffectiveDate);
+
+    public sealed record AdjustmentBatch(
+        string ClientId,
+        string IdempotencyKey,
+        IReadOnlyList<AdjustmentLine> Lines);
+
+    public sealed record ClientRules(
+        int GraceDays,
+        decimal MaxCreditWithoutReview,
+        bool SkipZeroNet);
+
+    public interface IAdjustmentLedger
+    {
+        bool HasCommitted(string clientId, string idempotencyKey);
+        void MarkCommitted(string clientId, string idempotencyKey);
+    }
+
+    public interface IClientRulesProvider
+    {
+        ClientRules Get(string clientId);
+    }
+
+    public interface IClock
+    {
+        DateTime Today { get; }
+    }
+
+    public sealed class InMemoryAdjustmentLedger : IAdjustmentLedger
+    {
+        private readonly HashSet<(string ClientId, string Key)> _committed = new();
+
+        public bool HasCommitted(string clientId, string idempotencyKey) =>
+            _committed.Contains((clientId, idempotencyKey));
+
+        public void MarkCommitted(string clientId, string idempotencyKey) =>
+            _committed.Add((clientId, idempotencyKey));
+    }
+
+    public sealed class AdjustmentEvaluator
+    {
+        private readonly IAdjustmentLedger _ledger;
+        private readonly IClientRulesProvider _rules;
+        private readonly IClock _clock;
+
+        public AdjustmentEvaluator(
+            IAdjustmentLedger ledger,
+            IClientRulesProvider rules,
+            IClock clock)
+        {
+            _ledger = ledger;
+            _rules = rules;
+            _clock = clock;
+        }
+
+        public Disposition Evaluate(AdjustmentBatch batch)
+        {
+            var rules = _rules.Get(batch.ClientId);
+            var lines = Normalize(batch.Lines);
+
+            if (lines.Count == 0)
+                return Disposition.SkipPost;
+
+            var creditTotal = lines.Where(l => l.Amount < 0m).Sum(l => -l.Amount);
+            var net = lines.Sum(l => l.Amount);
+
+            if (creditTotal > rules.MaxCreditWithoutReview)
+                return Disposition.Quarantine;
+
+            if (_ledger.HasCommitted(batch.ClientId, batch.IdempotencyKey.Trim()))
+                return Disposition.SkipPost;
+
+            if (net < 0m && lines.Any(l => l.EffectiveDate.Date > _clock.Today.Date))
+                return Disposition.Quarantine;
+
+            if (lines.Any(l => IsOutsideWindow(l.EffectiveDate, rules)))
+                return Disposition.Reprocess;
+
+            if (rules.SkipZeroNet && net == 0m)
+                return Disposition.SkipPost;
+
+            return Disposition.CommitNow;
+        }
+
+        private static List<AdjustmentLine> Normalize(IReadOnlyList<AdjustmentLine> lines) =>
+            lines.Where(line => line.Amount != 0m).ToList();
+
+        private bool IsOutsideWindow(DateTime effectiveDate, ClientRules rules)
+        {
+            var today = _clock.Today.Date;
+            var start = today.AddDays(-rules.GraceDays);
+            var end = today.AddDays(rules.GraceDays);
+            return effectiveDate.Date < start || effectiveDate.Date > end;
+        }
+    }
+}
+```
+
+Question: Which disposition does AdjustmentEvaluator.Evaluate return for this batch?
+
+Claim: The answer to the question "Which disposition does AdjustmentEvaluator.Evaluate return for this batch?" is: SkipPost

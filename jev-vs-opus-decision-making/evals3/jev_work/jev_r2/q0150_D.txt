@@ -1,0 +1,74 @@
+Situation:
+The time-and-attendance export for the week ending May 16, 2026 is ready to post. Employee E-2104, paid $18.00 per hour, worked these daily hours and recorded night hours:
+Monday 10 (4 night), Tuesday 9 (2 night), Wednesday 8 (0 night), Thursday 8 (0 night), Friday 7 (4 night).
+
+```python
+"""overtime_night_pay.py - weekly gross calculation for T&A exports.
+
+Pay rules for the 2026 plan year (Payroll Ops memo PO-131):
+  * Daily overtime: hours over 8 in a single day are paid at 1.5x base.
+  * Weekly overtime: hours that are not already daily overtime, above 40 in
+    the workweek, are also paid at 1.5x base. Daily and weekly overtime
+    never stack on the same hour.
+  * Night differential: $2.00 per hour for every recorded night hour,
+    paid flat and not multiplied by the overtime rate.
+  * Decimal arithmetic; round only the final weekly gross half-up to cents.
+"""
+
+from decimal import Decimal, ROUND_HALF_UP
+
+DAILY_STANDARD = Decimal("8")
+WEEKLY_STANDARD = Decimal("40")
+OT_MULTIPLIER = Decimal("1.5")
+NIGHT_DIFF = Decimal("2.00")
+CENT = Decimal("0.01")
+
+
+def _d(value) -> Decimal:
+    return value if isinstance(value, Decimal) else Decimal(str(value))
+
+
+def _round(amount: Decimal) -> Decimal:
+    return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def split_week(days):
+    """Return (regular_hours, overtime_hours, night_hours)."""
+    daily_overtime = Decimal("0")
+    total_hours = Decimal("0")
+    night_hours = Decimal("0")
+    for day in days:
+        hours = _d(day["hours"])
+        total_hours += hours
+        daily_overtime += max(hours - DAILY_STANDARD, Decimal("0"))
+        night_hours += _d(day.get("night_hours", 0))
+    regular_before_weekly = total_hours - daily_overtime
+    weekly_overtime = max(
+        regular_before_weekly - WEEKLY_STANDARD, Decimal("0"))
+    regular = regular_before_weekly - weekly_overtime
+    overtime = daily_overtime + weekly_overtime
+    return regular, overtime, night_hours
+
+
+def weekly_gross(hourly_rate, days) -> Decimal:
+    rate = _d(hourly_rate)
+    regular, overtime, night_hours = split_week(days)
+    gross = (
+        regular * rate
+        + overtime * rate * OT_MULTIPLIER
+        + night_hours * NIGHT_DIFF
+    )
+    return _round(gross)
+
+
+def export_week(rows):
+    lines = []
+    for row in rows:
+        gross = weekly_gross(row["hourly_rate"], row["days"])
+        lines.append(f"{row['employee_id']},{gross:.2f}")
+    return "\n".join(lines)
+```
+
+Question: What gross pay will weekly_gross return for employee E-2104?
+
+Claim: The answer to the question "What gross pay will weekly_gross return for employee E-2104?" is: Cannot be determined without shift clock times.

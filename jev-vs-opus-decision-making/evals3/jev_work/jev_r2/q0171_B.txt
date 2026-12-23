@@ -1,0 +1,12 @@
+Situation:
+Dana Whitfield, a worksite employee at Marlow & Pike Interiors, reported on April 2, 2026 that her April 1 paycheck reflected a $1.00-per-hour overpayment from a rate change that had been keyed late. The gross overpayment totals $420.00 across the affected pay periods.
+
+Under the PEO's overpayment recovery policy: a signed written deduction authorization is required before any deduction is taken; the PEO applies a flat 20% payroll tax withholding to overpayments, so the recoverable balance is the gross overpayment less that withholding; recovery deductions cannot exceed 10% of the employee's gross pay in any pay period, with the remaining balance carried forward; and an authorization received on or before the 5th of a month starts recovery on that month's 15th paycheck, while an authorization received after the 5th starts on that month's last-day paycheck.
+
+Dana has been with Marlow & Pike for three years. Her April 15 paycheck will show gross pay of $1,450.00, and her April 30 paycheck will show gross pay of $3,000.00. Her supervisor wrote that the company would like the matter closed quickly. In the file as it stands, no authorization has been signed.
+
+Suppose Dana had signed and returned the authorization on April 7, 2026 instead of never returning it. What deduction would the PEO take from her April 30 paycheck?
+
+Question: Suppose Dana had signed and returned the authorization on April 7, 2026 instead of never returning it. What deduction would the PEO take from her April 30 paycheck?
+
+Claim: The answer to the question "Suppose Dana had signed and returned the authorization on April 7, 2026 instead of never returning it. What deduction would the PEO take from her April 30 paycheck?" is: $336.00, because the recoverable balance is applied in full.

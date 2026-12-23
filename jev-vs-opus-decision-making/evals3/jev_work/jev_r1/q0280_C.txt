@@ -1,0 +1,29 @@
+Situation:
+Ticket T&A-5583: overtime question for worksite employee Terrell Jackson at client Brightwater Laundries.
+
+Overtime policy for Brightwater Laundries:
+- The workweek runs Sunday 12:00 a.m. through Saturday 11:59 p.m.
+- Hours worked over 40 in a workweek earn overtime. The regular rate is total straight-time earnings for the workweek divided by hours worked. Straight-time earnings include the $18.00 base rate plus a $2.00 night differential for hours worked between 8:00 p.m. and midnight.
+- Because straight-time earnings already pay the base rate and differential for every hour worked, overtime is paid as an additional premium of 0.5 times the regular rate for each hour over 40.
+- Paid holiday hours and paid-time-off hours are paid separately at the $18.00 base rate and are excluded from both the regular-rate calculation and the 40-hour threshold.
+
+Terrell's recorded hours for the workweek of Sunday, May 17 through Saturday, May 23, 2026:
+
+Day | Hours worked | Night hours (8 p.m.-midnight) | Other paid hours
+Sun May 17 | 6 | 3 | 0
+Mon May 18 | 8 | 2 | 0
+Tue May 19 | 8 | 1 | 0
+Wed May 20 | 8 | 2 | 0
+Thu May 21 | 0 | 0 | 8 holiday
+Fri May 22 | 8 | 1 | 0
+Sat May 23 | 7 | 0 | 0
+
+He has 4 hours of unused PTO that he did not take this week. The week before, he worked 46 hours and was paid 6 overtime hours. His manager approved a shift swap with a coworker for the coming week.
+
+A payroll clerk drafted this answer for Terrell's question about his total wages for the week: "Total wages for the week are $1,018.00."
+
+Which verdict on the clerk's answer is correct?
+
+Question: Which verdict on the clerk's answer is correct?
+
+Claim: The answer to the question "Which verdict on the clerk's answer is correct?" is: Incorrect: averaging the differential over 40 hours gives an $18.45 rate and total wages of $1,018.13.

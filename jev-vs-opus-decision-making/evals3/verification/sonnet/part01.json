@@ -1,0 +1,14 @@
+{
+"q0001": {"answer":"D","conf":0.99,"why":"The code checks each split shift separately so returns 0, while merged days give 120+120=240."},
+"q0002": {"answer":"B","conf":0.93,"why":"DS-14 requires a signed Compliance disposal ticket and none exists."},
+"q0003": {"answer":"D","conf":0.97,"why":"The carrier acknowledgement is populated, so the SOP says to call the election notice tool."},
+"q0004": {"answer":"A","conf":0.98,"why":"The elected tier is blank and determines which coverages are charged."},
+"q0005": {"answer":"B","conf":0.97,"why":"The 104-day break restarts the clock, day 60 is March 12, so eligibility is April 1."},
+"q0008": {"answer":"D","conf":0.99,"why":"The purge with versioning off is the only irreversible action."},
+"q0009": {"answer":"D","conf":0.98,"why":"No written release naming employee and case number has been received."},
+"q0010": {"answer":"C","conf":0.97,"why":"'clocked' matches the first rule and read-only mode drops adjustPunch."},
+"q0011": {"answer":"A","conf":0.9,"why":"It is a one-line label constant change that fits the length limit."},
+"q0012": {"answer":"D","conf":0.9,"why":"Thursday May 29 is the third business day after Friday knowledge (and after Tuesday notice it is earlier), so no fee."},
+"q0013": {"answer":"A","conf":0.98,"why":"Using regular_rate in the premium adds only the missing half-time on the differential."},
+"q0014": {"answer":"C","conf":0.97,"why":"The calculation already matches policy and only an audit log was requested."}
+}

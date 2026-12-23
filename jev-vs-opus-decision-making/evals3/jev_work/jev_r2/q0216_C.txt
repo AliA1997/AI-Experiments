@@ -1,0 +1,24 @@
+Situation:
+Final pay review — Pinecrest Café Group
+Employee: Darius Bell, hourly, last day Thursday, December 17, 2026.
+
+PEO policy FIN-07:
+- Written resignation notice must be received at least 48 hours before the end of the employee's last scheduled shift for accrued PTO to be paid on separation; otherwise accrued PTO is forfeited.
+- PTO accrues at 6.15 hours per full biweekly period worked, prorated for the final period as 6.15 x days worked / 14, truncated to two decimal places.
+- Accrued PTO is paid at the base hourly rate only; shift differential and bonuses are excluded, and the payout is capped at 120.00 hours.
+- Final pay including PTO is due on the next regular payday. A client's request to delay a final paycheck does not change the payment date.
+
+Record:
+- Written resignation received Monday, December 14 at 9:05 am; last scheduled shift Thursday, December 17 ends at 6:00 pm.
+- Opening accrued PTO balance at the start of the final biweekly period: 118.40 hours; no PTO used in the final period.
+- The client confirmed Darius worked 10 days in the final period (December 7-20).
+- Base hourly rate: $19.75. Evening shift differential: $1.25/hour (Darius moved to the evening shift in October).
+- Next regular payday: Friday, December 18, 2026.
+- Pinecrest's general manager emailed: 'Darius is leaving for a competitor downtown. Could we hold his last check until the new year?'
+- The client account also shows an open $2,300 invoice for November COBRA administration, unrelated to wages, and December kiosk rent.
+
+Question: What PTO payout should be included in Darius's final check?
+
+Question: What PTO payout should be included in Darius Bell's final check?
+
+Claim: The answer to the question "What PTO payout should be included in Darius Bell's final check?" is: $2,338.40 — 118.40 opening hours at the base rate.

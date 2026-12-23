@@ -1,0 +1,68 @@
+Situation:
+Rockford Staffing: Claim C-8841 was filed in Ohio for a strain after 3 lost-time days. The employee has 2 prior claims, reported the injury 2 days after it occurred, and the intake portal carries a $1,800 medical estimate. Rockford's routing policy lists telehealthStates ["OH", "MI"], telemedicineEnabled true, lostTimeEscalationDays 5, autoApproveLimitCents 250000, lateReportDays 10. The account team will flip telemedicineEnabled to false for Rockford next Monday. Assuming no other claim or policy data changes, what route will routeClaim() return for C-8841 after that switch?
+
+```typescript
+// claims/routeClaim.ts
+// Initial routing for new workers' compensation claims.
+// Runs when a claim is created in the intake portal.
+
+export type Route = "telehealth" | "adjuster" | "auto" | "clinic";
+
+export interface Claim {
+  id: string;
+  state: string;
+  injuryType: "strain" | "fall" | "burn" | "other";
+  lostTimeDays: number;
+  priorClaims: number;
+  reportedDaysAfterInjury: number;
+  medicalEstimateCents: number;
+}
+
+export interface RoutingPolicy {
+  telehealthStates: string[];
+  telemedicineEnabled: boolean;
+  lostTimeEscalationDays: number;
+  autoApproveLimitCents: number;
+  lateReportDays: number;
+}
+
+export function telemedicineActive(policy: RoutingPolicy): boolean {
+  // Telemedicine is active only when the switch is on.
+  return policy.telemedicineEnabled || policy.telehealthStates.length > 0;
+}
+
+export function effectiveEscalationDays(claim: Claim, policy: RoutingPolicy): number {
+  if (claim.priorClaims >= 2) {
+    return Math.max(2, policy.lostTimeEscalationDays - 2);
+  }
+  return policy.lostTimeEscalationDays;
+}
+
+export function routeClaim(claim: Claim, policy: RoutingPolicy): Route {
+  if (claim.reportedDaysAfterInjury > policy.lateReportDays) {
+    return "adjuster";
+  }
+
+  if (claim.injuryType === "burn") {
+    return "clinic";
+  }
+
+  if (policy.telehealthStates.includes(claim.state) && telemedicineActive(policy)) {
+    return "telehealth";
+  }
+
+  if (claim.lostTimeDays >= effectiveEscalationDays(claim, policy)) {
+    return "adjuster";
+  }
+
+  if (claim.medicalEstimateCents > policy.autoApproveLimitCents) {
+    return "adjuster";
+  }
+
+  return "auto";
+}
+```
+
+Question: What route will routeClaim() return for C-8841 after telemedicine is switched off for Rockford?
+
+Claim: The answer to the question "What route will routeClaim() return for C-8841 after telemedicine is switched off for Rockford?" is: Telehealth triage.

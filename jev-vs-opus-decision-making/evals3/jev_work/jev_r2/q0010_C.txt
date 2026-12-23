@@ -1,0 +1,65 @@
+Situation:
+Bug report TCK-882: A supervisor at client Harrow Logistics writes: "Nadia Okafor clocked 9.5 hours on Tuesday; her stub shows straight time for all hours, but Harrow's site rule pays double time after 8 hours." The on-call agent runs with read-only credentials. Using the module below, which tools does `planTools({ kind: "overtime_dispute", readOnly: true })` return?
+
+```typescript
+// timeclock/toolPlan.ts
+// Builds the ordered tool list for a time-and-attendance support request.
+
+export type RequestKind =
+  | "overtime_dispute"
+  | "missing_punch"
+  | "schedule_conflict";
+
+export interface ToolDef {
+  name: string;
+  description: string;
+  writes: boolean;
+}
+
+export interface TriageRequest {
+  kind: RequestKind;
+  readOnly: boolean;
+}
+
+export const TOOLS: ToolDef[] = [
+  { name: "getPunches", description: "Returns raw clock punches for an employee within a date range.", writes: false },
+  { name: "getPayRules", description: "Returns the client's overtime and rounding rules as configured.", writes: false },
+  { name: "getSchedule", description: "Returns the posted shift schedule for a site and week.", writes: false },
+  { name: "adjustPunch", description: "Writes a corrected punch for a shift that is missing a clock-out.", writes: true },
+  { name: "postRetroPay", description: "Writes a retroactive overtime adjustment to the next open pay run.", writes: true },
+];
+
+export const PLAN: Record<RequestKind, string[]> = {
+  overtime_dispute: ["getPunches", "adjustPunch", "getPayRules", "getSchedule"],
+  missing_punch: ["getPunches", "adjustPunch", "getPayRules"],
+  schedule_conflict: ["getSchedule", "getPayRules", "adjustPunch"],
+};
+
+const PRIORITY: Record<string, number> = {
+  getPayRules: 0,
+  adjustPunch: 0,
+  getPunches: 1,
+  getSchedule: 1,
+};
+
+const WRITE_TOOLS = new Set(
+  TOOLS.filter((t) => t.writes).map((t) => t.name),
+);
+
+export function planTools(request: TriageRequest, limit = 2): string[] {
+  const raw = PLAN[request.kind] ?? [];
+  const allowed = request.readOnly
+    ? raw.filter((name) => !WRITE_TOOLS.has(name))
+    : [...raw];
+
+  const ranked = allowed.sort(
+    (a, b) => (PRIORITY[a] ?? 99) - (PRIORITY[b] ?? 99),
+  );
+
+  return ranked.slice(0, limit);
+}
+```
+
+Question: Which tools does `planTools({ kind: "overtime_dispute", readOnly: true })` return?
+
+Claim: The answer to the question "Which tools does `planTools({ kind: "overtime_dispute", readOnly: true })` return?" is: `getPayRules`, `getPunches` and `getSchedule`

@@ -1,0 +1,79 @@
+Situation:
+Claims Operations ran close_stale_tasks.sql against the data below on March 1, 2026 (used as CURRENT_DATE). The team wants the smallest change that keeps duplicate closure automatic and makes the status logic conform to policy WC-7. Do not add a manual queue for every task.
+
+claim_tasks (all status OPEN; created date shown):
+| task_id | claim_id | created_at |
+| 101 | C1 | 2026-01-10 |
+| 102 | C1 | 2026-02-01 |
+| 103 | C2 | 2026-01-15 |
+| 104 | C3 | 2026-02-10 |
+| 105 | C4 | 2026-01-20 |
+| 106 | C5 | 2026-01-25 |
+
+claims (carrier_determination_date, filing_window_closes):
+| claim_id | determination | window closes |
+| C1 | 2026-01-05 | 2026-02-01 |
+| C2 | NULL | 2026-04-01 |
+| C3 | 2026-02-20 | 2026-03-15 |
+| C4 | 2026-01-30 | 2026-02-15 |
+| C5 | 2026-02-01 | 2026-03-20 |
+
+provider_notes: n10 claim C1 voided=0; n12 claim C3 voided=0; n13 claim C4 voided=1; n14 claim C5 voided=0; claim C2 has no notes.
+
+```sql
+-- close_stale_tasks.sql
+-- Nightly maintenance job for workers' compensation claim tasks.
+-- Owner: Claims Operations
+-- Schedule: 02:15 nightly
+-- Inputs: claim_tasks, claims, provider_notes
+-- Related ticket: WC-2041
+--
+-- Policy WC-7 (Claims Operations):
+--   1. An OPEN, non-duplicate task MUST be set to DENIED when the carrier
+--      has issued a written determination AND the employee filing window
+--      has closed; otherwise the task remains OPEN.
+--   2. A missing provider note (including when only voided notes exist) is
+--      not a denial reason. The task becomes PENDING_INFO and stays open.
+--   3. Duplicate tasks (task_rank > 1) close as CLOSED_DUPLICATE.
+--   4. Tasks created less than 30 days ago are out of scope.
+
+WITH ranked_tasks AS (
+    SELECT
+        t.task_id,
+        t.claim_id,
+        t.created_at,
+        c.carrier_determination_date,
+        c.filing_window_closes,
+        n.provider_note_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY t.claim_id
+            ORDER BY t.created_at DESC
+        ) AS task_rank
+    FROM claim_tasks t
+    JOIN claims c
+      ON c.claim_id = t.claim_id
+    LEFT JOIN provider_notes n
+      ON n.claim_id = c.claim_id
+     AND n.voided = 0
+    WHERE t.status = 'OPEN'
+      AND t.created_at < CURRENT_DATE - INTERVAL '30 days'
+)
+UPDATE claim_tasks
+SET status = CASE
+        WHEN task_rank > 1 THEN 'CLOSED_DUPLICATE'
+        WHEN provider_note_id IS NULL OR carrier_determination_date IS NULL
+            THEN 'DENIED'
+        ELSE 'CLOSED'
+    END,
+    closed_at = CURRENT_DATE,
+    status_reason = CASE
+        WHEN task_rank > 1 THEN 'duplicate task'
+        WHEN provider_note_id IS NULL THEN 'missing provider note'
+        ELSE 'carrier determination on file'
+    END
+WHERE task_id IN (SELECT task_id FROM ranked_tasks);
+```
+
+Question: Which option states the tasks the current query marks DENIED and the replacement logic that conforms to WC-7?
+
+Claim: The answer to the question "Which option states the tasks the current query marks DENIED and the replacement logic that conforms to WC-7?" is: DENIED now: 103 and 105. Missing-note tasks become DENIED only when the window is closed; keep the determination check unchanged.

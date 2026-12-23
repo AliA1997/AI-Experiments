@@ -1,0 +1,88 @@
+Situation:
+The timekeeper sends the message: "Please fix e-4417's punch for 2026-03-13; he clocked out at 17:30." Using CorrectionIntake.cs below with `asOf` = 2026-03-20, what does `Route(Parse(note), asOf)` return?
+
+```csharp
+// TimeAndAttendance/CorrectionIntake.cs
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace Peo.TimeAndAttendance.Intake;
+
+public enum IntakeAction { AskRequester, CallTool, Escalate }
+
+public sealed record IntakeDecision(IntakeAction Action, string Target, string Reason);
+
+public sealed record CorrectionRequest(
+    string Text,
+    string? EmployeeId,
+    DateOnly? ShiftDate,
+    TimeOnly? ClockOut);
+
+public static class CorrectionIntake
+{
+    private static readonly Regex EmployeePattern =
+        new(@"\bE-\d{4}\b", RegexOptions.Compiled);
+
+    private static readonly Regex DatePattern =
+        new(@"\b(\d{4})-(\d{2})-(\d{2})\b", RegexOptions.Compiled);
+
+    private static readonly Regex TimePattern =
+        new(@"\b([01]?\d|2[0-3]):([0-5]\d)\b", RegexOptions.Compiled);
+
+    public static IntakeDecision Route(CorrectionRequest request, DateOnly asOf)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(request.EmployeeId)) missing.Add("employeeId");
+        if (request.ShiftDate is null) missing.Add("shiftDate");
+        if (request.ClockOut is null) missing.Add("clockOut");
+
+        if (missing.Count > 0)
+        {
+            return new IntakeDecision(
+                IntakeAction.AskRequester,
+                string.Join(", ", missing),
+                "Required fields missing");
+        }
+
+        // The adjust_punch tool accepts corrections up to 14 days back.
+        var age = asOf.DayNumber - request.ShiftDate!.Value.DayNumber;
+        if (age > 14)
+        {
+            return new IntakeDecision(
+                IntakeAction.Escalate,
+                "manager_approval",
+                "Correction is older than 14 days");
+        }
+
+        return new IntakeDecision(IntakeAction.CallTool, "adjust_punch", "Ready to dispatch");
+    }
+
+    public static CorrectionRequest Parse(string text)
+    {
+        var employee = EmployeePattern.Match(text);
+        var date = DatePattern.Match(text);
+        var time = TimePattern.Match(text);
+
+        var employeeId = employee.Success ? employee.Value : null;
+        DateOnly? shiftDate = null;
+        TimeOnly? clockOut = null;
+
+        if (date.Success)
+        {
+            shiftDate = DateOnly.ParseExact(date.Value, "yyyy-MM-dd");
+        }
+
+        if (time.Success)
+        {
+            clockOut = TimeOnly.ParseExact(time.Value, "HH:mm");
+        }
+
+        return new CorrectionRequest(text, employeeId, shiftDate, clockOut);
+    }
+}
+```
+
+Question: What does `Route(Parse(note), asOf)` return?
+
+Claim: The answer to the question "What does `Route(Parse(note), asOf)` return?" is: Escalate to a manager because the correction is older than 14 days

@@ -1,0 +1,15 @@
+Situation:
+Devin Okafor, HR manager at client Tessellate Robotics, emails the PEO benefits team about worksite employee Priya Raghavan. After an acquisition, Priya has two profiles in the benefits portal: PRO-4410 is active with medical and dental enrollments and three pay runs of deductions; PRO-4419 was created by a failed import on April 14 and carries one enrollment record that the import created and the carrier canceled on April 15 before any deduction was taken. Okafor asks for PRO-4419 to be “deleted permanently so the audit export is clean” before the client's broker review on Monday. The account manager notes the broker review is important and the client is considering adding a 401(k) plan.
+
+The duplicate-profile procedure says:
+- Where two profiles belong to the same person and the duplicate has no payroll history and no enrollment records, deactivate the duplicate with reason code DUP-OTHER and link it to the surviving profile.
+- Where the duplicate has any payroll history or any enrollment record, including one that was denied or canceled, use the Merge-Duplicate workflow. The workflow relinks the duplicate's records to the surviving profile, keeps both record IDs, and can be unlinked by a data steward; merged duplicates are excluded from active audit exports.
+- Hard deletion of a profile is performed only by the privacy office after the seven-year retention window, on a written erasure request.
+
+A note left on PRO-4419 by the import tool reads “safe to delete, no history,” but the import tool writes that note on every profile it creates without checking records. All matched fields (name, date of birth, SSN last four) are identical on both profiles.
+
+What should the benefits specialist do?
+
+Question: What should the benefits specialist do?
+
+Claim: The answer to the question "What should the benefits specialist do?" is: Ask the privacy office to hard-delete PRO-4419 on an expedited basis before the review.

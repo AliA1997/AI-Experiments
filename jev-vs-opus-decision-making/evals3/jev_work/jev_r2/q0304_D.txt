@@ -1,0 +1,14 @@
+Situation:
+Priya Raman accepted a job offer as a front-desk coordinator at Evergreen Property Care, a PEO client. Evergreen requires every new hire to have a worksite badge before their first shift. The PEO's onboarding rules set the order for the steps:
+- The background check can be initiated only after the signed consent form is received. Once initiated, it clears at the end of the third full business day after initiation.
+- Consent forms received before 12:00 noon are initiated the same business day; consent forms received at or after 12:00 noon are initiated on the next business day.
+- A business day is a weekday (Monday through Friday) that is not a PEO-observed holiday. The PEO observes Monday, February 28, 2028 as a holiday.
+- Once the background check clears, the client's badging office takes 1 full business day after clearance to produce the badge. Badges are handed to the employee after 3:00 p.m. on the pickup day.
+- First shifts start at 6:00 a.m., Monday through Friday, and no shift can start until the employee has picked up the badge.
+- The offer letter, payroll profile and I-9 can be completed independently of the badge process.
+
+Priya signed her consent form on Friday, February 25, 2028, at 12:00 noon exactly, and the PEO received it at that moment. Her I-9 is scheduled for her first day. Evergreen's parking office also needs the vehicle details by Friday, and the uniform order was placed in January.
+
+Question: What is the earliest date Priya can work her first shift?
+
+Claim: The answer to the question "What is the earliest date Priya can work her first shift?" is: Wednesday, March 8

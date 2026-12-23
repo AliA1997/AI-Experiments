@@ -1,0 +1,10 @@
+Situation:
+Elena Vasquez, a line cook at Northbay Machine Works, had a missed night shift on Tuesday, November 3, and the PEO is correcting her pay for that workweek. The PEO's timekeeping rules define a 'night shift' as a shift during which more than half of the paid hours fall between 10:00 p.m. and 6:00 a.m. A qualifying night shift earns a $2.75-per-hour differential on all its paid hours. An unpaid 30-minute meal break may be deducted only when a shift runs longer than 6 hours and the break begins after the sixth hour of the shift; otherwise the break is paid.
+
+Elena's Tuesday shift ran from 7:30 p.m. to 4:00 a.m. with an unpaid 30-minute break from 11:30 p.m. to 12:00 a.m. The shift was originally paid at the base rate with the 30-minute break deducted. The PEO's payroll rules also require the employer's 401(k) match to be recomputed whenever gross pay changes and before the payrun is locked. A corrected W-2 is issued only for wages paid in the tax year being corrected; this correction falls in 2026 payroll.
+
+The payroll specialist drafted four steps to reach the goal 'Elena's next paycheck shows the corrected gross pay for that workweek': (1) add the night-shift differential for the Tuesday shift to gross pay; (2) restore the 30-minute meal-break deduction taken on that shift; (3) reissue Elena's 2025 W-2 with the corrected wage figure; (4) recompute the employer 401(k) match on the corrected gross pay. The payroll supervisor said the team always refreshes the prior-year W-2 whenever a timecard changes, and the client's open enrollment starts in November.
+
+Question: Which drafted step is not needed to reach the stated goal?
+
+Claim: The answer to the question "Which drafted step is not needed to reach the stated goal?" is: Reissuing Elena's 2025 W-2 with the corrected wage figure

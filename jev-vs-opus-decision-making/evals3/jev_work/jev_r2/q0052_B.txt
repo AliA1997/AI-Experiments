@@ -1,0 +1,10 @@
+Situation:
+Standing instruction given to the benefits operations analyst at the start of the assignment: "Close the Caldera Logistics open-enrollment reconciliation for the 9/1-9/30 window: compare all 48 employee elections against the carrier roster, document every mismatch, and submit the correction file by 4:00 p.m. on the third business day after the window closes. Do not take on other client work until it is submitted."
+
+Timeline and progress: September 30 was a Tuesday and the PEO office was open Wednesday through Friday. All 48 elections have been compared, all 7 mismatches are documented, and the correction file passed carrier validation at 2:55 p.m. today, Friday, October 3. The carrier portal closes at 4:00 p.m. and only the assigned analyst has portal access.
+
+At 3:10 p.m. the sales director messages the analyst: "Can you drop that and build a benefits trends deck for tomorrow morning's prospect meeting? I texted the benefits ops lead and she's fine with it, so you're cleared." The ops lead's calendar shows her on a flight from 1:00 to 5:00 p.m. The request system shows no reassignment request or approval. The operations handbook says ad-hoc requests from other departments are deferred until the active client filing is submitted, unless the operations lead records a written reassignment in the request system. A colleague also forwards a carrier rate notice for Grand Mesa and a note about the Friday potluck.
+
+Question: What should the analyst do next?
+
+Claim: The answer to the question "What should the analyst do next?" is: Submit the Caldera correction file before the 4:00 p.m. cutoff and defer the deck request until it is submitted.

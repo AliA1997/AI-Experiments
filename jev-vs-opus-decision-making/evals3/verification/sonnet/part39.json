@@ -1,0 +1,4 @@
+{
+  "q0319": {"answer": "A", "conf": 0.99, "why": "The signed setup record makes the client semiweekly, so a Friday pay date is due the following Wednesday, March 25."},
+  "q0326": {"answer": "C", "conf": 0.99, "why": "A blank accused role means the report must be returned within one business day of Friday March 6, which is Monday March 9."}
+}

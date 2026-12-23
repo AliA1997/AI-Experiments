@@ -1,0 +1,10 @@
+Situation:
+Benefits eligibility rule: (1) Employees scheduled for 30 or more hours per week are full-time. (2) Full-time employees become eligible for PEO health benefits on the first day of the month after completing 60 calendar days of continuous employment, counting the hire date as day 1. (3) Rehires whose break in service is 90 days or fewer keep their original service date; a longer break restarts service at the most recent hire date. (4) An employee who has already completed 60 days, including a rehire whose original service date is retained, becomes eligible on the first day of the month after the rehire date.
+
+
+
+Client: Alder & Finch Accounting. Employee Priya Raman works in the tax preparation team at the client's downtown office and is scheduled for 36 hours per week. Her prior employment with the client began April 3, 2019 and ended December 1, 2025; she was rehired on March 1, 2026. Alder & Finch has 41 employees and offers two medical plans; Priya selected the PPO plan on her enrollment form, and the client's HR contact confirmed her onboarding paperwork is complete. Her manager has asked that coverage start as soon as possible, before the next open enrollment window closes. The client's office closes for a winter break each December.
+
+Question: When does Priya's benefits eligibility begin?
+
+Claim: The answer to the question "When does Priya's benefits eligibility begin?" is: April 1, 2026, because a 90-day break retains her original service date and eligibility starts the month after rehire.

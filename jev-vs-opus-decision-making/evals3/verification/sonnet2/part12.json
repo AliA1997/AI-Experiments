@@ -1,0 +1,14 @@
+{
+"q0137":{"answer":"C","conf":0.98,"why":"Only 80 plus 10 regular hours count, giving 4.5."},
+"q0138":{"answer":"C","conf":0.99,"why":"The validation report shows the prenote exclusion and the new account is verified."},
+"q0139":{"answer":"D","conf":0.99,"why":"The lock replies were cached and the run has since closed."},
+"q0140":{"answer":"D","conf":0.96,"why":"Lowercase birth gets the 30-day window, which rolls to June 1."},
+"q0141":{"answer":"D","conf":0.97,"why":"The code uses 28 days for 295.36 while the manual's 30-day rounded segments give 298.34."},
+"q0144":{"answer":"A","conf":0.99,"why":"It names both failures, changes and outcome without an unobserved cause."},
+"q0145":{"answer":"B","conf":0.99,"why":"The join on employee_id alone duplicates Marcus across two assignments."},
+"q0146":{"answer":"C","conf":0.99,"why":"Only the director can lift the freeze."},
+"q0147":{"answer":"D","conf":0.99,"why":"It is a plain SELECT with distinct employee counting."},
+"q0148":{"answer":"B","conf":0.98,"why":"Two retries means three total attempts for the tax export only."},
+"q0149":{"answer":"A","conf":0.99,"why":"Contemporaneous records support work as a contributing cause."},
+"q0150":{"answer":"C","conf":0.99,"why":"39 regular and 3 overtime hours plus $20 night pay is $803."}
+}

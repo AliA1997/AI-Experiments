@@ -1,0 +1,12 @@
+Situation:
+Tariq Hassan, a warehouse associate placed with Cedar Valley Provisions, injured his lower back at work on Monday, March 2, 2026, and was out of work through Sunday, March 22, 2026. The PEO's claims adjuster accepted the claim.
+
+Under the PEO's temporary total disability (TTD) policy: the average weekly wage (AWW) is the average of the employee's base earnings in the 13 highest-paid consecutive weeks of the 26 weeks before the injury, excluding overtime, bonuses and paid time off; the weekly TTD rate is two-thirds of AWW, rounded to the nearest cent and capped at $600.00 per week; the first seven calendar days of disability are unpaid and TTD begins on the eighth calendar day; and any employer-paid sick leave reduces TTD dollar-for-dollar only for days on which both TTD and sick leave are payable.
+
+Tariq's base rate is $19.00 per hour. His payroll log for the 26 weeks before the injury shows: weeks 1-13, 40 base hours and 6 overtime hours each; weeks 14-15, 32 base hours and 8 paid time off hours each; weeks 16-26, 40 base hours each. Cedar Valley also paid him three days of sick leave, March 4 through March 6, at his regular rate. The adjuster noted that the overtime was worked every week and that the clinic expects a full recovery.
+
+Suppose Tariq's base rate had been $24.00 per hour instead of $19.00 per hour. What total TTD benefit would be payable for the disability period of March 2 through March 22, 2026?
+
+Question: Suppose Tariq's base rate had been $24.00 per hour instead of $19.00 per hour. What total TTD benefit would be payable for the disability period of March 2 through March 22, 2026?
+
+Claim: The answer to the question "Suppose Tariq's base rate had been $24.00 per hour instead of $19.00 per hour. What total TTD benefit would be payable for the disability period of March 2 through March 22, 2026?" is: $1,200.00

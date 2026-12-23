@@ -1,0 +1,14 @@
+{
+"q0015":{"answer":"C","conf":0.99,"why":"Permanent deletion needs records-manager sign-off and a legal-hold check."},
+"q0016":{"answer":"C","conf":0.99,"why":"Only the data steward may grant view access."},
+"q0017":{"answer":"A","conf":0.99,"why":"The plan is tested PEO-wide and a requested hours reduction qualifies."},
+"q0018":{"answer":"A","conf":0.95,"why":"The lowercase e-4417 does not match the case-sensitive employee pattern."},
+"q0019":{"answer":"D","conf":0.95,"why":"Paper is held, leaving Voice as the eligible under-tried option."},
+"q0020":{"answer":"A","conf":0.93,"why":"The string sort puts the 22:00 segment before the 09:00 one, so two night hours earn the differential, giving $990."},
+"q0021":{"answer":"D","conf":0.97,"why":"The effective date is missing and must be the published one."},
+"q0022":{"answer":"B","conf":0.98,"why":"The code flags all four and policy forbids automatic termination."},
+"q0023":{"answer":"B","conf":0.97,"why":"A 22-day gap keeps the original hire date, and 60 days ends February 29, giving March 1."},
+"q0024":{"answer":"A","conf":0.99,"why":"117 hours divided by 6.5 is exactly 18 periods."},
+"q0025":{"answer":"C","conf":0.98,"why":"Reissuing a 2025 W-2 is irrelevant to a 2026 correction."},
+"q0026":{"answer":"C","conf":0.97,"why":"Only the explicitly unpaid 10 minutes are deducted, giving 515, 480 and 35."}
+}

@@ -1,0 +1,66 @@
+Situation:
+src/benefits/eligibility.ts is returning the wrong coverage start date for a new hire. Plan rule: the 30-day waiting period is counted in calendar days from the hire date with the hire date as day 0, and coverage starts on the first day of the month after the waiting period ends. For an employee hired December 31, 2025, the waiting period ends January 30, 2026 and coverage must start February 1, 2026.
+
+Report the line containing the faulty statement and the coverage start date the policy requires for that hire. Reply with one JSON object and nothing else, using exactly these keys: file (string), line (integer), expected_start (string in YYYY-MM-DD). Do not use a code fence. Line numbers in eligibility.ts start at 1 on the first comment line.
+
+```ts
+// src/benefits/eligibility.ts
+// Benefits eligibility rules for worksite employees.
+// Waiting period: 30 calendar days after the hire date (hire date is day 0).
+// Coverage starts on the first day of the month after the waiting period ends.
+
+export const WAITING_PERIOD_DAYS = 30;
+
+export interface EligibilityResult {
+  waitingPeriodEndsOn: Date;
+  coverageStartsOn: Date;
+}
+
+export function addCalendarDays(start: Date, days: number): Date {
+  const result = new Date(start.getTime());
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
+export function firstOfNextMonth(date: Date): Date {
+  const result = new Date(date.getTime());
+  // Advance one calendar month from the supplied date.
+  result.setMonth(result.getMonth() + 1);
+  return result;
+}
+
+export function waitingPeriodEndsOn(hireDate: Date): Date {
+  return addCalendarDays(hireDate, WAITING_PERIOD_DAYS);
+}
+
+export function coverageStart(hireDate: Date): Date {
+  const waitingEnd = waitingPeriodEndsOn(hireDate);
+  return firstOfNextMonth(waitingEnd);
+}
+
+export function daysUntilCoverage(hireDate: Date, asOf: Date): number {
+  const start = coverageStart(hireDate);
+  const diffMs = start.getTime() - asOf.getTime();
+  if (diffMs <= 0) {
+    return 0;
+  }
+  return Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+}
+
+export function eligibilitySummary(hireDate: Date): EligibilityResult {
+  const waitingEnd = addCalendarDays(hireDate, WAITING_PERIOD_DAYS);
+  return {
+    waitingPeriodEndsOn: waitingEnd,
+    coverageStartsOn: firstOfNextMonth(waitingEnd),
+  };
+}
+
+export function isCoveredOn(hireDate: Date, asOf: Date): boolean {
+  const start = coverageStart(hireDate);
+  return asOf.getTime() >= start.getTime();
+}
+```
+
+Question: Which reply satisfies the ticket’s format rules and identifies the actual defect?
+
+Claim: The answer to the question "Which reply satisfies the ticket’s format rules and identifies the actual defect?" is: {"file":"src/benefits/eligibility.ts","line":22,"expected_start":"2026-03-02"}

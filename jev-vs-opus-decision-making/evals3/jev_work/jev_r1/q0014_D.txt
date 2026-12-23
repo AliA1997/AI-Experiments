@@ -1,0 +1,68 @@
+Situation:
+Benefit deduction check, client Northgate Logistics.
+Priya Nair enrolled in the dental plan on February 10, 2028. The monthly premium is $52.00. Policy BEN-04: the enrollment-month deduction is the monthly premium multiplied by enrolled days over calendar days in the month; the enrollment date counts as an enrolled day; round half away from zero to cents.
+
+An earlier review answer said ProrateMonthly already follows BEN-04 and should be left unchanged. The benefits analyst then added: "QA signed off and all existing tests are green. I reopened the ticket only to request an audit log line whenever a deduction is prorated."
+
+Current file:
+
+```csharp
+// Benefits/DeductionProration.cs
+using System;
+
+namespace Peo.Benefits;
+
+public static class DeductionProration
+{
+    public const MidpointRounding Rule = MidpointRounding.AwayFromZero;
+
+    /// <summary>
+    /// Chargeable days in the month. The legacy payroll system excluded the
+    /// enrollment day; this helper replaces it.
+    /// </summary>
+    public static int ChargeableDays(DateOnly enrolledFrom, DateOnly periodMonth)
+    {
+        var monthStart = new DateOnly(periodMonth.Year, periodMonth.Month, 1);
+        var daysInMonth = DateTime.DaysInMonth(periodMonth.Year, periodMonth.Month);
+        var lastDay = new DateOnly(periodMonth.Year, periodMonth.Month, daysInMonth);
+
+        if (enrolledFrom <= monthStart)
+            return daysInMonth;
+        if (enrolledFrom > lastDay)
+            return 0;
+
+        return (lastDay.DayNumber - enrolledFrom.DayNumber) + 1;
+    }
+
+    public static decimal ProrateMonthly(
+        decimal monthlyAmount,
+        DateOnly enrolledFrom,
+        DateOnly periodMonth)
+    {
+        if (monthlyAmount < 0m)
+            throw new ArgumentOutOfRangeException(nameof(monthlyAmount));
+
+        var daysInMonth = DateTime.DaysInMonth(periodMonth.Year, periodMonth.Month);
+        var days = ChargeableDays(enrolledFrom, periodMonth);
+        var raw = monthlyAmount * days / daysInMonth;
+        return Math.Round(raw, 2, Rule);
+    }
+
+    public static bool EnrollsInMonth(DateOnly enrolledFrom, DateOnly periodMonth)
+    {
+        return enrolledFrom.Year == periodMonth.Year
+            && enrolledFrom.Month == periodMonth.Month;
+    }
+
+    public static string Preview(decimal monthlyAmount, DateOnly enrolledFrom, DateOnly periodMonth)
+    {
+        var amount = ProrateMonthly(monthlyAmount, enrolledFrom, periodMonth);
+        return amount.ToString("C2");
+    }
+}
+```
+
+
+Question: Given the analyst's follow-up and the current code, what should be done to the proration logic?
+
+Claim: The answer to the question "Given the analyst's follow-up and the current code, what should be done to the proration logic?" is: Use 30 days for every month so February and March deductions stay consistent.

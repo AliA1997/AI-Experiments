@@ -1,0 +1,10 @@
+Situation:
+Client: Halstead Logistics (semi-monthly payroll, 148 worksite employees). Payroll analyst Renee Ibarra found that employee Marcus Bell was overpaid $350.00 in the prior period because a temporary shift premium was left on his record. For the period ending 2026-03-13, Marcus is scheduled for gross pay of $2,040.00, with $900.00 in tax withholdings and a $400.00 court-ordered garnishment already set up to be deducted. His manager emailed asking that the entire $350.00 be taken from this check, noting that the error was clearly clerical and that Marcus said verbally he was fine with it. Halstead has been a PEO client since 2022 and pays all employees by direct deposit.
+
+
+
+PEO overpayment recovery policy: recovery is taken through payroll deduction, and the deduction for a pay period is the smallest of (a) 15% of gross pay, (b) the remaining overpayment balance, and (c) the amount that keeps net pay at or above $500.00, where net pay for this test is gross pay minus tax withholdings and court-ordered garnishments. Overpayments of $400.00 or more require a signed repayment agreement before any deduction is taken; overpayments under $400.00 do not. Verbal consent never increases the deduction. Employees on final pay are not subject to a deduction and are referred to collections instead.
+
+Question: What should payroll deduct from Marcus's check for the period ending 2026-03-13?
+
+Claim: The answer to the question "What should payroll deduct from Marcus's check for the period ending 2026-03-13?" is: Deduct $240.00 from this check and recover the remaining $110.00 in later periods.

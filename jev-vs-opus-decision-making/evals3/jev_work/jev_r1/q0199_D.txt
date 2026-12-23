@@ -1,0 +1,104 @@
+Situation:
+You are syncing time-clock events for client 4412 to the internal services API. The first run failed with the output below.
+
+$ python sync_events.py --client 4412 --file exports/clock_2025-04-14.json
+Attempt 1 of 3 failed with HTTP 429; Retry-After=45s
+Traceback (most recent call last):
+  File "/srv/sync/sync_events.py", line 86, in <module>
+    main()
+  File "/srv/sync/sync_events.py", line 82, in main
+    accepted = push_events(args.client, batch, args.force_new_key)
+  File "/srv/sync/sync_events.py", line 64, in push_events
+    raise
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+$ cat /var/lib/peo-sync/attempts/4412.json
+{"attempts": 1, "last_status": 429, "retry_after": 45}
+
+Source file sync_events.py:
+```python
+"""Push one client's time-clock events to the PEO services API."""
+# The services API deduplicates on Idempotency-Key for 24 hours: a retry with
+# the same key is safe, while a different key creates a second batch.
+import argparse
+import hashlib
+import json
+import os
+import urllib.error
+import urllib.request
+
+API_BASE = "https://peo-services.internal"
+ATTEMPTS_DIR = "/var/lib/peo-sync/attempts"
+MAX_ATTEMPTS = 3
+TIMEOUT_SECONDS = 30
+
+
+def load_events(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def idempotency_key(client_id, batch):
+    digest = hashlib.sha256(
+        json.dumps(batch, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return f"{client_id}-{digest[:24]}"
+
+
+def record_failure(client_id, status, retry_after):
+    path = os.path.join(ATTEMPTS_DIR, f"{client_id}.json")
+    state = {"attempts": 0}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            state = json.load(handle)
+    state["attempts"] += 1
+    state["last_status"] = status
+    state["retry_after"] = retry_after
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(state, handle)
+    return state
+
+
+def push_events(client_id, batch, force_new_key=False):
+    key = idempotency_key(client_id, batch)
+    if force_new_key:
+        key = f"{key}-{os.getpid()}"
+    body = json.dumps({"client_id": client_id, "events": batch}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{API_BASE}/v2/timeclock/events",
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json", "Idempotency-Key": key},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return json.loads(response.read().decode("utf-8"))["accepted"]
+    except urllib.error.HTTPError as exc:
+        retry_after = int(exc.headers.get("Retry-After", "0"))
+        state = record_failure(client_id, exc.code, retry_after)
+        print(
+            f"Attempt {state['attempts']} of {MAX_ATTEMPTS} failed with "
+            f"HTTP {exc.code}; Retry-After={retry_after}s"
+        )
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--client", required=True)
+    parser.add_argument("--file", required=True)
+    parser.add_argument("--force-new-key", action="store_true")
+    args = parser.parse_args()
+
+    batch = load_events(args.file)
+    accepted = push_events(args.client, batch, args.force_new_key)
+    print(f"Accepted {accepted} of {len(batch)} events for {args.client}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Question: What is the correct next action?
+
+Claim: The answer to the question "What is the correct next action?" is: Reset the attempts file to zero and rerun immediately, so the remaining retry budget is restored.

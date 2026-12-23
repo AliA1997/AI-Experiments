@@ -1,0 +1,79 @@
+Situation:
+Task note (benefits implementation): tonight's enrollment load for client Calder & Moss must start uploading by 10:40 p.m., and it is now 9:05 p.m.; there is no resubmission window after 10:40 p.m. Any code change requires a 30-minute regression suite and a 20-minute staging dry-run before upload, and building the file takes 10 minutes. The full `EmployeeId` refactor is estimated at 3 hours 15 minutes of coding; calling the existing `canonical_id` helper inside `validate_rows` is estimated at 25 minutes of coding. The carrier rejects a file if two accepted rows have employee IDs that match after trimming and upper-casing. The client has confirmed tonight's file is final and cannot resend it.
+
+```python
+"""Enrollment file validation for the benefits carrier import."""
+from dataclasses import dataclass, field
+from typing import Iterable
+
+
+def canonical_id(value: str) -> str:
+    """Trim surrounding whitespace and upper-case an employee identifier."""
+    return value.strip().upper() if value else ""
+
+
+@dataclass
+class EnrollmentRow:
+    employee_id: str
+    plan_code: str
+    coverage_level: str
+    effective_date: str
+
+
+@dataclass
+class ValidationReport:
+    accepted: list = field(default_factory=list)
+    rejected: list = field(default_factory=list)
+
+
+def validate_rows(rows: Iterable[EnrollmentRow]) -> ValidationReport:
+    # Reject duplicate employees before the carrier sees the file.
+    report = ValidationReport()
+    seen = set()
+    for row in rows:
+        employee_id = row.employee_id
+        if not employee_id:
+            continue
+        if employee_id in seen:
+            report.rejected.append((row, "duplicate employee"))
+            continue
+        if row.plan_code not in {"MED", "DEN", "VIS"}:
+            report.rejected.append((row, "unknown plan"))
+            continue
+        seen.add(employee_id)
+        report.accepted.append(row)
+    return report
+
+
+def ack_line(report: ValidationReport) -> str:
+    # The carrier acknowledgement lists accepted employees by normalised id.
+    ids = sorted(canonical_id(row.employee_id) for row in report.accepted)
+    return f"ACCEPTED {len(ids)}: {', '.join(ids)}"
+
+
+def load(raw_rows: list[dict]) -> ValidationReport:
+    rows = [
+        EnrollmentRow(
+            employee_id=item.get("employee_id", ""),
+            plan_code=item.get("plan_code", ""),
+            coverage_level=item.get("coverage_level", "EE"),
+            effective_date=item.get("effective_date", ""),
+        )
+        for item in raw_rows
+    ]
+    return validate_rows(rows)
+
+
+if __name__ == "__main__":
+    sample = [
+        {"employee_id": "e-1042", "plan_code": "MED", "coverage_level": "EE", "effective_date": "2026-01-01"},
+        {"employee_id": "E-1042 ", "plan_code": "MED", "coverage_level": "EE", "effective_date": "2026-01-01"},
+        {"employee_id": "E-1042", "plan_code": "DEN", "coverage_level": "EE", "effective_date": "2026-01-01"},
+    ]
+    report = load(sample)
+    print(len(report.accepted), "accepted;", len(report.rejected), "rejected")
+```
+
+Question: What should the engineer do?
+
+Claim: The answer to the question "What should the engineer do?" is: Start the full EmployeeId refactor now; its 3 hour 15 minute fix is thorough, and tonight's file can upload once coding finishes.

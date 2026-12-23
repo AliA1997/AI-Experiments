@@ -1,0 +1,14 @@
+{
+"q0333": {"answer": "B", "conf": 0.99, "why": "25% of 1,453 is 363.25, leaving 63.25 after child support."},
+"q0334": {"answer": "D", "conf": 0.98, "why": "With March 9 closed, two business days after March 6 ends March 11."},
+"q0335": {"answer": "A", "conf": 0.99, "why": "Token, release and re-check brings the total to 10 calls."},
+"q0336": {"answer": "D", "conf": 0.95, "why": "Both cost 32,400 and meet all criteria."},
+"q0337": {"answer": "C", "conf": 0.97, "why": "pattern.match anchors at the start and the message begins with Hello, so the default is used."},
+"q0338": {"answer": "A", "conf": 0.98, "why": "Base 1,272 plus 132 in daily premiums is 1,404."},
+"q0339": {"answer": "D", "conf": 0.93, "why": "Three groups have positive sums and the amounts depend on the unseen scalar function."},
+"q0340": {"answer": "B", "conf": 0.99, "why": "The shallow spread shares the default holidays array."},
+"q0341": {"answer": "B", "conf": 0.98, "why": "Math.Round defaults to banker's rounding, giving 2,400.06."},
+"q0342": {"answer": "C", "conf": 0.98, "why": "Eligibility starts March 1, giving 10 months x 83.33."},
+"q0343": {"answer": "D", "conf": 0.98, "why": "One clean partner round is not less than the zero cooldown."},
+"q0344": {"answer": "B", "conf": 0.99, "why": "The current policy requires written manager approval."}
+}

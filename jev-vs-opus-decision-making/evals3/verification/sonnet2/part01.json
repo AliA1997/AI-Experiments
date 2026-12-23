@@ -1,0 +1,14 @@
+{
+"q0001":{"answer":"D","conf":0.98,"why":"Excess comes out of Roth first, leaving $100 Traditional, which gives net $3,216.12."},
+"q0002":{"answer":"B","conf":0.99,"why":"DS-14 requires a signed Compliance disposal ticket and none exists."},
+"q0003":{"answer":"A","conf":0.98,"why":"Day 60 was April 29, so the April 30 receipt is late."},
+"q0004":{"answer":"A","conf":0.95,"why":"The contribution is capped by the employee deduction, which needs the blank AnnualElection."},
+"q0005":{"answer":"B","conf":0.96,"why":"The break is exactly 90 days, so original service is kept and eligibility is April 1."},
+"q0008":{"answer":"D","conf":0.99,"why":"Versioned file deletion is the only reversible action."},
+"q0009":{"answer":"B","conf":0.99,"why":"The release name and case number point to different orders."},
+"q0010":{"answer":"B","conf":0.98,"why":"After filtering the write tool and sorting by priority, the first two are getPayRules and getPunches."},
+"q0011":{"answer":"A","conf":0.9,"why":"The new label is 19 characters, so the small requested edit passes validation."},
+"q0012":{"answer":"D","conf":0.95,"why":"Day 0 is May 19 and May 25 is the fourth business day, with no prejudice to the investigation."},
+"q0013":{"answer":"A","conf":0.98,"why":"The weighted regular rate of 22.1023 gives $1,016.70."},
+"q0014":{"answer":"C","conf":0.98,"why":"The code already follows BEN-04 and only a log line was requested."}
+}

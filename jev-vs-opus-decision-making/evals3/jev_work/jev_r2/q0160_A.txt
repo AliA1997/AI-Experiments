@@ -1,0 +1,14 @@
+Situation:
+The PEO administers leave for Bright Meadow Childcare. Policy: an employee is eligible for a 12-week leave if they have (1) been employed for at least 12 months, not necessarily consecutive, and (2) worked at least 1,250 hours in the 12 months immediately before the leave start. A break in employment of 7 years or more restarts the 12-month service clock, except a break for military service does not restart it. Hours worked include regular hours, overtime hours, and mandatory company-paid training. Paid holidays, PTO, sick leave, and jury duty do not count as hours worked.
+
+Employee Noor Haddad requests leave beginning May 4, 2026. Records:
+- Hired March 1, 2012; worked until June 30, 2016; absent July 1, 2016 through January 14, 2024 for military service; returned January 15, 2024 and has worked continuously since.
+- Preceding 12 months: 1,200 regular/overtime hours, 20 hours of mandatory company-paid training, 16 holiday hours, 24 PTO hours, and 12 jury-duty hours.
+- The leave dashboard shows: Service: 12 months met; Countable hours: 1,220; Eligibility: Not eligible.
+- A supervisor wrote that Noor is reliable; the client's April staffing memo lists two open shifts.
+
+HR asks which explanation accounts for the dashboard and the correct eligibility decision.
+
+Question: Which explanation accounts for the dashboard result and the correct eligibility decision?
+
+Claim: The answer to the question "Which explanation accounts for the dashboard result and the correct eligibility decision?" is: The dashboard treated the seven-and-a-half-year military absence as restarting service, so she fails the 12-month requirement despite having 1,272 paid hours.

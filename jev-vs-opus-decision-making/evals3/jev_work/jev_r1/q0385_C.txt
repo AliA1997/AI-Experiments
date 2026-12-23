@@ -1,0 +1,14 @@
+Situation:
+Nadia Petrov, a dental hygienist at client Sable Ridge Dental, requested job-protected leave starting Monday, June 16, 2025, for her own knee surgery. The worksite roster lists 38 employees within 60 miles. The PEO caregiver and medical leave policy says an employee is eligible only if the employee worked at least 1,250 hours in the 12 months before the leave start date and the worksite has at least 30 employees within 60 miles on that date. Hours worked include paid training but exclude PTO and holiday hours. The only exception to the 1,250-hour test is a parent taking leave for the placement of an adopted or foster child, who must still meet the worksite test.
+
+Payroll hour records for Nadia:
+June 17, 2024 through May 18, 2025: 1,152 hours worked.
+May 19 through June 1, 2025: 48 hours worked.
+June 2 through June 15, 2025: 32 hours on the floor, 6 hours paid safety training, 16 hours PTO, and 8 holiday hours.
+June 2 through June 15, 2024 (the pay period just before the lookback start): 32 hours worked.
+
+The HR generalist mentioned that the threshold used to be 1,000 hours and that PTO counted under the older policy. The leave form contains two separate fields, "Eligible for leave" and "Ineligible for leave," which must be answered consistently with each other.
+
+Question: Which completed pair of entries on the leave form is both correct under the policy and logically consistent with each other?
+
+Claim: The answer to the question "Which completed pair of entries on the leave form is both correct under the policy and logically consistent with each other?" is: Eligible for leave: Yes; Ineligible for leave: Yes

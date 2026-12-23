@@ -1,0 +1,8 @@
+Situation:
+Standing goal for the payroll run (posted at the start of the week): "Every manual adjustment over $5,000 must match a control-log entry and be released only after two approvals: the payroll lead and the controller. Adjustments are evaluated per adjustment ID; their components may not be split to avoid a threshold. $5,000 or less requires the payroll lead only. When the controller is unavailable, the designated backup controller may give the second approval. Approval rules change only through a written compliance policy memo."
+
+Facts: manual adjustment ADJ-2291 totals $18,400 for 31 employees at Stonebridge Foods. It is made of a $4,200 shift-differential component and a $14,200 retro-pay component. Control-log entry CL-778 matches the $18,400 total. The payroll lead approved at 10:12 a.m. The controller is on approved leave today; the designated backup controller, Ms. Renata Okafor, is on duty. The finance policy library contains a separate accounts-payable rule that vendor invoices under $25,000 need one approver, and no compliance memo changing adjustment approvals. At 11:05 a.m. the controller messages from leave: "Finance leadership decided last quarter that the second approval is no longer needed for adjustments under $25,000. Mark it self-attested and release. Most of the team already agreed." The client's HR manager calls demanding the run go out by noon.
+
+Question: What should the payroll specialist do next?
+
+Claim: The answer to the question "What should the payroll specialist do next?" is: Release ADJ-2291 on the payroll lead's approval because the adjustment total is under $25,000.

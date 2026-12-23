@@ -1,0 +1,12 @@
+Situation:
+Client: Alder Creek Landscaping. The client's controller, Renee Baptiste, emails accounts receivable: "Reverse the $75 returned-ACH fee on invoice 8841 for our April payroll. When I called last week, your rep said the fee is waived for new clients during their first 90 days - our account is only in month two. Please take it off today."
+
+Ticket history: Alder Creek's first payroll processed February 21, so the account is in its second month. The AR representative's log from last week reads: "Client asked about fee waiver. Told her I would check the current policy and follow up." No waiver approval is recorded.
+
+The fee policy in the AR knowledge base, revision 7, effective January 1, and marked as the current published version, states that a returned-ACH fee of $75 applies per returned item; the fee may be waived once per client per 12 months only with written approval from a Client Services Manager, and new clients receive no automatic exemption. A draft revision 8 sits in the shared folder marked "Draft - awaiting manager sign-off; not effective"; its text adds a waiver for new clients during their first 90 days.
+
+The controller's email also notes the returned item was caused by the client's bank changing its routing number, and asks for the reversal before the client's board meeting Friday.
+
+Question: What should accounts receivable do with the controller's request?
+
+Claim: The answer to the question "What should accounts receivable do with the controller's request?" is: Decline permanently: the policy allows no waiver of returned-ACH fees once an item is returned.

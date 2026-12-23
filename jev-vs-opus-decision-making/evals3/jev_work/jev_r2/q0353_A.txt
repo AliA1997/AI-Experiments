@@ -1,0 +1,16 @@
+Situation:
+Onboarding task note - Client: Harlow Cold Logistics.
+
+On Thursday, June 18, 2026 at 10:00 am, Harlow's operations manager wants to onboard Nadia Kowalski, who accepted a forklift operator position at the Riverbend warehouse and is scheduled to start Monday, June 22, 2026. The manager plans to submit Nadia in the client's regular Monday new-hire batch file, which is submitted at 4:30 pm on Mondays and covers employees who started in the prior seven days. Because Nadia's start is a Monday, the manager plans to list her initial job code as "Yard Associate," which is not on the PEO's high-risk list, and change her code to "Forklift Operator" after her background check and safety orientation clear. He explains: "Everyone else waits for the Monday batch. This gets her on the floor immediately, and the code change is just paperwork."
+
+PEO onboarding policy ON-2:
+- Standard new hires may be reported in the client's weekly batch file if the file includes every hire who started in the prior seven days.
+- Forklift operators, food handlers, and CDL drivers are high-risk classifications: they must be submitted as high-risk and cleared by the PEO before their first shift, and cannot be added through the weekly batch after working.
+- A high-risk clearance requires a complete application, then a background check of 3 business days after submission (the submission day is not counted), then safety orientation on the next business day after the background check clears; the first shift may begin no earlier than the business day after orientation.
+- The job code submitted must describe the employee's actual duties on the start date; a code may change later only after a documented transfer.
+
+Harlow's quarterly safety poster campaign ends June 30, and the warehouse badge printer is being replaced June 24.
+
+Question: What should the PEO onboarding specialist do?
+
+Claim: The answer to the question "What should the PEO onboarding specialist do?" is: Accept the Yard Associate code for June 22 and change it to Forklift Operator once her background check clears.

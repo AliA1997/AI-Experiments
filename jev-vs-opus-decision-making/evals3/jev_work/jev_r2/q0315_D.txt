@@ -1,0 +1,18 @@
+Situation:
+Client: Brightwater Dental Group. HR generalist Priya Raman asks for help drafting a corrective-action letter for front-desk employee Ana Ortiz and plans to cite the policy basis in the letter.
+
+The only policy material on the ticket is an excerpt titled "Attendance (client handbook excerpt)" containing these lines:
+- The rolling 90-day window ends on the date of the most recent countable attendance event.
+- Approved medical leave and client-approved vacation are excluded and do not count as occurrences.
+- Excused tardies and tardies of 10 minutes or less do not count. Every two unexcused tardies over 10 minutes count as one occurrence, paired in date order; an unpaired tardy does not count.
+- Four counted occurrences in the window trigger a written warning; three counted occurrences trigger a documented coaching conversation.
+
+The excerpt carries no section or paragraph numbers, and the full handbook is not attached.
+
+Ana's attendance log: Feb 3 unexcused absence; Feb 17 tardy 6 minutes; Mar 1 tardy 15 minutes; Mar 20 approved medical leave; Apr 2 tardy 22 minutes; Apr 12 unexcused absence; May 1 tardy 12 minutes; May 18 client-approved vacation; May 29 unexcused absence. The office manager emailed: "Ana has five absences in four months; please write her up before Friday."
+
+The PEO's HR consultant note adds that coaching conversations are logged by the client and that the PEO does not keep the client's full handbook on file.
+
+Question: Which guidance should Priya receive for the corrective-action letter?
+
+Claim: The answer to the question "Which guidance should Priya receive for the corrective-action letter?" is: No section number is in the excerpt; three counted occurrences call for coaching, not a warning.

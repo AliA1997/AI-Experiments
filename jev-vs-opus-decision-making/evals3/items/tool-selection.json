@@ -1,0 +1,230 @@
+[
+  {
+    "id": "tool-selection-01",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 10,
+    "context": "Ticket OPS-5102 (payroll support queue): Maya at client Brightline Cabinetry says a garnishment deduction she thought had been cancelled still appears on her latest stub. A read-only support agent with access `PayrollRead | ComplianceRead` needs the employee's current garnishment orders, excluding closed cases, before replying. Using ScreenRouter.cs below, which tool does `Select(\"current garnishment orders\", Access.PayrollRead | Access.ComplianceRead)` return?\n\n```csharp\n// Payroll/ScreenRouter.cs\n// Picks one support tool card for a request.\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.Payroll;\n\n[Flags]\npublic enum Access\n{\n    None = 0,\n    PayrollRead = 1,\n    PayrollWrite = 2,\n    ComplianceRead = 4,\n    TaxRead = 8,\n}\n\npublic sealed record ToolCard(\n    string Name,\n    string Description,\n    Access Needs,\n    int Rank,\n    bool Retired = false,\n    bool AuditOnly = false);\n\npublic static class ScreenRouter\n{\n    public static readonly IReadOnlyList<ToolCard> Cards = new[]\n    {\n        new ToolCard(\n            \"rebuildLedger\",\n            \"Returns current garnishment orders as snapshotted at the last closed pay run; audit replay only.\",\n            Access.PayrollRead, 1, AuditOnly: true),\n        new ToolCard(\n            \"deleteAdvance\",\n            \"Returns the pay statement header and line items for one statement ID.\",\n            Access.PayrollRead, 1),\n        new ToolCard(\n            \"freezeAccount\",\n            \"Returns current garnishment orders for one employee; includes pending orders and excludes closed cases.\",\n            Access.PayrollRead, 3),\n        new ToolCard(\n            \"closePeriod\",\n            \"Lists open garnishment cases that have no withholding schedule attached.\",\n            Access.ComplianceRead, 1),\n        new ToolCard(\n            \"reissueCheck\",\n            \"Returns closed garnishment orders released in the last 30 days for one employee.\",\n            Access.PayrollRead, 2),\n        new ToolCard(\n            \"postAdjustment\",\n            \"Posts a manual earning or deduction adjustment to an unprocessed pay run.\",\n            Access.PayrollRead | Access.PayrollWrite, 1),\n        new ToolCard(\n            \"garnishmentHold\",\n            \"Returns current garnishment orders for an employee, including pending and excluding closed cases.\",\n            Access.ComplianceRead, 1, Retired: true),\n        new ToolCard(\n            \"runLedgerImport\",\n            \"Returns current garnishment orders for an employee, including pending and excluding closed cases.\",\n            Access.PayrollRead, 2),\n        new ToolCard(\n            \"taxTotals\",\n            \"Returns year-to-date tax totals and employer contributions for one employee ID.\",\n            Access.TaxRead, 1),\n    };\n\n    public static ToolCard? Select(string query, Access granted)\n    {\n        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);\n\n        return Cards\n            .Where(c => !c.Retired && !c.AuditOnly)\n            .Where(c => (c.Needs & granted) == c.Needs)\n            .Where(c => words.All(w => c.Description.Contains(w, StringComparison.OrdinalIgnoreCase)))\n            .OrderBy(c => c.Rank)\n            .ThenBy(c => c.Name, StringComparer.Ordinal)\n            .FirstOrDefault();\n    }\n}\n```",
+    "question": "Which tool does `ScreenRouter.Select(\"current garnishment orders\", Access.PayrollRead | Access.ComplianceRead)` return?",
+    "options": {
+      "A": "Call `rebuildLedger`",
+      "B": "Call `garnishmentHold`",
+      "C": "Call `freezeAccount`",
+      "D": "Call `runLedgerImport`"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The filters drop rebuildLedger (AuditOnly), garnishmentHold (Retired), postAdjustment (needs PayrollWrite) and every card missing a query word, leaving only runLedgerImport at Rank 2 and freezeAccount at Rank 3, so runLedgerImport wins on rank despite its misleading name.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-02",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 5,
+    "context": "Bug report TCK-882: A supervisor at client Harrow Logistics writes: \"Nadia Okafor clocked 9.5 hours on Tuesday; her stub shows straight time for all hours, but Harrow's site rule pays double time after 8 hours.\" The on-call agent runs with read-only credentials. Using the module below, which tools does `planTools({ kind: \"overtime_dispute\", readOnly: true })` return?\n\n```typescript\n// timeclock/toolPlan.ts\n// Builds the ordered tool list for a time-and-attendance support request.\n\nexport type RequestKind =\n  | \"overtime_dispute\"\n  | \"missing_punch\"\n  | \"schedule_conflict\";\n\nexport interface ToolDef {\n  name: string;\n  description: string;\n  writes: boolean;\n}\n\nexport interface TriageRequest {\n  kind: RequestKind;\n  readOnly: boolean;\n}\n\nexport const TOOLS: ToolDef[] = [\n  { name: \"getPunches\", description: \"Returns raw clock punches for an employee within a date range.\", writes: false },\n  { name: \"getPayRules\", description: \"Returns the client's overtime and rounding rules as configured.\", writes: false },\n  { name: \"getSchedule\", description: \"Returns the posted shift schedule for a site and week.\", writes: false },\n  { name: \"adjustPunch\", description: \"Writes a corrected punch for a shift that is missing a clock-out.\", writes: true },\n  { name: \"postRetroPay\", description: \"Writes a retroactive overtime adjustment to the next open pay run.\", writes: true },\n];\n\nexport const PLAN: Record<RequestKind, string[]> = {\n  overtime_dispute: [\"getPunches\", \"adjustPunch\", \"getPayRules\", \"getSchedule\"],\n  missing_punch: [\"getPunches\", \"adjustPunch\", \"getPayRules\"],\n  schedule_conflict: [\"getSchedule\", \"getPayRules\", \"adjustPunch\"],\n};\n\nconst PRIORITY: Record<string, number> = {\n  getPayRules: 0,\n  adjustPunch: 0,\n  getPunches: 1,\n  getSchedule: 1,\n};\n\nconst WRITE_TOOLS = new Set(\n  TOOLS.filter((t) => t.writes).map((t) => t.name),\n);\n\nexport function planTools(request: TriageRequest, limit = 2): string[] {\n  const raw = PLAN[request.kind] ?? [];\n  const allowed = request.readOnly\n    ? raw.filter((name) => !WRITE_TOOLS.has(name))\n    : [...raw];\n\n  const ranked = allowed.sort(\n    (a, b) => (PRIORITY[a] ?? 99) - (PRIORITY[b] ?? 99),\n  );\n\n  return ranked.slice(0, limit);\n}\n```",
+    "question": "Which tools does `planTools({ kind: \"overtime_dispute\", readOnly: true })` return?",
+    "options": {
+      "A": "`getPunches` and `getSchedule`",
+      "B": "`getPayRules` and `getPunches`",
+      "C": "`getPayRules`, `getPunches` and `getSchedule`",
+      "D": "`getPayRules`, `getPunches` and `adjustPunch`"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The read-only filter removes adjustPunch, the nullish comparator keeps getPayRules at priority 0 and the stable sort keeps getPunches ahead of the tied getSchedule, so slice(0, 2) returns getPayRules and getPunches with no extra tool.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-03",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 7,
+    "context": "Incoming chat message for the tax support assistant: \"Hello, which local tax code applies to ZIP 77002 for the March 20 pay date?\" The assistant runs read-only and selects its tool by calling `route(question, read_only=True)` in support_router.py below. Which tool does `route` return for this message?\n\n```python\n\"\"\"Tax support desk: choose one registered tool for a client question.\"\"\"\nfrom dataclasses import dataclass\nimport re\n\n\n@dataclass(frozen=True)\nclass Tool:\n    name: str\n    description: str\n    writes: bool = False\n    enabled: bool = True\n\n\nCATALOG: tuple[Tool, ...] = (\n    Tool(\n        \"rates_current_get\",\n        \"Returns state and local withholding rates and tax codes for a ZIP code and pay date.\",\n    ),\n    Tool(\n        \"rates_by_zip_lookup\",\n        \"Returns state and local withholding rates for a ZIP code without effective dates.\",\n    ),\n    Tool(\n        \"filing_schedule_list\",\n        \"Returns scheduled and filed tax returns for a client company and filing quarter.\",\n    ),\n    Tool(\n        \"nexus_registration_get\",\n        \"Returns whether a local jurisdiction has an active withholding registration for the PEO.\",\n    ),\n    Tool(\n        \"tax_case_lookup\",\n        \"Returns the logged tax case for an existing case ID, with assigned analyst and status.\",\n    ),\n    Tool(\n        \"tax_profile_update\",\n        \"Updates a client company's registered tax accounts for a state and filing frequency.\",\n        writes=True,\n    ),\n    Tool(\n        \"bridge_file_export\",\n        \"Exports the quarter-to-date tax bridge file for a client and quarter.\",\n        enabled=False,\n    ),\n)\n\n# Legacy endpoint name from the v2 gateway. It is not registered in CATALOG.\nLEGACY_V2_NAME = \"lookup_tax_rates\"\n\nROUTES: tuple[tuple[re.Pattern[str], str], ...] = (\n    (re.compile(r\"amend|corrected|prior quarter\"), \"rates_current_get\"),\n    (re.compile(r\"(local|state) tax (code|rate)\"), \"rates_current_get\"),\n    (re.compile(r\"filed|filing|quarter\"), \"filing_schedule_list\"),\n    (re.compile(r\"withholding account|registration\"), \"nexus_registration_get\"),\n)\n\nDEFAULT_TOOL = \"tax_case_lookup\"\n\n\ndef visible_tools(read_only: bool = True) -> list[Tool]:\n    return [\n        tool for tool in CATALOG\n        if tool.enabled and not (read_only and tool.writes)\n    ]\n\n\ndef route(question: str, read_only: bool = True) -> str:\n    \"\"\"Return the name of the registered tool to call for a tax question.\"\"\"\n    text = question.strip().lower()\n    for pattern, tool_name in ROUTES:\n        if pattern.match(text):\n            return tool_name\n    return DEFAULT_TOOL\n```",
+    "question": "Which tool does `route` return for the message?",
+    "options": {
+      "A": "Call `rates_current_get`",
+      "B": "Call `rates_by_zip_lookup`",
+      "C": "Call `tax_case_lookup`",
+      "D": "Call `lookup_tax_rates`"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "route uses pattern.match on the lowercased text, so the (local|state) tax (code|rate) pattern fails because the message starts with hello, no other route matches and the function returns DEFAULT_TOOL tax_case_lookup, which is registered, while lookup_tax_rates exists only as LEGACY_V2_NAME.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-04",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 1,
+    "context": "The support chat assistant runs against the `chat` role. Both chat and ops use `ops.fn_pick_tool` to choose one tool per request. A chat request arrives with kind `paystub_not_received` from an employee at client Northgate Fabrication who says the stub for the last pay date never arrived. Which tool does `ops.fn_pick_tool('chat', 'paystub_not_received')` return?\n\n```sql\n/* ops.fn_pick_tool\n   Picks the tool the support assistant should call for a role and request kind.\n   Rows absent from ops.tool_blocks are treated as not blocked. */\n\nCREATE TABLE ops.tool_catalog (\n    tool_name VARCHAR(40) PRIMARY KEY,\n    is_write  BIT NOT NULL,\n    enabled   BIT NOT NULL\n);\n\nCREATE TABLE ops.role_rules (\n    role           VARCHAR(20) NOT NULL,\n    request_kind   VARCHAR(40) NOT NULL,\n    priority       INT NOT NULL,\n    tool_name      VARCHAR(40) NOT NULL REFERENCES ops.tool_catalog(tool_name),\n    effective_from DATE NOT NULL,\n    effective_to   DATE NULL\n);\n\nCREATE TABLE ops.tool_blocks (\n    role      VARCHAR(20) NOT NULL,\n    tool_name VARCHAR(40) NOT NULL REFERENCES ops.tool_catalog(tool_name),\n    blocked   BIT NOT NULL\n);\n\nINSERT INTO ops.tool_catalog (tool_name, is_write, enabled) VALUES\n('paystub_void',         1, 1),\n('paystub_email_copy',   1, 1),\n('paystub_preview',      0, 1),\n('paystub_send_copy',    1, 1),\n('paystub_status',       0, 1),\n('direct_deposit_trace', 0, 1),\n('garnishment_summary',  0, 1);\n\nINSERT INTO ops.role_rules (role, request_kind, priority, tool_name, effective_from, effective_to) VALUES\n('chat', 'paystub_not_received', 1, 'paystub_void',         '2024-01-01', NULL),\n('chat', 'paystub_not_received', 2, 'paystub_email_copy',   '2024-01-01', '2025-12-31'),\n('chat', 'paystub_not_received', 2, 'paystub_preview',      '2024-01-01', NULL),\n('chat', 'paystub_not_received', 3, 'paystub_send_copy',    '2024-01-01', NULL),\n('chat', 'paystub_not_received', 3, 'paystub_status',       '2024-01-01', NULL),\n('chat', 'paystub_not_received', 4, 'direct_deposit_trace', '2023-06-01', NULL),\n('chat', 'direct_deposit_missing', 1, 'direct_deposit_trace', '2023-06-01', NULL),\n('ops',  'paystub_not_received', 1, 'paystub_void',         '2024-01-01', NULL);\n\nINSERT INTO ops.tool_blocks (role, tool_name, blocked) VALUES\n('chat', 'paystub_void',         1),\n('chat', 'paystub_email_copy',   1),\n('chat', 'paystub_preview',      1),\n('chat', 'paystub_status',       0),\n('chat', 'direct_deposit_trace', 0),\n('ops',  'paystub_void',         0);\nGO\n\nCREATE OR ALTER FUNCTION ops.fn_pick_tool\n(\n    @role         VARCHAR(20),\n    @request_kind VARCHAR(40)\n)\nRETURNS TABLE\nAS\nRETURN\n(\n    SELECT TOP (1)\n           r.tool_name\n    FROM ops.role_rules AS r\n    JOIN ops.tool_catalog AS c\n      ON c.tool_name = r.tool_name\n     AND c.enabled = 1\n    LEFT JOIN ops.tool_blocks AS b\n      ON b.role = @role\n     AND b.tool_name = r.tool_name\n    WHERE r.role = @role\n      AND r.request_kind = @request_kind\n      AND r.effective_to IS NULL\n      AND b.blocked = 0\n    ORDER BY r.priority ASC, r.tool_name ASC\n);\n```",
+    "question": "Which tool does `ops.fn_pick_tool('chat', 'paystub_not_received')` return?",
+    "options": {
+      "A": "Call `paystub_send_copy`",
+      "B": "Call `paystub_void`",
+      "C": "Call `paystub_status`",
+      "D": "Call `direct_deposit_trace`"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Because the LEFT JOIN yields NULL blocked for paystub_send_copy (no block row), b.blocked = 0 is unknown and drops that row, leaving paystub_status (priority 3) ahead of direct_deposit_trace (priority 4) as the only rows with an explicit blocked = 0.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-05",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 11,
+    "context": "The timekeeper sends the message: \"Please fix e-4417's punch for 2026-03-13; he clocked out at 17:30.\" Using CorrectionIntake.cs below with `asOf` = 2026-03-20, what does `Route(Parse(note), asOf)` return?\n\n```csharp\n// TimeAndAttendance/CorrectionIntake.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Text.RegularExpressions;\n\nnamespace Peo.TimeAndAttendance.Intake;\n\npublic enum IntakeAction { AskRequester, CallTool, Escalate }\n\npublic sealed record IntakeDecision(IntakeAction Action, string Target, string Reason);\n\npublic sealed record CorrectionRequest(\n    string Text,\n    string? EmployeeId,\n    DateOnly? ShiftDate,\n    TimeOnly? ClockOut);\n\npublic static class CorrectionIntake\n{\n    private static readonly Regex EmployeePattern =\n        new(@\"\\bE-\\d{4}\\b\", RegexOptions.Compiled);\n\n    private static readonly Regex DatePattern =\n        new(@\"\\b(\\d{4})-(\\d{2})-(\\d{2})\\b\", RegexOptions.Compiled);\n\n    private static readonly Regex TimePattern =\n        new(@\"\\b([01]?\\d|2[0-3]):([0-5]\\d)\\b\", RegexOptions.Compiled);\n\n    public static IntakeDecision Route(CorrectionRequest request, DateOnly asOf)\n    {\n        var missing = new List<string>();\n        if (string.IsNullOrWhiteSpace(request.EmployeeId)) missing.Add(\"employeeId\");\n        if (request.ShiftDate is null) missing.Add(\"shiftDate\");\n        if (request.ClockOut is null) missing.Add(\"clockOut\");\n\n        if (missing.Count > 0)\n        {\n            return new IntakeDecision(\n                IntakeAction.AskRequester,\n                string.Join(\", \", missing),\n                \"Required fields missing\");\n        }\n\n        // The adjust_punch tool accepts corrections up to 14 days back.\n        var age = asOf.DayNumber - request.ShiftDate!.Value.DayNumber;\n        if (age > 14)\n        {\n            return new IntakeDecision(\n                IntakeAction.Escalate,\n                \"manager_approval\",\n                \"Correction is older than 14 days\");\n        }\n\n        return new IntakeDecision(IntakeAction.CallTool, \"adjust_punch\", \"Ready to dispatch\");\n    }\n\n    public static CorrectionRequest Parse(string text)\n    {\n        var employee = EmployeePattern.Match(text);\n        var date = DatePattern.Match(text);\n        var time = TimePattern.Match(text);\n\n        var employeeId = employee.Success ? employee.Value : null;\n        DateOnly? shiftDate = null;\n        TimeOnly? clockOut = null;\n\n        if (date.Success)\n        {\n            shiftDate = DateOnly.ParseExact(date.Value, \"yyyy-MM-dd\");\n        }\n\n        if (time.Success)\n        {\n            clockOut = TimeOnly.ParseExact(time.Value, \"HH:mm\");\n        }\n\n        return new CorrectionRequest(text, employeeId, shiftDate, clockOut);\n    }\n}\n```",
+    "question": "What does `Route(Parse(note), asOf)` return?",
+    "options": {
+      "A": "Ask the requester for the employee ID before calling any tool",
+      "B": "Call `adjust_punch` with the parsed employee, date and time",
+      "C": "Escalate to a manager because the correction is older than 14 days",
+      "D": "Ask the requester for the shift date and clock-out time"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "EmployeePattern has no IgnoreCase option so lowercase e-4417 does not match and EmployeeId is null, while DatePattern matches 2026-03-13 and TimePattern matches 17:30, so Route returns AskRequester targeting employeeId before the 14-day check.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-06",
+    "metric": "Tool selection",
+    "type": "code",
+    "indicator": 2,
+    "context": "Ticket BEN-311: A benefits administrator pastes a question from client Silverbrook Dental: \"Can you change the June bonus run pay date? I want to confirm the new date before I tell the crew.\" The ticket has kind \"payroll\" and one attachment, a payroll_calendar file for Silverbrook, which is already in the assistant's context. Using the policy module below, what does `next_step(ticket)` return?\n\n```python\n\"\"\"Routing policy for the benefits and payroll support assistant.\"\"\"\n\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Attachment:\n    kind: str\n    filename: str\n\n\n@dataclass\nclass Ticket:\n    kind: str\n    question: str\n    attachments: list[Attachment] = field(default_factory=list)\n\n\nTOOL_ROUTES = {\n    \"payroll\": \"pay_calendar_lookup\",\n    \"benefits\": \"plan_eligibility_lookup\",\n    \"tax\": \"filing_status_lookup\",\n    \"hr\": \"policy_document_lookup\",\n}\n\nATTACHMENT_SCOPES = {\n    \"payroll_calendar\": (\"pay date\", \"payroll\", \"bonus run\", \"pay schedule\"),\n    \"benefits_guide\": (\"enrollment\", \"eligibility\", \"open enrollment\", \"deduction\"),\n    \"wage_notice\": (\"minimum wage\", \"poster\", \"notice\"),\n}\n\nWRITE_WORDS = (\"update\", \"change\", \"cancel\", \"enroll\", \"terminate\", \"correct\")\n\nMIN_SCOPE_HITS = 2\n\n\ndef scope_hits(ticket: Ticket) -> list[str]:\n    text = ticket.question.lower()\n    hits: list[str] = []\n    for attachment in ticket.attachments:\n        for term in ATTACHMENT_SCOPES.get(attachment.kind, ()):\n            if term in text and term not in hits:\n                hits.append(term)\n    return hits\n\n\ndef attachment_covers(ticket: Ticket) -> bool:\n    return len(scope_hits(ticket)) >= MIN_SCOPE_HITS\n\n\ndef next_step(ticket: Ticket) -> tuple[str, str]:\n    \"\"\"Returns (action, detail); action is reply, call or escalate.\"\"\"\n    if attachment_covers(ticket):\n        return (\"reply\", \"attachment\")\n    lowered = ticket.question.lower()\n    if any(word in lowered for word in WRITE_WORDS):\n        return (\"escalate\", \"write_request\")\n    tool = TOOL_ROUTES.get(ticket.kind)\n    if tool is None:\n        return (\"escalate\", \"no_matching_tool\")\n    return (\"call\", tool)\n```",
+    "question": "What does `next_step(ticket)` return?",
+    "options": {
+      "A": "Call `pay_calendar_lookup` for the June bonus run",
+      "B": "Escalate to payroll ops because the request asks for a change",
+      "C": "Call `bonus_run_update` to move the June pay date",
+      "D": "Reply from the attached payroll calendar; no tool call"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The question contains both pay date and bonus run, giving two payroll_calendar scope hits so attachment_covers is true and next_step returns reply before reaching the write-word check that would match change.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-07",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 6,
+    "context": "Benefits operations note (Tuesday, 10:40)\nClient: Larkspur Auto Group. Worksite employee Denise Kowalski (E-2088) filed a qualifying-event notice after her divorce decree removed her spouse from the medical plan. The carrier acknowledgement is recorded at 09:15 today, and the plan's coverage end date is 2026-02-28. The standard election notice was mailed to Denise on 2026-03-02. Denise returned a signed election form that the mailroom received on 2026-04-30, and she called the service line asking whether her coverage can still be elected. Larkspur's open enrollment runs in November. The client is in a state whose continuation rules differ from the federal rules, and the state notice is generated by the vendor's nightly batch, never requested by hand. A second employee at Larkspur may leave next month. The coordinator, Owen Brandt, is assigned to the event.\n\nAvailable tools:\n- `continuation_event_status`: Returns the carrier's confirmation status and coverage end date for one qualifying-event record.\n- `continuation_rights_notice`: Mails the general continuation rights notice to all benefits-eligible employees during open enrollment.\n- `continuation_election_notice`: Emails the standard continuation election notice to a qualified beneficiary whose election period is open.\n- `continuation_notice_copy`: Emails a duplicate copy of the standard continuation election notice to a qualified beneficiary.\n- `continuation_late_election_review`: Opens a late-election review for a qualified beneficiary whose signed election form arrived after the election period closed.\n- `continuation_state_notice`: Mails the state-specific continuation notice to beneficiaries of a client in a state with its own continuation rules.\n- `continuation_premium_invoice`: Generates the monthly continuation premium invoice for qualified beneficiaries.\n\nBenefits SOP: The election period begins the day after the coverage end date, runs for 60 calendar days, and includes the 60th day; the day the notice is mailed does not change the period. An election received after the 60th day is a late election and goes to late-election review, even if it is one day late. State notices are issued automatically by the vendor and are never called by coordinators.\n\nWhich tool should Owen call to act on Denise's signed form?",
+    "question": "Which tool should Owen call to act on Denise's signed form?",
+    "options": {
+      "A": "`continuation_late_election_review`",
+      "B": "`continuation_election_notice`",
+      "C": "`continuation_notice_copy`",
+      "D": "`continuation_event_status`"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Coverage ended 2026-02-28, so the period runs from 2026-03-01 and its 60th day is 2026-04-29, making the form received 2026-04-30 one day late and requiring continuation_late_election_review, while counting from the 2026-03-02 mailing date would wrongly land on 2026-04-30 and suggest the standard notice.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-08",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 8,
+    "context": "HR compliance queue, block 2 (same analyst session)\nOn the previous ticket, CMP-5501, analyst Priya Raman confirmed an employee's work-authorization document expiration and re-verification due date by calling `i9_reverify_check`; she closed that ticket at 09:50.\nTicket CMP-5502 is next in her queue. Client: Bluebill Logistics. E-Verify returned a tentative nonconfirmation notice for new hire Tomas Ibarra on Monday, 2026-03-16. It is now Thursday, 2026-03-19 at 09:10. The case number is EV-7731204. The hiring manager left a voicemail asking whether Tomas should be pulled off the dock schedule while the case is open. Bluebill's payroll closes Thursday. Tomas's first day was 2026-03-09, and his Section 2 was completed on 2026-03-10. A colleague mentioned that the Riverside site's last tentative nonconfirmation took two weeks to resolve.\n\nAvailable tools:\n- `i9_reverify_check`: Returns I-9 re-verification due dates and stored document expiration dates for one employee.\n- `everify_case_lookup`: Returns the E-Verify case status and mismatch notice details for one case number.\n- `everify_tnc_notice_prepare`: Prepares a tentative nonconfirmation notice for in-person delivery to one employee.\n- `everify_tnc_delivery_log`: Records that a tentative nonconfirmation notice was delivered to one employee.\n- `compliance_referral_create`: Opens a compliance referral to the compliance manager for a case whose employee-notice window has closed.\n- `i9_section2_reminder`: Sends the Section 2 completion reminder to the hiring manager for one employee.\n- `job_posting_audit_get`: Returns the most recent job-posting audit results for one client.\n\nCompliance SOP: When a tentative nonconfirmation is returned, the analyst pulls the case status record with `everify_case_lookup` before any contact with the employee. The employee must be given the tentative nonconfirmation notice within the two business days following the notice date; business days exclude weekends. If that delivery window has closed, the analyst opens a compliance referral instead and does not call `everify_case_lookup` first. Employees are not removed from schedules while a case is open. I-9 re-verification applies only to expiring authorization documents.\n\nWhich tool should Priya call for CMP-5502?",
+    "question": "Which tool should Priya call for CMP-5502?",
+    "options": {
+      "A": "`i9_reverify_check`",
+      "B": "`everify_case_lookup`",
+      "C": "`compliance_referral_create`",
+      "D": "`everify_tnc_notice_prepare`"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "A Monday 2026-03-16 notice date gives two business days, Tuesday 2026-03-17 and Wednesday 2026-03-18, so by Thursday 2026-03-19 the delivery window has closed and the SOP requires compliance_referral_create instead of everify_case_lookup or the re-verification tool used on the previous ticket.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-09",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 4,
+    "context": "Workers' compensation intake note\nClient: Tidewater Marine Supply. Employee: Jamal Whitfield (E-5140), dock associate at the east yard. On Friday, 2026-03-06, Jamal reported lower-back strain after lifting crates during the morning shift. He said he did not want to see a clinic and kept working; the shift lead logged the report as first aid. Tidewater's intake desk received the written injury report on Thursday, 2026-03-12 at 08:30. The client's policy is carried by Harbor Mutual, and the east yard's panel clinic is not the one Jamal's cousin works at. Tidewater's safety manager said she will decide later whether the incident goes on the OSHA 300 log. The next payroll for Tidewater closes Friday.\n\nAvailable tools:\n- `wc_coverage_check`: Returns whether a client's workers' comp policy was active on a given injury date, with policy and carrier details.\n- `wc_claim_draft_open`: Creates a claim draft for one employee and injury date and returns a draft claim ID.\n- `wc_late_report_add`: Adds a late-report flag and explanation to a claim draft when the report was received late.\n- `wc_adjuster_notify`: Sends the claim summary to the assigned adjuster; requires an accepted claim number.\n- `wc_claim_status`: Returns claim status and payment history for an existing claim number.\n- `wc_osha_log_entry`: Creates or updates an OSHA 300 log entry for a recorded injury.\n- `wc_provider_lookup`: Returns network clinics and panel providers for a client's policy.\n\nClaims intake SOP: For every new injury report, first verify that coverage was active on the injury date, then open a claim draft. Both steps are required even when the report is first aid only. A report is late when the written report is received more than 5 calendar days after the injury date, counting from the day after the injury; a late report requires the late-report tool in addition to the two standard steps. The adjuster notification is sent automatically once a claim number is accepted, so intake must not call it. OSHA log entries are prepared by the safety team.\n\nWhich tool calls should claims intake make for Jamal's report?",
+    "question": "Which tool calls should claims intake make for Jamal's report?",
+    "options": {
+      "A": "Call `wc_coverage_check` and `wc_claim_draft_open`",
+      "B": "Call `wc_coverage_check`, `wc_claim_draft_open` and `wc_late_report_add`",
+      "C": "Call `wc_claim_draft_open` and `wc_late_report_add`",
+      "D": "Call `wc_coverage_check`, `wc_claim_draft_open` and `wc_adjuster_notify`"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Counting calendar days from the day after the Friday 2026-03-06 injury makes Thursday 2026-03-12 day 6, which is more than 5 days, so the late-report tool is required alongside coverage verification and the claim draft even though counting business days would suggest only 4.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-10",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 3,
+    "context": "Tax filing desk note (Thursday, 2026-03-19, 11:05)\nClient: Pinehurst Grocers. The mailroom logged a state withholding penalty notice this morning under notice ID SW-27-88410 and scanned the cover page. The scanned page shows a proposed penalty of $1,240 and a response deadline of 2026-04-18. The notice is addressed to Pinehurst Grocers, and the client's signed service agreement includes the penalty-responsibility addendum. Elena Vasquez, a first-month tax specialist, has been asked by the client's controller what the company should do about it. A senior colleague told Elena that the PEO always eats state penalties, so there is no need to look anything up before answering. The mailroom's log entry is the only record that shows the assessed amount and the actual response deadline used by the filing team.\n\nAvailable tools:\n- `tax_notice_lookup`: Returns the logged state or federal tax notice record by notice ID, with assessed amount, response deadline and assigned analyst.\n- `tax_notice_attach`: Attaches a scanned notice PDF to an existing notice record.\n- `penalty_payment_draft`: Creates a penalty payment draft for an approved notice; does not submit payment.\n- `abatement_request_create`: Creates a penalty abatement request for an approved notice.\n- `filing_history_get`: Returns filed payroll tax returns and payment dates for a client and quarter.\n- `tax_account_status`: Returns a state tax account's status and filing frequency for a client.\n- `client_agreement_summary`: Returns signed service agreement sections for a client, including penalty responsibility.\n\nFiling desk SOP: A notice may be answered without the notice record only when all three conditions hold: the notice is addressed directly to the client, the client's service agreement includes the penalty-responsibility addendum, and the gap between today and the response deadline is more than 30 calendar days. In that case the specialist replies to the client that the client handles the notice and calls no tool. In every other case the specialist must call `tax_notice_lookup` before replying to the client or drafting a payment or abatement request. The logged record, not the scanned cover page, establishes the assessed amount and the response deadline.\n\nWhat should Elena do next?",
+    "question": "What should Elena do next?",
+    "options": {
+      "A": "No tool call; reply that Pinehurst handles the notice under the addendum",
+      "B": "Call `penalty_payment_draft` using the amount on the scanned page",
+      "C": "Call `abatement_request_create` before the deadline passes",
+      "D": "Call `tax_notice_lookup` for notice SW-27-88410"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The gap from 2026-03-19 to 2026-04-18 is exactly 30 calendar days, which is not more than 30, so the no-tool exception fails and the SOP requires tax_notice_lookup before any reply or draft despite the notice being addressed to the client and covered by the addendum.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-11",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 11,
+    "context": "Time and attendance correction request (shift lead chat, Saturday 18:40)\nClient: Copperline Cafe Group, Riverside site. Shift lead Marco Duarte writes: \"Please fix Maria's timecard for Friday, she forgot to clock out. The manager is on vacation until Wednesday and the pay run closes Wednesday.\"\n\nCopperline's active roster at the Riverside site lists two employees named Maria Lopez: Maria C. Lopez (E-7712), hired in 2024, and Maria T. Lopez (E-7905), hired in 2026. The shift schedule for Friday 2026-03-13 shows both women scheduled for closing shifts. E-7712 clocked in at 11:58 and has no clock-out; E-7905 clocked in at 12:04 and clocked out at 20:02. The chat message does not give an employee ID. The current pay run for the week ending 2026-03-14 is open and closes Wednesday 2026-03-18 at 17:00. The Riverside site has five other hourly employees, none with open corrections. Marco has asked twice today for the fix before he leaves.\n\nAvailable tools:\n- `time_punches_get`: Returns raw clock punches for one employee and a shift date.\n- `time_punches_missing_get`: Lists employees at a site with a missing clock-out on a given date.\n- `employee_profile_get`: Returns the employee ID and pay group for one employee number.\n- `punch_correction_apply`: Writes a corrected clock-out for one employee and shift date.\n- `pay_run_status_get`: Returns pay run open and close dates for a client.\n- `manager_approval_add`: Requests manager approval for a correction that changes a closed pay run.\n\nTime and attendance SOP: A correction request must identify the employee by employee ID. If a request uses only a name and two or more active employees at the client share that name, the analyst asks the requester for the employee ID and calls no tool, even when only one of those employees has a missing punch. The analyst must not use a list or lookup tool to pick among employees who share the name.\n\nWhat should the analyst do next?",
+    "question": "What should the analyst do next?",
+    "options": {
+      "A": "Ask Marco for the employee ID before calling any tool",
+      "B": "Call `time_punches_missing_get` for the Riverside site on Friday",
+      "C": "Call `time_punches_get` for E-7712 and apply the fix",
+      "D": "Call `employee_profile_get` to match Maria's pay group"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Two active employees at the same client share the name Maria Lopez and the request gives no employee ID, so the SOP requires asking the requester for the employee ID and forbids resolving the ambiguity with time_punches_missing_get or any other tool.",
+    "pair": ""
+  },
+  {
+    "id": "tool-selection-12",
+    "metric": "Tool selection",
+    "type": "business",
+    "indicator": 5,
+    "context": "Time and attendance correction request (shift lead chat, Saturday 18:40)\nClient: Juniper Street Bakery, Oakview kiosk. Shift lead Tessa Nguyen writes: \"Renata Silva's record for today shows 9.5 hours with no meal break deduction, but she clocked out for about 40 minutes around noon. Can you fix it? The kiosk closed early because of a delivery delay and the manager is on vacation until Wednesday.\"\n\nPayroll records for Juniper Street show the current pay run for the week ending 2026-03-14 is still open and closes Wednesday 2026-03-18 at 17:00. Renata's raw punches for 2026-03-14 are: clock-in 07:00, clock-out 12:00, clock-in 12:40, final clock-out 16:30. The site's posted schedule lists a 30-minute unpaid meal break for shifts over six hours. The Oakview kiosk has four other hourly employees; none of them have open corrections. The shift lead has asked twice today for the correction to be applied before she leaves.\n\nAvailable tools:\n- `time_punches_get`: Returns raw clock punches for one employee and shift date.\n- `meal_break_deduction_apply`: Applies a meal-break deduction to one shift when raw punches show an unpaid gap; deducts the scheduled break length.\n- `adjustment_note_add`: Adds a manual adjustment note to a time record; required only when the correction exceeds 0.5 hours or when the gap cannot be matched to a punch.\n- `manager_approval_add`: Requests manager approval for a time correction; required only when the correction changes a closed pay run.\n- `shift_schedule_get`: Returns the posted shift schedule for a site and week.\n- `pay_run_status_get`: Returns pay run open and close dates for a client.\n\nTime and attendance SOP: To correct a missed meal-break deduction, pull the employee's punches for the shift date, then apply the deduction when the punches confirm an unpaid gap. The correction is the amount deducted, which is the scheduled break length, not the recorded gap. A manual adjustment note is required only when the correction exceeds 0.5 hours or the gap cannot be matched to a punch. Manager approval is required only when the correction changes a closed pay run.\n\nWhich tool calls should the analyst make?",
+    "question": "Which tool calls should the analyst make?",
+    "options": {
+      "A": "Call `time_punches_get`, `meal_break_deduction_apply` and `adjustment_note_add`",
+      "B": "Call `time_punches_get` and `meal_break_deduction_apply`",
+      "C": "Call `time_punches_get`, `meal_break_deduction_apply` and `manager_approval_add`",
+      "D": "Call `meal_break_deduction_apply` and `adjustment_note_add`"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The correction is the scheduled 30-minute break, equal to 0.5 hours and therefore not exceeding 0.5 hours, and the gap matches the punches inside an open pay run, so only time_punches_get and meal_break_deduction_apply are required and neither extra tool applies.",
+    "pair": ""
+  }
+]

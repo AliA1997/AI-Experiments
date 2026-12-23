@@ -1,0 +1,90 @@
+Situation:
+Ticket OPS-5102 (payroll support queue): Maya at client Brightline Cabinetry says a garnishment deduction she thought had been cancelled still appears on her latest stub. A read-only support agent with access `PayrollRead | ComplianceRead` needs the employee's current garnishment orders, excluding closed cases, before replying. Using ScreenRouter.cs below, which tool does `Select("current garnishment orders", Access.PayrollRead | Access.ComplianceRead)` return?
+
+```csharp
+// Payroll/ScreenRouter.cs
+// Picks one support tool card for a request.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll;
+
+[Flags]
+public enum Access
+{
+    None = 0,
+    PayrollRead = 1,
+    PayrollWrite = 2,
+    ComplianceRead = 4,
+    TaxRead = 8,
+}
+
+public sealed record ToolCard(
+    string Name,
+    string Description,
+    Access Needs,
+    int Rank,
+    bool Retired = false,
+    bool AuditOnly = false);
+
+public static class ScreenRouter
+{
+    public static readonly IReadOnlyList<ToolCard> Cards = new[]
+    {
+        new ToolCard(
+            "rebuildLedger",
+            "Returns current garnishment orders as snapshotted at the last closed pay run; audit replay only.",
+            Access.PayrollRead, 1, AuditOnly: true),
+        new ToolCard(
+            "deleteAdvance",
+            "Returns the pay statement header and line items for one statement ID.",
+            Access.PayrollRead, 1),
+        new ToolCard(
+            "freezeAccount",
+            "Returns current garnishment orders for one employee; includes pending orders and excludes closed cases.",
+            Access.PayrollRead, 3),
+        new ToolCard(
+            "closePeriod",
+            "Lists open garnishment cases that have no withholding schedule attached.",
+            Access.ComplianceRead, 1),
+        new ToolCard(
+            "reissueCheck",
+            "Returns closed garnishment orders released in the last 30 days for one employee.",
+            Access.PayrollRead, 2),
+        new ToolCard(
+            "postAdjustment",
+            "Posts a manual earning or deduction adjustment to an unprocessed pay run.",
+            Access.PayrollRead | Access.PayrollWrite, 1),
+        new ToolCard(
+            "garnishmentHold",
+            "Returns current garnishment orders for an employee, including pending and excluding closed cases.",
+            Access.ComplianceRead, 1, Retired: true),
+        new ToolCard(
+            "runLedgerImport",
+            "Returns current garnishment orders for an employee, including pending and excluding closed cases.",
+            Access.PayrollRead, 2),
+        new ToolCard(
+            "taxTotals",
+            "Returns year-to-date tax totals and employer contributions for one employee ID.",
+            Access.TaxRead, 1),
+    };
+
+    public static ToolCard? Select(string query, Access granted)
+    {
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return Cards
+            .Where(c => !c.Retired && !c.AuditOnly)
+            .Where(c => (c.Needs & granted) == c.Needs)
+            .Where(c => words.All(w => c.Description.Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(c => c.Rank)
+            .ThenBy(c => c.Name, StringComparer.Ordinal)
+            .FirstOrDefault();
+    }
+}
+```
+
+Question: Which tool does `ScreenRouter.Select("current garnishment orders", Access.PayrollRead | Access.ComplianceRead)` return?
+
+Claim: The answer to the question "Which tool does `ScreenRouter.Select("current garnishment orders", Access.PayrollRead | Access.ComplianceRead)` return?" is: Call `freezeAccount`

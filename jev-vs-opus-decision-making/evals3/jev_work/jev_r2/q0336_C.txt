@@ -1,0 +1,14 @@
+Situation:
+Scenario (vendor selection): The PEO's onboarding team runs about 900 background checks a year across 40 client companies, and the annual budget for background checks is $35,000. Procurement has narrowed the choice to two already-approved vendors, QuickScreen and VerifyPro, with four criteria: annual cost at that volume as low as possible while staying within the budget, median turnaround of three business days or less, a written accuracy guarantee of at least 99%, and acceptance of the PEO's standard consent form without changes. Both vendors can start by the required date and neither requires a minimum volume commitment.
+
+QuickScreen charges $40 per check, with a 10% volume discount applied to the entire order once annual volume exceeds 800 checks. Its median turnaround is 3 business days, its written accuracy guarantee is 99.5%, and it accepts the standard consent form unchanged.
+
+VerifyPro charges $32 per check with no volume discount and a $3,600 annual platform fee. Its median turnaround is 3 business days, its written accuracy guarantee is 99.5%, and it accepts the standard consent form unchanged.
+
+The current vendor contract expires at the end of next month. One vendor's sales deck uses a blue logo, the other's office is two blocks from the PEO, and a third vendor, CheckMate, withdrew last week. The procurement team has no other stated preferences.
+
+Which vendor should procurement select?
+
+Question: Which vendor should procurement select?
+
+Claim: The answer to the question "Which vendor should procurement select?" is: Defer selection; the pricing structures cannot be compared without negotiated volume forecasts from both vendors.

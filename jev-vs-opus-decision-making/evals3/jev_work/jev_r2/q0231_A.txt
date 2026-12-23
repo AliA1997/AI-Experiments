@@ -1,0 +1,10 @@
+Situation:
+Onboarding coordinator task: send the first-day reminder text to Mateo Rivas, who starts with Blue Harbor Logistics on Monday, June 8, 2026. Onboarding policy says the reminder is built from the signed offer letter, must be at most 160 characters including spaces, and must include the report time and the badge-pickup location as well as tell him to bring photo identification. The report time is 15 minutes before the scheduled start time on the offer letter.
+
+The signed offer letter lists a 7:00 a.m. scheduled start time and badge pickup at the West Dock security desk. Orientation will be held in the East Office training room, but the East Office is closed for renovation that week, so new hires are directed to the West Dock desk first. The parking garage opens at 6:45 a.m. and lunch is provided on the first day.
+
+A text from the warehouse manager says arriving around 7:30 a.m. is fine because the first hour is paperwork. The client’s HR contact forwarded that message but did not change the offer letter. Separately, Mateo’s recruiter asked him to submit his direct deposit form before his first paycheck.
+
+Question: Which reminder text should be sent?
+
+Claim: The answer to the question "Which reminder text should be sent?" is: Reminder: your first day at Blue Harbor Logistics is Mon Jun 8. Report at 6:45 a.m.; pick up your badge at the West Dock security desk. Bring photo ID and your offer letter.

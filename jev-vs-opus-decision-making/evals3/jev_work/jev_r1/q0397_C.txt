@@ -1,0 +1,18 @@
+Situation:
+From: Grant Achterberg, Controller, Sable Ridge Outfitters
+To: PEO Payroll Tax
+Subject: Q2 bonus correction
+
+We forgot to include $6,000 in sales bonuses on the June 15 payroll. Can you rerun that June payroll, change the payment date to June 30 and send the tax deposit for Q2? Our bank covenant measures Q2 payroll expense, so the controller's office has asked that the payment and deposit post in Q2. We have done this kind of date adjustment with our previous payroll provider. The employees have already been told the bonus will show on their next stub, and our Q3 sales meeting is July 9.
+
+PEO payroll tax policy:
+- A payment date and tax deposit date must reflect the date wages are actually paid. Payroll runs and tax deposits may not be backdated or moved to an earlier period.
+- A completed quarter's tax filing cannot be changed by rerunning payroll; corrections paid in a later period are reported in the period in which they are paid.
+- An off-cycle payment can be created for missed wages in the current period once the client approves the amount and funding.
+- Employees' bonus amounts and withholding elections are on file.
+
+What should payroll tax do next?
+
+Question: What should payroll tax do next?
+
+Claim: The answer to the question "What should payroll tax do next?" is: Decline the backdated rerun and set up a current-period off-cycle payment for the $6,000.

@@ -1,0 +1,90 @@
+Situation:
+Task: migrate all legacy time-off balance rows for client Pinegrove (clientId PIN-04) to the new ledger. Completion condition: getUnmigrated("PIN-04", 25) returns 0 rows.
+
+Trace of actions by the agent:
+1. Initial check: count of unmigrated rows for PIN-04 was 62.
+2. Called migrate("PIN-04"). getUnmigrated("PIN-04", 25) returned the first 25 rows (ids 1-25).
+3. For rows 1 through 22, postBalance returned status 200 with a receipt and markMigrated succeeded.
+4. For row 23, postBalance returned 503 with retryAfterMs 500 on attempt 1 and 503 again on attempt 2; then migrate("PIN-04") threw RetryExhaustedError for row 23.
+5. GET /health on the ledger API at 02:14:40 returned 200. No other changes were made.
+
+```ts
+// TimeOff/migration/migrateTimeOff.ts
+export type Row = { id: number; employeeId: string; hours: number };
+export type LedgerResponse = { status: number; receipt?: string; retryAfterMs?: number };
+
+export interface LegacyStore {
+  // Persists each row's migrated flag immediately, so earlier rows stay
+  // migrated if a later row throws.
+  getUnmigrated(clientId: string, limit: number): Promise<Row[]>;
+  markMigrated(rowId: number, receipt: string): Promise<void>;
+}
+
+export interface LedgerApi {
+  postBalance(clientId: string, row: Row): Promise<LedgerResponse>;
+}
+
+export class RetryExhaustedError extends Error {
+  constructor(public readonly rowId: number, message: string) {
+    super(message);
+  }
+}
+
+const MAX_ATTEMPTS_PER_ROW = 2;
+const PAGE_SIZE = 25;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryable(status: number): boolean {
+  return status === 429 || status === 503;
+}
+
+export class TimeOffMigrator {
+  constructor(
+    private readonly legacy: LegacyStore,
+    private readonly ledger: LedgerApi,
+  ) {}
+
+  async migrate(clientId: string): Promise<{ migrated: number }> {
+    let migrated = 0;
+    while (true) {
+      const rows = await this.legacy.getUnmigrated(clientId, PAGE_SIZE);
+      if (rows.length === 0) break;
+
+      for (const row of rows) {
+        let lastStatus = 0;
+        let done = false;
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_ROW; attempt++) {
+          const res = await this.ledger.postBalance(clientId, row);
+          lastStatus = res.status;
+          if (res.status === 200 && res.receipt) {
+            await this.legacy.markMigrated(row.id, res.receipt);
+            migrated += 1;
+            done = true;
+            break;
+          }
+          if (!isRetryable(res.status)) {
+            throw new Error(`non-retryable status ${res.status} on row ${row.id}`);
+          }
+          if (attempt < MAX_ATTEMPTS_PER_ROW) {
+            await sleep(res.retryAfterMs ?? 250);
+          }
+        }
+        if (!done) {
+          throw new RetryExhaustedError(
+            row.id,
+            `attempts exhausted on row ${row.id} (last status ${lastStatus})`,
+          );
+        }
+      }
+    }
+    return { migrated };
+  }
+}
+```
+
+Question: What should the migration agent do next?
+
+Claim: The answer to the question "What should the migration agent do next?" is: Re-run migrate("PIN-04"); rows 1-22 are persisted and the gateway is healthy, so it resumes at row 23.

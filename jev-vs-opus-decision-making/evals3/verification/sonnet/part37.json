@@ -1,0 +1,4 @@
+{
+  "q0173": {"answer": "C", "conf": 0.99, "why": "Without a signed agreement the deduction is capped at 10% of 1,850, which is 185, leaving 45 for later."},
+  "q0227": {"answer": "B", "conf": 0.99, "why": "The query excludes only VOID events, so it includes the pending 2.0 and returns 15.50 instead of using POSTED only."}
+}

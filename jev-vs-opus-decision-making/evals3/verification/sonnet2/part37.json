@@ -1,0 +1,4 @@
+{
+  "q0173": {"answer": "C", "conf": 0.99, "why": "The smallest of 306 (15%), 350 (balance) and 240 (net floor) is 240, and no agreement is needed under 400."},
+  "q0227": {"answer": "B", "conf": 0.99, "why": "The code floors 369 to 366 and deducts the meal to get 5h36, while policy rounds the tie up to 372 with no meal deduction."}
+}

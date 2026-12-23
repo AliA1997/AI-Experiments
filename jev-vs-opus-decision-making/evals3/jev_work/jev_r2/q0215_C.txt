@@ -1,0 +1,17 @@
+Situation:
+The benefits coordinator at the PEO, Leah Tran, has two special-enrollment requests to process on Monday, March 23, 2026, for employees of client Rowan & Pike Design:
+
+1. Camille Foster asks to add her spouse after his employer eliminated its health plan on January 15, 2026. The loss of coverage was involuntary. The portal recorded Camille's request at 9:14am on March 17, 2026.
+2. Jasmine Patel asks to add her newborn child. The child was born February 10, 2026, and Jasmine's request was recorded at 4:40pm on March 20, 2026.
+
+Policy BEN-4:
+- A special enrollment request is timely if it is received by 11:59pm on the 60th calendar day after the qualifying event. The day of the event is day 0; the next day is day 1.
+- Qualifying events are marriage, birth or adoption, and involuntary loss of other coverage. A voluntary loss of coverage is not a qualifying event.
+- Timely requests are processed by the benefits coordinator. A request received after the 60-day window may be approved only by the Benefits Manager; coordinators must route late requests to the Benefits Manager and may not deny them.
+- Both requests include documentation of the event.
+
+Leah's calendar shows the client's open enrollment is in November, a team offsite is Thursday, and the Benefits Manager is traveling until Wednesday.
+
+Question: What should Leah do?
+
+Claim: The answer to the question "What should Leah do?" is: Process Camille's request and hold Jasmine's until the newborn's coverage is confirmed.

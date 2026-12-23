@@ -1,0 +1,74 @@
+Situation:
+The filing desk asked the SQL sub-agent to prepare the Q3 2026 Riverbend local tax extract from quarterly_local_tax_extract.sql. The sub-agent returned: 'Checked the extract and confirmed it is ready to send: the joins keep every paid Riverbend employee, and the staging run returned the expected 1,204 rows and 18,442.17 total. Query ran in 4 seconds.' It attached no row-level comparison. Ticket history: that 1,204-row staging sample was built in August, before Harborline Freight's second Riverbend worksite was added to client_worksites; staging still holds the August snapshot, while production has both worksites.
+
+```sql
+-- quarterly_local_tax_extract.sql
+-- Builds employee rows for the Q3 2026 Riverbend local tax filing.
+-- Run by the filing desk on the first business day after quarter close.
+
+WITH period_pay AS (
+    SELECT
+        p.employee_id,
+        p.client_id,
+        SUM(p.gross_wages)      AS gross_wages,
+        SUM(p.local_tax)        AS local_tax,
+        COUNT(*)                AS pay_lines
+    FROM payroll_register p
+    WHERE p.pay_date >= DATE '2026-07-01'
+      AND p.pay_date <  DATE '2026-10-01'
+      AND p.pay_status = 'PAID'
+    GROUP BY p.employee_id, p.client_id
+),
+current_elections AS (
+    SELECT
+        e.employee_id,
+        e.worksite_code,
+        e.filing_status,
+        e.local_tax_enabled
+    FROM tax_elections e
+    WHERE e.effective_from <= DATE '2026-09-30'
+      AND (e.effective_to IS NULL OR e.effective_to >= DATE '2026-07-01')
+),
+riverbend_sites AS (
+    SELECT
+        c.client_id,
+        c.worksite_code,
+        c.local_tax_district
+    FROM client_worksites c
+    WHERE c.local_tax_district = 'RIVERBEND'
+),
+filing_rows AS (
+    SELECT
+        pp.client_id,
+        pp.employee_id,
+        pp.gross_wages,
+        pp.local_tax,
+        ce.worksite_code,
+        ce.filing_status,
+        rs.local_tax_district
+    FROM period_pay pp
+    JOIN current_elections ce
+      ON ce.employee_id = pp.employee_id
+     AND ce.local_tax_enabled = 1
+    JOIN riverbend_sites rs
+      ON rs.client_id = pp.client_id
+    WHERE pp.gross_wages > 0
+)
+SELECT
+    client_id,
+    employee_id,
+    worksite_code,
+    filing_status,
+    gross_wages,
+    local_tax,
+    local_tax_district
+FROM filing_rows
+ORDER BY client_id, employee_id;
+
+-- Staging check 2026-10-02: 1,204 rows returned, matched the August sample.
+-- Total local_tax on staging: 18,442.17.
+```
+
+Question: What is the best next step before the extract is sent to the filing vendor?
+
+Claim: The answer to the question "What is the best next step before the extract is sent to the filing vendor?" is: Recheck against the live payroll register by worksite; the client_id join duplicates multi-site clients.

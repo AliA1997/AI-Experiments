@@ -1,0 +1,61 @@
+Situation:
+payroll/advance_recovery.py is settling some advances one cent low. For an eligible amount of 170 cents, the policy requires a 9-cent recovery but the code returns 8 cents. Write a two-sentence PR summary for the fix: name the function containing the faulty rule and say what to change.
+
+Constraints for the summary: do not use the letter sequence "round" (case-insensitive) anywhere in the summary.
+
+```python
+"""Advance recovery calculation for biweekly payroll.
+
+Policy: an advance is recovered at 5% of eligible pay, computed in cents.
+If the exact recovery contains a half cent, it is settled upward to the
+next whole cent. Recovery never exceeds the remaining advance balance.
+"""
+
+from decimal import Decimal, ROUND_HALF_EVEN
+
+RATE = Decimal("0.05")
+
+
+def to_cents(amount: Decimal) -> int:
+    # Convert a dollar amount to whole cents.
+    return int((amount * 100).quantize(Decimal("1"), rounding=ROUND_HALF_EVEN))
+
+
+def compute_recovery(eligible_cents: int) -> int:
+    eligible_dollars = Decimal(eligible_cents) / Decimal(100)
+    recovery_dollars = eligible_dollars * RATE
+    return to_cents(recovery_dollars)
+
+
+def apply_to_balance(eligible_cents: int, balance_cents: int) -> int:
+    recovery = compute_recovery(eligible_cents)
+    if recovery > balance_cents:
+        return balance_cents
+    return recovery
+
+
+def recovery_schedule(eligible_cents: int, balance_cents: int, periods: int) -> list[int]:
+    schedule: list[int] = []
+    remaining = balance_cents
+    for _ in range(periods):
+        if remaining <= 0:
+            schedule.append(0)
+            continue
+        taken = apply_to_balance(eligible_cents, remaining)
+        schedule.append(taken)
+        remaining -= taken
+    return schedule
+
+
+def batch_recovery(rows: list[tuple[int, int]]) -> list[int]:
+    return [apply_to_balance(eligible, balance) for eligible, balance in rows]
+
+
+if __name__ == "__main__":
+    print(compute_recovery(170))
+    print(recovery_schedule(170, 1000, 4))
+```
+
+Question: Which summary should be posted on the pull request?
+
+Claim: The answer to the question "Which summary should be posted on the pull request?" is: apply_to_balance caps the recovery before converting to whole cents, which drops the half cent. Convert the capped amount in apply_to_balance with half-up.

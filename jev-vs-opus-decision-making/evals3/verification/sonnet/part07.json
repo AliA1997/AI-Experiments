@@ -1,0 +1,14 @@
+{
+"q0075": {"answer":"A","conf":0.97,"why":"The code reads the wrong field name for open I-9 cases."},
+"q0076": {"answer":"D","conf":0.98,"why":"Two periods at 1.5% of $9,200 is $276."},
+"q0077": {"answer":"A","conf":0.92,"why":"The client must state the population and the wording is ambiguous."},
+"q0078": {"answer":"B","conf":0.98,"why":"56 hours at $22 plus 24 at $25 is $1,832."},
+"q0079": {"answer":"C","conf":0.96,"why":"The default DSN is production and deletes commit."},
+"q0080": {"answer":"C","conf":0.98,"why":"PAY-17 forbids resubmitting to the same account."},
+"q0081": {"answer":"A","conf":0.98,"why":"46 hours: 40 x 22.50 + 6 x 33.75 = 1102.50."},
+"q0082": {"answer":"A","conf":0.97,"why":"The posted calendar answers both questions."},
+"q0083": {"answer":"B","conf":0.97,"why":"Exceeding either limit needs written manager approval."},
+"q0084": {"answer":"A","conf":0.97,"why":"Backdating requests must be reported to compliance the same day."},
+"q0085": {"answer":"B","conf":0.97,"why":"SQL Server integer division yields 0."},
+"q0086": {"answer":"D","conf":0.95,"why":"The record dates to March 12, over 7 days, requiring explanation and sign-off."}
+}

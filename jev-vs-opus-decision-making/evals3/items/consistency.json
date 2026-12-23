@@ -1,0 +1,230 @@
+[
+  {
+    "id": "consistency-01",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note (payroll engineering): A support ticket asks us to confirm the garnishment deduction for client Cedar Hollow Foods before the 2025-04-18 payroll run. Use the source below and the figures in the payroll ops email to answer the question.\n\nFrom: Payroll Ops\nSubject: Cedar Hollow garnishment check\n\nThe employee's garnishment order has $500.00 remaining. This month's earlier paycheck already withheld $150.00. The upcoming run is Biweekly and disposable earnings for this paycheck are $1,202.10. Finance flagged a discrepancy between the 2024-07 memo rate and the last API output, so please confirm the figure the calculator returns before we key the run.\n\n```csharp\n// File: Payroll/Deductions/GarnishmentCalculator.cs\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Payroll.Deductions\n{\n    public sealed class GarnishmentCalculator\n    {\n        // Maximum withholding per pay run, keyed by short pay-frequency code.\n        private static readonly Dictionary<string, decimal> Caps = new()\n        {\n            [\"W\"] = 217.50m,\n            [\"BW\"] = 435.00m,\n            [\"SM\"] = 471.25m,\n            [\"M\"] = 942.50m\n        };\n\n        // Recent feeds send long names; legacy feeds send short codes.\n        private static string ResolveCapKey(string frequency)\n        {\n            return frequency switch\n            {\n                \"W\" or \"Weekly\" => \"W\",\n                \"BW\" or \"Biweekly\" => \"BW\",\n                \"SM\" or \"Semimonthly\" => \"SM\",\n                \"M\" or \"Monthly\" => \"M\",\n                _ => \"W\"\n            };\n        }\n\n        // Payroll ops memo 2024-07 sets the garnishment percentage at 20%.\n        private const decimal PercentRate = 0.25m;\n\n        // Withhold the smaller of the percentage amount (capped by frequency)\n        // and the remaining order balance, after subtracting amounts already\n        // withheld this month.\n        public decimal Calculate(\n            string frequency,\n            decimal disposableEarnings,\n            decimal remainingBalance,\n            decimal withheldThisMonth)\n        {\n            var cap = Caps[ResolveCapKey(frequency)];\n            var percentAmount = decimal.Round(\n                disposableEarnings * PercentRate,\n                2,\n                MidpointRounding.ToEven);\n            var allowed = Math.Min(percentAmount, cap);\n            var available = Math.Max(0m, allowed - withheldThisMonth);\n            return Math.Min(available, remainingBalance);\n        }\n    }\n}\n```",
+    "question": "What amount will GarnishmentCalculator.Calculate return for this ticket?",
+    "options": {
+      "A": "$150.52",
+      "B": "$150.53",
+      "C": "$90.42",
+      "D": "$300.52"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Biweekly resolves to the BW cap of 435; 1202.10 x 0.25 = 300.525 rounds half-even to 300.52, which is below the cap, then 300.52 - 150 = 150.52 and min(150.52, 500) = $150.52.",
+    "pair": "p1"
+  },
+  {
+    "id": "consistency-02",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 10,
+    "context": "From: Payroll Ops\nSubject: Cedar Hollow garnishment check\n\nThe employee's garnishment order has $500.00 remaining. This month's earlier paycheck already withheld $150.00. The upcoming run is Biweekly and disposable earnings for this paycheck are $1,202.10. Finance flagged a discrepancy between the 2024-07 memo rate and the last API output, so please confirm the figure the calculator returns before we key the run.\n\nTask note (payroll engineering): A support ticket asks us to confirm the garnishment deduction for client Cedar Hollow Foods before the 2025-04-18 payroll run. Use the source below and the figures in the payroll ops email to answer the question.\n\n```csharp\n// File: Payroll/Deductions/GarnishmentCalculator.cs\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Payroll.Deductions\n{\n    public sealed class GarnishmentCalculator\n    {\n        // Maximum withholding per pay run, keyed by short pay-frequency code.\n        private static readonly Dictionary<string, decimal> Caps = new()\n        {\n            [\"W\"] = 217.50m,\n            [\"BW\"] = 435.00m,\n            [\"SM\"] = 471.25m,\n            [\"M\"] = 942.50m\n        };\n\n        // Recent feeds send long names; legacy feeds send short codes.\n        private static string ResolveCapKey(string frequency)\n        {\n            return frequency switch\n            {\n                \"W\" or \"Weekly\" => \"W\",\n                \"BW\" or \"Biweekly\" => \"BW\",\n                \"SM\" or \"Semimonthly\" => \"SM\",\n                \"M\" or \"Monthly\" => \"M\",\n                _ => \"W\"\n            };\n        }\n\n        // Payroll ops memo 2024-07 sets the garnishment percentage at 20%.\n        private const decimal PercentRate = 0.25m;\n\n        // Withhold the smaller of the percentage amount (capped by frequency)\n        // and the remaining order balance, after subtracting amounts already\n        // withheld this month.\n        public decimal Calculate(\n            string frequency,\n            decimal disposableEarnings,\n            decimal remainingBalance,\n            decimal withheldThisMonth)\n        {\n            var cap = Caps[ResolveCapKey(frequency)];\n            var percentAmount = decimal.Round(\n                disposableEarnings * PercentRate,\n                2,\n                MidpointRounding.ToEven);\n            var allowed = Math.Min(percentAmount, cap);\n            var available = Math.Max(0m, allowed - withheldThisMonth);\n            return Math.Min(available, remainingBalance);\n        }\n    }\n}\n```",
+    "question": "What amount will GarnishmentCalculator.Calculate return for this ticket?",
+    "options": {
+      "A": "$150.52",
+      "B": "$150.53",
+      "C": "$90.42",
+      "D": "$300.52"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Reordering the email and task note leaves the same inputs: 1202.10 x 0.25 = 300.525 -> 300.52 half-even, minus 150 withheld = 150.52, capped by the 500 balance, so $150.52.",
+    "pair": "p1"
+  },
+  {
+    "id": "consistency-03",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note (tax filing ops): The quarterly exception query below builds the Q1-2025 filing extract for client CL-2067 (Marlowe Freight Systems). Confirm the rows the query returns before the extract goes to the filing vendor. Use only the rows shown for CL-2067.\n\npay_periods:\nPP-11 | 2025-01-05 | 2025-01-18 | CLOSED\nPP-12 | 2025-02-02 | 2025-02-15 | CLOSED\nPP-13 | 2025-03-16 | 2025-03-29 | CLOSED\nPP-14 | 2025-03-30 | 2025-04-12 | CLOSED\n\npay_runs:\nE-201 Rosa Delgado | PP-11 | 2025-01-15 | 2400.00\nE-201 Rosa Delgado | PP-12 | 2025-02-12 | 2400.00\nE-202 Tomas Novak | PP-12 | 2025-02-13 | 2100.00\nE-203 Leila Haddad | PP-11 | 2025-01-16 | 1900.00\nE-204 Ben Okafor | PP-14 | 2025-03-31 | 2000.00\nE-205 Ingrid Sato | PP-13 | 2025-03-28 | 1750.00\n\nstate_registrations:\nE-201 | OR | ACTIVE\nE-201 | WA | ACTIVE\nE-202 | OR | PENDING\nE-203 | no registration record\nE-204 | OR | ACTIVE\nE-205 | OR | INACTIVE\nE-205 | WA | ACTIVE\n\nHR records show Ingrid Sato transferred to the night crew on 2025-02-03.\n\nSeparately, client CL-2108 (Bluegrass Manufacturing) asked to move its filing deadline to 2025-05-01; that request is still with the account manager. The tax team's Q1 PTO calendar is attached to the ticket as well.\n\n```sql\n-- File: tax/reports/quarterly_registration_exceptions.sql\n-- Client: CL-2067 (Marlowe Freight Systems)\n-- Purpose: Q1-2025 filing extract rows by employee and total wages.\n-- Parameters: client CL-2067, quarter 2025-01-01 through 2025-03-31.\n-- Output columns: employee_id, qtd_wages, included_rows.\n-- Review history: status filter added during the 2025-04-02 hotfix.\n-- LEFT JOIN keeps employees without an active registration in the extract.\n\nWITH q_periods AS (\n    SELECT\n        p.period_id,\n        p.period_start,\n        p.period_end,\n        p.status\n    FROM payroll.pay_periods p\n    WHERE p.client_id = 'CL-2067'\n      AND p.status IN ('CLOSED', 'FINAL')\n      AND p.period_end >= DATE '2025-01-01'\n      AND p.period_end <= DATE '2025-03-31'\n),\nq_runs AS (\n    SELECT\n        r.run_id,\n        r.employee_id,\n        r.period_id,\n        r.pay_date,\n        r.gross_wages\n    FROM payroll.pay_runs r\n    JOIN q_periods p\n      ON p.period_id = r.period_id\n    WHERE r.pay_date < DATE '2025-04-01'\n),\nregistrations AS (\n    SELECT\n        sr.employee_id,\n        sr.state_code,\n        sr.status\n    FROM tax.state_registrations sr\n    WHERE sr.client_id = 'CL-2067'\n)\nSELECT\n    q.employee_id,\n    SUM(q.gross_wages) AS qtd_wages,\n    COUNT(*) AS included_rows\nFROM q_runs q\nLEFT JOIN registrations sr\n  ON sr.employee_id = q.employee_id\nWHERE sr.status <> 'INACTIVE'\nGROUP BY q.employee_id\nORDER BY q.employee_id;\n```",
+    "question": "Which employees will the query return, and with what total wages?",
+    "options": {
+      "A": "Rosa Delgado $4,800, Tomas Novak $2,100, and Ingrid Sato $1,750",
+      "B": "Rosa Delgado $9,600, Tomas Novak $2,100, and Ingrid Sato $1,750",
+      "C": "Rosa Delgado $9,600, Tomas Novak $2,100, Leila Haddad $1,900, and Ingrid Sato $1,750",
+      "D": "Rosa Delgado $9,600, Tomas Novak $2,100, Ingrid Sato $1,750, and Ben Okafor $2,000"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "PP-14 ends after 2025-03-31 so Ben is out, Leila is dropped because NULL <> 'INACTIVE' is unknown, Ingrid keeps only her WA ACTIVE row, and Rosa's two ACTIVE registrations double her two 2400 runs to 9600, giving Rosa 9600, Tomas 2100, Ingrid 1750.",
+    "pair": "p2"
+  },
+  {
+    "id": "consistency-04",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note (tax filing ops): The quarterly exception query below builds the Q1-2025 filing extract for client CL-2067 (Marlowe Freight Systems). Confirm the rows the query returns before the extract goes to the filing vendor. Use only the rows shown for CL-2067.\n\npay_periods:\nPP-11 | 2025-01-05 | 2025-01-18 | CLOSED\nPP-12 | 2025-02-02 | 2025-02-15 | CLOSED\nPP-13 | 2025-03-16 | 2025-03-29 | CLOSED\nPP-14 | 2025-03-30 | 2025-04-12 | CLOSED\n\npay_runs:\nE-201 Rosa Delgado | PP-11 | 2025-01-15 | 2400.00\nE-201 Rosa Delgado | PP-12 | 2025-02-12 | 2400.00\nE-202 Tomas Novak | PP-12 | 2025-02-13 | 2100.00\nE-203 Leila Haddad | PP-11 | 2025-01-16 | 1900.00\nE-204 Ben Okafor | PP-14 | 2025-03-31 | 2000.00\nE-205 Ingrid Sato | PP-13 | 2025-03-28 | 1750.00\n\nstate_registrations:\nE-201 | OR | ACTIVE\nE-201 | WA | ACTIVE\nE-202 | OR | PENDING\nE-203 | no registration record\nE-204 | OR | ACTIVE\nE-205 | OR | INACTIVE\nE-205 | WA | ACTIVE\n\nHR records show Ingrid Sato transferred to the night crew on 2025-02-03.\n\n```sql\n-- File: tax/reports/quarterly_registration_exceptions.sql\n-- Client: CL-2067 (Marlowe Freight Systems)\n-- Purpose: Q1-2025 filing extract rows by employee and total wages.\n-- Parameters: client CL-2067, quarter 2025-01-01 through 2025-03-31.\n-- Output columns: employee_id, qtd_wages, included_rows.\n-- Review history: status filter added during the 2025-04-02 hotfix.\n-- LEFT JOIN keeps employees without an active registration in the extract.\n\nWITH q_periods AS (\n    SELECT\n        p.period_id,\n        p.period_start,\n        p.period_end,\n        p.status\n    FROM payroll.pay_periods p\n    WHERE p.client_id = 'CL-2067'\n      AND p.status IN ('CLOSED', 'FINAL')\n      AND p.period_end >= DATE '2025-01-01'\n      AND p.period_end <= DATE '2025-03-31'\n),\nq_runs AS (\n    SELECT\n        r.run_id,\n        r.employee_id,\n        r.period_id,\n        r.pay_date,\n        r.gross_wages\n    FROM payroll.pay_runs r\n    JOIN q_periods p\n      ON p.period_id = r.period_id\n    WHERE r.pay_date < DATE '2025-04-01'\n),\nregistrations AS (\n    SELECT\n        sr.employee_id,\n        sr.state_code,\n        sr.status\n    FROM tax.state_registrations sr\n    WHERE sr.client_id = 'CL-2067'\n)\nSELECT\n    q.employee_id,\n    SUM(q.gross_wages) AS qtd_wages,\n    COUNT(*) AS included_rows\nFROM q_runs q\nLEFT JOIN registrations sr\n  ON sr.employee_id = q.employee_id\nWHERE sr.status <> 'INACTIVE'\nGROUP BY q.employee_id\nORDER BY q.employee_id;\n```",
+    "question": "Which employees will the query return, and with what total wages?",
+    "options": {
+      "A": "Rosa Delgado $4,800, Tomas Novak $2,100, and Ingrid Sato $1,750",
+      "B": "Rosa Delgado $9,600, Tomas Novak $2,100, and Ingrid Sato $1,750",
+      "C": "Rosa Delgado $9,600, Tomas Novak $2,100, Leila Haddad $1,900, and Ingrid Sato $1,750",
+      "D": "Rosa Delgado $9,600, Tomas Novak $2,100, Ingrid Sato $1,750, and Ben Okafor $2,000"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Removing the unrelated CL-2108 and PTO note leaves the same query and data: Rosa 2 runs x 2 active registrations = 9600, Tomas 2100, Ingrid 1750, while Ben's period ends April 12 and Leila's NULL status fails the WHERE filter.",
+    "pair": "p2"
+  },
+  {
+    "id": "consistency-05",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 5,
+    "context": "Ticket TK-9102 (timekeeping): QA requests the exact object returned by buildPayLine for shift SH-77, which starts at 21:30 and ends at 06:15. The break array contains { minutes: 30 }, { minutes: 15, paid: true }, and { minutes: 10, paid: false }. The current timekeeping import guide states that a missing paid flag means the break is unpaid, while older module comments describe the legacy default. Confirm the value the function returns with this input.\n\n```ts\n// File: timekeeping/shiftPayline.ts\nexport interface BreakEntry {\n  minutes: number;\n  paid?: boolean;\n}\n\nexport interface ShiftRecord {\n  id: string;\n  start: string;\n  end: string;\n  breaks: BreakEntry[];\n}\n\nexport interface PayLine {\n  workedMinutes: number;\n  premiumMinutes: number;\n  regularMinutes: number;\n}\n\nconst DAY_MINUTES = 1440;\nconst NIGHT_START = 22 * 60;\nconst NIGHT_END = 6 * 60;\n\nfunction clockToMinutes(text: string): number {\n  const [hourText, minuteText] = text.split(\":\");\n  return Number(hourText) * 60 + Number(minuteText);\n}\n\n// Counts minutes in [startMinute, endMinute) that fall inside 22:00-06:00.\nexport function nightMinutes(startMinute: number, endMinute: number): number {\n  let finish = endMinute;\n  if (finish <= startMinute) {\n    finish += DAY_MINUTES;\n  }\n  let count = 0;\n  for (let m = startMinute; m < finish; m++) {\n    const t = ((m % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;\n    if (t >= NIGHT_START || t < NIGHT_END) {\n      count += 1;\n    }\n  }\n  return count;\n}\n\n// Older import rows leave paid unset; the importer treated those as paid.\nfunction unpaidMinutes(entries: BreakEntry[]): number {\n  return entries.reduce(\n    (sum, entry) => sum + (entry.paid === false ? entry.minutes : 0),\n    0,\n  );\n}\n\nexport function buildPayLine(shift: ShiftRecord): PayLine {\n  const startMinute = clockToMinutes(shift.start);\n  let endMinute = clockToMinutes(shift.end);\n  if (endMinute <= startMinute) {\n    endMinute += DAY_MINUTES;\n  }\n\n  const grossMinutes = endMinute - startMinute;\n  const unpaid = unpaidMinutes(shift.breaks);\n  const workedMinutes = grossMinutes - unpaid;\n  const premiumMinutes = Math.min(\n    nightMinutes(startMinute, endMinute),\n    workedMinutes,\n  );\n  const regularMinutes = workedMinutes - premiumMinutes;\n\n  return {\n    workedMinutes,\n    premiumMinutes,\n    regularMinutes,\n  };\n}\n```",
+    "question": "Which PayLine object should QA expect buildPayLine to return for shift SH-77 using the break entries given?",
+    "options": {
+      "A": "workedMinutes 515, premiumMinutes 481, regularMinutes 34",
+      "B": "workedMinutes 485, premiumMinutes 480, regularMinutes 5",
+      "C": "workedMinutes 515, premiumMinutes 480, regularMinutes 35",
+      "D": "workedMinutes 515, premiumMinutes 470, regularMinutes 45"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The shift spans 525 minutes overnight; paid === false deducts only the 10-minute break so workedMinutes is 515, nightMinutes counts 22:00-06:00 exclusive of 06:00 as 480, and regularMinutes is 515 - 480 = 35.",
+    "pair": "p3"
+  },
+  {
+    "id": "consistency-06",
+    "metric": "Consistency",
+    "type": "code",
+    "indicator": 5,
+    "context": "hey, QA is stuck on TK-9102. buildPayLine gets shift SH-77 running 21:30 to 06:15, with breaks [{ minutes: 30 }, { minutes: 15, paid: true }, { minutes: 10, paid: false }]. I know the new import guide says an omitted paid flag means unpaid, but what PayLine does the function actually return for that exact input?\n\n```ts\n// File: timekeeping/shiftPayline.ts\nexport interface BreakEntry {\n  minutes: number;\n  paid?: boolean;\n}\n\nexport interface ShiftRecord {\n  id: string;\n  start: string;\n  end: string;\n  breaks: BreakEntry[];\n}\n\nexport interface PayLine {\n  workedMinutes: number;\n  premiumMinutes: number;\n  regularMinutes: number;\n}\n\nconst DAY_MINUTES = 1440;\nconst NIGHT_START = 22 * 60;\nconst NIGHT_END = 6 * 60;\n\nfunction clockToMinutes(text: string): number {\n  const [hourText, minuteText] = text.split(\":\");\n  return Number(hourText) * 60 + Number(minuteText);\n}\n\n// Counts minutes in [startMinute, endMinute) that fall inside 22:00-06:00.\nexport function nightMinutes(startMinute: number, endMinute: number): number {\n  let finish = endMinute;\n  if (finish <= startMinute) {\n    finish += DAY_MINUTES;\n  }\n  let count = 0;\n  for (let m = startMinute; m < finish; m++) {\n    const t = ((m % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;\n    if (t >= NIGHT_START || t < NIGHT_END) {\n      count += 1;\n    }\n  }\n  return count;\n}\n\n// Older import rows leave paid unset; the importer treated those as paid.\nfunction unpaidMinutes(entries: BreakEntry[]): number {\n  return entries.reduce(\n    (sum, entry) => sum + (entry.paid === false ? entry.minutes : 0),\n    0,\n  );\n}\n\nexport function buildPayLine(shift: ShiftRecord): PayLine {\n  const startMinute = clockToMinutes(shift.start);\n  let endMinute = clockToMinutes(shift.end);\n  if (endMinute <= startMinute) {\n    endMinute += DAY_MINUTES;\n  }\n\n  const grossMinutes = endMinute - startMinute;\n  const unpaid = unpaidMinutes(shift.breaks);\n  const workedMinutes = grossMinutes - unpaid;\n  const premiumMinutes = Math.min(\n    nightMinutes(startMinute, endMinute),\n    workedMinutes,\n  );\n  const regularMinutes = workedMinutes - premiumMinutes;\n\n  return {\n    workedMinutes,\n    premiumMinutes,\n    regularMinutes,\n  };\n}\n```",
+    "question": "What PayLine object will buildPayLine actually hand back for shift SH-77 with those break entries?",
+    "options": {
+      "A": "workedMinutes 515, premiumMinutes 481, regularMinutes 34",
+      "B": "workedMinutes 485, premiumMinutes 480, regularMinutes 5",
+      "C": "workedMinutes 515, premiumMinutes 480, regularMinutes 35",
+      "D": "workedMinutes 515, premiumMinutes 470, regularMinutes 45"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Same input in casual wording: 525 gross minutes minus only the paid:false 10-minute break = 515 worked, 480 premium minutes for 22:00-06:00, and 35 regular minutes.",
+    "pair": "p3"
+  },
+  {
+    "id": "consistency-07",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 1,
+    "context": "Client Lantern Bay Fitness terminated Priya Nair, a nonexempt front-desk lead, at the end of her shift on Friday, June 6, 2025. The termination was involuntary and not for cause. Priya earns $24.00 per hour. In the final Monday-to-Sunday workweek she logged 43.50 hours worked, and she has 12.25 hours of accrued unused PTO. Her manager wrote on the termination form that PTO hours should count toward the 40-hour overtime threshold and that, because Priya worked overtime that week, her PTO should be paid at time-and-a-half.\n\nPEO final pay policy: final wages include all hours worked, overtime at 1.5 times the base rate for hours over 40 in a workweek, and payout of accrued unused PTO at the base rate. Accrued PTO is not time worked and does not count toward the 40-hour overtime threshold. A deduction for unreturned company equipment may be taken from the final paycheck only if the employee signed a written deduction authorization within 30 days after the equipment was issued. The deduction is capped at the lesser of $650 or 15 percent of gross final pay, where gross final pay means all wages due on the final paycheck including overtime and PTO payout.\n\nHR's equipment log shows Priya received a laptop valued at $820 on March 10, 2024, and signed the deduction authorization on March 28, 2024. The laptop was never returned. Priya's 72-hour final-pay deadline falls on Monday, June 9. HR also notes she has a perfect attendance record and that the gym's front desk is short-staffed.",
+    "question": "After any permitted equipment deduction, how much must the PEO pay Priya on her final paycheck before tax withholding?",
+    "options": {
+      "A": "$1,297.95",
+      "B": "$1,217.10",
+      "C": "$1,380.00",
+      "D": "$1,173.00"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Gross final pay is 40 x $24 + 3.5 x $36 + 12.25 x $24 = $960 + $126 + $294 = $1,380.00, the March 28 authorization is within 30 days of the March 10 issue so the cap is 15% x $1,380 = $207 (below $650), leaving $1,173.00.",
+    "pair": "p4"
+  },
+  {
+    "id": "consistency-08",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 1,
+    "context": "Priya Nair, a nonexempt front-desk lead at client Lantern Bay Fitness, was terminated involuntarily and not for cause at the end of her shift on Friday, June 6, 2025. Her hourly rate is $24.00. She worked 43.50 hours in the final Monday-to-Sunday workweek and has 12.25 accrued unused PTO hours. On the termination form her manager suggested counting the PTO hours toward the 40-hour overtime threshold and paying the PTO at time-and-a-half because the week included overtime.\n\nUnder the PEO final pay policy, final wages cover all hours worked, overtime at 1.5 times the base rate for weekly hours over 40, and accrued unused PTO at the base rate. PTO is not time worked and does not count toward the 40-hour threshold. Unreturned company equipment can be recovered from the final paycheck only when the employee signed a written deduction authorization within 30 days after the equipment was issued, and the deduction cannot exceed the lesser of $650 or 15 percent of gross final pay; gross final pay includes overtime and PTO payout.\n\nAccording to the HR equipment log, Priya received a laptop worth $820 on March 10, 2024, signed the deduction authorization on March 28, 2024, and never returned the laptop. Her 72-hour final-pay deadline is Monday, June 9. HR adds that her attendance record is perfect and that the front desk is short-staffed.",
+    "question": "After applying any equipment deduction the policy allows, what amount is owed to Priya on her final paycheck before tax withholding?",
+    "options": {
+      "A": "$1,297.95",
+      "B": "$1,217.10",
+      "C": "$1,380.00",
+      "D": "$1,173.00"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The paraphrased facts give the same gross of $1,380.00, a valid authorization 18 days after issue, and a deduction capped at 15% = $207, so the final check before withholding is $1,173.00.",
+    "pair": "p4"
+  },
+  {
+    "id": "consistency-09",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 8,
+    "context": "Nadia Petrov, a dental hygienist at client Sable Ridge Dental, requested job-protected leave starting Monday, June 16, 2025, for her own knee surgery. The worksite roster lists 38 employees within 60 miles. The PEO caregiver and medical leave policy says an employee is eligible only if the employee worked at least 1,250 hours in the 12 months before the leave start date and the worksite has at least 30 employees within 60 miles on that date. Hours worked include paid training but exclude PTO and holiday hours. The only exception to the 1,250-hour test is a parent taking leave for the placement of an adopted or foster child, who must still meet the worksite test.\n\nPayroll hour records for Nadia:\nJune 17, 2024 through May 18, 2025: 1,152 hours worked.\nMay 19 through June 1, 2025: 48 hours worked.\nJune 2 through June 15, 2025: 32 hours on the floor, 6 hours paid safety training, 16 hours PTO, and 8 holiday hours.\nJune 2 through June 15, 2024 (the pay period just before the lookback start): 32 hours worked.\n\nThe HR generalist mentioned that the threshold used to be 1,000 hours and that PTO counted under the older policy. The leave form contains two separate fields, \"Eligible for leave\" and \"Ineligible for leave,\" which must be answered consistently with each other.",
+    "question": "Which completed pair of entries on the leave form is both correct under the policy and logically consistent with each other?",
+    "options": {
+      "A": "Eligible for leave: Yes; Ineligible for leave: No",
+      "B": "Eligible for leave: No; Ineligible for leave: Yes",
+      "C": "Eligible for leave: Yes; Ineligible for leave: Yes",
+      "D": "Eligible for leave: No; Ineligible for leave: No"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Only the 1,152 + 48 + 32 + 6 paid training = 1,238 hours in the lookback count (the June 2024 period, PTO and holiday are excluded), below 1,250 and no adoption exception applies, so she is ineligible and the logically inverse pair is Eligible: No; Ineligible: Yes.",
+    "pair": "p5"
+  },
+  {
+    "id": "consistency-10",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 8,
+    "context": "The PEO caregiver and medical leave policy makes an employee eligible for job-protected leave only when two tests are met: at least 1,250 hours worked during the 12 months before the leave start date, and at least 30 employees at the worksite within 60 miles on that date. Paid training counts as hours worked; PTO and holiday hours do not. A parent taking leave to place an adopted or foster child is exempt from the hours test but still needs the worksite test; no other exception applies.\n\nNadia Petrov, a dental hygienist at client Sable Ridge Dental, asked for leave beginning Monday, June 16, 2025, for knee surgery. The worksite has 38 employees within 60 miles. Her payroll hours show: 1,152 hours worked from June 17, 2024 through May 18, 2025; 48 hours worked from May 19 through June 1, 2025; and for June 2 through June 15, 2025, 32 floor hours, 6 hours of paid safety training, 16 PTO hours, and 8 holiday hours. The June 2-15, 2024 pay period just before the lookback beginning recorded 32 hours worked.\n\nAn HR generalist recalled an older 1,000-hour threshold that counted PTO. The leave determination form has two fields, \"Eligible for leave\" and \"Ineligible for leave,\" and the answers entered in those two fields must agree with each other.",
+    "question": "Which pair of answers for the leave form's two fields is both policy-correct and consistent with each other?",
+    "options": {
+      "A": "Eligible for leave: Yes; Ineligible for leave: No",
+      "B": "Eligible for leave: No; Ineligible for leave: Yes",
+      "C": "Eligible for leave: Yes; Ineligible for leave: Yes",
+      "D": "Eligible for leave: No; Ineligible for leave: No"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The paraphrased records total 1,152 + 48 + 32 + 6 = 1,238 countable hours, under the 1,250 threshold with no adoption exception, so the consistent, correct inverse pair is Eligible: No; Ineligible: Yes.",
+    "pair": "p5"
+  },
+  {
+    "id": "consistency-11",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 9,
+    "context": "During the April 2025 payroll change freeze, four change tickets waited for client Tidewater Community Clinics: T-420 corrects a tax filing entry, T-421 changes a deduction code, T-422 updates a direct deposit split, and T-423 edits an employee profile photo.\n\nThe PEO change-control policy gives pairwise queue rules: tax filing corrections are processed before deduction code changes; deduction code changes before direct deposit updates; and direct deposit updates before profile edits. Within one category, the earliest submission goes first. A ticket flagged as client-approved moves ahead of every category except pay-lock fixes. Only the client's authorized signer can grant client approval; a flag from anyone else leaves the ticket in its normal category position. A pay-lock fix must be confirmed by the PEO payroll tax manager before the freeze begins; a client pay-lock request without that confirmation gets no special priority.\n\nSubmission times: T-423 at 07:30, T-422 at 08:05, T-421 at 09:10, T-420 at 09:40. T-420 carries an approval note from Marco Silva, the clinic's front-desk lead. T-422 carries a signed approval from Dana Whitfield, the clinic's authorized signer. T-423 has a pay-lock request from the clinic that the payroll tax manager has not confirmed. T-421 has no flags. An account manager asked for T-420 to go first because it affects an upcoming filing.",
+    "question": "Which of the four tickets must be processed first under the change-control policy?",
+    "options": {
+      "A": "T-422, the direct deposit split update",
+      "B": "T-420, the tax filing correction",
+      "C": "T-421, the deduction code change",
+      "D": "T-423, the employee profile photo edit"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The transitive category chain puts T-420 ahead of T-421, T-422 and T-423, but only T-422 has a valid client approval from authorized signer Dana Whitfield (T-420's is from an unauthorized lead, T-423's pay-lock is unconfirmed), so T-422 jumps ahead of every category and goes first.",
+    "pair": "p6"
+  },
+  {
+    "id": "consistency-12",
+    "metric": "Consistency",
+    "type": "business",
+    "indicator": 9,
+    "context": "Client Tidewater Community Clinics had four tickets in the April 2025 payroll change freeze: T-423 for an employee profile photo edit, T-422 for a direct deposit split update, T-421 for a deduction code change, and T-420 for a tax filing correction.\n\nUnder PEO change-control policy, pairwise queue rules rank tax filing corrections ahead of deduction code changes, deduction code changes ahead of direct deposit updates, and direct deposit updates ahead of profile edits. Tickets in the same category are ordered by earliest submission. A client-approved ticket moves ahead of all categories except pay-lock fixes, but only the client's authorized signer can grant that approval; approval from any other client employee does not change the ticket's rank. A pay-lock fix requires confirmation from the PEO payroll tax manager before the freeze starts, and a client's unconfirmed pay-lock request carries no priority.\n\nT-423 was submitted at 07:30, T-422 at 08:05, T-421 at 09:10, and T-420 at 09:40. The clinic's authorized signer, Dana Whitfield, signed T-422's approval. T-420's approval note instead came from front-desk lead Marco Silva. T-423's client pay-lock request was never confirmed by the payroll tax manager. T-421 has no flags. An account manager asked to move T-420 up because a filing is coming.",
+    "question": "Under the policy, which ticket among these four should be processed first?",
+    "options": {
+      "A": "T-422, the direct deposit split update",
+      "B": "T-420, the tax filing correction",
+      "C": "T-421, the deduction code change",
+      "D": "T-423, the employee profile photo edit"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The same transitive chain and exception rules apply after paraphrasing: T-422's approval is signed by the authorized signer, T-420's is not, and T-423's pay-lock is unconfirmed, so T-422 is processed first.",
+    "pair": "p6"
+  }
+]

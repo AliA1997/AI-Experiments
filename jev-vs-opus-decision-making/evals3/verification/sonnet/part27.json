@@ -1,0 +1,14 @@
+{
+"q0333":{"answer":"B","conf":0.98,"why":"20% of $1,440 disposable is $288, below the $300 order."},
+"q0334":{"answer":"D","conf":0.98,"why":"WC-14 covers the lot and the report is due two business days after Monday notice."},
+"q0335":{"answer":"A","conf":0.98,"why":"Worst case needs five of the six remaining calls."},
+"q0336":{"answer":"D","conf":0.98,"why":"Both vendors are identical on every stated criterion."},
+"q0337":{"answer":"A","conf":0.98,"why":"get_tax_rates returns codes by ZIP and pay date and is registered."},
+"q0338":{"answer":"A","conf":0.98,"why":"Forty capped hours at $24.50, with no forfeiture or deduction."},
+"q0339":{"answer":"D","conf":0.93,"why":"Four employees pass the filters; the scalar rate function affects only amounts and order."},
+"q0340":{"answer":"B","conf":0.98,"why":"The idempotency key includes the attempt number."},
+"q0341":{"answer":"B","conf":0.98,"why":"The day count is inclusive, giving 20 days."},
+"q0342":{"answer":"C","conf":0.97,"why":"1825 days // 365 gives 5 although the fifth anniversary is a day later."},
+"q0343":{"answer":"D","conf":0.97,"why":"The last clean row has partner C and the streak of 1 meets the threshold."},
+"q0344":{"answer":"B","conf":0.98,"why":"Written manager approval is required and none is recorded."}
+}

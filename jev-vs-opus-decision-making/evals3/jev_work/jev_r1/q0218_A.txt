@@ -1,0 +1,78 @@
+Situation:
+Wellness stipend eligibility fix.
+Client: Bramble & Oak Interiors. The payroll lead reports that employees on approved paid leave are missing from the monthly wellness stipend file.
+
+Eligibility rule E-9 (benefits handbook):
+- ACTIVE and PROBATION employees are eligible.
+- LEAVE employees are eligible only when leave.approval is "approved" and leave.payPercent is greater than 0.
+- TERMINATED employees are never eligible.
+- Termination mid-month is handled separately in eligibleDaysInMonth; active employees with a terminationDate remain eligible through that date.
+
+The current isEligible function was correct for active and probationary staff but dropped leave status entirely. A fix is needed that admits approved paid leave without breaking the other E-9 rules.
+
+Current file:
+
+```typescript
+// benefits/wellness-stipend.ts
+export type EmployeeStatus = "ACTIVE" | "LEAVE" | "TERMINATED" | "PROBATION";
+export type LeaveApproval = "pending" | "approved" | "denied";
+
+export interface LeaveRecord {
+  approval: LeaveApproval;
+  payPercent: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  status: EmployeeStatus;
+  leave: LeaveRecord | null;
+  hireDate: string;
+  terminationDate: string | null;
+}
+
+function isApprovedPaidLeave(employee: Employee): boolean {
+  const leave = employee.leave;
+  return leave?.approval === "approved" && leave.payPercent > 0;
+}
+
+export function isEligible(employee: Employee): boolean {
+  return employee.status === "ACTIVE" || employee.status === "PROBATION";
+}
+
+export function eligibleDaysInMonth(employee: Employee, month: string): number {
+  if (!isEligible(employee)) return 0;
+  const [year, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  if (!employee.terminationDate) return daysInMonth;
+  const termDay = Number(employee.terminationDate.slice(8, 10));
+  return Math.max(0, termDay);
+}
+
+export function prorateStipend(
+  monthlyCents: number,
+  employee: Employee,
+  month: string
+): number {
+  const days = eligibleDaysInMonth(employee, month);
+  const [year, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return Math.round((monthlyCents * days) / daysInMonth);
+}
+
+export function monthDays(month: string): number {
+  const [year, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, m, 0)).getUTCDate();
+}
+
+export function stipendPreview(monthlyCents: number, employee: Employee, month: string): string {
+  return (prorateStipend(monthlyCents, employee, month) / 100).toFixed(2);
+}
+```
+
+
+Question: Which replacement return statement for isEligible admits approved paid leave while keeping every other E-9 rule intact?
+
+Claim: The answer to the question "Which replacement return statement for isEligible admits approved paid leave while keeping every other E-9 rule intact?" is: return ["ACTIVE", "PROBATION"].includes(employee.status) || (employee.status === "LEAVE" && isApprovedPaidLeave(employee));

@@ -1,0 +1,10 @@
+Situation:
+On Tuesday you asked the benefits-enroll assistant to complete a waiting-period eligibility check for 18 new hires at Bluebird Cafe Group who started October 5. Your request stated three required items: (a) confirm each hire's coverage effective date under the 30-day waiting period; (b) flag any hire whose dependent election arrived after the 14-day election window; and (c) attach the source export name and row number for every flag.
+
+The benefits handbook says the waiting period is 30 consecutive days from the hire date, coverage begins on the first day of the calendar month after the waiting period ends, and dependent elections are due within 14 calendar days after the hire date. The assistant returned a report on Thursday with all three parts. Its summary table lists 18 hires, each with coverage effective December 1. Two hires are flagged for late dependent elections, both from the October 29 carrier export: row 7 (election received October 22) and row 14 (election received October 26). An appendix names the export file, its October 29 timestamp and the row numbers. The report's count of 18 matches the client's new-hire roster you attached. The assistant also noted that the client's carrier representative likes reports with cover memos; nothing in your request asked for one, and the assistant did not include a cover memo.
+
+The desk policy says a report that answers every requested item with row-level evidence is final and is accepted on return; no re-check is performed for standard client responses. What should you do with the report?
+
+Question: What should you do with the report?
+
+Claim: The answer to the question "What should you do with the report?" is: Return it; the report flags only two hires, so the other 16 were not reviewed.

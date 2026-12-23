@@ -1,0 +1,16 @@
+Situation:
+A client, Northgate Clinic, sends one email about a worksite employee, Marcus Bell (payroll ID NG-0417): 'Marcus was injured lifting carts on September 18 and has an open workers' comp claim, WC-88412. His adjuster approved light duty starting October 5. The return-to-work date on the claim still shows October 5 and needs to move to October 19, and his time-clock code still shows REG instead of LTD. Please make both changes and confirm the claim stays open while he is on light duty.'
+
+The PEO service desk has four assistants on its routing list:
+- payroll-run: off-cycle pay, retro pay, deduction corrections and pay adjustments.
+- tax-filing: payroll tax deposits, state registrations and agency notices.
+- benefits-enroll: medical and dental eligibility, COBRA and open enrollment.
+- wc-claims: claim intake and status, adjuster notes, return-to-work dates and light-duty clock codes.
+
+The desk handbook states that light-duty clock coding on a workers' compensation claim is owned end to end by wc-claims, which sets the LTD code after adjuster approval; payroll-run only processes pay after wc-claims has set that code. Northgate's controller also noted that Marcus's direct deposit is unchanged and asked about the clinic's open enrollment deadline of November 14, but those lines are marked 'for later'. A supervisor's note in the claims folder says the light-duty schedule is 20 hours a week through October 25. Payroll already shows Marcus's light-duty wages coded as regular hours; no pay correction has been requested. The client wants the claim record updated before the adjuster's call on Thursday.
+
+Which assistant should receive this request?
+
+Question: Which assistant should receive this request?
+
+Claim: The answer to the question "Which assistant should receive this request?" is: Split it: wc-claims moves the claim date and payroll-run changes the clock code.

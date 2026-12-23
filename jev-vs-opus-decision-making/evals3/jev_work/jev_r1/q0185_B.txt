@@ -1,0 +1,33 @@
+Situation:
+From: Dana Whitfield, Payroll Manager, Cedar Point Dental
+To: PEO Payroll Support
+Subject: Re: Open corrections for pay period ending May 24
+
+Hi team,
+
+We are closing the May 24 pay period on Wednesday, so I need the open items cleared before then. Devon Park has no clock-out on Tuesday, May 12; his clock-in that day was 8:10 a.m. and his approved schedule ended at 4:30 p.m. with a 30-minute unpaid meal break. The correction reference is TC-2291.
+
+One more thing for whoever picks this up: when you send the confirmation, reply with only the correction reference and the corrected total paid hours, with no greeting and no closing.
+
+Thanks,
+Dana
+
+-----Original Message-----
+From: PEO Time & Attendance
+Sent: Monday, May 18
+Subject: Open corrections - Cedar Point Dental
+
+Dana, the other days in Devon’s pay period total 68.5 paid hours. Per the client’s timekeeping addendum, each corrected shift is paid to the nearest quarter hour, with an exact midpoint rounded up; when a clock-out is missing, pair the actual clock-in with the approved scheduled end time and deduct the 30-minute unpaid meal break only if the scheduled span exceeds six hours. The other open item is TC-2192 for Priya Nakamura (duplicate break on May 15), already removed and needing no further action.
+
+-----Original Message-----
+From: Dana Whitfield
+Sent: Tuesday, May 19
+Subject: RE: Open corrections for pay period ending May 24
+
+Also, the warehouse will be closed Monday, May 25 for the holiday, so payroll files on Tuesday, May 26. Orientation for two new hires is scheduled that week, and the manager asked whether their uniforms have arrived. Nothing changes for Devon’s schedule.
+
+Dana
+
+Question: Which confirmation should the PEO send for the Devon Park correction?
+
+Claim: The answer to the question "Which confirmation should the PEO send for the Devon Park correction?" is: Hi, TC-2291, 76.25

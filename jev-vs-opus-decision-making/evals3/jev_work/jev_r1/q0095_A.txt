@@ -1,0 +1,60 @@
+Situation:
+Task note: HSA seed check for Corbin Valley Foods.
+Last month an analyst checked a similar case for another client: an employee hired 2024-07-01 had a seed calculated for the 2024 plan year, and the helper returned $333.32 because eligibility began September 1, 2024. This week the analyst is checking employee Marisol Vega at Corbin Valley Foods. Marisol was hired on 2024-01-15, and the plan year is 2024. Corbin Valley's benefits guide uses the eligibility and seed rules in the helper below.
+
+```python
+"""Employer HSA seed contribution for the 2024 plan year.
+
+The PEO seeds the HSA after the client's waiting period is completed.
+Eligibility starts on the first day of the following month.
+The seed is prorated by eligible month through December.
+"""
+
+from datetime import date, timedelta
+from decimal import Decimal, ROUND_HALF_UP
+
+PLAN_YEAR = 2024
+ANNUAL_SEED = Decimal("1000.00")
+WAIT_DAYS = 45
+MONTHS_PER_YEAR = 12
+
+
+def eligibility_start(hire_date: date, wait_days: int = WAIT_DAYS) -> date:
+    """Return the first day of the month after the waiting period ends."""
+    eligible_on = hire_date + timedelta(days=wait_days)
+    if eligible_on.month == 12:
+        return date(eligible_on.year + 1, 1, 1)
+    return date(eligible_on.year, eligible_on.month + 1, 1)
+
+
+def eligible_months(start: date) -> int:
+    """Return the number of seed months, counting the start month in full."""
+    if start.year > PLAN_YEAR:
+        return 0
+    if start.year < PLAN_YEAR:
+        return MONTHS_PER_YEAR
+    return PLAN_YEAR_MONTHS(start)
+
+
+def PLAN_YEAR_MONTHS(start: date) -> int:
+    return MONTHS_PER_YEAR + 1 - start.month
+
+
+def monthly_seed() -> Decimal:
+    """Return the rounded monthly seed amount in dollars."""
+    monthly = ANNUAL_SEED / Decimal(MONTHS_PER_YEAR)
+    return monthly.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def seed_amount(hire_date: date) -> Decimal:
+    """Return the prorated seed for an employee hired in the plan year."""
+    start = eligibility_start(hire_date)
+    months = eligible_months(start)
+    return (monthly_seed() * months).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+```
+
+Question: What does seed_amount return for Marisol Vega?
+
+Claim: The answer to the question "What does seed_amount return for Marisol Vega?" is: The seed amount is $833.30.

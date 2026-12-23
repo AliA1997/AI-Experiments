@@ -1,0 +1,14 @@
+{
+"q0215": {"answer": "A", "conf": 0.98, "why": "Late enrollments must be routed to the Benefits Manager."},
+"q0216": {"answer": "B", "conf": 0.97, "why": "Notice exceeded 48 hours, so PTO is due on the next payday."},
+"q0217": {"answer": "C", "conf": 0.98, "why": "36 straight and 4 overtime hours at $22 give $924."},
+"q0218": {"answer": "A", "conf": 0.97, "why": "It keeps active and probation and adds only paid leave."},
+"q0219": {"answer": "C", "conf": 0.98, "why": "Stitches trigger the two-business-day deadline from June 1."},
+"q0220": {"answer": "C", "conf": 0.95, "why": "Independent clients run in parallel and failures stay isolated."},
+"q0221": {"answer": "D", "conf": 0.98, "why": "DEFAULT_ORDER is wrong while the ascending sort is correct."},
+"q0222": {"answer": "C", "conf": 0.98, "why": "Texas does not allow a same-day I-9, regardless of headquarters."},
+"q0223": {"answer": "A", "conf": 0.97, "why": "No duplicate check exists and no verification is attached."},
+"q0224": {"answer": "C", "conf": 0.95, "why": "He relies on the stale 16 hours but only 8 are available."},
+"q0225": {"answer": "A", "conf": 0.98, "why": "The governing agreement includes overtime, so only the comment is wrong."},
+"q0226": {"answer": "B", "conf": 0.98, "why": "The unmodified query includes the pending 2.0 hours, giving 15.50."}
+}

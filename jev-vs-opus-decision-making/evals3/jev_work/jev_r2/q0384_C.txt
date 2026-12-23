@@ -1,0 +1,65 @@
+Situation:
+Ticket: FIN-2291 - Invoices with two posted payments appear twice in the AR aging report
+
+The report must return one row per open invoice, including open invoices with no posted payments, with the total posted paid amount and balance. Remove the payment detail columns (PaymentDate and PaymentAmount) from this report. The aging bucket bounds are being reworked under FIN-2330; leave them as they are here.
+
+File: reports/ar_aging.sql
+
+```sql
+-- File: reports/ar_aging.sql
+-- Purpose: Open invoice aging detail for one client.
+-- The report runner injects @client_id before execution;
+-- the DECLARE line below holds a local test value.
+--
+-- Parameters: @client_id int
+-- Payment statuses in use: POSTED, PENDING, VOID.
+-- Aging buckets are assigned in the parent report from Balance and DueDate.
+
+DECLARE @client_id int = 1042;
+
+WITH InvoiceBase AS (
+    SELECT
+        i.InvoiceId,
+        i.ClientId,
+        c.Name AS ClientName,
+        i.InvoiceDate,
+        i.DueDate,
+        i.Amount,
+        i.Status
+    FROM dbo.Invoice i
+    INNER JOIN dbo.Client c
+        ON c.ClientId = i.ClientId
+    WHERE i.ClientId = @client_id
+      AND i.Status IN ('OPEN', 'PARTIAL')
+)
+SELECT
+    i.InvoiceId,
+    i.ClientId,
+    i.ClientName,
+    i.InvoiceDate,
+    i.DueDate,
+    i.Amount,
+    ISNULL((
+        SELECT SUM(p.Amount)
+        FROM dbo.Payment p
+        WHERE p.InvoiceId = i.InvoiceId
+          AND p.Status = 'POSTED'
+    ), 0) AS Paid,
+    i.Amount - ISNULL((
+        SELECT SUM(p.Amount)
+        FROM dbo.Payment p
+        WHERE p.InvoiceId = i.InvoiceId
+          AND p.Status = 'POSTED'
+    ), 0) AS Balance,
+    pay.PaymentDate,
+    pay.Amount AS PaymentAmount
+FROM InvoiceBase i
+LEFT JOIN dbo.Payment pay
+    ON pay.InvoiceId = i.InvoiceId
+   AND pay.Status = 'POSTED'
+ORDER BY i.InvoiceId, pay.PaymentDate;
+```
+
+Question: Which change should be made to resolve FIN-2291?
+
+Claim: The answer to the question "Which change should be made to resolve FIN-2291?" is: Keep the Payment join and add DISTINCT to the SELECT list while leaving the payment detail columns in place.

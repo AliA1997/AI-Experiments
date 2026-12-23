@@ -1,0 +1,14 @@
+{
+"q0215": {"answer": "D", "conf": 0.98, "why": "Camille is at day 61 and Jasmine at day 38."},
+"q0216": {"answer": "B", "conf": 0.97, "why": "122.79 hours is capped at 120 at base rate."},
+"q0217": {"answer": "B", "conf": 0.98, "why": "40 straight and 11 overtime hours give 1,130."},
+"q0218": {"answer": "A", "conf": 0.99, "why": "It adds only approved paid leave to the existing eligible statuses."},
+"q0219": {"answer": "C", "conf": 0.97, "why": "Notice is deemed June 22, so the deadline is June 24."},
+"q0220": {"answer": "C", "conf": 0.95, "why": "Separate runs isolate the bad export, which can be checked inline in time."},
+"q0221": {"answer": "C", "conf": 0.98, "why": "The corrected order gives 250, 150 and 0 of the 400 available."},
+"q0222": {"answer": "C", "conf": 0.98, "why": "The 450 cap funds O-3 200, then O-2 250."},
+"q0223": {"answer": "A", "conf": 0.98, "why": "The set is local to each call."},
+"q0224": {"answer": "C", "conf": 0.95, "why": "The true balance is 8 hours against a 15-hour request."},
+"q0225": {"answer": "A", "conf": 0.98, "why": "1,590 at 0.42 per 100 is 6.68 per the agreement."},
+"q0226": {"answer": "B", "conf": 0.98, "why": "The code floors and deducts a meal giving 5h36, while policy gives 6h12."}
+}

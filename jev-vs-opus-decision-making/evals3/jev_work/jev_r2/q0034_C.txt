@@ -1,0 +1,76 @@
+Situation:
+Disbursement Ops asks which rail will be used for invoice INV-7741: client Harbor Dental LLC (client_id C-0412), amount $2,500.00 exactly. Production starts the service with load_config(store_values=config_service.snapshot('payout'), env=os.environ). The production deployment manifest sets PAYOUT_INSTANT_ENABLED=1. The config service snapshot is held by operations and is not part of this repository.
+
+```python
+"""payout_router.py — chooses the disbursement rail for a client invoice.
+
+Routing rules (Disbursement Ops memo DO-31):
+  * Instant payout requires the instant-payout feature flag to be on AND
+    the client to appear on the instant-payout allowlist.
+  * Instant payout is available only for invoices of $2,500.00 or less.
+  * Everything else routes to standard ACH.
+"""
+
+from dataclasses import dataclass
+
+DEFAULTS = {
+    "payout.instant_enabled": "false",
+    "payout.instant_allowlist": "",
+}
+INSTANT_FLAG_KEY = "payout.instant_enabled"
+ALLOWLIST_KEY = "payout.instant_allowlist"
+INSTANT_LIMIT_CENTS = 250_000
+ENV_FLAG = "PAYOUT_INSTANT_ENABLED"
+
+
+@dataclass(frozen=True)
+class Invoice:
+    invoice_id: str
+    client_id: str
+    amount_cents: int
+
+
+class RemoteConfig:
+    def __init__(self, values):
+        self._values = values
+
+    def get_bool(self, key):
+        raw = self._values.get(key, DEFAULTS.get(key, ""))
+        return str(raw).strip().lower() in {"1", "true", "yes", "on"}
+
+    def get_list(self, key):
+        raw = self._values.get(key, DEFAULTS.get(key, ""))
+        return [item.strip() for item in str(raw).split(",") if item.strip()]
+
+
+def load_config(store_values, env):
+    merged = dict(DEFAULTS)
+    merged.update(store_values)
+    if env.get(ENV_FLAG) is not None:
+        merged[INSTANT_FLAG_KEY] = env[ENV_FLAG]
+    return RemoteConfig(merged)
+
+
+def choose_rail(invoice, config):
+    if invoice.amount_cents > INSTANT_LIMIT_CENTS:
+        return "ACH_STANDARD"
+    if not config.get_bool(INSTANT_FLAG_KEY):
+        return "ACH_STANDARD"
+    allowlist = config.get_list(ALLOWLIST_KEY)
+    if invoice.client_id in allowlist:
+        return "INSTANT"
+    return "ACH_STANDARD"
+
+
+def build_instruction(invoice, config):
+    return {
+        "invoice_id": invoice.invoice_id,
+        "client_id": invoice.client_id,
+        "rail": choose_rail(invoice, config),
+        "amount_cents": invoice.amount_cents,
+    }
+```
+
+Question: What rail will build_instruction select for invoice INV-7741?
+
+Claim: The answer to the question "What rail will build_instruction select for invoice INV-7741?" is: Cannot be determined: production sets the flag on, but the client allowlist is only in the config snapshot.

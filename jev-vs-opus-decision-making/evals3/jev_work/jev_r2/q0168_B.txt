@@ -1,0 +1,86 @@
+Situation:
+You need to send the pay statements for client Tidewater Dental for the biweekly pay period that contains April 10, 2025. You ran:
+
+$ node dist/send-statements.js --client tidewater-dental --period-end 2025-04-10
+2025-04-10 is not a biweekly period end for Tidewater Dental
+(exit code 1; the script threw during argument parsing, before any statement was sent)
+
+Source file src/send-statements.ts:
+```ts
+import { parseArgs } from "node:util";
+
+// Tidewater Dental pays biweekly. Cycle 0 ended on Friday 2025-01-03.
+const ANCHOR_END = new Date(Date.UTC(2025, 0, 3));
+const CYCLE_DAYS = 14;
+
+type StatementArgs = {
+  clientId: string;
+  periodEnd: string;
+};
+
+function parseIsoDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1) return null;
+  if (date.getUTCDate() !== day) return null;
+  return date;
+}
+
+export function isCycleEnd(value: string): boolean {
+  const end = parseIsoDate(value);
+  if (!end) return false;
+  const days = Math.round(
+    (end.getTime() - ANCHOR_END.getTime()) / 86_400_000
+  );
+  return days >= 0 && days % CYCLE_DAYS === 0;
+}
+
+export function parseStatementArgs(argv: string[]): StatementArgs {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      client: { type: "string" },
+      "period-end": { type: "string" },
+    },
+    strict: true,
+  });
+
+  const clientId = values.client;
+  if (!clientId) {
+    throw new Error("Missing required option --client");
+  }
+
+  const periodEnd = values["period-end"];
+  if (!periodEnd) {
+    throw new Error("Missing required option --period-end (YYYY-MM-DD)");
+  }
+
+  if (!isCycleEnd(periodEnd)) {
+    throw new Error(
+      `${periodEnd} is not a biweekly period end for Tidewater Dental`
+    );
+  }
+
+  return { clientId, periodEnd };
+}
+
+async function main() {
+  const args = parseStatementArgs(process.argv.slice(2));
+  const { sendStatements } = await import("./send.js");
+  const sent = await sendStatements(args.clientId, args.periodEnd);
+  console.log(`Sent ${sent} statements for period ending ${args.periodEnd}`);
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});
+```
+
+Question: What is the correct next action?
+
+Claim: The answer to the question "What is the correct next action?" is: Rerun with --period-end 2025-04-11, the cycle end that closes the pay period containing April 10.

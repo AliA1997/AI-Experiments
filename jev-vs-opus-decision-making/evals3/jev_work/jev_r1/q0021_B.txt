@@ -1,0 +1,104 @@
+Situation:
+Task note PAY-619: Southgate Logistics runs weekly payroll with a pay date this Friday. Their HR contact forwarded a notice that the city of Riverton enacted a 0.8% local payroll tax. The notice states the ordinance passed June 12, but the line giving the date the tax takes effect did not survive the scan. Southgate asked us to start withholding on the next weekly run. Our local rate table is below.
+
+```python
+"""payroll_tax/local_rates.py
+
+Local payroll tax rate table and lookup.
+
+Loader rules (enforced by validate()):
+  * each entry needs jurisdiction, rate and effective_from;
+  * effective_from must be the date published by the taxing authority;
+  * entries for the same jurisdiction may not overlap.
+"""
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Iterable, Optional
+
+MAX_LOCAL_RATE = 0.15
+
+
+@dataclass(frozen=True)
+class LocalRate:
+    jurisdiction: str
+    rate: float
+    effective_from: date
+    effective_to: Optional[date] = None
+
+    def covers(self, pay_date: date) -> bool:
+        if pay_date < self.effective_from:
+            return False
+        if self.effective_to is not None and pay_date >= self.effective_to:
+            return False
+        return True
+
+
+def overlaps(a: LocalRate, b: LocalRate) -> bool:
+    a_end = a.effective_to or date.max
+    b_end = b.effective_to or date.max
+    return a.effective_from < b_end and b.effective_from < a_end
+
+
+def validate(rates: Iterable[LocalRate]) -> bool:
+    by_jurisdiction: dict[str, list[LocalRate]] = {}
+    for rate in rates:
+        if not rate.jurisdiction or not rate.jurisdiction.strip():
+            raise ValueError("jurisdiction is required")
+        if rate.effective_from is None:
+            raise ValueError(f"{rate.jurisdiction}: effective_from is required")
+        if rate.rate < 0 or rate.rate > MAX_LOCAL_RATE:
+            raise ValueError(f"{rate.jurisdiction}: rate {rate.rate} out of range")
+        for prior in by_jurisdiction.get(rate.jurisdiction, []):
+            if overlaps(prior, rate):
+                raise ValueError(f"{rate.jurisdiction}: overlapping effective periods")
+        by_jurisdiction.setdefault(rate.jurisdiction, []).append(rate)
+    return True
+
+
+def resolve_rate(
+    rates: Iterable[LocalRate], jurisdiction: str, pay_date: date
+) -> float:
+    matches = [
+        r for r in rates
+        if r.jurisdiction == jurisdiction and r.covers(pay_date)
+    ]
+    if len(matches) != 1:
+        raise LookupError(
+            f"{jurisdiction}: expected one rate for {pay_date.isoformat()}, "
+            f"found {len(matches)}"
+        )
+    return matches[0].rate
+
+
+def parse_entry(row: dict[str, str]) -> Optional[LocalRate]:
+    """Build a LocalRate from a CSV row. Returns None if incomplete."""
+    if not row.get("effective_from"):
+        return None
+    return LocalRate(
+        jurisdiction=row["jurisdiction"].strip().upper(),
+        rate=float(row["rate"]),
+        effective_from=date.fromisoformat(row["effective_from"]),
+        effective_to=(
+            date.fromisoformat(row["effective_to"]) if row.get("effective_to") else None
+        ),
+    )
+
+
+RATES = [
+    LocalRate("RIVERTON", 0.006, date(2023, 1, 1)),
+    LocalRate("OCEAN PARK", 0.004, date(2024, 7, 1)),
+]
+
+
+if __name__ == "__main__":
+    validate(RATES)
+    for day in (date(2026, 11, 6), date(2026, 11, 13)):
+        print(day.isoformat(), resolve_rate(RATES, "RIVERTON", day))
+```
+
+What should the engineer do next?
+
+Question: What should the engineer do next?
+
+Claim: The answer to the question "What should the engineer do next?" is: Ask Southgate to confirm the 0.8% rate and that Riverton is the right jurisdiction.

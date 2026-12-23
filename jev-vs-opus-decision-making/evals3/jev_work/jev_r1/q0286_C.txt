@@ -1,0 +1,60 @@
+Situation:
+Task note: auditor request for Lakeshore Dental Partners.
+Lakeshore Dental Partners' hr.employee table contains Amara Okafor, Devon Pike, Sora Takahashi, Ellis Morgan and Ravi Menon with NULL termination_date, plus Nia Castellano with termination_date 2026-03-15. The HARASSMENT-2026 course has course_id C-17. hr.training_completion contains: Amara Okafor (C-17, 2026-02-10, PASS); Devon Pike (C-17, 2026-03-02, FAIL); Sora Takahashi (C-17, 2025-12-15, PASS); Ellis Morgan (C-9, 2026-01-20, PASS); Nia Castellano (C-17, 2026-02-14, PASS); and one vendor webcast import with NULL employee_id (C-17, 2026-02-01, PASS). No other rows exist for these employees or for C-17.
+
+```sql
+-- compliance/missing_harassment_training.sql
+-- Counts active employees for one client who have not passed the 2026
+-- harassment training course.
+--
+-- Tables:
+--   hr.employee(employee_id, client_id, first_name, last_name, termination_date)
+--   hr.course(course_id, course_code)
+--   hr.training_completion(completion_id, employee_id, course_id,
+--                          completed_at, result)
+--
+-- Bind parameter: :client_id
+--
+-- The compliance team runs this report once per client at the end of each
+-- quarter and pastes missing_count into the client scorecard.
+-- Dates are stored as DATE values in the warehouse.
+-- Results include employees hired in any year as long as they are active.
+
+WITH client_employees AS (
+    SELECT
+        e.employee_id,
+        e.client_id,
+        e.termination_date
+    FROM hr.employee e
+    WHERE e.client_id = :client_id
+),
+required_course AS (
+    SELECT
+        c.course_id
+    FROM hr.course c
+    WHERE c.course_code = 'HARASSMENT-2026'
+),
+passing_completions AS (
+    SELECT
+        t.employee_id,
+        t.course_id,
+        t.completed_at
+    FROM hr.training_completion t
+    WHERE t.completed_at >= DATE '2026-01-01'
+      AND t.completed_at < DATE '2027-01-01'
+      AND t.result = 'PASS'
+)
+SELECT COUNT(*) AS missing_count
+FROM client_employees ce
+WHERE ce.termination_date IS NULL
+  AND ce.employee_id NOT IN (
+      SELECT DISTINCT pc.employee_id
+      FROM passing_completions pc
+      JOIN required_course rc
+        ON rc.course_id = pc.course_id
+  );
+```
+
+Question: How many employees does the query return as missing_count?
+
+Claim: The answer to the question "How many employees does the query return as missing_count?" is: 2 employees

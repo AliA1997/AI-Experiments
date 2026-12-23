@@ -1,0 +1,12 @@
+Situation:
+Scenario (payroll disbursement): Cedar Ridge Landscaping has 12 people on its payroll. Its owner, Priya Raman, and operations director Hannah Cole are corporate officers; the other 10 are worksite employees. On Monday Priya sent a signed written request asking that three long-time crew leads, Luis Ortega, Marisol Vega and Andre Boateng, receive paper paychecks instead of direct deposit starting with this week's run. Each of the three signed the PEO's paper-pay election form, and their home addresses were verified against onboarding records last month.
+
+PEO policy sets direct deposit as the default, but allows paper checks for client companies with 10 or fewer worksite employees, with corporate officers not counted, when the client requests it in writing and each affected employee signs the election form. Separately, clients onboarded before January 2023 keep a grandfather allowance for paper checks for up to 15 worksite employees under the same written-request and election-form conditions. Paper checks are mailed by tracked first-class mail; stop-payment replacements take up to two business days; the service carries no fee. Cedar Ridge onboarded in August 2021.
+
+The client's office moved to a new suite last week, and the owner's nephew joins in June. The payroll coordinator asked whether the three employees need new debit cards for paper checks; they do not. This week's pay date is four business days away, with no conflicting deadline.
+
+How should the PEO handle the three employees for this week's run?
+
+Question: How should the PEO handle the three employees for this week's run?
+
+Claim: The answer to the question "How should the PEO handle the three employees for this week's run?" is: Issue paper checks to the three employees; the client has 10 worksite employees and also qualifies under the 2021 grandfather allowance.

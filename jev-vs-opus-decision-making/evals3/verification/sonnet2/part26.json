@@ -1,0 +1,14 @@
+{
+"q0317": {"answer": "D", "conf": 0.97, "why": "All requested items are met with row evidence and December 1 is correct."},
+"q0318": {"answer": "A", "conf": 0.99, "why": "A Tuesday pay date is due Friday April 3, a holiday, so it rolls to April 6."},
+"q0321": {"answer": "A", "conf": 0.98, "why": "Full duty without a provider release must go to Claims Quality."},
+"q0322": {"answer": "A", "conf": 0.99, "why": "Clearing the invoice first allows the waiver, then add, fund and transmit."},
+"q0323": {"answer": "B", "conf": 0.98, "why": "Enrollment took effect March 1, after the first day of work."},
+"q0324": {"answer": "B", "conf": 0.99, "why": "Procedure requires waiting for the window to close, then one resubmission with the same id."},
+"q0325": {"answer": "C", "conf": 0.99, "why": "A required search is pending, so the file is held and the result requested."},
+"q0328": {"answer": "C", "conf": 0.98, "why": "The link resolves latestByClient, which holds the 10:20 five-option snapshot."},
+"q0329": {"answer": "B", "conf": 0.99, "why": "The code subtracts the voluntary deferral, giving 25% of 1,500."},
+"q0330": {"answer": "D", "conf": 0.98, "why": "10:52 p.m. CT is 11:52 p.m. ET on day 30, so it is timely and retroactive."},
+"q0331": {"answer": "C", "conf": 0.98, "why": "NOT IN against a list containing NULL returns no rows."},
+"q0332": {"answer": "C", "conf": 0.97, "why": "pendingOverride 0 is not nullish, so outstanding is 0 and ready is true."}
+}

@@ -1,0 +1,70 @@
+Situation:
+Ticket PAY-2319: night-shift overtime.
+Payroll ops reports that night-shift employees are underpaid on overtime. Policy PAY-8 says that when an employee works more than 40 hours in a week, hours over 40 receive a half-time overtime premium on top of straight-time pay, and the regular rate for the week is total straight-time earnings divided by total hours worked. Straight-time earnings include the shift differential for each shift worked.
+
+A previous attempt changed overtime_premium to use the night-shift rate for every overtime hour. Review posted this feedback: "Still not PAY-8. Use the week's regular rate: total straight-time earnings divided by total hours worked. A single shift's rate is not the regular rate when more than one rate applied."
+
+This week an employee at $20.00 base pay worked 30 night-shift hours and 14 swing-shift hours. Current file:
+
+```python
+# payroll/overtime.py
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Sequence
+
+CENT = Decimal("0.01")
+RATE_PLACES = Decimal("0.0001")
+STANDARD_HOURS = Decimal("40")
+OT_MULTIPLIER = Decimal("1.5")
+
+SHIFT_DIFFERENTIAL = {
+    "day": Decimal("0.00"),
+    "swing": Decimal("1.25"),
+    "night": Decimal("2.50"),
+}
+
+
+@dataclass(frozen=True)
+class ShiftEntry:
+    shift: str
+    hours: Decimal
+
+
+def shift_rate(base_rate: Decimal, shift: str) -> Decimal:
+    differential = SHIFT_DIFFERENTIAL.get(shift.lower(), Decimal("0.00"))
+    return (base_rate + differential).quantize(RATE_PLACES, rounding=ROUND_HALF_UP)
+
+
+def shift_pay(base_rate: Decimal, entry: ShiftEntry) -> Decimal:
+    gross = entry.hours * shift_rate(base_rate, entry.shift)
+    return gross.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def total_hours(entries: Sequence[ShiftEntry]) -> Decimal:
+    return sum((entry.hours for entry in entries), Decimal("0"))
+
+
+def straight_pay(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:
+    return sum((shift_pay(base_rate, entry) for entry in entries), Decimal("0.00"))
+
+
+def overtime_premium(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:
+    hours = total_hours(entries)
+    if hours <= STANDARD_HOURS:
+        return Decimal("0.00")
+    ot_hours = hours - STANDARD_HOURS
+    rate = shift_rate(base_rate, "night")
+    premium = ot_hours * rate * (OT_MULTIPLIER - 1)
+    return premium.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def gross_pay(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:
+    return (
+        straight_pay(base_rate, entries) + overtime_premium(base_rate, entries)
+    ).quantize(CENT, rounding=ROUND_HALF_UP)
+```
+
+
+Question: Which corrected gross pay for this week satisfies PAY-8?
+
+Claim: The answer to the question "Which corrected gross pay for this week satisfies PAY-8?" is: $1,016.70, using a $22.1023 weighted rate from $972.50 straight pay over 44 hours.

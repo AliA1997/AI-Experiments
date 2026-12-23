@@ -1,0 +1,14 @@
+{
+"q0291": {"answer": "C", "conf": 0.97, "why": "Self-selected groups cannot establish causation."},
+"q0292": {"answer": "A", "conf": 0.98, "why": "The channel is permanently disabled, so escalation is required."},
+"q0293": {"answer": "A", "conf": 0.98, "why": "The blank code becomes FL and overwrites the real FL row."},
+"q0296": {"answer": "A", "conf": 0.98, "why": "It fixes only the rounding bug within the stated file."},
+"q0297": {"answer": "A", "conf": 0.98, "why": "A PEO error requires off-cycle payment within one business day."},
+"q0298": {"answer": "A", "conf": 0.98, "why": "It meets every commit format rule and describes the fix."},
+"q0299": {"answer": "D", "conf": 0.98, "why": "record() resets the counter after every send."},
+"q0300": {"answer": "B", "conf": 0.96, "why": "The system rule forbids editing that folder, so a diff is returned."},
+"q0301": {"answer": "B", "conf": 0.98, "why": "reissueCheck's description returns current orders excluding closed cases."},
+"q0302": {"answer": "A", "conf": 0.98, "why": "A PEO error requires off-cycle payment within one business day."},
+"q0303": {"answer": "C", "conf": 0.98, "why": "The access map points to the reporter view with the same rows."},
+"q0304": {"answer": "C", "conf": 0.98, "why": "The badge is picked up Friday afternoon, so the first shift is Monday."}
+}

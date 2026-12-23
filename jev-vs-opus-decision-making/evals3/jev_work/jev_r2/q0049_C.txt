@@ -1,0 +1,72 @@
+Situation:
+Payroll tax desk ticket TX-551. Deposit file for client Kestrel Analytics, Q3 records:
+record            gross_wages   ytd_wages_before   state_rate   credit_reduction
+EMP-1042          4200.00       5400.00            0.027        yes
+EMP-1877          3100.00       6600.00            0.027        yes
+EMP-2031          2000.00       9800.00            0.027        yes
+The deposit file calls quarterly_summary with these three records. What SUTA and FUTA totals does it return?
+
+Source file: quarter_ui.py
+```python
+"""Employer unemployment-insurance liability for worksite employee quarters."""
+from dataclasses import dataclass
+
+SUTA_WAGE_BASE = 9_500.00
+FUTA_WAGE_BASE = 7_000.00
+FUTA_BASE_RATE = 0.006
+CREDIT_REDUCTION_ADDON = 0.003
+
+
+@dataclass(frozen=True)
+class EmployerUI:
+    suta: float
+    futa: float
+
+
+def remaining_taxable_base(wages: float, ytd_wages: float, wage_base: float) -> float:
+    """Wages in this quarter that remain inside the annual taxable wage base."""
+    room = max(0.0, wage_base - ytd_wages)
+    return max(0.0, min(wages, room))
+
+
+def round_half_up(value: float) -> float:
+    return float(int(value * 100 + 0.5)) / 100.0
+
+
+# Credit reduction applies to the SUTA line only.
+def employer_ui(
+    wages: float,
+    ytd_wages: float,
+    state_experience_rate: float,
+    credit_reduction: bool,
+) -> EmployerUI:
+    suta_taxable = remaining_taxable_base(wages, ytd_wages, SUTA_WAGE_BASE)
+    suta = round_half_up(suta_taxable * state_experience_rate)
+
+    futa_taxable = remaining_taxable_base(wages, ytd_wages, FUTA_WAGE_BASE)
+    futa_rate = FUTA_BASE_RATE
+    if credit_reduction:
+        futa_rate += CREDIT_REDUCTION_ADDON
+    futa = round_half_up(futa_taxable * futa_rate)
+
+    return EmployerUI(suta=suta, futa=futa)
+
+
+def quarterly_summary(rows: list[dict]) -> dict:
+    """Aggregate employer UI by client for the deposit file."""
+    totals = {"suta": 0.0, "futa": 0.0}
+    for row in rows:
+        ui = employer_ui(
+            wages=float(row["gross_wages"]),
+            ytd_wages=float(row["ytd_wages_before"]),
+            state_experience_rate=float(row["state_rate"]),
+            credit_reduction=bool(row["credit_reduction"]),
+        )
+        totals["suta"] += ui.suta
+        totals["futa"] += ui.futa
+    return {key: round_half_up(value) for key, value in totals.items()}
+```
+
+Question: What SUTA and FUTA totals does quarterly_summary return for the Kestrel Analytics records?
+
+Claim: The answer to the question "What SUTA and FUTA totals does quarterly_summary return for the Kestrel Analytics records?" is: SUTA $189.00 and FUTA $12.00, without the credit-reduction add-on

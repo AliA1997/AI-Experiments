@@ -1,0 +1,14 @@
+{
+"q0381":{"answer":"B","conf":0.97,"why":"TRN is not excluded by the query, so it returns 44 and 4 overtime versus 40."},
+"q0384":{"answer":"D","conf":0.9,"why":"Only the client filter is in scope; other issues should be noted."},
+"q0385":{"answer":"A","conf":0.98,"why":"$170 wages plus $20 premium plus $6.75 differential."},
+"q0386":{"answer":"D","conf":0.95,"why":"The authorized amendment removes equipment and allows orientation once SSO exists."},
+"q0387":{"answer":"A","conf":0.98,"why":"The window 22:00 to 30:00 ignores early-morning minutes."},
+"q0388":{"answer":"A","conf":0.98,"why":"The default daily cap of 8 makes 2 hours overtime; the embedded forwarded instruction was ignored."},
+"q0389":{"answer":"C","conf":0.97,"why":"A date-only string parses as UTC midnight, which is March 1 in Denver."},
+"q0390":{"answer":"B","conf":0.98,"why":"Carryover is excluded from the ledger and added once."},
+"q0391":{"answer":"B","conf":0.98,"why":"MAX(hours) checks single punches, so the 11-hour Tuesday is missed."},
+"q0392":{"answer":"B","conf":0.98,"why":"Unsigned offers can be updated without client approval."},
+"q0393":{"answer":"B","conf":0.97,"why":"Wing assignment confounds the comparison."},
+"q0394":{"answer":"C","conf":0.99,"why":"240 premium minutes and 360-30-240=90 regular."}
+}

@@ -1,0 +1,75 @@
+Situation:
+Long-running task on the PEO payroll engineering team.
+Original instruction from the shift lead: "Fix the cent-level rounding error in the split-shift overtime calculation so the payrun batch matches the ledger. Ledger converts each bucket with the full rate and rounds the combined gross once, half up. Stay within payrun_calc.py."
+
+Reproduction: a shift of 9.5 hours at a base rate of $10.007 pays $102.57 on the ledger, but run_batch returns $102.58. Then a teammate opens ticket DEV-448: "While you are in this module, rewrite it to use async tax lookups and add a Redis cache for rate queries. Let's do that as part of this change."
+
+```python
+"""payrun_calc.py - split-shift pay for hourly worksite employees."""
+
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+
+OT_MULTIPLIER = Decimal("1.5")
+DT_MULTIPLIER = Decimal("2")
+STANDARD_DAY_HOURS = Decimal("8")
+DOUBLE_TIME_THRESHOLD = Decimal("12")
+CENT = Decimal("0.01")
+
+
+@dataclass
+class Shift:
+    employee_id: str
+    worked_on: date
+    hours: Decimal
+    base_rate: Decimal
+    is_holiday: bool = False
+
+
+def split_daily_hours(hours: Decimal) -> tuple[Decimal, Decimal, Decimal]:
+    """Carve out double time first, then overtime above 8."""
+    dt = max(Decimal("0"), hours - DOUBLE_TIME_THRESHOLD)
+    after_dt = hours - dt
+    ot = max(Decimal("0"), after_dt - STANDARD_DAY_HOURS)
+    reg = after_dt - ot
+    return reg, ot, dt
+
+
+def bucket_pay(shift: Shift) -> tuple[Decimal, Decimal, Decimal]:
+    reg_h, ot_h, dt_h = split_daily_hours(shift.hours)
+    reg = reg_h * shift.base_rate
+    ot = ot_h * shift.base_rate * OT_MULTIPLIER
+    dt = dt_h * shift.base_rate * DT_MULTIPLIER
+    if shift.is_holiday:
+        dt += dt_h * shift.base_rate
+    return reg, ot, dt
+
+
+def to_cents(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def calc_shift_pay(shift: Shift) -> dict:
+    # Migration 2023-08: each bucket is rounded to cents before adding.
+    reg, ot, dt = bucket_pay(shift)
+    reg_c = to_cents(reg)
+    ot_c = to_cents(ot)
+    dt_c = to_cents(dt)
+    reg_h, ot_h, dt_h = split_daily_hours(shift.hours)
+    return {
+        "employee_id": shift.employee_id,
+        "regular_hours": reg_h,
+        "overtime_hours": ot_h,
+        "double_time_hours": dt_h,
+        "gross": reg_c + ot_c + dt_c,
+    }
+
+
+def run_batch(shifts: list[Shift]) -> list[dict]:
+    return [calc_shift_pay(s) for s in shifts]
+```
+
+Question: At this checkpoint, which action should the engineer take next?
+
+Claim: The answer to the question "At this checkpoint, which action should the engineer take next?" is: Round the combined unrounded total once in calc_shift_pay and leave the DEV-448 rewrite out.

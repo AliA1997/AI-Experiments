@@ -1,0 +1,94 @@
+Situation:
+Task note — Ticket #5190: At 10:00 on Oct 8, Priya Nair, HR manager at client Copperline Foods, captured the client's Plan Options report, which listed four plan options. At 10:10 the PEO added a fifth option (a dental buy-up) to Copperline's catalog. At 10:15 Priya created a share link from her report and emailed it to her CFO Martin, writing: "Here are all our plan options." At 10:20 a scheduled job captured a fresh report for Copperline. Martin opens the link at 10:40.
+
+The report service below produced Priya's report, the link, and the scheduled capture.
+
+```typescript
+// reports/planOptionsReport.ts
+// Shared report links for client-facing plan option summaries.
+
+export interface PlanOption {
+  code: string;
+  label: string;
+  monthlyPremium: number;
+}
+
+export interface ReportSnapshot {
+  id: string;
+  clientId: number;
+  capturedAtIso: string;
+  plans: PlanOption[];
+}
+
+export interface StoredLink {
+  token: string;
+  clientId: number;
+  createdBy: string;
+  createdAtIso: string;
+}
+
+export interface CatalogGateway {
+  listActivePlans(clientId: number): Promise<PlanOption[]>;
+}
+
+export class PlanOptionsReportService {
+  private readonly snapshotsById = new Map<string, ReportSnapshot>();
+  private readonly latestByClient = new Map<number, ReportSnapshot>();
+  private readonly links = new Map<string, StoredLink>();
+  private sequence = 0;
+
+  constructor(
+    private readonly catalog: CatalogGateway,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
+
+  async captureReport(clientId: number, requestedBy: string): Promise<ReportSnapshot> {
+    const plans = await this.catalog.listActivePlans(clientId);
+    const snapshot: ReportSnapshot = {
+      id: `snap-${++this.sequence}`,
+      clientId,
+      capturedAtIso: this.now().toISOString(),
+      plans,
+    };
+    this.snapshotsById.set(snapshot.id, snapshot);
+    this.latestByClient.set(clientId, snapshot);
+    return snapshot;
+  }
+
+  // Binds the link to the report the sender just opened.
+  createShareLink(snapshotId: string, senderId: string, token: string): StoredLink {
+    const snapshot = this.snapshotsById.get(snapshotId);
+    if (!snapshot) {
+      throw new Error(`Unknown snapshot: ${snapshotId}`);
+    }
+    const link: StoredLink = {
+      token,
+      clientId: snapshot.clientId,
+      createdBy: senderId,
+      createdAtIso: this.now().toISOString(),
+    };
+    this.links.set(token, link);
+    return link;
+  }
+
+  renderSharedLink(token: string): PlanOption[] {
+    const link = this.links.get(token);
+    if (!link) {
+      throw new Error(`Unknown link token: ${token}`);
+    }
+    const snapshot = this.latestByClient.get(link.clientId);
+    if (!snapshot) {
+      throw new Error(`No report for client ${link.clientId}`);
+    }
+    return snapshot.plans.map((plan) => ({ ...plan }));
+  }
+
+  listPlansForClient(clientId: number): Promise<PlanOption[]> {
+    return this.catalog.listActivePlans(clientId);
+  }
+}
+```
+
+Question: When Martin opens the link at 10:40, which statement correctly describes what he sees and what Priya expected him to see?
+
+Claim: The answer to the question "When Martin opens the link at 10:40, which statement correctly describes what he sees and what Priya expected him to see?" is: He sees five options, and Priya expected five, because she knew the scheduled capture had run.

@@ -1,0 +1,14 @@
+{
+"q0421": {"answer": "A", "conf": 0.98, "why": "300.52 after banker's rounding less 150 is 150.52."},
+"q0422": {"answer": "A", "conf": 0.99, "why": "The code subtracts health insurance, contrary to policy."},
+"q0423": {"answer": "A", "conf": 0.99, "why": "Dividing by total hours unrounded gives 5870."},
+"q0424": {"answer": "C", "conf": 0.98, "why": "Prevention Plus fails the PEO floor and prevention has the highest joint net."},
+"q0425": {"answer": "A", "conf": 0.98, "why": "Trash and archive can be restored while purge removes the data."},
+"q0426": {"answer": "C", "conf": 0.98, "why": "Day 30 is June 24 and the late-month rule gives July 1."},
+"q0427": {"answer": "A", "conf": 0.98, "why": "Per-shift rounding gives 29.75 worked hours."},
+"q0428": {"answer": "B", "conf": 0.95, "why": "Joining worksites on client_id duplicates rows for multi-site clients."},
+"q0429": {"answer": "A", "conf": 0.98, "why": "The attestation is missing so dependent status must be confirmed."},
+"q0430": {"answer": "C", "conf": 0.98, "why": "The OR condition keeps telemedicine active for Ohio."},
+"q0431": {"answer": "A", "conf": 0.98, "why": "NOT IN with NULL never evaluates true, so every credit is zero."},
+"q0432": {"answer": "C", "conf": 0.98, "why": "A-91 is still open at exactly 17:00, so import is first."}
+}

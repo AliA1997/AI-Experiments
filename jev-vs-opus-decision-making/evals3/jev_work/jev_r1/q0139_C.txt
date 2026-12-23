@@ -1,0 +1,95 @@
+Situation:
+Task for the integration agent: sync shift approvals for batch 7781 from ClockBridge into the PEO time system. Completion means SyncBatchAsync(7781) returns Synced with a receipt.
+
+Trace of actions by the agent (all times on the same day):
+1. 09:58:10: called GetSyncStatusAsync(7781) and got Locked with message "held by approval run 5521". This was the first status read for the batch.
+2. 09:58:40, 09:59:20 and 10:00:05: called GetSyncStatusAsync(7781) three more times; each returned the identical Locked result.
+3. 10:00:20: queried clockbridge.approval_runs for run 5521 and got closed_at = 09:59:02.
+4. 10:00:25: checked sync.batch_state; batch 7781 has no row yet and no sync has been posted. No other state changed.
+
+```csharp
+// TimeClock/ShiftApprovalClient.cs
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace Peo.TimeClock;
+
+public enum SyncOutcome
+{
+    Synced,
+    RateLimited,
+    Unavailable,
+    Locked,
+    Rejected
+}
+
+public sealed record SyncResult(SyncOutcome Outcome, string? Receipt, string? Message);
+
+public interface IShiftGateway
+{
+    // Returns the gateway's current status for a batch. ClockBridge reports
+    // Locked while an approval run holds the batch and Open once it closes.
+    Task<SyncResult> GetStatusAsync(long batchId);
+
+    // Posts the batch for ingestion. A 409 means an approval run still holds it.
+    Task<HttpResponseMessage> PostBatchAsync(long batchId, string idempotencyKey);
+}
+
+public sealed class ShiftApprovalClient
+{
+    private static readonly TimeSpan StatusCacheTtl = TimeSpan.FromMinutes(5);
+    private readonly IShiftGateway _gateway;
+    private readonly Func<DateTime> _clock;
+    private readonly Dictionary<long, (DateTime CachedAtUtc, SyncResult Result)> _statusCache = new();
+
+    public ShiftApprovalClient(IShiftGateway gateway, Func<DateTime> clock)
+    {
+        _gateway = gateway;
+        _clock = clock;
+    }
+
+    public async Task<SyncResult> GetSyncStatusAsync(long batchId)
+    {
+        var now = _clock();
+        if (_statusCache.TryGetValue(batchId, out var cached) &&
+            now - cached.CachedAtUtc < StatusCacheTtl)
+        {
+            return cached.Result;
+        }
+
+        var fresh = await _gateway.GetStatusAsync(batchId);
+        _statusCache[batchId] = (now, fresh);
+        return fresh;
+    }
+
+    public async Task<SyncResult> SyncBatchAsync(long batchId)
+    {
+        var key = $"shift-batch-{batchId}";
+        using var response = await _gateway.PostBatchAsync(batchId, key);
+        var body = await response.Content.ReadAsStringAsync();
+
+        return response.StatusCode switch
+        {
+            System.Net.HttpStatusCode.OK => ParseSynced(body),
+            System.Net.HttpStatusCode.TooManyRequests => new SyncResult(SyncOutcome.RateLimited, null, body),
+            System.Net.HttpStatusCode.ServiceUnavailable => new SyncResult(SyncOutcome.Unavailable, null, body),
+            System.Net.HttpStatusCode.Conflict => new SyncResult(SyncOutcome.Locked, null, body),
+            _ => new SyncResult(SyncOutcome.Rejected, null, body),
+        };
+    }
+
+    private static SyncResult ParseSynced(string body)
+    {
+        using var doc = JsonDocument.Parse(body);
+        var receipt = doc.RootElement.TryGetProperty("receipt", out var el) ? el.GetString() : null;
+        return new SyncResult(SyncOutcome.Synced, receipt, null);
+    }
+}
+```
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Call SyncBatchAsync(7781) with a new idempotency key because SyncBatch is also served from the status cache.

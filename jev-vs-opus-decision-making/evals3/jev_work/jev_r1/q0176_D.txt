@@ -1,0 +1,8 @@
+Situation:
+Workers' compensation manual premium for a policy term is developed from the client's audited remuneration subject to premium. Remuneration includes straight-time payroll and nondiscretionary incentive compensation (production bonuses and commissions), excludes expense allowances or reimbursements and discretionary gifts, and includes the overtime premium at straight-time (overtime hours times the employee's base hourly rate), excluding the 0.5x overtime premium differential. Manual premium equals remuneration divided by 100 times the governing class code rate. The client's experience modification factor (EMR) is then applied to manual premium, rounded to the nearest cent half-up; the carrier minimum premium of $1,500.00 applies only if the modified premium falls below it.
+
+Cedarline Logistics policy-period audit data, single governing class code 9083: straight-time payroll $72,000.00; OT wages 500 hours at $27.00 per hour (base rate $18.00 per hour; OT premium differential $9.00 per hour); nondiscretionary production incentive $4,200.00; discretionary holiday gift $600.00; expense reimbursements $1,100.00. Governing class code rate $1.95 per $100; EMR 0.94. A broker note references a November location addition and next-term pricing, which are outside this audit. The prior-term reconciliation was already closed and is not included in these figures.
+
+Question: What premium should be booked for Cedarline Logistics' expired policy term?
+
+Claim: The answer to the question "What premium should be booked for Cedarline Logistics' expired policy term?" is: Charge $1,661.40 without the discount multiplier

@@ -1,0 +1,74 @@
+Situation:
+Task note: For new hire NH-904, the coordinator has completed hr_record, payroll_profile and sso_account. Mid-task, the client's authorized HR director emailed: "Everett Textiles ships its own laptops, so do not order equipment for this hire. Also, for this hire, schedule orientation only after the manager intro has been completed; the manager intro replaces the equipment requirement for orientation."
+
+```typescript
+// New-hire provisioning workflow for client worksites.
+// DEFAULT_PLAN is the checklist used unless a client's authorized HR
+// contact amends it for a specific hire in writing.
+
+export type TaskId =
+  | "hr_record"
+  | "payroll_profile"
+  | "sso_account"
+  | "equipment_order"
+  | "manager_intro"
+  | "orientation";
+
+export interface TaskDef {
+  id: TaskId;
+  requires: TaskId[];
+}
+
+export const DEFAULT_PLAN: TaskDef[] = [
+  { id: "hr_record", requires: [] },
+  { id: "payroll_profile", requires: ["hr_record"] },
+  { id: "sso_account", requires: ["hr_record"] },
+  { id: "equipment_order", requires: ["payroll_profile"] },
+  { id: "manager_intro", requires: ["payroll_profile", "sso_account"] },
+  {
+    id: "orientation",
+    requires: ["hr_record", "sso_account", "equipment_order"],
+  },
+];
+
+export interface HireState {
+  hireId: string;
+  completed: TaskId[];
+  remote: boolean;
+}
+
+export function eligible(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId[] {
+  const done = new Set(state.completed);
+  const result: TaskId[] = [];
+  for (const task of tasks) {
+    if (done.has(task.id)) continue;
+    if (task.requires.every((req) => done.has(req))) {
+      result.push(task.id);
+    }
+  }
+  return result;
+}
+
+export function pending(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId[] {
+  const done = new Set(state.completed);
+  return tasks.map((task) => task.id).filter((id) => !done.has(id));
+}
+
+export function nextTask(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId | null {
+  return eligible(state, tasks)[0] ?? null;
+}
+
+// State for hire NH-904 (Everett Textiles, remote warehouse analyst).
+export const CURRENT: HireState = {
+  hireId: "NH-904",
+  completed: ["hr_record", "payroll_profile", "sso_account"],
+  remote: true,
+};
+
+// Default run for the snapshot:
+// console.log(nextTask(CURRENT)); // equipment_order
+```
+
+Question: What should the coordinator do next?
+
+Claim: The answer to the question "What should the coordinator do next?" is: Ask the client whether the manager intro is still required before changing the plan.

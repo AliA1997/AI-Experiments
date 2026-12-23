@@ -1,0 +1,15 @@
+Situation:
+Client: Cascade Produce. Employee: Luis Ortega, an hourly warehouse associate at $24.00 per hour. The workweek runs Monday through Sunday.
+
+The PEO's time-and-attendance policy TA-7 states:
+- Hours worked over 8 in a workday are paid at 1.5 times the base rate; hours over 12 in a workday are paid at 2 times the base rate, and hours over 12 are not also counted as 1.5-time hours.
+- Hours over 40 in the workweek are paid at 1.5 times the base rate, but an hour already paid a daily overtime premium is not paid a second weekly premium; total premium hours in the week are the greater of the daily overtime hours and the hours worked over 40.
+- All hours worked are paid at the base rate first, and premiums are added on top. Paid sick leave is paid at the base rate but is not hours worked and does not count toward daily or weekly thresholds.
+
+Timesheet for the workweek ending June 15: Monday 10.0 hours worked; Tuesday 8.0; Wednesday 14.0; Thursday 0.0 worked plus 8.0 hours paid sick leave; Friday 9.0; Saturday 4.0; Sunday 0.0.
+
+The client's office manager wrote: "Luis only got 40 regular hours plus his sick day; he shouldn't get overtime because he took sick leave that week."
+
+Question: What is Luis's total gross pay for the workweek ending June 15?
+
+Claim: The answer to the question "What is Luis's total gross pay for the workweek ending June 15?" is: $1,404.00: base pay for 45 worked hours plus 8 sick hours, with 9 premium hours.

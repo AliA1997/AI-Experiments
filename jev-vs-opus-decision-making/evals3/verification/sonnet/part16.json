@@ -1,0 +1,14 @@
+{
+"q0191": {"answer": "D", "conf": 0.97, "why": "The 30-day wait ends May 2, so coverage starts June 1."},
+"q0192": {"answer": "D", "conf": 0.98, "why": "The original instruction forbids forcing matches and requires investigating each difference."},
+"q0193": {"answer": "C", "conf": 0.85, "why": "The approved correction requires a snapshot before the destructive reset."},
+"q0194": {"answer": "A", "conf": 0.98, "why": "Net $1,455,000 exceeds the walk-away and no other written offer exists."},
+"q0195": {"answer": "B", "conf": 0.97, "why": "112 days falls within the seasonal exclusion."},
+"q0196": {"answer": "A", "conf": 0.97, "why": "5.005 rounds away from zero to 5.01."},
+"q0197": {"answer": "C", "conf": 0.97, "why": "Line 36 uses Math.ceil and the reply is bare JSON with exactly three keys."},
+"q0198": {"answer": "D", "conf": 0.98, "why": "It is accurate and avoids both banned words."},
+"q0199": {"answer": "A", "conf": 0.95, "why": "The same idempotency key makes one retry safe."},
+"q0200": {"answer": "C", "conf": 0.98, "why": "The irreversible payment over $1,000 needs written approval, available before the deadline."},
+"q0201": {"answer": "C", "conf": 0.97, "why": "All conditions are met and $2,100 of the cap remains."},
+"q0202": {"answer": "C", "conf": 0.92, "why": "Payment data lives in an inaccessible portal, so the exact total cannot be stated."}
+}

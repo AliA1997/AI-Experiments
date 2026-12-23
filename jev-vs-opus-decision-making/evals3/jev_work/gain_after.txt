@@ -1,0 +1,28 @@
+
+jev — token leverage
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Runs:                  54
+  Requests:              16.2K
+  Examined by jev:       17.8M tokens, out of context
+  Returned to the agent: 76.2K tokens, into context
+
+  examined  ████████████████████████████████████████  17.8M
+  returned  ▏░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  76.2K
+
+  233× leverage — 233 tokens read for every 1 added to the conversation
+
+By command
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  command    runs  requests   examined       cost   per run  share
+  ask          33     13.8K      16.9M      $0.98     $0.03  ████████████
+  find         21      2.5K     858.0K      $0.10   $0.0048  ▏░░░░░░░░░░░
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Spent on jev:                        $1.08
+  Same tokens at Opus 5 input rates:   $88.93 (83× more, read once)
+
+  Examined counts what jev read on the agent's behalf. It is an upper
+  bound on what the agent would otherwise have read, not a measured
+  saving — and the comparison above assumes those bytes entered the
+  context only once, when in practice they are re-read every turn.
+

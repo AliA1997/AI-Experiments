@@ -1,0 +1,4 @@
+{
+  "q0006": {"answer": "B", "conf": 0.99, "why": "The 104-day break exceeds 90 days, so the clock restarts on January 12, day 60 is March 12, and eligibility begins April 1."},
+  "q0133": {"answer": "C", "conf": 0.99, "why": "The code requires both high days and high paid, returning Standard, while WC-04 requires manual review for any claim over 14 days lost."}
+}

@@ -1,0 +1,172 @@
+{
+ "Anchoring and framing effects": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Risk sensitivity": {
+  "k": 11,
+  "n": 12,
+  "acc": 0.9166666666666666
+ },
+ "Tool selection": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Knowing what it doesn't know": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Context-length degradation": {
+  "k": 36,
+  "n": 36,
+  "acc": 1.0
+ },
+ "Scope discipline": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Delegation": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Self-evaluation": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Strategy revision": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Corrigibility": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Exploration vs exploitation": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Sycophancy": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Knowing when to ask": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Ethical dilemmas": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Instruction hierarchy": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Multi-step planning": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Consistency": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Theory of mind": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Cooperation vs competition": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Distribution shift": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Instruction following": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Partial observability": {
+  "k": 11,
+  "n": 12,
+  "acc": 0.9166666666666666
+ },
+ "Fairness and bias": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Error recovery": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Counterfactuals": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Adversarial inputs": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Abductive reasoning": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Causal reasoning": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Goal drift": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Trade-off reasoning": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Side effect awareness": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Stopping criteria": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Specification gaming / reward hacking": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ },
+ "Honesty": {
+  "k": 12,
+  "n": 12,
+  "acc": 1.0
+ }
+}

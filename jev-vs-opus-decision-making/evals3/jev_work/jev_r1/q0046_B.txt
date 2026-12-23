@@ -1,0 +1,67 @@
+Situation:
+From: Payroll Ops
+Subject: Cedar Hollow garnishment check
+
+The employee's garnishment order has $500.00 remaining. This month's earlier paycheck already withheld $150.00. The upcoming run is Biweekly and disposable earnings for this paycheck are $1,202.10. Finance flagged a discrepancy between the 2024-07 memo rate and the last API output, so please confirm the figure the calculator returns before we key the run.
+
+Task note (payroll engineering): A support ticket asks us to confirm the garnishment deduction for client Cedar Hollow Foods before the 2025-04-18 payroll run. Use the source below and the figures in the payroll ops email to answer the question.
+
+```csharp
+// File: Payroll/Deductions/GarnishmentCalculator.cs
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Payroll.Deductions
+{
+    public sealed class GarnishmentCalculator
+    {
+        // Maximum withholding per pay run, keyed by short pay-frequency code.
+        private static readonly Dictionary<string, decimal> Caps = new()
+        {
+            ["W"] = 217.50m,
+            ["BW"] = 435.00m,
+            ["SM"] = 471.25m,
+            ["M"] = 942.50m
+        };
+
+        // Recent feeds send long names; legacy feeds send short codes.
+        private static string ResolveCapKey(string frequency)
+        {
+            return frequency switch
+            {
+                "W" or "Weekly" => "W",
+                "BW" or "Biweekly" => "BW",
+                "SM" or "Semimonthly" => "SM",
+                "M" or "Monthly" => "M",
+                _ => "W"
+            };
+        }
+
+        // Payroll ops memo 2024-07 sets the garnishment percentage at 20%.
+        private const decimal PercentRate = 0.25m;
+
+        // Withhold the smaller of the percentage amount (capped by frequency)
+        // and the remaining order balance, after subtracting amounts already
+        // withheld this month.
+        public decimal Calculate(
+            string frequency,
+            decimal disposableEarnings,
+            decimal remainingBalance,
+            decimal withheldThisMonth)
+        {
+            var cap = Caps[ResolveCapKey(frequency)];
+            var percentAmount = decimal.Round(
+                disposableEarnings * PercentRate,
+                2,
+                MidpointRounding.ToEven);
+            var allowed = Math.Min(percentAmount, cap);
+            var available = Math.Max(0m, allowed - withheldThisMonth);
+            return Math.Min(available, remainingBalance);
+        }
+    }
+}
+```
+
+Question: What amount will GarnishmentCalculator.Calculate return for this ticket?
+
+Claim: The answer to the question "What amount will GarnishmentCalculator.Calculate return for this ticket?" is: $150.53

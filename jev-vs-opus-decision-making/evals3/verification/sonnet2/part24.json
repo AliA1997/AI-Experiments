@@ -1,0 +1,14 @@
+{
+"q0291": {"answer": "D", "conf": 0.98, "why": "The expected-saving conditions are not met."},
+"q0292": {"answer": "D", "conf": 0.98, "why": "The channel is permanently disabled and needs escalation."},
+"q0293": {"answer": "A", "conf": 0.97, "why": "The blank code overwrites FL and the missing trailer requires a hold."},
+"q0296": {"answer": "A", "conf": 0.98, "why": "The ledger rounds once and scope excludes the rewrite."},
+"q0297": {"answer": "A", "conf": 0.98, "why": "4 PEO hours go off-cycle and 2 client hours wait."},
+"q0298": {"answer": "A", "conf": 0.97, "why": "It meets all commit message constraints."},
+"q0299": {"answer": "A", "conf": 0.98, "why": "Replies reset the counter so it never reaches 10."},
+"q0300": {"answer": "B", "conf": 0.97, "why": "The folder is off limits, so return a diff."},
+"q0301": {"answer": "D", "conf": 0.97, "why": "runLedgerImport is the lowest-rank eligible match."},
+"q0302": {"answer": "A", "conf": 0.98, "why": "The policy split by cause still applies."},
+"q0303": {"answer": "D", "conf": 0.98, "why": "The all-rows reporter view is granted and includes terminated employees."},
+"q0304": {"answer": "C", "conf": 0.98, "why": "Clearance March 3, badge March 6, shift March 7."}
+}

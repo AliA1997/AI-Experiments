@@ -1,0 +1,10 @@
+Situation:
+Granite Bay Movers, a 90-employee PEO client, asked the PEO's safety team to choose footwear for its dock crews. The PEO ran a randomized trial over 14 weeks: 20 crews received steel-toe boots and 20 received lighter composite-toe boots, assigned by coin flip at the crew level; each group logged 12,000 shifts. The trial protocol, signed before the trial, says Granite Bay will mandate the style with the lower recorded foot injury rate if the trial is randomized and the difference is at least 1.0 recorded foot injury per 1,000 shifts. Both conditions are recorded as met.
+
+The trial log records foot injuries as: steel-toe 37 total (6 serious, 31 first-aid only); composite-toe 17 total (5 serious, 12 first-aid only). PEO policy defines a recorded foot injury as any foot injury entered in the crew log within 24 hours, including first-aid-only injuries.
+
+In the same packet, the PEO safety engineer noted that steel-toe boots are widely recognized as protective against dropped objects and recommended steel toes as the standard choice. The boot vendor offered a 12% volume discount on either style through June, and a dock supervisor wrote that the composite boots feel flimsy. Lab measurements in the appendix found that the steel-toe design reduced ankle mobility by 22% on uneven surfaces, and crews reported more stumbles in steel toes. No other differences in crew assignment, training or shift length were found. PEO safety policy says footwear mandates follow the trial protocol, and any exception requires the carrier's written approval.
+
+Question: What should the safety team recommend to Granite Bay Movers?
+
+Claim: The answer to the question "What should the safety team recommend to Granite Bay Movers?" is: Mandate composite-toe boots; the protocol counts recorded foot injuries, which are 1.7 per 1,000 lower.

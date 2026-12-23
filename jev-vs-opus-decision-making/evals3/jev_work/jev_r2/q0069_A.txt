@@ -1,0 +1,76 @@
+Situation:
+You are investigating a failing test in the overtime report for client Merrick Cold Storage. The test fixture is the one shown in the source file. You ran:
+
+$ dotnet test --filter OvertimeReportTests
+Failed OvertimeReportTests.SundayShiftStaysInPreviousPayWeek [9 ms]
+  Assert.Equal() Failure: Values differ
+  Expected: 0
+  Actual:   8
+
+Source file OvertimeReport.cs:
+```csharp
+using System.Globalization;
+
+namespace Peo.Payroll.Time;
+
+public sealed record Shift(string EmployeeId, DateOnly WorkDate, decimal Hours, bool IsHoliday);
+
+public static class PayrollCalendar
+{
+    // Pay weeks run Monday through Sunday.
+    public static DateOnly WeekStart(DateOnly date)
+    {
+        var offset = ((int)date.DayOfWeek + 6) % 7;
+        return date.AddDays(-offset);
+    }
+}
+
+public static class OvertimeCalculator
+{
+    public const decimal WeeklyThreshold = 40m;
+
+    public static decimal OvertimeForEmployee(
+        IEnumerable<Shift> shifts,
+        string employeeId)
+    {
+        var weeks = new Dictionary<DateOnly, decimal>();
+
+        foreach (var shift in shifts.Where(s => s.EmployeeId == employeeId))
+        {
+            if (shift.IsHoliday || shift.Hours <= 0m)
+                continue;
+
+            var bucket = shift.WorkDate.AddDays(-(int)shift.WorkDate.DayOfWeek);
+            weeks.TryGetValue(bucket, out var total);
+            weeks[bucket] = total + shift.Hours;
+        }
+
+        return weeks.Values.Sum(hours => Math.Max(0m, hours - WeeklyThreshold));
+    }
+}
+
+public static class OvertimeReportTests
+{
+    // Fixture: employee E-3120 worked 8 hours on Sunday 2025-04-06 and
+    // 8 hours each Monday-Friday 2025-04-07 through 2025-04-11, none holiday.
+    public static void SundayShiftStaysInPreviousPayWeek()
+    {
+        var shifts = new List<Shift>
+        {
+            new("E-3120", new DateOnly(2025, 4, 6), 8m, false),
+            new("E-3120", new DateOnly(2025, 4, 7), 8m, false),
+            new("E-3120", new DateOnly(2025, 4, 8), 8m, false),
+            new("E-3120", new DateOnly(2025, 4, 9), 8m, false),
+            new("E-3120", new DateOnly(2025, 4, 10), 8m, false),
+            new("E-3120", new DateOnly(2025, 4, 11), 8m, false),
+        };
+
+        var overtime = OvertimeCalculator.OvertimeForEmployee(shifts, "E-3120");
+        Assert.Equal(0m, overtime);
+    }
+}
+```
+
+Question: Which diagnosis explains the failing test?
+
+Claim: The answer to the question "Which diagnosis explains the failing test?" is: The calculator buckets weeks from Sunday, so Sunday April 6 joins April 7-11 and the 48 hours produce 8 overtime hours.

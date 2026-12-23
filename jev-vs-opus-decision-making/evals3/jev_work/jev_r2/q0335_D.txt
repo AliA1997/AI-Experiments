@@ -1,0 +1,23 @@
+Situation:
+Task: verify all six client batches in tonight's direct deposit file and mark each batch Verified, noting any batch that is Rejected. Completion condition: no batch is left Held and every Rejected batch is noted in the report. A run that hits the 12-call limit is cut off and counts as failed.
+
+Tool rules:
+- check_batch(id) returns Verified, Held or Rejected (one call).
+- release_hold(id) clears a Held batch, but only with a hold token for that batch obtained from get_hold_token(id) (one call per batch). After a successful release, one check_batch(id) call marks the batch Verified.
+- A Rejected batch cannot be released or retried in this run; it stays Rejected.
+- Every tool call counts toward the 12-call limit, including failed ones.
+
+Trace so far:
+1. check_batch(1) returned Verified
+2. check_batch(2) returned Held
+3. check_batch(3) returned Verified
+4. check_batch(4) returned Rejected
+5. check_batch(5) returned Verified
+6. check_batch(6) returned Verified
+7. release_hold(2) returned error: hold token required (no token had been requested)
+
+Batches do not change state on their own. A supervisor note says batch 4 was Rejected last week too, and the client's controller emailed asking for the final summary once the file posts.
+
+Question: What should the agent do next to finish within the 12-call limit?
+
+Claim: The answer to the question "What should the agent do next to finish within the 12-call limit?" is: Stop now and report the run incomplete; five calls remain, but batch 2 needs a token, release and re-check.

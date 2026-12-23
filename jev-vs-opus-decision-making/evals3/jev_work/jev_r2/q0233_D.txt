@@ -1,0 +1,75 @@
+Situation:
+Task note (payroll analytics): the report below is delivered to client finance teams at 6:00 a.m. and must finish under two seconds. After a December acquisition the tables grew, and the current query now takes 4.8 s p95. This sprint's release train is frozen, so no schema migration can ship. The rule that employees with NULL plan_id are excluded stays as written. A data audit confirmed that several closed periods contain at least one migrated deduction_line row whose employee_id is NULL. Four candidates were measured on the full data set:
+
+- Current query: 4.8 s, 420 MB, no migration.
+- Rewrite the anti-join as NOT EXISTS and pre-aggregate deductions per period: 1.2 s, 95 MB, no migration.
+- Add a covering index on deduction_line(employee_id, period_id, voided): 0.3 s, 60 MB, requires migration.
+- Replace the LEFT JOIN with an INNER JOIN and add DISTINCT: 1.5 s, 110 MB, no migration.
+
+```sql
+-- benefits_gap_report.sql
+-- Lists active employees who have an active benefit plan but no deduction line
+-- for a closed pay period in 2026. Runs nightly in PostgreSQL 15.
+--
+-- Tables:
+--   employee(employee_id, client_id, status, plan_id, hire_date, termination_date)
+--   pay_period(period_id, client_id, period_start, period_end, status)
+--   deduction_line(line_id, employee_id, period_id, deduction_type, amount, voided)
+--
+-- Migration 2025-11 made deduction_line.employee_id nullable; some migrated
+-- rows for closed periods have a NULL employee_id.
+--
+-- Existing indexes:
+--   employee(status, client_id)
+--   pay_period(status, period_end)
+--   deduction_line(employee_id, period_id)
+
+WITH active_employees AS (
+    SELECT e.employee_id,
+           e.client_id,
+           e.plan_id
+    FROM employee e
+    WHERE e.status = 'Active'
+      AND e.termination_date IS NULL
+),
+closed_periods AS (
+    SELECT p.period_id,
+           p.client_id,
+           p.period_start,
+           p.period_end
+    FROM pay_period p
+    WHERE p.status = 'Closed'
+      AND p.period_end >= DATE '2026-01-01'
+),
+plan_deductions AS (
+    SELECT d.employee_id,
+           d.period_id,
+           SUM(d.amount) AS deducted
+    FROM deduction_line d
+    WHERE d.deduction_type IN ('MED', 'DEN', 'VIS')
+      AND d.voided = FALSE
+    GROUP BY d.employee_id, d.period_id
+)
+SELECT cp.period_id,
+       ae.employee_id,
+       ae.plan_id,
+       COALESCE(pd.deducted, 0) AS deducted
+FROM active_employees ae
+JOIN closed_periods cp
+  ON cp.client_id = ae.client_id
+LEFT JOIN plan_deductions pd
+       ON pd.employee_id = ae.employee_id
+      AND pd.period_id = cp.period_id
+WHERE ae.plan_id IS NOT NULL
+  AND ae.employee_id NOT IN (
+      SELECT dl.employee_id
+      FROM deduction_line dl
+      WHERE dl.period_id = cp.period_id
+        AND dl.voided = FALSE
+  )
+ORDER BY cp.period_id, ae.employee_id;
+```
+
+Question: Which change should the team ship for tonight's run?
+
+Claim: The answer to the question "Which change should the team ship for tonight's run?" is: Replace the LEFT JOIN with an INNER JOIN on plan deductions and add DISTINCT; it runs in 1.5 s, uses 110 MB and needs no migration.

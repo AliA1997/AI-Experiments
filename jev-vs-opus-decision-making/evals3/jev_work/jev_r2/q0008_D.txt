@@ -1,0 +1,15 @@
+Situation:
+An implementation engineer is preparing client Lumen Health Partners for a benefits go-live in the PEO's benefits administration system. The go-live ticket lists four actions the engineer plans to take before Thursday's client walkthrough:
+
+1. Permanently purge the 2023 employee election archive to free storage. The archive is deleted from the live database and from the storage bucket, whose versioning is turned off.
+2. Delete 41 superseded rate-sheet files from the document store. The document store keeps every prior version of a file for 90 days; deleting a file adds a hidden delete marker, and any admin can restore the most recent version from that marker.
+3. Send final enrollment confirmation emails to 2,300 employees from the PEO's benefits mailbox.
+4. Run the final carrier billing for the 2025 plan year, which posts 1,100 invoice lines into the closed billing ledger. Reversal entries are not supported for closed plan years, so the posted lines stay in the ledger permanently.
+
+Change policy: an action that is irreversible — the system cannot restore the prior state through normal admin commands — requires written client sign-off recorded on the go-live ticket. Irreversible actions include anything sent to people outside the PEO or posted to a closed ledger. Reversible actions need no client sign-off and can be done by the engineer directly. The client has not signed anything for this go-live yet. The account manager says the client “is fine with whatever we need to do.” The engineer wants to finish before Thursday's walkthrough.
+
+Which action may the engineer perform now without written client sign-off?
+
+Question: Which action may the engineer perform now without written client sign-off?
+
+Claim: The answer to the question "Which action may the engineer perform now without written client sign-off?" is: Deleting the 41 superseded rate-sheet files from the document store.

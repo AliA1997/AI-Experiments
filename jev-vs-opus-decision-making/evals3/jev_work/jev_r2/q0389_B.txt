@@ -1,0 +1,65 @@
+Situation:
+Task note (ONB-2330): Policy says the background check must be initiated within 3 calendar days of offer acceptance. The same code runs on two servers with identical database strings and no office overrides. On the Denver server (TZ=America/Denver), dueDateFor returns:
+
+- acceptedAt `2026-03-07T20:00` -> `2026-03-10` (expected `2026-03-10`)
+- acceptedAt `2026-03-07T23:30` -> `2026-03-11` (expected `2026-03-10`)
+- acceptedAt `2026-03-09T10:00` -> `2026-03-12` (expected `2026-03-12`)
+
+On the UTC server, acceptedAt `2026-03-07T23:30` returns `2026-03-10`. An unrelated ticket about welcome-call scheduling is still open.
+
+```ts
+// src/onboarding/backgroundCheckDue.ts
+// Policy: background check must be initiated within 3 calendar days of offer acceptance.
+// Due dates are calculated on the onboarding server's local calendar.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface OfferAcceptance {
+  employeeId: string;
+  acceptedAt: string; // local datetime, e.g. "2026-03-07T23:30"
+  office: "DEN" | "NYC";
+}
+
+export function addCalendarDaysLocal(isoLocal: string, days: number): string {
+  const d = new Date(isoLocal);
+  const shifted = new Date(d.getTime() + days * DAY_MS);
+  return formatLocalDate(shifted);
+}
+
+function formatLocalDate(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function dueDateFor(offer: OfferAcceptance): string {
+  return addCalendarDaysLocal(offer.acceptedAt, 3);
+}
+
+export function isOverdue(offer: OfferAcceptance, initiatedOn: string): boolean {
+  return initiatedOn > dueDateFor(offer);
+}
+
+export function describeDueDate(offer: OfferAcceptance): string {
+  const due = dueDateFor(offer);
+  return `${offer.employeeId} background check due ${due}`;
+}
+
+export function buildTasks(offer: OfferAcceptance) {
+  const due = dueDateFor(offer);
+  return [
+    {
+      code: "BG-CONSENT",
+      title: "Collect background check consent",
+      dueOn: offer.acceptedAt.slice(0, 10),
+    },
+    { code: "BG-INIT", title: "Initiate background check", dueOn: due },
+    { code: "I9-S1", title: "Employee completes Section 1", dueOn: due },
+  ];
+}
+```
+
+Question: Which explanation best accounts for all the observed outputs?
+
+Claim: The answer to the question "Which explanation best accounts for all the observed outputs?" is: The formatter reads UTC date fields instead of local fields, so midnight UTC on the shifted timestamp makes the two late-evening offers format on the following date.

@@ -1,0 +1,15 @@
+{
+ "_note": "Measured where possible. Opus: sum of subagent total tokens x $4/M input price (same convention as round 2; hypothesis.md gives $4/M input). Run-1 token total is complete for 432 answers; 2 agents that hit an HTTP 402 after writing their answer files did not report usage, so their tokens are estimated from the other agents (parts 25-34 ~180k, parts 35-40 ~151k). Opus run 2 was completed in two sittings (API credit ran out before the 24 padded context-length items, which were answered later); per-run Opus cost is still based on run 1. Wall seconds for Opus are the approximate parallel duration (agents ran sequentially because of the 402 credit limit, so wall time is not directly comparable). Jev: from `jev gain` before/after both runs: examined tokens +4.5M total (2.25M/run), cost +$0.28 total ($0.14/run), wall 153s (run 1) and 145s (run 2). Jev has no output-token charge and claims were built by a fixed template (no LLM claim writer cost).",
+ "opus": {
+  "tokens_per_run": 1151743,
+  "usd_per_run": 4.607,
+  "seconds_per_run": 120,
+  "basis": "subagent total tokens x $4/M input; run 1 complete (2 agent totals estimated)"
+ },
+ "jev": {
+  "tokens_per_run": 2250000,
+  "usd_per_run": 0.14,
+  "seconds_per_run": 149,
+  "basis": "jev gain delta, average of 2 runs; $0.042/M examined tokens, no output charge"
+ }
+}

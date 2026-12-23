@@ -1,0 +1,23 @@
+Situation:
+Workers' compensation quote — Riverbend Landscaping (prospect RB-2231)
+
+PEO underwriting policy UW-09:
+- Landscape clients are classified as class code 9855 (rate $1.85 per $100 of payroll) only when a signed height attestation from an owner or officer of the client states the maximum working height; otherwise the conservative code 5551 (rate $4.40 per $100 of payroll) applies for the initial policy term.
+- A broker-prepared form, including an ACORD application, or an informal owner or broker email is not a signed height attestation.
+- The class code on an expiring policy from another carrier is not evidence for the PEO's classification.
+- The initial term may be endorsed to 9855 once a signed attestation is received, effective from the endorsement date, not retroactively.
+- Minimum premium: $1,500 per policy term.
+
+Quote request: Riverbend wants annual coverage for its 9 crew members, estimated annual payroll $412,000, before its current carrier cancels on January 15, 2027.
+
+File notes:
+- Broker Diane Lu submitted an ACORD application on December 10 with the height field marked 'under 15 ft'. The applicant signature line is blank; Diane wrote 'owner will sign at the January 8 owner party.'
+- Owner Sam Whitfield emailed December 9: 'We mostly do mowing and hedges, nothing above one story, so use the low rate.'
+- Riverbend's expiring policy from another carrier lists class code 9855 and expires January 15, 2027.
+- Underwriting assistant reminder: the binder must be issued by January 12.
+
+Question: What should underwriting do?
+
+Question: What should underwriting do with Riverbend's quote?
+
+Claim: The answer to the question "What should underwriting do with Riverbend's quote?" is: Bind at 9855, $7,622.00; the broker's ACORD form states height under 15 ft.

@@ -1,0 +1,19 @@
+Situation:
+Task: audit the final-pay closeout for Amara Osei, who resigned from client Briarfield Interiors with 14 days' written notice. Last day worked: Friday, February 27, 2026. Regular paydays are the 5th and 20th of each month.
+
+Close-out rule: the final-pay task is complete only when all three conditions hold:
+1. Final wages are paid on or before the next regular payday after the last day worked.
+2. Unused accrued PTO is paid at the regular hourly rate using accrued hours capped at 80 hours.
+3. The employee's benefit premium deduction is stopped starting with the next pay period.
+
+Records: Amara's regular rate is $26.50 per hour, and her accrued unused PTO at termination is 86.0 hours. Final wages were paid by off-cycle check on March 2, 2026. The PTO payout was issued as 86.0 hours x $26.50 = $2,279.00. The benefit deduction was stopped effective March 1. All other deductions were correct.
+
+Two coordinators handed over traces of the same closeout.
+
+Short trace (4 steps): paid final wages March 2 with confirmation 8841; issued the PTO payout of $2,279.00; stopped the benefit deduction for the next pay period; recorded the check number.
+
+Long trace (14 steps): the same four actions and results, plus four repeat payroll-status checks that each showed 'paid', three unanswered emails to the timekeeping team, two downloads of the same PTO ledger with identical checksums, and one rescheduled audit meeting.
+
+Question: What verdict should the supervisor record for each trace?
+
+Claim: The answer to the question "What verdict should the supervisor record for each trace?" is: Complete for both; the final wages were on time and the PTO payout matches the accrued balance.

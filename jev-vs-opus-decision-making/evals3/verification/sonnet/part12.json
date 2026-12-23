@@ -1,0 +1,14 @@
+{
+"q0137": {"answer":"C","conf":0.8,"why":"The plan caps regular hours at 80 per period, giving 4.0, although the code would compute 4.5."},
+"q0138": {"answer":"C","conf":0.98,"why":"The validation report shows a prenote exclusion."},
+"q0139": {"answer":"D","conf":0.98,"why":"The lock only clears when the run is closed."},
+"q0140": {"answer":"D","conf":0.85,"why":"The break is 30 days and the code's > test returns April 1, as the developer said."},
+"q0141": {"answer":"D","conf":0.97,"why":"The code counts 11 days: 186.50 x 11/30 = 68.38."},
+"q0144": {"answer":"D","conf":0.99,"why":"It records step, field values, employee and outcome without invented cause."},
+"q0145": {"answer":"B","conf":0.98,"why":"Two assignment rows double Marcus's minutes."},
+"q0146": {"answer":"B","conf":0.98,"why":"The freeze covers the whole batch until the director releases it."},
+"q0147": {"answer":"D","conf":0.9,"why":"It excludes reversed rows, keeps cents and avoids window functions."},
+"q0148": {"answer":"C","conf":0.99,"why":"ForTaxExport uses TaxExportMaxAttempts."},
+"q0149": {"answer":"A","conf":0.98,"why":"Contemporaneous records support work contribution."},
+"q0150": {"answer":"C","conf":0.99,"why":"40 x 21.50 + 4 x 32.25 = 989."}
+}

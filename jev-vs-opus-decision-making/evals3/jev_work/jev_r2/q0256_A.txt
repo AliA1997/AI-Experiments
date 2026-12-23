@@ -1,0 +1,75 @@
+Situation:
+Onboarding ticket ONB-229: run the go-live seed for Juniper Ridge Landscaping. Their signed service agreement is attached: pay frequency biweekly, workweek starts Sunday, PTO cap 160 hours, workers' comp class 8810. Sales rep Farah noted on the ticket that accrual is "the usual one, tenure-based I think"; the agreement does not mention accrual. The seed script is below.
+
+```sql
+-- onboarding/juniper_ridge_seed.sql
+-- Juniper Ridge Landscaping (client_id 1042) go-live payroll settings.
+-- Run inside one transaction once the client's signed service agreement
+-- is attached to the onboarding ticket.
+
+CREATE TABLE IF NOT EXISTS accrual_method_ref (
+    accrual_method TEXT PRIMARY KEY,
+    description    TEXT NOT NULL
+);
+
+INSERT INTO accrual_method_ref (accrual_method, description)
+VALUES
+    ('tenure_based', 'annual grant tiers by years of service'),
+    ('per_paycheck', 'fixed number of hours credited each pay period');
+
+CREATE TABLE IF NOT EXISTS client_pay_settings (
+    client_id        INTEGER PRIMARY KEY,
+    legal_name       TEXT        NOT NULL,
+    pay_frequency    TEXT        NOT NULL
+        CHECK (pay_frequency IN ('weekly', 'biweekly', 'semimonthly', 'monthly')),
+    workweek_start   TEXT        NOT NULL
+        CHECK (workweek_start IN ('sunday', 'monday')),
+    accrual_method   TEXT        NOT NULL
+        REFERENCES accrual_method_ref (accrual_method),
+    pto_cap_hours    INTEGER     NOT NULL CHECK (pto_cap_hours > 0),
+    updated_at       TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Note: accrual_method has no column default. Per the onboarding checklist
+-- (step 4), its value is taken from each client's signed service agreement.
+
+-- Existing rows, for reference:
+INSERT INTO client_pay_settings
+    (client_id, legal_name, pay_frequency, workweek_start,
+     accrual_method, pto_cap_hours)
+VALUES
+    (1017, 'Harborline Foods LLC', 'weekly', 'sunday', 'per_paycheck', 80),
+    (1023, 'Alder Creek Logistics', 'biweekly', 'monday', 'tenure_based', 120),
+    (1031, 'Copperleaf Dental', 'semimonthly', 'sunday', 'tenure_based', 160);
+
+-- Go-live values confirmed in the onboarding ticket:
+--   pay_frequency  = 'biweekly'
+--   workweek_start = 'sunday'
+--   pto_cap_hours  = 160
+
+BEGIN;
+
+INSERT INTO client_pay_settings
+    (client_id, legal_name, pay_frequency, workweek_start,
+     accrual_method, pto_cap_hours)
+VALUES
+    (1042, 'Juniper Ridge Landscaping LLC', 'biweekly', 'sunday',
+     '<PENDING>', 160);
+
+COMMIT;
+
+-- Smoke check after inserting:
+SELECT client_id, legal_name, pay_frequency, workweek_start,
+       accrual_method, pto_cap_hours
+FROM client_pay_settings
+WHERE client_id = 1042;
+
+-- Rollback used during dry runs:
+-- DELETE FROM client_pay_settings WHERE client_id = 1042;
+```
+
+What should the engineer do next?
+
+Question: What should the engineer do next?
+
+Claim: The answer to the question "What should the engineer do next?" is: Insert 'tenure_based', the method most existing clients use and the one sales suggested.

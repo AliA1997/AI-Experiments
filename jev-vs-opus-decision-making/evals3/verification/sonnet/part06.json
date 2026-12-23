@@ -1,0 +1,14 @@
+{
+"q0063": {"answer":"B","conf":0.95,"why":"The five business days end March 13, so the first pay date after is March 20."},
+"q0064": {"answer":"C","conf":0.99,"why":"HR-19 limits the supervisor to removal status and calls for alternate work."},
+"q0065": {"answer":"D","conf":0.98,"why":"BRAM applied with audit row and COPP was refused as Suspended."},
+"q0066": {"answer":"D","conf":0.97,"why":"The correction is under the cap and fees are outside it."},
+"q0067": {"answer":"C","conf":0.99,"why":"6 hours x 0.5 x $30 = $90."},
+"q0068": {"answer":"A","conf":0.9,"why":"COALESCE fills every row, so the constraints hold."},
+"q0069": {"answer":"A","conf":0.99,"why":"AllowThousands is missing and the value has a comma."},
+"q0070": {"answer":"C","conf":0.99,"why":"A REJECTED body means not filed and routed to the analyst."},
+"q0071": {"answer":"A","conf":0.92,"why":"The endpoint is scoped to the session employee and her reauth is recent."},
+"q0072": {"answer":"B","conf":0.98,"why":"It implements the zero-withholding rule at or below the floor."},
+"q0073": {"answer":"D","conf":0.99,"why":"The SOP requires pulling the logged record first."},
+"q0074": {"answer":"C","conf":0.98,"why":"Correct is 6.0 but the > 10 test caps at 5."}
+}

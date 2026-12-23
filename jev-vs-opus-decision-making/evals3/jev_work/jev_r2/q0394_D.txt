@@ -1,0 +1,83 @@
+Situation:
+hey, QA is stuck on TK-9102. buildPayLine gets shift SH-77 running 21:30 to 06:15, with breaks [{ minutes: 30 }, { minutes: 15, paid: true }, { minutes: 10, paid: false }]. I know the new import guide says an omitted paid flag means unpaid, but what PayLine does the function actually return for that exact input?
+
+```ts
+// File: timekeeping/shiftPayline.ts
+export interface BreakEntry {
+  minutes: number;
+  paid?: boolean;
+}
+
+export interface ShiftRecord {
+  id: string;
+  start: string;
+  end: string;
+  breaks: BreakEntry[];
+}
+
+export interface PayLine {
+  workedMinutes: number;
+  premiumMinutes: number;
+  regularMinutes: number;
+}
+
+const DAY_MINUTES = 1440;
+const NIGHT_START = 22 * 60;
+const NIGHT_END = 6 * 60;
+
+function clockToMinutes(text: string): number {
+  const [hourText, minuteText] = text.split(":");
+  return Number(hourText) * 60 + Number(minuteText);
+}
+
+// Counts minutes in [startMinute, endMinute) that fall inside 22:00-06:00.
+export function nightMinutes(startMinute: number, endMinute: number): number {
+  let finish = endMinute;
+  if (finish <= startMinute) {
+    finish += DAY_MINUTES;
+  }
+  let count = 0;
+  for (let m = startMinute; m < finish; m++) {
+    const t = ((m % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+    if (t >= NIGHT_START || t < NIGHT_END) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+// Older import rows leave paid unset; the importer treated those as paid.
+function unpaidMinutes(entries: BreakEntry[]): number {
+  return entries.reduce(
+    (sum, entry) => sum + (entry.paid === false ? entry.minutes : 0),
+    0,
+  );
+}
+
+export function buildPayLine(shift: ShiftRecord): PayLine {
+  const startMinute = clockToMinutes(shift.start);
+  let endMinute = clockToMinutes(shift.end);
+  if (endMinute <= startMinute) {
+    endMinute += DAY_MINUTES;
+  }
+
+  const grossMinutes = endMinute - startMinute;
+  const unpaid = unpaidMinutes(shift.breaks);
+  const workedMinutes = grossMinutes - unpaid;
+  const premiumMinutes = Math.min(
+    nightMinutes(startMinute, endMinute),
+    workedMinutes,
+  );
+  const regularMinutes = workedMinutes - premiumMinutes;
+
+  return {
+    workedMinutes,
+    premiumMinutes,
+    regularMinutes,
+  };
+}
+```
+
+Question: What PayLine object will buildPayLine actually hand back for shift SH-77 with those break entries?
+
+Claim: The answer to the question "What PayLine object will buildPayLine actually hand back for shift SH-77 with those break entries?" is: workedMinutes 515, premiumMinutes 470, regularMinutes 45

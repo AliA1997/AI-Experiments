@@ -1,0 +1,20 @@
+Situation:
+Task: confirm that client Westhollow Logistics satisfies the workers' comp audit requirement for the March 31, 2026 review, and if anything is missing, obtain or correct it before the review.
+
+Audit rules:
+- The certificate must be in force on the review date: effective date at least 90 calendar days before the review date, counting both the effective date and the review date, and expiry date strictly after the review date.
+- Limits must be at least $1,000,000 each accident and $1,000,000 disease policy limit. A base certificate showing a lower disease policy limit is acceptable only if an attached endorsement raises the disease policy limit to at least $1,000,000.
+- The carrier must have status Active on the PEO carrier list.
+- The client's premium balance must be $0 as of the review date; balances paid after the review date do not count.
+
+Records checked today, March 12:
+- Certificate WC-88410: effective January 1, 2026; expiry April 1, 2026; limits $1,000,000 each accident and $500,000 disease policy limit; endorsement D-1 attached, effective January 1, 2026, raising the disease policy limit to $1,000,000.
+- Carrier Northgate Mutual: status Active on the carrier list updated March 1.
+- Premium statement dated March 1: balance $0.
+- A dashboard alert dated February 4 still reads 'Missing certificate - follow up'.
+- Broker email March 10: 'Renewal paperwork in progress; renewed certificate will follow.'
+- The safety manager asked about the OSHA 300A log, which is a separate HR task already assigned.
+
+Question: What should the agent do about the workers' comp audit requirement?
+
+Claim: The answer to the question "What should the agent do about the workers' comp audit requirement?" is: Declare the requirement met with no changes; the certificate, endorsement, carrier and balance meet every rule.

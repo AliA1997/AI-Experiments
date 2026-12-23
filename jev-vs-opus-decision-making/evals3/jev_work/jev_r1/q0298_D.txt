@@ -1,0 +1,69 @@
+Situation:
+WorkersComp/BenefitRate.cs is underpaying some weekly benefits by one cent. Policy: the weekly benefit is 70% of the average weekly wage in cents, with an exact half cent rounded up, capped at the plan maximum; the employer share is 30% of the average weekly wage in cents, truncated (any fraction is dropped).
+
+Fix the defect for ticket PEO-512 and write the commit message. The commit message must be a single line, at most 72 characters, start with "PEO-512: ", describe the fix accurately, and end without a period. Reply with only the commit message, with no body and no extra lines.
+
+```csharp
+using System;
+
+namespace Peo.WorkersComp
+{
+    /// <summary>
+    /// Weekly temporary disability benefit and employer share calculations.
+    /// Benefit policy: 70% of the average weekly wage in cents, with an exact
+    /// half cent rounded up, capped at the plan maximum.
+    /// Employer share policy: 30% of the average weekly wage in cents,
+    /// truncated (any fraction of a cent is dropped).
+    /// </summary>
+    public sealed class BenefitRateCalculator
+    {
+        private const int PlanMaximumCents = 90000;
+
+        public int ComputeWeeklyBenefitCents(int averageWeeklyWageCents)
+        {
+            if (averageWeeklyWageCents <= 0)
+            {
+                return 0;
+            }
+
+            int raw = ApplyTenths(averageWeeklyWageCents, 7);
+            return Math.Min(raw, PlanMaximumCents);
+        }
+
+        public int ComputeAnnualizedCents(int averageWeeklyWageCents)
+        {
+            int weekly = ComputeWeeklyBenefitCents(averageWeeklyWageCents);
+            return weekly * 52;
+        }
+
+        public int ComputeEmployerShareCents(int averageWeeklyWageCents)
+        {
+            if (averageWeeklyWageCents <= 0)
+            {
+                return 0;
+            }
+
+            return ApplyTenths(averageWeeklyWageCents, 3);
+        }
+
+        public int ComputeEmployeeDeductionCents(int averageWeeklyWageCents)
+        {
+            if (averageWeeklyWageCents <= 0)
+            {
+                return 0;
+            }
+
+            return ApplyTenths(averageWeeklyWageCents, 4);
+        }
+
+        private static int ApplyTenths(int cents, int numerator)
+        {
+            return (cents * numerator) / 10;
+        }
+    }
+}
+```
+
+Question: Which commit message should be sent?
+
+Claim: The answer to the question "Which commit message should be sent?" is: PEO-512: round benefit half-up without changing employer share Fixture updated.

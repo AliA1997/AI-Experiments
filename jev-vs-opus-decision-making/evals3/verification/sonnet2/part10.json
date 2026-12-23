@@ -1,0 +1,14 @@
+{
+"q0111":{"answer":"C","conf":0.99,"why":"No apprenticeship or approved training plan exists."},
+"q0112":{"answer":"A","conf":0.99,"why":"PTO is capped at 80 hours and recovery at 25% of $704."},
+"q0113":{"answer":"D","conf":0.98,"why":"A false override is not null, so no legacy_index step is required."},
+"q0114":{"answer":"C","conf":0.98,"why":"Round 5 follows a shared round and round 10 is final."},
+"q0115":{"answer":"C","conf":0.99,"why":"The returned change contradicts the confirmed values with no notice."},
+"q0116":{"answer":"A","conf":0.98,"why":"Both 0 and omitted resolve to 30 minutes, giving 10.25 hours."},
+"q0117":{"answer":"D","conf":0.98,"why":"The protocol's recorded-injury difference of 1.7 per 1,000 is met."},
+"q0118":{"answer":"A","conf":0.99,"why":"amended-check is eligible since only amounts above the cap are rejected."},
+"q0119":{"answer":"B","conf":0.99,"why":"It removes the final wait as policy requires."},
+"q0120":{"answer":"B","conf":0.99,"why":"Lines must be rounded before summing."},
+"q0121":{"answer":"B","conf":0.99,"why":"The waiting period is 60 days and the 50-day break gives no credit."},
+"q0122":{"answer":"A","conf":0.99,"why":"It meets all requirements at $3,990."}
+}

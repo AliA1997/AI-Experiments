@@ -1,0 +1,97 @@
+Situation:
+Ticket TF-7741: the state withholding table for the 2026 Q1 filing run was exported from the tax system. The export tool must end the file with a trailer line END,<data-row-count>; a file with no END trailer, or whose trailer count does not match its data rows, was truncated in transfer and must not be used, so the reviewer must hold the run. The filing checklist also says a row with no state code must be rejected rather than defaulted. The transfer was cut off: the file received is shown below, and the tax system manifest says the transfer should have contained 5 data rows.
+
+states.csv as received:
+# rates are percent, wage base is dollars
+AL,5.00,3000
+FL,0.00,0
+,3.10,9000
+GA,5.39,9500
+
+
+
+```csharp
+// Tax/StateWithholdingLoader.cs
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+
+namespace Peo.Tax;
+
+public sealed class StateWithholding
+{
+    public string StateCode { get; init; } = "";
+    public decimal RatePercent { get; init; }
+    public decimal WageBase { get; init; }
+}
+
+public static class StateWithholdingLoader
+{
+    private const string DefaultState = "FL";
+    private const string TrailerPrefix = "END";
+
+    public static Dictionary<string, StateWithholding> Load(string path)
+    {
+        var table = new Dictionary<string, StateWithholding>(
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (var raw in File.ReadAllLines(path))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("#"))
+            {
+                continue;
+            }
+
+            var parts = line.Split(',');
+            if (parts[0].StartsWith(TrailerPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                // Trailer rows are informational; the export tool writes them last.
+                continue;
+            }
+            if (parts.Length < 3)
+            {
+                throw new FormatException($"Malformed row: {raw}");
+            }
+
+            var code = parts[0].Trim().ToUpperInvariant();
+            if (code.Length == 0)
+            {
+                // fallback for rows exported without a jurisdiction
+                code = DefaultState;
+            }
+
+            if (!decimal.TryParse(parts[1], NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out var rate))
+            {
+                rate = 0m;
+            }
+
+            if (!decimal.TryParse(parts[2], NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out var wageBase))
+            {
+                wageBase = 0m;
+            }
+
+            table[code] = new StateWithholding
+            {
+                StateCode = code,
+                RatePercent = rate,
+                WageBase = wageBase
+            };
+        }
+
+        return table;
+    }
+
+    public static int CountStates(Dictionary<string, StateWithholding> table)
+    {
+        return table.Count;
+    }
+}
+```
+
+Question: What does this loader return for the states.csv shown, and what should the reviewer do before the filing run proceeds?
+
+Claim: The answer to the question "What does this loader return for the states.csv shown, and what should the reviewer do before the filing run proceeds?" is: It throws a FormatException because the file lacks an END trailer; the load stops before any state is added to the table.

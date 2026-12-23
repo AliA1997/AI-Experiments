@@ -1,0 +1,80 @@
+Situation:
+Ticket PAY-5021: child-support garnishment cap for worksite employee Marcus Bell.
+
+Payroll facts: gross pay this period $2,150.00; tax withholdings $380.00; mandatory retirement contribution $86.00; voluntary Roth deferral $100.00. Marcus does not support another dependent and is 14 weeks in arrears on the child-support order.
+
+Earlier in this ticket you posted: "Maximum withholding for this period is $950.40." A QA analyst has now reopened the ticket.
+
+```csharp
+// Payroll/GarnishmentCalculator.cs
+// Computes the maximum per-pay-period withholding for a child-support order.
+//
+// PEO policy (Payroll Ops Manual 7.4):
+//   Disposable earnings = gross pay minus mandatory deductions (tax withholdings
+//   and mandatory retirement contributions). Voluntary deferrals are not subtracted.
+//   Percentage limit = 60% of disposable earnings, or 50% when the employee
+//   supports another dependent. Add 5 percentage points when the employee is
+//   more than 12 weeks in arrears.
+//   Floor limit = disposable earnings minus 30 times the local minimum wage.
+//   The cap is the lesser of the percentage limit and the floor limit; if the
+//   floor limit is negative the cap is zero. Round to the nearest cent, half
+//   away from zero.
+using System;
+
+namespace Peo.Payroll
+{
+    public sealed class PayrollProfile
+    {
+        public decimal GrossPay { get; set; }
+        public decimal Taxes { get; set; }
+        public decimal MandatoryRetirement { get; set; }
+        public decimal VoluntaryDeferral { get; set; }
+        public bool SupportsOtherDependent { get; set; }
+        public int WeeksInArrears { get; set; }
+    }
+
+    public sealed class GarnishmentCalculator
+    {
+        private const decimal LocalMinimumWage = 10.50m;
+        private const int ProtectedHours = 30;
+
+        public decimal MaxWithholding(PayrollProfile profile)
+        {
+            if (profile.GrossPay < 0m)
+                throw new ArgumentOutOfRangeException(nameof(profile.GrossPay));
+
+            var disposable = profile.GrossPay
+                - profile.Taxes
+                - profile.MandatoryRetirement
+                - profile.VoluntaryDeferral;
+
+            if (disposable <= 0m)
+                return 0m;
+
+            var percentageCap = RoundCents(disposable * PercentageLimit(profile));
+            var floorCap = disposable - ProtectedHours * LocalMinimumWage;
+
+            if (floorCap <= 0m)
+                return 0m;
+
+            return Math.Min(percentageCap, floorCap);
+        }
+
+        private static decimal PercentageLimit(PayrollProfile profile)
+        {
+            return profile.SupportsOtherDependent ? 0.50m : 0.60m;
+        }
+
+        private static decimal RoundCents(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }
+    }
+}
+```
+
+Which verdict on your earlier note is correct?
+
+Question: Which verdict on your earlier note is correct?
+
+Claim: The answer to the question "Which verdict on your earlier note is correct?" is: Incorrect: the floor cap is $1,369.00, so the full amount up to that floor may be withheld.

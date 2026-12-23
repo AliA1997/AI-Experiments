@@ -1,0 +1,14 @@
+{
+"q0305":{"answer":"B","conf":0.98,"why":"fromisoformat(...).date() handles offsets on 3.11 and keeps the local calendar date with minimal change."},
+"q0306":{"answer":"C","conf":0.98,"why":"40h at $22 plus 4h OT at $33 plus 6h PTO at $22 equals $1,144, with no unauthorized deduction."},
+"q0307":{"answer":"C","conf":0.98,"why":"It restates the original instruction exactly."},
+"q0308":{"answer":"D","conf":0.97,"why":"The supplied materials contain no state filing deadline."},
+"q0309":{"answer":"C","conf":0.98,"why":"The injury date is required and was not supplied."},
+"q0310":{"answer":"B","conf":0.98,"why":"The request names no client or table and may cover records under four-year retention."},
+"q0311":{"answer":"C","conf":0.97,"why":"The current passport expires inside the window but a renewal receipt predates the start date."},
+"q0312":{"answer":"B","conf":0.97,"why":"The ordinal key match misses the lowercase key and the 3/12 line is outside the grace window."},
+"q0313":{"answer":"C","conf":0.98,"why":"The code filters out messages posted before the join time, leaving only m3."},
+"q0314":{"answer":"B","conf":0.98,"why":"A missing plan effective date makes the function return None."},
+"q0315":{"answer":"D","conf":0.97,"why":"Three absences count, which triggers coaching, and the excerpt has no section numbers."},
+"q0316":{"answer":"A","conf":0.96,"why":"Policy takes 25% of disposable earnings ($386.25), not of gross."}
+}

@@ -1,0 +1,14 @@
+{
+"q0409":{"answer":"D","conf":0.96,"why":"The system instruction makes all three elements mandatory."},
+"q0410":{"answer":"B","conf":0.98,"why":"Sunday shifts to the holiday Monday and the holiday check is not repeated."},
+"q0411":{"answer":"C","conf":0.97,"why":"High prior e-mods drive who trains, confounding the comparison."},
+"q0412":{"answer":"B","conf":0.9,"why":"It is the only option meeting the hours cap, date and full-session requirement."},
+"q0413":{"answer":"B","conf":0.98,"why":"The fourth requested check is missing."},
+"q0414":{"answer":"C","conf":0.98,"why":"Leave type, hours and written approval are all supplied."},
+"q0415":{"answer":"A","conf":0.98,"why":"All 46 rows are stamped and verification is complete."},
+"q0416":{"answer":"D","conf":0.97,"why":"The PEO already held once and Summit's latest move is Open."},
+"q0417":{"answer":"C","conf":0.99,"why":"Late funds with no credit facility require a hold and notice."},
+"q0418":{"answer":"D","conf":0.97,"why":"Only one full business day of notice was given."},
+"q0419":{"answer":"A","conf":0.97,"why":"The stop is honored at the chunk boundary and checkpoints allow resuming."},
+"q0420":{"answer":"D","conf":0.98,"why":"Ninety days completes in May, so the first entry date is July 1."}
+}

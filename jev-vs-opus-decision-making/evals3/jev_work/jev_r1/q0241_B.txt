@@ -1,0 +1,76 @@
+Situation:
+Ticket: PAY-3110 - Check whether preview then finalize applies the discount twice
+
+A client opened a ticket saying: "When I preview an invoice and then finalize it, the discount comes off twice." Support reproduced the flow with draft K-2291 (subtotal $840.00, discount rate 12.5%) with the code below. Confirm whether FinalizeTotal applies the discount a second time after PreviewTotal and fix the code only if it does; otherwise close the ticket with an explanation.
+
+File: src/Billing/InvoiceTotals.cs
+
+```csharp
+using System;
+
+namespace Billing;
+
+public sealed class InvoiceDraft
+{
+    public string InvoiceId { get; init; } = "";
+    public decimal Subtotal { get; set; }
+    public decimal DiscountRate { get; init; }
+    public bool DiscountApplied { get; set; }
+}
+
+public static class InvoiceTotals
+{
+    private const MidpointRounding MoneyRounding = MidpointRounding.AwayFromZero;
+
+    public static decimal ApplyDiscount(InvoiceDraft draft, decimal rate)
+    {
+        if (draft.DiscountApplied)
+        {
+            return draft.Subtotal;
+        }
+
+        draft.DiscountApplied = true;
+        draft.Subtotal *= 1m - rate;
+        return draft.Subtotal;
+    }
+
+    public static InvoiceDraft CopyForPreview(InvoiceDraft draft)
+    {
+        // Preview runs on the same invoice draft so values stay aligned.
+        return new InvoiceDraft
+        {
+            InvoiceId = draft.InvoiceId,
+            Subtotal = draft.Subtotal,
+            DiscountRate = draft.DiscountRate,
+            DiscountApplied = draft.DiscountApplied,
+        };
+    }
+
+    public static decimal PreviewTotal(InvoiceDraft draft, decimal rate)
+    {
+        var working = CopyForPreview(draft);
+        ApplyDiscount(working, rate);
+        return Math.Round(working.Subtotal, 2, MoneyRounding);
+    }
+
+    public static decimal FinalizeTotal(InvoiceDraft draft)
+    {
+        var discounted = ApplyDiscount(draft, draft.DiscountRate);
+        return Math.Round(discounted, 2, MoneyRounding);
+    }
+}
+
+public static class InvoiceWorkflow
+{
+    public static (decimal Preview, decimal Final) Run(InvoiceDraft draft)
+    {
+        var preview = InvoiceTotals.PreviewTotal(draft, draft.DiscountRate);
+        var final = InvoiceTotals.FinalizeTotal(draft);
+        return (preview, final);
+    }
+}
+```
+
+Question: Which action should be taken to resolve PAY-3110?
+
+Claim: The answer to the question "Which action should be taken to resolve PAY-3110?" is: Return the original draft from CopyForPreview so preview and finalize share one discounted subtotal value.

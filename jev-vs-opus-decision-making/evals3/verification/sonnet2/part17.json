@@ -1,0 +1,14 @@
+{
+"q0203": {"answer": "C", "conf": 0.98, "why": "The original instruction requires re-reviewing a contested return first."},
+"q0204": {"answer": "C", "conf": 0.98, "why": "Decimal from a string is exact, so half-up gives 2.68."},
+"q0205": {"answer": "B", "conf": 0.98, "why": "Six days makes the report late."},
+"q0206": {"answer": "C", "conf": 0.97, "why": "The small fix takes 85 of the 95 minutes."},
+"q0207": {"answer": "B", "conf": 0.93, "why": "WC-7 gives March 30 and no written basis exists to change it."},
+"q0208": {"answer": "D", "conf": 0.99, "why": "Response 76.5 is below the component floor."},
+"q0209": {"answer": "D", "conf": 0.95, "why": "Three added hours, two of them over 40, come to $86."},
+"q0210": {"answer": "C", "conf": 0.96, "why": "The cropped date could be in the window or not."},
+"q0211": {"answer": "D", "conf": 0.98, "why": "The rate lookup must use the override covering period_start."},
+"q0212": {"answer": "A", "conf": 0.97, "why": "The code gives 1056 + 12 + 66 = 1134."},
+"q0213": {"answer": "C", "conf": 0.98, "why": "Cross-client access is only allowed via support search."},
+"q0214": {"answer": "B", "conf": 0.98, "why": "The carrier quotes later and review does not set a change."}
+}

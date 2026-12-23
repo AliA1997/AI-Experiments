@@ -1,0 +1,14 @@
+{
+"q0253": {"answer": "A", "conf": 0.98, "why": "The NULL employee_id in NOT IN makes the count zero."},
+"q0254": {"answer": "D", "conf": 0.98, "why": "The code tiers on the 51,840 modified premium and then deducts the credit."},
+"q0255": {"answer": "B", "conf": 0.98, "why": "560 child support plus the 100 creditor order."},
+"q0256": {"answer": "D", "conf": 0.99, "why": "The accrual method is not in the agreement."},
+"q0257": {"answer": "C", "conf": 0.98, "why": "It implements rev 4 and updates the obsolete test."},
+"q0258": {"answer": "A", "conf": 0.96, "why": "Deadline April 14 and the failed-batch exception applies."},
+"q0259": {"answer": "A", "conf": 0.98, "why": "Live balance 300 fails the strict less-than test."},
+"q0260": {"answer": "A", "conf": 0.98, "why": "Fifteen files are eligible and five must be flagged."},
+"q0261": {"answer": "B", "conf": 0.97, "why": "No future rounds or contracts remain."},
+"q0262": {"answer": "D", "conf": 0.99, "why": "A backup controller is available and rules change only by memo."},
+"q0263": {"answer": "A", "conf": 0.95, "why": "Every rule is met, with exactly 90 days inclusive."},
+"q0264": {"answer": "A", "conf": 0.98, "why": "Variance moves to +60 and +110 dollars for two clients."}
+}

@@ -1,0 +1,1 @@
+{"q0404": {"answer": "A", "conf": 0.99, "why": "The code treats 0.00 as missing and pays 940.63, while the correct rate of $20 over 40 straight and 2.5 overtime hours gives 875.00."}}

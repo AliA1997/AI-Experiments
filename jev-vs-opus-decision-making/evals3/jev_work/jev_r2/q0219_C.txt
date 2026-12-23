@@ -1,0 +1,18 @@
+Situation:
+Workers' compensation task note - Client: Meridian Dental Group.
+
+On Wednesday, June 17, 2026, dental assistant Renata Silva cut her left hand on a box cutter while breaking down supply boxes in the clinic stockroom. Urgent care closed the wound with two stitches. She returned to her full shift the next day, Thursday, June 18. On Thursday, June 18 at 6:15 pm, Meridian's office manager emailed the PEO claims intake address about the injury. On Wednesday afternoon, the office manager had also called Meridian's own insurance broker, who said the injury sounded minor.
+
+PEO claims policy WC-3:
+- The PEO must report a work-related injury to the carrier within 2 business days after the deemed first-notice date if it involves medical treatment beyond first aid, including stitches, or any lost time.
+- For all other reportable injuries, the deadline is 5 calendar days after the deemed first-notice date, with counting starting the day after deemed notice.
+- A report received after 5:00 pm is deemed received on the next business day. Notice to the client's broker or agent is not notice to the PEO.
+- For the 2-business-day deadline, the deemed notice day is not counted and day 1 is the next business day. Business days exclude weekends and the carrier's scheduled closure days. The carrier is closed on Friday, June 19, 2026.
+
+Separately, the client's annual safety audit is June 25, the clinic's open benefits enrollment closes June 30, and Renata has four years of perfect attendance.
+
+The office manager wrote: "I don't think that's right. Renata was back at work the next day, and our broker already heard about it Wednesday, so we should not open a claim now."
+
+Question: What should the PEO claims coordinator do next?
+
+Claim: The answer to the question "What should the PEO claims coordinator do next?" is: Report by June 24; after-hours notice is deemed received June 22, and the two business days are June 23 and 24.

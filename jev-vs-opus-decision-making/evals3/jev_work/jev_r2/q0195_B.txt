@@ -1,0 +1,8 @@
+Situation:
+Each year the PEO calculates the workers' compensation insurance cost for a client from the client's payroll. The calculation follows the insurer's written rules. Start with the payroll amount used for the premium: include regular wages and nondiscretionary bonuses and commissions; exclude expense reimbursements and exclude any discretionary gifts. For overtime pay, include only the straight-time pay for the overtime hours, which is the overtime hours times the employee's normal hourly rate; exclude the extra half-time portion of overtime pay. Then divide the resulting payroll amount by $100 and multiply by the client's class rate. Then multiply by the client's discount multiplier. Round the result to the nearest cent, with half a cent rounded up. If the rounded result is less than the minimum premium of $1,500.00, charge $1,500.00 instead. The minimum applies only after the discount multiplier.
+
+For the policy year just ended, Cedarline Logistics had one class code with a class rate of $1.95 per $100 and a discount multiplier of 0.94. Its payroll figures were regular wages $72,000.00; overtime wages of 500 hours paid at $27.00 per hour, where the employee's normal rate is $18.00 per hour; a nondiscretionary production bonus of $4,200.00; a discretionary holiday gift of $600.00; and expense reimbursements of $1,100.00. An unrelated note says the client added a second location in November, and a broker asked about next year's rates.
+
+Question: What premium should the PEO charge Cedarline Logistics for the policy year?
+
+Claim: The answer to the question "What premium should the PEO charge Cedarline Logistics for the policy year?" is: Charge $1,561.72 as the modified premium

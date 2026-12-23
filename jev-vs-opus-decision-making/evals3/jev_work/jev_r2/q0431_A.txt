@@ -1,0 +1,60 @@
+Situation:
+The 2026-03-15 workers' comp audit run used the query below. On that run, policy_classes held P-2201 (class 0513, payroll $182,400, rate 1.42), P-2202 (class 8810, payroll $96,300, rate 0.85) and P-2203 (class 7380, payroll $141,900, rate 2.64), and excluded_classes held '0513' and '8810'. Class codes on policy_classes are always populated.
+
+```sql
+-- workers_comp_credit_report.sql
+-- Small-payroll credit check for the 2026-03-15 workers' comp audit run.
+--
+-- Policy WC-9:
+--   * A class qualifies for the small-payroll credit only when its annual
+--     payroll is strictly under $150,000 and its class code is not on the
+--     carrier's excluded-class list.
+--   * The credit is 8% of manual premium, where manual premium is annual
+--     payroll / 100 * rate per $100 of payroll.
+--   * Classes that do not qualify still appear on the report with a zero
+--     credit.
+--
+-- Output columns:
+--   manual_premium  annual payroll / 100 * rate per $100
+--   credit_amount   8% of manual_premium when the class qualifies, else 0.00
+--   net_premium     manual_premium less credit_amount
+
+WITH manual AS (
+    SELECT pc.policy_id,
+           pc.class_code,
+           pc.annual_payroll,
+           pc.rate_per_100,
+           ROUND(pc.annual_payroll / 100.0 * pc.rate_per_100, 2) AS manual_premium
+    FROM policy_classes pc
+    WHERE pc.annual_payroll > 0
+),
+excluded AS (
+    SELECT DISTINCT ec.class_code
+    FROM excluded_classes ec
+),
+tagged AS (
+    SELECT m.policy_id,
+           m.class_code,
+           m.annual_payroll,
+           m.manual_premium,
+           CASE
+               WHEN m.annual_payroll < 150000
+                AND m.class_code NOT IN (SELECT class_code FROM excluded)
+                   THEN ROUND(m.manual_premium * 0.08, 2)
+               ELSE 0.00
+           END AS credit_amount
+    FROM manual m
+)
+SELECT t.policy_id,
+       t.class_code,
+       t.annual_payroll,
+       t.manual_premium,
+       t.credit_amount,
+       ROUND(t.manual_premium - t.credit_amount, 2) AS net_premium
+FROM tagged t
+ORDER BY t.policy_id;
+```
+
+Question: If excluded_classes had also contained a row with class_code NULL on that run, which statement about the report would be true?
+
+Claim: The answer to the question "If excluded_classes had also contained a row with class_code NULL on that run, which statement about the report would be true?" is: Every row would remain on the report, but every credit_amount would be 0.00.

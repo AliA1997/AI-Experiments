@@ -1,0 +1,73 @@
+Situation:
+Larkspur Foods asked for the list of active employees who have no OPEN garnishment order, with each employee’s total non-voided deduction amount. Output requirements: exactly four rows, one per qualifying employee; exactly three columns named employee_id, full_name, and deduction_total_cents; zero for an employee with no non-voided deductions; ordered by employee_id ascending.
+
+```sql
+-- reports/NoOrderExtract.sql
+-- Reporting replica: payroll_ro (read only)
+-- Profile: Larkspur Foods garnishment review, Q3
+
+CREATE TABLE payroll.clients (
+    client_id    INTEGER PRIMARY KEY,
+    client_name  TEXT    NOT NULL,
+    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated
+);
+
+CREATE TABLE payroll.employees (
+    employee_id  INTEGER PRIMARY KEY,
+    client_id    INTEGER NOT NULL,
+    full_name    TEXT    NOT NULL,
+    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated
+);
+
+CREATE TABLE payroll.garnish_orders (
+    order_id          INTEGER PRIMARY KEY,
+    employee_id       INTEGER,          -- imported rows may be unlinked
+    status            TEXT    NOT NULL, -- 'OPEN', 'PENDING', 'CLOSED'
+    weekly_cap_cents  INTEGER NOT NULL
+);
+
+CREATE TABLE payroll.deductions (
+    deduction_id  INTEGER PRIMARY KEY,
+    employee_id   INTEGER,              -- imported rows may be unlinked
+    code          TEXT    NOT NULL,
+    amount_cents  INTEGER NOT NULL,
+    voided        INTEGER NOT NULL DEFAULT 0
+);
+
+-- Seed rows from the Q3 extract load
+INSERT INTO payroll.clients VALUES
+    (1, 'Cedar Point Dental', 'A'),
+    (2, 'Larkspur Foods', 'A'),
+    (3, 'Blue Harbor Logistics', 'A');
+
+INSERT INTO payroll.employees VALUES
+    (101, 1, 'Marisol Vega', 'A'),
+    (102, 1, 'Devon Park', 'A'),
+    (103, 2, 'Aisha Rahman', 'A'),
+    (104, 1, 'Colton Meeks', 'T'),
+    (105, 2, 'Renata Silva', 'A'),
+    (106, 2, 'Owen Gallagher', 'A'),
+    (107, 1, 'Priya Nakamura', 'A');
+
+INSERT INTO payroll.garnish_orders VALUES
+    (701, 101, 'OPEN',    42000),
+    (702, 101, 'CLOSED',  18000),
+    (703, 103, 'PENDING', 15000),
+    (704, 105, 'CLOSED',  22000),
+    (705, 107, 'OPEN',    31000),
+    (706, NULL, 'OPEN',   12500);
+
+INSERT INTO payroll.deductions VALUES
+    (801, 101, 'GARN', 9000, 0),
+    (802, 102, 'BEN',  3000, 0),
+    (803, 102, 'BEN',  2000, 0),
+    (804, 102, 'BEN',  1200, 1),
+    (805, 103, 'BEN',  1500, 0),
+    (806, 104, 'BEN',  4000, 0),
+    (807, 105, 'BEN',  3000, 0),
+    (808, 107, 'GARN', 8000, 0);
+```
+
+Question: Which query should be submitted?
+
+Claim: The answer to the question "Which query should be submitted?" is: SELECT e.employee_id, e.full_name, COALESCE(SUM(d.amount_cents), 0) AS deduction_total_cents FROM payroll.employees e LEFT JOIN payroll.deductions d ON d.employee_id = e.employee_id AND d.voided = 0 WHERE NOT EXISTS (SELECT 1 FROM payroll.garnish_orders o WHERE o.employee_id = e.employee_id AND o.status = 'OPEN') GROUP BY e.employee_id, e.full_name ORDER BY e.employee_id;

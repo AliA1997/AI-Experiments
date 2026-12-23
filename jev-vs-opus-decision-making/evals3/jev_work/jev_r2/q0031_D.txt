@@ -1,0 +1,90 @@
+Situation:
+Task note: Procurement is evaluating Northgate Screening's round-3 revised offer for the PEO's 36-month background-check contract. Offer values: `vendor="Northgate Screening"`, `term_months=36`, `onboarding_fee=Decimal("9000")`, `onboarding_waiver_eligible=True`, `signed_date=date(2026, 3, 15)`. Northgate's offer states the onboarding fee is waived only if signed before 15 March 2026. The standard fee schedule and rebate live in the code below. What decision and net cost does `evaluate_offer` return?
+
+```python
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, ROUND_HALF_EVEN
+
+WALK_AWAY_CEILING = Decimal("426196.00")
+BASE_MONTHLY_FEE = Decimal("11400.00")
+ESCALATION_RATE = Decimal("0.025")
+REBATE_RATE = Decimal("0.0125")
+REBATE_START_MONTH = 13
+ONBOARDING_WAIVER_DEADLINE = date(2026, 3, 15)
+CENT = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class VendorOffer:
+    vendor: str
+    term_months: int
+    onboarding_fee: Decimal
+    onboarding_waiver_eligible: bool
+    signed_date: date
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    vendor: str
+    net_cost: Decimal
+    decision: str
+    reason: str
+
+
+def _money(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_EVEN)
+
+
+def _monthly_schedule(term_months: int) -> list[Decimal]:
+    # Desk note: fees step up once at month 13 and stay flat afterward.
+    schedule: list[Decimal] = []
+    for month in range(1, term_months + 1):
+        year_index = (month - 1) // 12
+        step = (Decimal("1") + ESCALATION_RATE) ** year_index
+        schedule.append(_money(BASE_MONTHLY_FEE * step))
+    return schedule
+
+
+def _rebate_base(schedule: list[Decimal]) -> Decimal:
+    # The volume rebate credits every month of the term.
+    if len(schedule) < REBATE_START_MONTH:
+        return Decimal("0.00")
+    return sum(schedule[REBATE_START_MONTH - 1 :], Decimal("0.00"))
+
+
+def compute_net_cost(offer: VendorOffer) -> Decimal:
+    schedule = _monthly_schedule(offer.term_months)
+    admin_fees = sum(schedule, Decimal("0.00"))
+    rebate = _money(_rebate_base(schedule) * REBATE_RATE)
+    onboarding = (
+        Decimal("0.00")
+        if offer.onboarding_waiver_eligible
+        and offer.signed_date < ONBOARDING_WAIVER_DEADLINE
+        else offer.onboarding_fee
+    )
+    return _money(admin_fees + onboarding - rebate)
+
+
+def evaluate_offer(offer: VendorOffer) -> Evaluation:
+    net_cost = compute_net_cost(offer)
+    if net_cost <= WALK_AWAY_CEILING:
+        return Evaluation(
+            vendor=offer.vendor,
+            net_cost=net_cost,
+            decision="ACCEPT",
+            reason="net cost is at or below the walk-away ceiling",
+        )
+    return Evaluation(
+        vendor=offer.vendor,
+        net_cost=net_cost,
+        decision="REJECT",
+        reason="net cost exceeds the walk-away ceiling",
+    )
+```
+
+Question: What decision and net cost does `evaluate_offer` return for Northgate Screening's offer?
+
+Claim: The answer to the question "What decision and net cost does `evaluate_offer` return for Northgate Screening's offer?" is: Reject, with a net cost of $429,745.44, which is above the ceiling.

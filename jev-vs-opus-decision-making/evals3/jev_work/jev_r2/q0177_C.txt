@@ -1,0 +1,61 @@
+Situation:
+Task note: the current query in `client_premium_report.sql` passes the existing QA check (each active client appears once), but the invoice team reports that client 31 shows 6 employees and inflated premium totals instead of 2 employees and 3 dependents. Which change produces the totals the report requirements define?
+
+```sql
+-- client_premium_report.sql
+-- Engine: SQLite 3.45
+-- Purpose: active client billing report for the monthly benefits invoice.
+--
+-- Tables
+--   clients(client_id INTEGER PRIMARY KEY, name TEXT, status TEXT)
+--   enrollments(enrollment_id INTEGER PRIMARY KEY,
+--               employee_id INTEGER NOT NULL,
+--               client_id INTEGER NOT NULL,
+--               plan_code TEXT NOT NULL,
+--               monthly_premium_cents INTEGER NOT NULL,
+--               status TEXT NOT NULL)
+--   dependents(dependent_id INTEGER PRIMARY KEY,
+--              employee_id INTEGER NOT NULL,
+--              client_id INTEGER NOT NULL,
+--              coverage TEXT NOT NULL,
+--              monthly_premium_cents INTEGER NOT NULL,
+--              status TEXT NOT NULL)
+--
+-- Sample active data for client 31 (two active enrollments, three active
+-- dependents: 9000, 9000 and 12000 cents):
+--   enrollments: 42000 cents, 38000 cents
+--   dependents :  9000 cents,  9000 cents, 12000 cents
+--
+-- Report requirements
+--   * One row per active client.
+--   * enrolled_employees = count of that client's ACTIVE enrollments.
+--   * employee_premium_cents = sum of that client's ACTIVE enrollment premiums.
+--   * covered_dependents = count of that client's ACTIVE dependents.
+--   * dependent_premium_cents = sum of that client's ACTIVE dependent premiums.
+--   * Clients with no enrollments or dependents still appear with zeros.
+--
+-- QA today only asserts that each active client appears exactly once.
+--
+-- Current query:
+
+SELECT
+    c.client_id,
+    c.name,
+    COUNT(e.enrollment_id) AS enrolled_employees,
+    SUM(e.monthly_premium_cents) AS employee_premium_cents,
+    COUNT(d.dependent_id) AS covered_dependents,
+    SUM(d.monthly_premium_cents) AS dependent_premium_cents
+FROM clients AS c
+LEFT JOIN enrollments AS e
+       ON e.client_id = c.client_id
+      AND e.status = 'ACTIVE'
+LEFT JOIN dependents AS d
+       ON d.client_id = c.client_id
+      AND d.status = 'ACTIVE'
+WHERE c.status = 'ACTIVE'
+GROUP BY c.client_id, c.name;
+```
+
+Question: Which change produces the totals the report requirements define?
+
+Claim: The answer to the question "Which change produces the totals the report requirements define?" is: Use COUNT(DISTINCT e.enrollment_id) and COUNT(DISTINCT d.dependent_id) for the counts, leaving both SUM expressions unchanged.

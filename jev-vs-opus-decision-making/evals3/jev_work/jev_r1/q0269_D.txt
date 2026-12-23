@@ -1,0 +1,116 @@
+Situation:
+Time-clock webhook batch received from the vendor. The handler calls accrualSummary with the default accrual policy.
+
+Payload (JSON)
+[
+  {
+    "employeeId": "EMP-7731",
+    "employeeClass": "PT",
+    "workDate": "2026-02-17",
+    "punches": [
+      { "kind": "WORK", "minutes": 240 },
+      { "kind": "BREAK", "minutes": 30 },
+      { "kind": "WORK", "minutes": 210 }
+    ],
+    "unpaidBreakMinutes": 30
+  },
+  {
+    "employeeId": "EMP-7744",
+    "employeeClass": "FT",
+    "workDate": "2026-02-17",
+    "punches": [
+      { "kind": "WORK", "minutes": 300 },
+      { "kind": "HOLIDAY", "minutes": 480 }
+    ],
+    "unpaidBreakMinutes": 30
+  }
+]
+
+Source file: ptoAccrual.ts
+```typescript
+export type PunchKind = "WORK" | "BREAK" | "HOLIDAY";
+
+export interface Punch {
+  kind: PunchKind;
+  minutes: number;
+}
+
+export interface ShiftPayload {
+  employeeId: string;
+  employeeClass: "FT" | "PT";
+  workDate: string;
+  punches: Punch[];
+  unpaidBreakMinutes: number;
+}
+
+export interface AccrualPolicy {
+  ptoHoursPerHourWorked: number;
+  partTimeMultiplier: number;
+  breakDeductionThresholdMinutes: number;
+}
+
+export const DEFAULT_POLICY: AccrualPolicy = {
+  ptoHoursPerHourWorked: 0.08,
+  partTimeMultiplier: 0.5,
+  breakDeductionThresholdMinutes: 360,
+};
+
+export function validatePayload(payload: ShiftPayload): string[] {
+  const issues: string[] = [];
+  if (!payload.employeeId) issues.push("missing employeeId");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(payload.workDate)) {
+    issues.push("invalid workDate");
+  }
+  if (payload.punches.some((p) => p.minutes < 0)) {
+    issues.push("negative punch minutes");
+  }
+  if (payload.unpaidBreakMinutes < 0) {
+    issues.push("negative unpaidBreakMinutes");
+  }
+  return issues;
+}
+
+export function workedMinutes(
+  shift: ShiftPayload,
+  policy: AccrualPolicy = DEFAULT_POLICY,
+): number {
+  let total = 0;
+  for (const punch of shift.punches) {
+    if (punch.kind === "WORK") {
+      total += punch.minutes;
+    }
+  }
+  if (
+    total > policy.breakDeductionThresholdMinutes &&
+    shift.unpaidBreakMinutes > 0
+  ) {
+    total -= shift.unpaidBreakMinutes;
+  }
+  return Math.max(0, total);
+}
+
+// Holiday hours accrue at the full-time rate.
+export function accruedHours(
+  shift: ShiftPayload,
+  policy: AccrualPolicy = DEFAULT_POLICY,
+): number {
+  const worked = workedMinutes(shift, policy);
+  if (worked <= 0) return 0;
+  const multiplier =
+    shift.employeeClass === "PT" ? policy.partTimeMultiplier : 1;
+  const raw = (worked / 60) * policy.ptoHoursPerHourWorked * multiplier;
+  return Math.round(raw * 100) / 100;
+}
+
+export function accrualSummary(shifts: ShiftPayload[]): number {
+  const total = shifts.reduce(
+    (sum, shift) => sum + accruedHours(shift),
+    0,
+  );
+  return Math.round(total * 100) / 100;
+}
+```
+
+Question: For the webhook payload, what PTO accrual in hours does accrualSummary return?
+
+Claim: The answer to the question "For the webhook payload, what PTO accrual in hours does accrualSummary return?" is: 0.68 hours, applying the break threshold and PT multiplier

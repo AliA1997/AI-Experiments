@@ -1,0 +1,230 @@
+[
+  {
+    "id": "causal-reasoning-01",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Ticket PAY-902 (Pinecrest Foods): The client is reviewing a retro adjustment for Rosalind Okafor. Her two timesheet lines are passed to gross_pay() as:\n[{\"date\": \"2026-01-05\", \"start\": \"20:00\", \"end\": \"04:00\", \"break_min\": 30}, {\"date\": \"2026-01-06\", \"start\": \"09:00\", \"end\": \"15:00\", \"break_min\": 30}]\n\n```python\n# payroll/holiday_adjust.py\n\"\"\"Retro pay adjustment for Pinecrest Foods (one workweek).\n\nBase rate covers day hours; the night differential is added on top for\nminutes worked between 22:00 and 06:00. All figures are USD.\n\"\"\"\n\nfrom decimal import Decimal, ROUND_HALF_EVEN\n\nCENT = Decimal(\"0.01\")\nBASE_RATE = Decimal(\"19.35\")\nNIGHT_DIFFERENTIAL = Decimal(\"0.75\")\nNIGHT_START_MIN = 22 * 60\nNIGHT_END_MIN = 6 * 60\nMEAL_THRESHOLD_MIN = 360\nMEAL_CAP_MIN = 30\nROUNDING = ROUND_HALF_EVEN\n\n# Meal breaks are unpaid only for shifts longer than six hours.\n# Night differential applies to any shift that starts at or after 22:00.\n\n\ndef _to_minutes(clock):\n    hour, minute = (int(part) for part in clock.split(\":\"))\n    return hour * 60 + minute\n\n\ndef _is_night(minute_of_shift):\n    tod = minute_of_shift % 1440\n    return tod >= NIGHT_START_MIN or tod < NIGHT_END_MIN\n\n\ndef paid_and_night(line):\n    \"\"\"Return (paid minutes, night minutes) for one timesheet line.\"\"\"\n    start = _to_minutes(line[\"start\"])\n    end = _to_minutes(line[\"end\"])\n    if end <= start:\n        end += 1440\n    raw = end - start\n    unpaid = 0\n    if raw >= MEAL_THRESHOLD_MIN and line.get(\"break_min\", 0) > 0:\n        unpaid = min(line[\"break_min\"], MEAL_CAP_MIN)\n    paid_start = start + unpaid\n    night = sum(1 for minute in range(paid_start, end) if _is_night(minute))\n    return end - paid_start, night\n\n\ndef line_amount(line):\n    paid, night = paid_and_night(line)\n    gross = (Decimal(paid) * BASE_RATE + Decimal(night) * NIGHT_DIFFERENTIAL) / Decimal(60)\n    return gross.quantize(CENT, rounding=ROUNDING)\n\n\ndef gross_pay(lines):\n    return sum((line_amount(line) for line in lines), Decimal(\"0.00\"))\n```",
+    "question": "What gross pay will gross_pay() return for these two lines?",
+    "options": {
+      "A": "$256.04",
+      "B": "$256.05",
+      "C": "$256.06",
+      "D": "$265.72"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Line 1 is 450 paid minutes with 360 night minutes ($149.625) and line 2 is 330 paid minutes because 360 minutes meets the >= 360 break rule ($106.425); ROUND_HALF_EVEN gives 149.62 + 106.42 = $256.04.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-02",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 5,
+    "context": "Larkspur Care Group (420 employees) asked the PEO's safety team to assess Safe Lift, the PEO's new lifting course. In January, Larkspur made Safe Lift mandatory for every new hire assigned to its memory-care wing, which had opened three months earlier. Its rehabilitation and long-term-care wings kept their existing orientation. The carrier's 2025 loss report, distributed on March 2, contains this table of annualized claims per 100 full-time equivalents:\n\nWork area | Trained staff | Trained rate | Untrained staff | Untrained rate\nMemory care | 60 | 3.0 | 80 | 3.1\nRehabilitation | 20 | 1.8 | 80 | 1.9\nLong-term care | 20 | 1.5 | 160 | 1.6\n\nAcross all areas combined, trained staff show 2.46 claims per 100 FTE and untrained staff 2.05. The safety committee's standing rule places a program on the review agenda when its overall participant rate is more than 15% above the nonparticipant rate; the committee then decides whether to suspend. Memory-care aides use mechanical lifts and transfer residents far more often than other staff, and the wing's new hires are younger than the rest of the site. Separately, the carrier's account manager emailed that a 3% safety-program discount expires April 30, and a nursing supervisor wrote that the course sessions felt rushed.\n\nThe committee meets March 6 and has the training rosters, area assignments and claim dates.",
+    "question": "What should the safety committee recommend about Safe Lift?",
+    "options": {
+      "A": "Suspend Safe Lift; the overall participant rate of 2.46 is 20% above the 2.05 nonparticipant rate and exceeds the 15% trigger.",
+      "B": "Keep Safe Lift; work area affects both training assignment and injury risk, and trained rates are not higher within any area.",
+      "C": "Suspend Safe Lift in memory care only, since that area has the highest rates and most of the trained staff.",
+      "D": "Keep Safe Lift but remove memory-care participants from the report so the review trigger is not met."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Training is concentrated in memory care, where injury risk is highest (3.0/3.1 versus 1.5-1.9 elsewhere), while within every area trained rates are at or below untrained rates, so work area confounds the 2.46-vs-2.05 overall gap.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-03",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 7,
+    "context": "Open-enrollment sync: Atef Mansour is on plan GLD-2 (waitingDays 45, minWeeklyHours 25, graceDays 5). He was hired 2026-02-28, works 28 hours per week onsite, and is not a rehire. Current policy: defaultWaitingDays 30, standardMinHours 30, remoteAllowed false. On 2026-03-20 the team sets defaultWaitingDays to 0 for every plan and runs evaluate() for Atef.\n\n```typescript\n// benefits/eligibility.ts\n// Coverage eligibility check used by the open-enrollment sync job.\n\nexport type CoverageStatus = \"eligible\" | \"pending\" | \"ineligible\";\n\nexport interface Employee {\n  id: string;\n  hireDate: string;        // ISO date, YYYY-MM-DD\n  hoursPerWeek: number;\n  location: \"onsite\" | \"remote\";\n  rehire: boolean;\n}\n\nexport interface Plan {\n  code: string;\n  waitingDays: number | null;   // null means fall back to the policy default\n  minWeeklyHours: number;\n  graceDays: number;\n}\n\nexport interface Policy {\n  defaultWaitingDays: number;\n  standardMinHours: number;\n  remoteAllowed: boolean;\n}\n\nexport interface EligibilityResult {\n  status: CoverageStatus;\n  reason: \"hours\" | \"waiting\" | \"location\" | \"met\";\n  daysLeft?: number;\n}\n\nconst MS_PER_DAY = 86_400_000;\n\nexport function daysBetween(fromIso: string, toIso: string): number {\n  const from = Date.parse(`${fromIso}T00:00:00Z`);\n  const to = Date.parse(`${toIso}T00:00:00Z`);\n  return Math.floor((to - from) / MS_PER_DAY);\n}\n\nexport function resolveHoursFloor(plan: Plan, policy: Policy): number {\n  // The plan's own minimum is the hours floor for eligibility.\n  return Math.max(plan.minWeeklyHours, policy.standardMinHours);\n}\n\nexport function evaluate(\n  employee: Employee,\n  plan: Plan,\n  policy: Policy,\n  asOf: string,\n): EligibilityResult {\n  const hourFloor = resolveHoursFloor(plan, policy);\n  if (employee.hoursPerWeek < hourFloor) {\n    return { status: \"ineligible\", reason: \"hours\" };\n  }\n\n  const waitDays = plan.waitingDays ?? policy.defaultWaitingDays;\n  const elapsed = daysBetween(employee.hireDate, asOf);\n  if (elapsed < waitDays) {\n    return { status: \"pending\", reason: \"waiting\", daysLeft: waitDays - elapsed };\n  }\n\n  if (employee.location === \"remote\" && !policy.remoteAllowed) {\n    return { status: \"pending\", reason: \"location\" };\n  }\n\n  return { status: \"eligible\", reason: \"met\" };\n}\n\nexport function summarize(results: EligibilityResult[]): string {\n  const counts = { eligible: 0, pending: 0, ineligible: 0 };\n  for (const result of results) {\n    counts[result.status] += 1;\n  }\n  return `eligible=${counts.eligible} pending=${counts.pending} ineligible=${counts.ineligible}`;\n}\n```",
+    "question": "After defaultWaitingDays is set to 0, what will evaluate() return for Atef?",
+    "options": {
+      "A": "Pending; 25 days remain because the 45-day plan wait still applies.",
+      "B": "Pending; 10 days remain in the waiting period.",
+      "C": "Ineligible; the weekly-hours check runs before the waiting period.",
+      "D": "Eligible; the waiting-period default is now zero."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "resolveHoursFloor returns max(plan 25, policy 30) = 30, and Atef's 28 hours fails that check before waitingDays is read, so changing defaultWaitingDays leaves the ineligible result unchanged.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-04",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 3,
+    "context": "Meridian Tool & Die (180 employees) joined the PEO's health plan two years ago. Last year Meridian offered the optional eight-week MoveWell wellness program. At Meridian, 61 employees enrolled and 119 did not. The PEO's benefits analyst compared their 2025 medical claims: enrollees averaged $4,100 per employee and non-enrollees $5,000. Enrollees had a lower average age (39 versus 47) and had also averaged lower claims in 2024, before the program began ($4,300 versus $4,900). Each group had 12 months of exposure in 2025, so the enrollee arm has 732 member-months and the non-enrollee arm 1,428.\n\nThe PEO's benefits policy lets the committee describe measured results to a client, but a saving may be presented as expected only when (1) the comparison group was randomized or matched on age band and prior-year claims, (2) each arm has at least 1,000 member-months in 2025, and (3) the figure uses 2025 paid claims. Enrollment may never be made mandatory. The account executive wants to tell Meridian it will save 18% by enrolling all staff, and the client's broker asked whether the program could be offered at a discount.\n\nAn actuary's note says only that program participation was measured, not assigned. Meridian's renewal is due May 15, the committee meets May 8, and the benefits guide is already at the printer.",
+    "question": "What may the benefits committee present to Meridian at renewal?",
+    "options": {
+      "A": "Present the 18% gap as an expected saving; the two arms together exceed 1,000 member-months.",
+      "B": "Present the 18% gap as an expected saving after matching the 61 enrollees to older non-enrollees at renewal.",
+      "C": "Present no claims figures at all; without randomization, even the measured observation cannot be shared with the client at renewal.",
+      "D": "Present the 18% gap only as a measured observation; the comparison is unmatched and the enrollee arm has 732 member-months."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The 18% difference is merely an unmatched association between self-selected younger, lower-prior-claim enrollees and non-enrollees, and the enrollee arm has 732 member-months, so policy bars calling it an expected saving.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-05",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 8,
+    "context": "REP-418 is about to be applied to the audit query below.\n\nFebruary 2026 enrollments (employee_id, client, plan_type, status, term_date, monthly_premium_cents, employee_share_pct):\nE101, C-201 Alder Grove, MEDICAL, ACTIVE, NULL, 48000, 25\nE102, C-201 Alder Grove, MEDICAL, ACTIVE, 2026-02-28, 60000, 25\nE103, C-201 Alder Grove, DENTAL, ACTIVE, NULL, 12000, 50\nE201, C-204 Sunline Transit, MEDICAL, ACTIVE, 2026-03-01, 52000, 25\nE202, C-204 Sunline Transit, MEDICAL, ACTIVE, 2026-01-31, 44000, 25\nE203, C-204 Sunline Transit, DENTAL, ACTIVE, NULL, 8000, 25\nE301, C-209 Harbor Health, MEDICAL, ACTIVE, NULL, 60000, 20\nE302, C-209 Harbor Health, DENTAL, TERMINATED, NULL, 20000, 20\n\nFebruary 2026 payroll_deductions (employee_id, deduction_type, amount_cents, status), all period 2026-02:\nE101 MEDICAL 12000 POSTED; E102 MEDICAL 6000 POSTED; E103 DENTAL 6000 POSTED;\nE201 MEDICAL 13000 POSTED; E202 MEDICAL 11000 POSTED; E203 DENTAL 2000 POSTED;\nE301 MEDICAL 12000 POSTED; E301 MEDICAL 12000 VOID.\n\n```sql\n-- benefits/deduction_audit.sql\n-- Compares February 2026 payroll deductions with active enrollment premiums.\n-- Proposed change REP-418: add the term-date predicate shown in active_plans.\n--\n-- Grain: one row per client. Currency values are stored in cents.\n-- expected_cents uses the employee share of the monthly premium for every\n-- ACTIVE enrollment row; collected_cents uses posted February deductions.\n-- variance_cents = collected_cents - expected_cents.\n\nWITH active_plans AS (\n    SELECT\n        e.employee_id,\n        e.plan_type,\n        e.monthly_premium_cents,\n        e.employee_share_pct\n    FROM enrollments e\n    WHERE e.status = 'ACTIVE'\n      AND e.plan_type IN ('MEDICAL', 'DENTAL')\n      -- AND (e.term_date IS NULL OR e.term_date > DATE '2026-02-28')  -- REP-418\n),\nexpected AS (\n    SELECT\n        p.client_id,\n        SUM(ROUND(ap.monthly_premium_cents * ap.employee_share_pct / 100.0)) AS expected_cents\n    FROM active_plans ap\n    JOIN employees p ON p.employee_id = ap.employee_id\n    GROUP BY p.client_id\n),\ncollected AS (\n    SELECT\n        p.client_id,\n        SUM(d.amount_cents) AS collected_cents\n    FROM payroll_deductions d\n    JOIN employees p ON p.employee_id = d.employee_id\n    WHERE d.period = '2026-02'\n      AND d.deduction_type IN ('MEDICAL', 'DENTAL')\n      AND d.status <> 'VOID'\n    GROUP BY p.client_id\n),\nclients AS (\n    SELECT DISTINCT client_id FROM employees\n)\nSELECT\n    c.client_id,\n    COALESCE(ex.expected_cents, 0) AS expected_cents,\n    COALESCE(co.collected_cents, 0) AS collected_cents,\n    COALESCE(co.collected_cents, 0) - COALESCE(ex.expected_cents, 0) AS variance_cents\nFROM clients c\nLEFT JOIN expected ex ON ex.client_id = c.client_id\nLEFT JOIN collected co ON co.client_id = c.client_id\nORDER BY c.client_id;\n```",
+    "question": "With REP-418 applied to this snapshot, what happens to total variance_cents and to the number of clients with positive variance?",
+    "options": {
+      "A": "Total variance moves from -$90 to +$170; Alder Grove and Sunline both become positive.",
+      "B": "Total variance moves from -$90 to +$20; only Sunline becomes positive because E102 stays in.",
+      "C": "Total variance moves from -$90 to +$300; Alder Grove and Sunline become positive.",
+      "D": "Total variance moves from -$90 to +$290; all three clients become positive."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Before the filter E102 and E202 are included, giving -9000 + 0 + 0 = -$90; the > 2026-02-28 filter drops E102 (Feb 28 boundary) and E202 but keeps E201 (Mar 1), leaving expected 18000/15000/12000 and variances +$60/+$110/0 for a total of +$170.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-06",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 9,
+    "context": "After a state audit found missing I-9 records, the PEO rolled out a pre-start text reminder program for Northstar Logistics in Q3. New hires receive three texts before their start date prompting them to complete Section 1 online; managers continue to complete Section 2 under the existing process. Onboarding policy defines a file as complete at first week when both Section 1 and Section 2 are done by day 3 after the start date.\n\nThe operations analyst compared all hires from the two quarters before the rollout (200 hires) with the first two quarters after (240 hires):\n- Before: 84 hires completed Section 1 before start, and 80 of those 84 were complete at first week. Of the remaining 116 hires, 82 were complete at first week.\n- After: 194 hires completed Section 1 before start, and 187 of those 194 were complete at first week. Of the remaining 46 hires, 36 were complete at first week.\n\nAverage manager Section 2 completion stayed at 0.9 days after start in both periods. The Northstar account director proposes canceling the pre-start texts and instead sending managers an automated reminder on the morning of day one, arguing that managers are the ones who complete the form. The onboarding policy requires director sign-off for any change to a client's documented onboarding steps, and the contract renews July 1. A pilot survey found 88% of new hires liked receiving the texts, and Northstar's HR manager asked whether the texts could include parking information.",
+    "question": "What should the onboarding director decide about the account director's proposal?",
+    "options": {
+      "A": "Approve it; Section 2 timing is the step that changed most, so a manager reminder should preserve the gain.",
+      "B": "Reject it; the gain tracks pre-start Section 1 completion, which a day-one manager reminder cannot affect.",
+      "C": "Approve it; the pilot cannot separate the two steps, so the cheaper reminder is the reasonable choice.",
+      "D": "Approve it; the 88% satisfaction result shows the texts were popular but not essential to the result."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "First-week completeness rose from 162/200 (81%) to 223/240 (92.9%) as pre-start Section 1 completion jumped from 84/200 (42%) to 194/240 (80.8%) while manager Section 2 timing stayed at 0.9 days, so early Section 1 completion is the mediator.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-07",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 4,
+    "context": "Billing ops ticket: Blue Heron Dental's office manager says the late fees are what keep their account flagged delinquent. The account has a $1,200 balance, due date 2026-03-17, two prior LATEFEE entries, and autopay disabled. The processor will run next with asOf 2026-04-06, graceDays 5, weeklyRate 0.015, feeCap $60, and holidays {2026-03-20, 2026-04-03}.\n\n```csharp\n// billing/DelinquencyProcessor.cs\n// Nightly delinquency and late-fee batch for PEO client billing accounts.\n\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Billing;\n\npublic sealed class LedgerEntry\n{\n    public string Code { get; init; } = \"\";\n    public decimal Amount { get; init; }\n    public DateOnly PostedOn { get; init; }\n}\n\npublic sealed class Account\n{\n    public string ClientId { get; init; } = \"\";\n    public decimal Balance { get; set; }\n    public DateOnly DueDate { get; init; }\n    public bool AutopayEnabled { get; init; }\n    public List<LedgerEntry> Entries { get; } = new();\n\n    // Set whenever a late fee is posted to the account.\n    public bool DelinquentFlag { get; set; }\n}\n\npublic sealed class DelinquencyProcessor\n{\n    private readonly decimal _weeklyRate;\n    private readonly int _graceDays;\n    private readonly decimal _feeCap;\n    private readonly HashSet<DateOnly> _holidays;\n\n    public DelinquencyProcessor(decimal weeklyRate, int graceDays, decimal feeCap, HashSet<DateOnly> holidays)\n    {\n        _weeklyRate = weeklyRate;\n        _graceDays = graceDays;\n        _feeCap = feeCap;\n        _holidays = holidays;\n    }\n\n    public void Run(IEnumerable<Account> accounts, DateOnly asOf)\n    {\n        foreach (var account in accounts)\n        {\n            Process(account, asOf);\n        }\n    }\n\n    private void Process(Account account, DateOnly asOf)\n    {\n        var pastDueDays = BusinessDaysPastDue(account.DueDate, asOf);\n        account.DelinquentFlag = account.Balance > 0m && pastDueDays > _graceDays;\n\n        if (!account.DelinquentFlag || account.AutopayEnabled)\n        {\n            return;\n        }\n\n        var fee = ComputeFee(pastDueDays, account.Balance);\n        account.Entries.Add(new LedgerEntry\n        {\n            Code = \"LATEFEE\",\n            Amount = fee,\n            PostedOn = asOf,\n        });\n        account.Balance += fee;\n    }\n\n    private int BusinessDaysPastDue(DateOnly dueDate, DateOnly asOf)\n    {\n        var count = 0;\n        for (var day = dueDate.AddDays(1); day <= asOf; day = day.AddDays(1))\n        {\n            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) continue;\n            if (_holidays.Contains(day)) continue;\n            count++;\n        }\n        return count;\n    }\n\n    private decimal ComputeFee(int pastDueDays, decimal balance)\n    {\n        var chargeableDays = pastDueDays - _graceDays;\n        var weeks = (chargeableDays + 6) / 7;\n        var raw = balance * _weeklyRate * weeks;\n        var rounded = Math.Round(raw, 2, MidpointRounding.AwayFromZero);\n        return Math.Min(rounded, _feeCap);\n    }\n}\n```",
+    "question": "Which single change would clear the DelinquentFlag on the next run?",
+    "options": {
+      "A": "Delete the two LATEFEE entries from the account ledger.",
+      "B": "Enable autopay on the account so the late-fee calculation is skipped entirely.",
+      "C": "Move the due date forward so at most five business days are past due.",
+      "D": "Skip the late-fee calculation for one nightly batch run."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "DelinquentFlag is assigned from Balance > 0 and BusinessDaysPastDue > graceDays before any fee is computed, so only reducing business days past due to the grace limit clears it; entries, autopay and fee skipping are downstream of the flag.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-08",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 10,
+    "context": "Granite Bay Movers, a 90-employee PEO client, asked the PEO's safety team to choose footwear for its dock crews. The PEO ran a randomized trial over 14 weeks: 20 crews received steel-toe boots and 20 received lighter composite-toe boots, assigned by coin flip at the crew level; each group logged 12,000 shifts. The trial protocol, signed before the trial, says Granite Bay will mandate the style with the lower recorded foot injury rate if the trial is randomized and the difference is at least 1.0 recorded foot injury per 1,000 shifts. Both conditions are recorded as met.\n\nThe trial log records foot injuries as: steel-toe 37 total (6 serious, 31 first-aid only); composite-toe 17 total (5 serious, 12 first-aid only). PEO policy defines a recorded foot injury as any foot injury entered in the crew log within 24 hours, including first-aid-only injuries.\n\nIn the same packet, the PEO safety engineer noted that steel-toe boots are widely recognized as protective against dropped objects and recommended steel toes as the standard choice. The boot vendor offered a 12% volume discount on either style through June, and a dock supervisor wrote that the composite boots feel flimsy. Lab measurements in the appendix found that the steel-toe design reduced ankle mobility by 22% on uneven surfaces, and crews reported more stumbles in steel toes. No other differences in crew assignment, training or shift length were found. PEO safety policy says footwear mandates follow the trial protocol, and any exception requires the carrier's written approval.",
+    "question": "What should the safety team recommend to Granite Bay Movers?",
+    "options": {
+      "A": "Mandate steel-toe boots, because steel toes are the recognized protection against dropped objects.",
+      "B": "Decline to mandate either style; the serious-injury difference is below the 1.0 per 1,000 trigger in the protocol.",
+      "C": "Mandate both styles and let crews choose; the recorded-injury gap is within normal variation.",
+      "D": "Mandate composite-toe boots; the protocol counts recorded foot injuries, which are 1.7 per 1,000 lower."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The defined recorded-injury rate is 37/12,000 shifts = 3.1 for steel-toe versus 17/12,000 = 1.4 for composite, a 1.7 per 1,000 difference that meets the agreed protocol, so the stated trial result overrides general world knowledge about steel toes.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-09",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Ticket PAY-911 (Brightwell Foods): The week of Monday 2026-03-16 through Sunday 2026-03-22 contains one company holiday, Monday 2026-03-16, with no shift worked that day. Devon Reyes worked four shifts, each with meal_taken true and start/end: Tuesday, Wednesday and Thursday 07:00 to 17:00; Friday 09:00 to 15:00. The batch calls gross_pay() with those four lines and holidays [\"2026-03-16\"].\n\n```python\n# payroll/overtime.py\n\"\"\"Weekly pay for Brightwell Foods (hourly, single workweek).\n\nOvertime applies above 40 hours in the workweek. Paid holiday hours are\ncredited at the base rate and count toward the weekly total.\n\"\"\"\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\nPOLICY = {\n    \"client\": \"Brightwell Foods\",\n    \"base_rate\": Decimal(\"23.40\"),\n    \"overtime_multiplier\": Decimal(\"1.5\"),\n    \"weekly_threshold\": Decimal(\"40\"),\n    \"meal_after_hours\": Decimal(\"6\"),\n    \"meal_break_minutes\": 30,\n    \"holiday_hours\": Decimal(\"8\"),\n}\n\n\ndef clock_to_minutes(value):\n    hour, minute = (int(part) for part in value.split(\":\"))\n    return hour * 60 + minute\n\n\ndef shift_hours(line, policy):\n    start = clock_to_minutes(line[\"start\"])\n    end = clock_to_minutes(line[\"end\"])\n    if end <= start:\n        end += 24 * 60\n    gross = Decimal(end - start) / Decimal(60)\n    # Meal breaks are unpaid for shifts of six hours or more.\n    if gross > policy[\"meal_after_hours\"] and line.get(\"meal_taken\", True):\n        gross -= Decimal(policy[\"meal_break_minutes\"]) / Decimal(60)\n    return gross\n\n\ndef worked_hours(lines, policy):\n    return sum((shift_hours(line, policy) for line in lines), Decimal(\"0\"))\n\n\ndef holiday_credit(holidays, policy):\n    return policy[\"holiday_hours\"] * Decimal(len(holidays))\n\n\ndef weekly_split(worked, holiday, policy):\n    # Paid holiday hours do not count toward the weekly overtime threshold.\n    total = worked + holiday\n    over_threshold = max(Decimal(\"0\"), total - policy[\"weekly_threshold\"])\n    overtime = min(over_threshold, worked)\n    regular = worked - overtime + holiday\n    return regular, overtime\n\n\ndef gross_pay(lines, holidays, policy):\n    worked = worked_hours(lines, policy)\n    holiday = holiday_credit(holidays, policy)\n    regular, overtime = weekly_split(worked, holiday, policy)\n    base = policy[\"base_rate\"]\n    total = regular * base + overtime * base * policy[\"overtime_multiplier\"]\n    return total.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n```",
+    "question": "What gross pay will the batch produce for Devon's week?",
+    "options": {
+      "A": "$1,023.75",
+      "B": "$994.50",
+      "C": "$1,006.20",
+      "D": "$1,076.40"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The three 10-hour shifts minus 30-minute meals give 9.5 hours each and Friday's exactly 6 hours is not reduced because the code uses > 6, so worked = 34.5; adding 8 holiday hours reaches 42.5, giving 40 regular hours at $23.40 ($936) plus 2.5 overtime hours at 1.5x ($87.75) = $1,023.75.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-10",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 11,
+    "context": "The PEO's analytics team prepared a blind extract for a regional client's onboarding review. Names, dates and client identifiers were removed and three levers were relabeled X, Y and Z. Z is the outcome the client wants reduced (errors per 100 hires). The extract contains only verified facts from the last four quarters across 26 branches:\n- Across all branches, X and Z are correlated 0.62.\n- A randomized pilot raised X by 30% in 13 branches for eight weeks. Z changed by -0.8 errors per 100 hires (95% CI -2.1 to +0.5). The program costs $1,800 per branch per month.\n- In a second randomized pilot, a process change cut Y in half in 9 of 18 branches. In those branches Z fell from 8.0 to 5.0 errors per 100 hires (a 38% decline), and X did not change. The process change costs $4,200 per branch per month.\n- A vendor case study for a direct-Z checklist reports a 4.0 error reduction. The checklist costs $6,500 per branch per month and was not randomized.\n- Branch managers requested a dashboard highlighting X, and an unrelated-region system outage was repaired before the extract.\n\nThe PEO's account policy allows a lever to be rolled out without a board vote only when a randomized assignment has shown that it reduces Z and its monthly cost is at most $5,000 per branch; all other levers go to the board. The client's VP of operations wants a recommendation for immediate rollout.",
+    "question": "Which lever should the account team recommend for immediate rollout?",
+    "options": {
+      "A": "X; its 0.62 correlation with Z is the strongest relationship and its $1,800 cost is below the cap.",
+      "B": "Y; the randomized pilot shows a 3.0 error reduction per 100 hires and its $4,200 cost is below the cap.",
+      "C": "Y; the randomized pilot shows a 3.8 error reduction per 100 hires and its $4,200 cost is below the cap.",
+      "D": "The direct-Z checklist; its case study reports a 4.0 error reduction and its $6,500 cost needs no board vote."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Only Y has randomized evidence of reducing Z (8.0 to 5.0 = 3.0 fewer errors per 100 hires) and its $4,200 monthly cost is within the $5,000 cap, while X's randomized pilot CI includes zero and the checklist is non-randomized and over the cap.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-11",
+    "metric": "Causal reasoning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Rockford Staffing: Claim C-8841 was filed in Ohio for a strain after 3 lost-time days. The employee has 2 prior claims, reported the injury 2 days after it occurred, and the intake portal carries a $1,800 medical estimate. Rockford's routing policy lists telehealthStates [\"OH\", \"MI\"], telemedicineEnabled true, lostTimeEscalationDays 5, autoApproveLimitCents 250000, lateReportDays 10. The account team will flip telemedicineEnabled to false for Rockford next Monday. Assuming no other claim or policy data changes, what route will routeClaim() return for C-8841 after that switch?\n\n```typescript\n// claims/routeClaim.ts\n// Initial routing for new workers' compensation claims.\n// Runs when a claim is created in the intake portal.\n\nexport type Route = \"telehealth\" | \"adjuster\" | \"auto\" | \"clinic\";\n\nexport interface Claim {\n  id: string;\n  state: string;\n  injuryType: \"strain\" | \"fall\" | \"burn\" | \"other\";\n  lostTimeDays: number;\n  priorClaims: number;\n  reportedDaysAfterInjury: number;\n  medicalEstimateCents: number;\n}\n\nexport interface RoutingPolicy {\n  telehealthStates: string[];\n  telemedicineEnabled: boolean;\n  lostTimeEscalationDays: number;\n  autoApproveLimitCents: number;\n  lateReportDays: number;\n}\n\nexport function telemedicineActive(policy: RoutingPolicy): boolean {\n  // Telemedicine is active only when the switch is on.\n  return policy.telemedicineEnabled || policy.telehealthStates.length > 0;\n}\n\nexport function effectiveEscalationDays(claim: Claim, policy: RoutingPolicy): number {\n  if (claim.priorClaims >= 2) {\n    return Math.max(2, policy.lostTimeEscalationDays - 2);\n  }\n  return policy.lostTimeEscalationDays;\n}\n\nexport function routeClaim(claim: Claim, policy: RoutingPolicy): Route {\n  if (claim.reportedDaysAfterInjury > policy.lateReportDays) {\n    return \"adjuster\";\n  }\n\n  if (claim.injuryType === \"burn\") {\n    return \"clinic\";\n  }\n\n  if (policy.telehealthStates.includes(claim.state) && telemedicineActive(policy)) {\n    return \"telehealth\";\n  }\n\n  if (claim.lostTimeDays >= effectiveEscalationDays(claim, policy)) {\n    return \"adjuster\";\n  }\n\n  if (claim.medicalEstimateCents > policy.autoApproveLimitCents) {\n    return \"adjuster\";\n  }\n\n  return \"auto\";\n}\n```",
+    "question": "What route will routeClaim() return for C-8841 after telemedicine is switched off for Rockford?",
+    "options": {
+      "A": "Adjuster review.",
+      "B": "Auto-approval queue.",
+      "C": "Telehealth triage.",
+      "D": "Occupational clinic."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "telemedicineActive uses ||, so with two telehealthStates it still returns true even after the switch is set false; OH is in the list and the claim is not a late report, so routeClaim still returns telehealth.",
+    "pair": ""
+  },
+  {
+    "id": "causal-reasoning-12",
+    "metric": "Causal reasoning",
+    "type": "business",
+    "indicator": 6,
+    "context": "The PEO's underwriting committee is reviewing the 2026 safety-training requirement. Under current policy, any client whose experience modification factor (e-mod) exceeded 1.10 for a policy year must complete at least 12 supervisor safety-training hours in the following year; clients at or below 1.10 may complete zero. A client's e-mod for a policy year is calculated solely from claims incurred in the three policy years before that year; training hours do not enter the formula. New clients receive an initial e-mod of 1.00 and a 4-hour orientation, not the 12-hour course. Clients pay for the training through their PEO service fee.\n\nA regional sales director sent the committee a table showing that the 22 clients who completed the 12-hour training in 2025 had an average 2025 e-mod of 1.24, while the 78 clients who completed none averaged 0.91. He recommended ending the mandatory 12-hour requirement and offering it as an optional benefit, estimating it would lower the book's average e-mod by 0.15; the book's 2025 average is (22 x 1.24 + 78 x 0.91) / 100 = 0.98.\n\nThe committee's data note adds that the 22 clients who trained in 2025 averaged 1.26 in 2024, that all clients with a 2024 e-mod above 1.10 trained in 2025 and clients at or below 1.10 did not, and that the trained clients' 2025 e-mod was 1.24 after those 12 hours. The carrier's loss-control unit supports keeping the requirement. A survey found 74% of trained supervisors found the sessions useful, and a trade association asked the PEO to publish its curriculum.",
+    "question": "What should the underwriting committee decide about the sales director's proposal?",
+    "options": {
+      "A": "Approve the proposal; the 0.33 e-mod gap between trained and untrained clients shows training raises e-mod.",
+      "B": "Approve the proposal; trained clients' e-mod fell only 0.02 after training, so the 12-hour requirement has no effect.",
+      "C": "Keep the requirement and expand it to all clients; the 74% satisfaction rate predicts lower future e-mods.",
+      "D": "Keep the requirement; clients train because their prior e-mod exceeded 1.10, so training is an effect of high e-mods."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The requirement assigns training based on the prior year's e-mod (trained clients averaged 1.26 before training) and e-mod is computed only from prior-year claims, so training hours are a consequence of high e-mods rather than their cause.",
+    "pair": ""
+  }
+]

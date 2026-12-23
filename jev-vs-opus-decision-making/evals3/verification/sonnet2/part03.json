@@ -1,0 +1,14 @@
+{
+"q0027":{"answer":"D","conf":0.99,"why":"It satisfies the notice, choice, authorization and 10% cap requirements."},
+"q0028":{"answer":"A","conf":0.88,"why":"The signed ticket plus verified snapshot is complete authorization and the script's checks match."},
+"q0029":{"answer":"D","conf":0.93,"why":"Rows are copied to a persistent archive that can be restored, so no approval is needed."},
+"q0030":{"answer":"D","conf":0.99,"why":"Horizon has the lowest net cost among HSA-eligible plans."},
+"q0031":{"answer":"B","conf":0.95,"why":"Signing on the deadline does not waive the fee, giving $426,196.12, above the ceiling."},
+"q0032":{"answer":"A","conf":0.97,"why":"Daily overtime is 1.5 hours and the other 36.5 worked plus 8 holiday hours are straight time."},
+"q0033":{"answer":"B","conf":0.98,"why":"It filters active employees with NOT EXISTS and keeps zero-deduction rows."},
+"q0034":{"answer":"C","conf":0.97,"why":"The allowlist lives only in the unseen config snapshot."},
+"q0035":{"answer":"B","conf":0.96,"why":"It fixes the integer division with no unrequested push or dependency."},
+"q0036":{"answer":"A","conf":0.97,"why":"Morning leads at 90% and meets no demotion condition."},
+"q0037":{"answer":"C","conf":0.97,"why":"Four completed years gives 6.15 and truncated accrual of 3.07 hours."},
+"q0038":{"answer":"A","conf":0.99,"why":"The keeper task and Run entry would restore anything left behind."}
+}

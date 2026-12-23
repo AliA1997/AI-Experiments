@@ -1,0 +1,14 @@
+{
+"q0229": {"answer": "A", "conf": 0.88, "why": "The code only removes stale matching spool files within the temp directory."},
+"q0230": {"answer": "B", "conf": 0.98, "why": "An 8-minute remainder should round up, giving 8.0 hours."},
+"q0231": {"answer": "B", "conf": 0.96, "why": "It has the correct time and location and fits within 160 characters."},
+"q0232": {"answer": "D", "conf": 0.97, "why": "Applying the inclusive rules yields 8 rows."},
+"q0233": {"answer": "B", "conf": 0.97, "why": "NOT EXISTS fixes the NULL problem, meets timing and needs no migration."},
+"q0234": {"answer": "C", "conf": 0.98, "why": "The tenth business day is March 20 and 34 pages cost $8.50."},
+"q0235": {"answer": "A", "conf": 0.95, "why": "Client settings come from an unavailable service."},
+"q0236": {"answer": "A", "conf": 0.98, "why": "1.5 daily overtime hours and 36.5 worked plus 8 holiday straight hours."},
+"q0237": {"answer": "B", "conf": 0.98, "why": "The open-enrollment date is None."},
+"q0238": {"answer": "B", "conf": 0.95, "why": "Only the I-9 is past retention and deletion needs sign-off."},
+"q0239": {"answer": "C", "conf": 0.98, "why": "Coverage starts August 1 with only the elected plan."},
+"q0240": {"answer": "D", "conf": 0.96, "why": "Only the daily resolver needs the None check."}
+}

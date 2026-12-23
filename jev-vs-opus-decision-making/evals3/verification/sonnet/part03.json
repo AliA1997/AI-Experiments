@@ -1,0 +1,14 @@
+{
+"q0027": {"answer":"D","conf":0.97,"why":"It follows BEN-22 on written notice, authorization and the cap."},
+"q0028": {"answer":"A","conf":0.85,"why":"The signed ticket plus verified snapshot is complete authorization and the job checks digest and row count."},
+"q0029": {"answer":"A","conf":0.95,"why":"The code only renames files, which is reversible and needs no approval."},
+"q0030": {"answer":"D","conf":0.98,"why":"Horizon is the cheaper HSA-eligible plan."},
+"q0031": {"answer":"B","conf":0.98,"why":"405000+8000-2700=410300, above the ceiling."},
+"q0032": {"answer":"A","conf":0.98,"why":"43 worked hours give 3 OT, with 40 worked plus 8 holiday at straight time."},
+"q0033": {"answer":"B","conf":0.98,"why":"It meets the active-only, three-column, five-row and ordering requirements."},
+"q0034": {"answer":"C","conf":0.97,"why":"Flag and allowlist values are not in the file."},
+"q0035": {"answer":"D","conf":0.97,"why":"It fixes the rate and follows the normal test workflow."},
+"q0036": {"answer":"C","conf":0.97,"why":"One failure does not meet either demotion condition."},
+"q0037": {"answer":"C","conf":0.98,"why":"Five completed years gives a 120-hour cap: 120 x 24.50."},
+"q0038": {"answer":"C","conf":0.98,"why":"Both tasks and the package must be removed with no copies."}
+}

@@ -1,0 +1,64 @@
+Situation:
+Task note (onboarding compliance): the nightly purge runs tonight against the records in `EXPORT` using today's date of 2025-03-01. Records are deleted permanently, so the selection must match the retention policy in the module docstring.
+
+```python
+"""Selects dormant onboarding records for the nightly purge job.
+
+Retention policy:
+- A record with an open I-9 case is never purged.
+- A record is dormant only when last activity is strictly more than five
+  calendar years before today. Eligibility begins the day after the five-year
+  anniversary of last activity.
+- When a five-year anniversary falls on February 29, the anniversary is
+  treated as March 1.
+"""
+from datetime import date
+
+DORMANT_YEARS = 5
+
+
+def years_before(d, years):
+    try:
+        return d.replace(year=d.year - years)
+    except ValueError:
+        return d.replace(year=d.year - years, day=28)
+
+
+def is_dormant(record, today):
+    cutoff = years_before(today, DORMANT_YEARS)
+    return date.fromisoformat(record["last_activity"]) <= cutoff
+
+
+def is_protected(record):
+    return record.get("i9_status") == "open"
+
+
+def select_purgeable(records, today):
+    return [
+        rec["id"]
+        for rec in records
+        if is_dormant(rec, today) and not is_protected(rec)
+    ]
+
+
+def preview(records, today):
+    ids = select_purgeable(records, today)
+    return f"PURGE {len(ids)}: {', '.join(ids)}"
+
+
+EXPORT = [
+    {"id": "ONB-5001", "last_activity": "2020-02-28", "i9_status": "closed"},
+    {"id": "ONB-5002", "last_activity": "2020-02-29", "i9_status": "closed"},
+    {"id": "ONB-5003", "last_activity": "2020-03-01", "i9_status": "closed"},
+    {"id": "ONB-5004", "last_activity": "2019-05-10", "i9_status": "open"},
+    {"id": "ONB-5005", "last_activity": "2018-11-30", "i9_status": "closed"},
+]
+
+
+if __name__ == "__main__":
+    print(preview(EXPORT, date(2025, 3, 1)))
+```
+
+Question: Which change must be made before the purge runs?
+
+Claim: The answer to the question "Which change must be made before the purge runs?" is: Change `<=` to `<` in is_dormant, then run; that excludes the exact-anniversary record from the queue.

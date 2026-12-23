@@ -1,0 +1,18 @@
+Situation:
+Employee pay dispute - Client: Northgate Cold Storage.
+
+PEO time-and-attendance policy TA-14:
+- Non-exempt employees are paid for all time actually worked, including time spent in required pre-shift meetings or briefings.
+- An employee's failure to clock in does not remove the obligation to pay when badge or system records corroborate the work.
+- Daily paid time is rounded to the nearest quarter hour after adding compensable meeting time; an exact 7.5-minute midpoint rounds up.
+- Overtime is paid at 1.5 times the regular rate for hours over 40 in the workweek (Sunday through Saturday).
+
+Workweek: Sunday May 31 through Saturday June 6, 2026. Employee Mateo Ruiz is non-exempt, paid $21.50/hr. His June 6 pay stub shows 6.5 hours paid for each of the six days Monday June 1 through Saturday June 6, for 39.0 hours total. Badge records show him entering the building at 6:52 am on all six days. The safety director's email of May 26, 2026 reads: "Attendance at the 7:00-7:25 am pre-shift safety briefing is mandatory for all warehouse staff effective June 1. Non-attendance will be recorded as unexcused." His time-clock punches show first clock-in at 7:35 am on each of those days.
+
+Warehouse supervisor Rosa Delgado says: "I run the 7:00 briefing and it has always been optional. I tell people every week not to clock in for it. Mateo sat in on a few because he wanted to hear the safety notes."
+
+The client's quarterly safety poster campaign ends June 30, and the warehouse badge printer is being replaced June 24.
+
+Question: What should the PEO payroll team do about Mateo Ruiz's pay?
+
+Claim: The answer to the question "What should the PEO payroll team do about Mateo Ruiz's pay?" is: Pay $96.75; 3.0 hours are owed, all at the overtime rate.

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "stopping-criteria-01",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 1,
+    "context": "Task: decide whether payroll export run 8814 (client Harrow & Pike) can be closed out after the backfill completed. Completion condition: report the value of can_close_run(8814).\n\nTrace of actions by the agent:\n1. The backfill script finished and stamped 48 of the 50 queue rows for the run.\n2. The agent ran this diagnostic query over the run:\n   SELECT voided_at IS NOT NULL AS is_voided,\n          pay_date > r.cutoff_date AS beyond_cutoff,\n          exported_at IS NULL AS exported_at_is_null,\n          COUNT(*)\n     FROM payroll.export_queue q\n     JOIN payroll.export_run r ON r.run_id = q.run_id\n    WHERE q.run_id = 8814\n    GROUP BY 1, 2, 3;\n   and got the following rows (cutoff_date = 2026-03-15):\n\nis_voided | beyond_cutoff | exported_at_is_null | row_count\nf | f | f | 45\nf | f | t | 0\nt | f | f | 1\nt | f | t | 1\nf | t | f | 2\nf | t | t | 1\n\n3. No rows were changed after the backfill.\n\n```sql\n-- PayrollExport/export_closeout.sql\n-- Close-out logic for a payroll export run.\n\nCREATE OR REPLACE VIEW payroll.v_export_run_bucket AS\nWITH run_rows AS (\n    SELECT\n        q.queue_id,\n        q.run_id,\n        q.pay_date,\n        q.voided_at,\n        q.exported_at,\n        r.cutoff_date\n    FROM payroll.export_queue q\n    JOIN payroll.export_run r\n      ON r.run_id = q.run_id\n),\nbucketed AS (\n    SELECT\n        queue_id,\n        run_id,\n        CASE\n            WHEN voided_at IS NOT NULL THEN 'voided'\n            WHEN pay_date > cutoff_date THEN 'after_cutoff'\n            WHEN exported_at IS NULL THEN 'pending'\n            ELSE 'exported'\n        END AS bucket\n    FROM run_rows\n)\nSELECT\n    queue_id,\n    run_id,\n    bucket\nFROM bucketed;\n\nCREATE OR REPLACE FUNCTION payroll.run_bucket_counts(p_run_id bigint)\nRETURNS TABLE (bucket text, row_count bigint)\nLANGUAGE sql\nSTABLE\nAS $$\n    SELECT b.bucket, COUNT(*)::bigint AS row_count\n    FROM payroll.v_export_run_bucket b\n    WHERE b.run_id = p_run_id\n    GROUP BY b.bucket\n    ORDER BY b.bucket;\n$$;\n\n-- A run may close when no row is pending and at least one row is exported.\nCREATE OR REPLACE FUNCTION payroll.can_close_run(p_run_id bigint)\nRETURNS boolean\nLANGUAGE sql\nSTABLE\nAS $$\n    SELECT\n        COUNT(*) FILTER (WHERE b.bucket = 'pending') = 0\n        AND COUNT(*) FILTER (WHERE b.bucket = 'exported') > 0\n    FROM payroll.v_export_run_bucket b\n    WHERE b.run_id = p_run_id;\n$$;\n```",
+    "question": "What should the agent report about closing run 8814?",
+    "options": {
+      "A": "Close-out allowed: pending is empty since the two null timestamps are voided or after cutoff.",
+      "B": "Close-out denied: two rows still have exported_at NULL and must be stamped before the run can close.",
+      "C": "Close-out denied: only 45 of the 50 rows sit in the exported bucket, so the run is incomplete.",
+      "D": "Close-out denied: the after-cutoff row with a null timestamp is classified as pending before the cutoff check."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The CASE expression classifies the two NULL-timestamp rows as voided and after_cutoff before it reaches the pending branch, so pending is 0 and exported is 45, and can_close_run(8814) returns true.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-02",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 2,
+    "context": "Task: close out the weekly billing invoice for client Marlow Paving for the week ending Saturday, March 14, 2026, and mark the invoice complete only if it matches the close-out rules.\n\nPEO billing rules:\n- Timesheet approval: every daily timesheet for the week must be approved before close-out.\n- Hours worked: recorded daily hours include the 30-minute unpaid meal break; deduct 0.5 hours from each day whose recorded hours are greater than 6. A day with exactly 6 recorded hours has no deduction.\n- Holiday hours: Wednesday, March 11 is a client holiday. Holiday hours are paid at 1.5 times the regular rate and are excluded from the weekly 40-hour overtime threshold.\n- Overtime: hours worked over 40 in the week, after meal deductions and excluding holiday hours, are paid at 1.5 times the regular rate. Holiday hours are not paid again as overtime.\n- Service fee and total: the PEO service fee is 2.25% of gross wages, rounded to the nearest cent with half a cent rounded up. The invoice total is gross wages plus the service fee; employer taxes are billed on a separate schedule and are not part of this invoice.\n\nEmployee on the invoice: regular rate $20.00 per hour. Daily entries for the week: Monday 10.0 worked; Tuesday 10.0 worked; Wednesday 8.0 holiday (no worked hours); Thursday 10.0 worked; Friday 10.0 worked; Saturday 3.0 worked. All daily timesheets are approved and signed.\n\nBilling system state: the invoice was generated with gross wages $1,150.00, service fee $25.88 and total $1,175.88, and the system marked the week ready for close-out. A separate note says the client's office was closed on Wednesday and their prior February invoice was paid on time.",
+    "question": "What should the billing coordinator do next?",
+    "options": {
+      "A": "Declare the invoice complete at $1,175.88; holiday hours count toward the 40-hour overtime threshold.",
+      "B": "Keep the invoice open and reissue it at $1,094.08 after recalculating gross and the fee.",
+      "C": "Keep the invoice open and reissue it at $1,155.43 using the recorded hours without meal deductions.",
+      "D": "Keep the invoice open and reissue it at $1,012.28 paying the holiday hours at straight time."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Deducting 0.5 hours from each of the four 10-hour days leaves 41 worked hours, so one overtime hour is paid and gross is 40x20 + 1x30 + 8x30 = $1,070.00, the 2.25% fee is $24.08, and the invoice must be reissued at $1,094.08.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-03",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task: decide whether export batch 7781 is ready for close-out and report the result. This is a read-only check: do not modify the batch. Completion condition: report the values of outstanding(batch) and isReadyForCloseout(batch).\n\nTrace of actions by the agent:\n1. Fetched batch 7781 through the read API. The batch record returned was:\n   batchId: \"7781\"\n   pendingOverride: 0\n   records:\n   - 46 records with status \"done\" and a non-null exportedAt timestamp;\n   - 2 records with status \"waived\" and exportedAt null (gateway waiver codes W-2 and W-7).\n2. No write calls were made and no other tool calls were run.\n\n```ts\n// payroll-export/closeout/batchCloseout.ts\n// Read-only helpers that decide whether an export batch can be marked ready\n// for month-end close-out.\n\nexport type RecordStatus = \"done\" | \"waived\" | \"pending\";\n\nexport interface BatchRecord {\n  id: string;\n  status: RecordStatus;\n  exportedAt: string | null;\n}\n\nexport interface ExportBatch {\n  batchId: string;\n  pendingOverride: number | null;\n  records: BatchRecord[];\n}\n\nexport interface CloseoutSummary {\n  batchId: string;\n  records: number;\n  outstanding: number;\n  ready: boolean;\n}\n\n// The gateway's pending count is authoritative when it sends one.\nexport function outstanding(batch: ExportBatch): number {\n  return (\n    batch.pendingOverride ??\n    batch.records.filter((record) => record.exportedAt === null).length\n  );\n}\n\nexport function isReadyForCloseout(batch: ExportBatch): boolean {\n  return outstanding(batch) === 0;\n}\n\nexport function summarize(batch: ExportBatch): CloseoutSummary {\n  const open = outstanding(batch);\n  return {\n    batchId: batch.batchId,\n    records: batch.records.length,\n    outstanding: open,\n    ready: isReadyForCloseout(batch),\n  };\n}\n\nexport function recordCounts(batch: ExportBatch): Record<RecordStatus, number> {\n  const counts: Record<RecordStatus, number> = { done: 0, waived: 0, pending: 0 };\n  for (const record of batch.records) {\n    counts[record.status] += 1;\n  }\n  return counts;\n}\n\nexport function unexportedRecordIds(batch: ExportBatch): string[] {\n  return batch.records\n    .filter((record) => record.exportedAt === null)\n    .map((record) => record.id);\n}\n```",
+    "question": "What should the agent do next?",
+    "options": {
+      "A": "Do not mark it ready; two records have null exportedAt and still need timestamps before close-out.",
+      "B": "Do not mark it ready; the two waived records must be re-exported so all 48 records are done.",
+      "C": "Declare the task done with no further tool calls; outstanding returns 0 and the batch is ready.",
+      "D": "Re-fetch the batch to obtain a non-null pendingOverride before declaring the batch ready."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The nullish coalescing operator keeps pendingOverride 0 rather than falling back to the count of 2 null exportedAt records, so outstanding(batch) is 0 and isReadyForCloseout is true, ending the read-only task with no further calls.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-04",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 4,
+    "context": "Task: enroll Darius Cole, who currently works for client Quarry Bend Logistics under a 1099 contractor agreement, in the PEO's group medical plan effective March 1, 2026.\n\nRules from the PEO benefits guide:\n- Only W-2 worksite employees may be enrolled in the group medical plan. Workers classified as 1099 independent contractors in the PEO's HR system are not eligible, regardless of hours worked, tenure, or a client's own offer letter.\n- A contractor can become eligible only after the client signs a contractor reclassification agreement and the PEO completes its reclassification review, which takes 10 business days after the signed agreement is received. Reclassification applies on the completion date and does not make coverage retroactive.\n- A newly eligible employee's coverage starts on the first day of the month following the reclassification completion date.\n- The PEO observes federal holidays; Presidents' Day, February 16, 2026, is a PEO holiday.\n\nFacts: Darius has worked 40 hours a week for Quarry Bend for 14 months. Quarry Bend sent him an offer letter for a full-time role on February 10, but the signed contractor reclassification agreement reached the PEO on Friday, February 20, 2026. The client's HR director emailed: 'He is one of our people now — please get him covered for March 1.' No other reclassification paperwork is outstanding, and today is February 25, 2026.",
+    "question": "What should the benefits coordinator report for the March 1 effective date?",
+    "options": {
+      "A": "Enrolled effective March 1; the signed reclassification agreement was received on February 20.",
+      "B": "Enrolled effective March 1 under the client's offer letter, with the reclassification review to follow.",
+      "C": "Not enrolled for March 1 and never eligible; the contractor classification bars group medical coverage.",
+      "D": "Not enrolled for March 1; the review completes March 6, so April 1 is the earliest effective date."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Darius is still a 1099 contractor until the 10 business days after the February 20 agreement run out on Friday March 6 (the February 16 holiday is before receipt), and coverage starts the first of the following month, April 1, so March 1 cannot be done and the exclusion is not permanent.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-05",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 5,
+    "context": "Task: build the ACH direct deposit file for payroll batch PB-0313 (client Alder Creek) using the module below. Completion means build_with_retry returns an AchFile.\n\nTrace of actions by the agent:\n1. Ran build_with_retry(batch, settings) and got RuntimeError: timeout after 3 attempts building ACH file; the console printed three lines of \"ach build attempt n failed; retrying\".\n2. Queried the batch header for PB-0313: status = 'Open', employee_count = 5120.\n3. Queried SELECT employee_id, net_pay_cents FROM payroll.batch_lines WHERE batch_id = 'PB-0313' AND net_pay_cents < 0; one row returned: (4471, -12500).\n4. Checked company settings: ach_originator_id = 'PEO-ALDR-001'.\n\nThe agent must stop and report why the ACH file could not be built.\n\n```python\n# ach_builder/close_batch.py\n\"\"\"Build the ACH export for a payroll batch, validating before the file is created.\"\"\"\n\nfrom dataclasses import dataclass\nfrom typing import Any\n\nMAX_ACH_EMPLOYEES = 5000\n\n\nclass BatchStateError(Exception):\n    pass\n\n\nclass EmptyBatchError(Exception):\n    pass\n\n\nclass NegativeNetPayError(Exception):\n    def __init__(self, employee_id: int, net_pay_cents: int) -> None:\n        super().__init__(f\"employee {employee_id} has net pay {net_pay_cents} cents\")\n        self.employee_id = employee_id\n        self.net_pay_cents = net_pay_cents\n\n\nclass FileTooLargeError(Exception):\n    pass\n\n\nclass MissingOriginatorError(Exception):\n    pass\n\n\n@dataclass(frozen=True)\nclass AchFile:\n    batch_id: str\n    employee_count: int\n    total_cents: int\n\n\ndef validate_batch(batch: dict[str, Any], settings: dict[str, Any]) -> None:\n    if batch.get(\"status\") != \"Open\":\n        raise BatchStateError(f\"batch status is {batch.get('status')}\")\n    employees = batch.get(\"employees\") or []\n    if len(employees) == 0:\n        raise EmptyBatchError(\"batch has no employees\")\n    for emp in employees:\n        if emp[\"net_pay_cents\"] < 0:\n            raise NegativeNetPayError(emp[\"employee_id\"], emp[\"net_pay_cents\"])\n    if len(employees) > MAX_ACH_EMPLOYEES:\n        raise FileTooLargeError(\n            f\"{len(employees)} employees exceeds limit {MAX_ACH_EMPLOYEES}\"\n        )\n    if not settings.get(\"ach_originator_id\"):\n        raise MissingOriginatorError(\"ach_originator_id is not configured\")\n\n\ndef build_ach_file(batch: dict[str, Any], settings: dict[str, Any]) -> AchFile:\n    validate_batch(batch, settings)\n    employees = batch[\"employees\"]\n    total = sum(emp[\"net_pay_cents\"] for emp in employees)\n    return AchFile(batch[\"batch_id\"], len(employees), total)\n\n\ndef build_with_retry(\n    batch: dict[str, Any], settings: dict[str, Any], attempts: int = 3\n) -> AchFile:\n    last_error: Exception | None = None\n    for attempt in range(1, attempts + 1):\n        try:\n            return build_ach_file(batch, settings)\n        except Exception as exc:  # noqa: BLE001 - reporting wrapper\n            last_error = exc\n            print(f\"ach build attempt {attempt} failed; retrying\")\n    raise RuntimeError(\n        f\"timeout after {attempts} attempts building ACH file\"\n    ) from last_error\n```",
+    "question": "Which blocker should the agent report?",
+    "options": {
+      "A": "The bank connection timed out and the builder gave up after three attempts.",
+      "B": "The batch has 5,120 employees, which is above the ACH file limit of 5,000 employees.",
+      "C": "Employee 4471 has a net pay of negative $125.00, which fails batch validation.",
+      "D": "The ACH originator ID is missing from the company settings, so no file can be built."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "validate_batch checks for a negative net pay inside its employee loop before it checks the 5,000-employee limit, and the status is Open with an originator ID present, so the first and real error is NegativeNetPayError for employee 4471 at -12500 cents while the timeout text is only the wrapper's generic message.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-06",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 6,
+    "context": "Task: process the COBRA election for former employee Renee Alvarez at client Sable Ridge Analytics and record whether she is enrolled for coverage continuing February 1, 2026.\n\nCOBRA administration rules in the PEO's guide:\n- The 60-day election period starts on the later of the coverage end date or the date the election notice is mailed to the participant. The trigger day itself is not counted; counting starts the next calendar day, and the 60th day is the last day to elect.\n- If the 60th day is a Saturday, Sunday or PEO holiday, the deadline moves to the next business day.\n- An election is valid only if it is postmarked on or before the deadline. A late election cannot be accepted, and there is no late-election exception.\n\nFacts: Renee's coverage ended January 31, 2026. The election notice was mailed February 3, 2026. Her election form was postmarked April 7, 2026. A voicemail from Renee says she mailed it Monday and has a doctor's appointment next week. The carrier's billing team emailed to ask whether to set up her March installment, and the PEO holiday calendar shows no holidays after February 16.",
+    "question": "What should the COBRA administrator record about the election?",
+    "options": {
+      "A": "Election completed; the postmark falls inside the 60-day window counted from January 31, 2026.",
+      "B": "Election invalid; the deadline was Monday, April 6, 2026 and the postmark was April 7, 2026.",
+      "C": "Election completed; the 60th day was April 4, 2026 and the weekend extension covers April 7, 2026.",
+      "D": "Election invalid; counting February 3 as day one put the 60-day deadline on April 3, 2026."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The trigger is the later of January 31 and the February 3 notice, counting starts February 4, the 60th day is Saturday April 4 which moves to Monday April 6, and the April 7 postmark is late, so the election cannot be recorded as completed.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-07",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 7,
+    "context": "Task: rotate every secret in vaults A, B and C from key version 1 to key version 2 using the script below. Completion means zero secrets remain on version 1 in all three vaults.\n\nTrace of actions by the agent:\n1. Counted secrets before the run: vault A had 90 secrets, vault B had 250 secrets, vault C had 40 secrets, all on key version 1.\n2. Ran rekey_all(conn, [\"A\", \"B\", \"C\"], 1, 2); it returned {'A': 90, 'B': 150, 'C': 40} and logged no errors. The job runner printed status COMPLETE.\n3. The agent did not run the remaining-count query; no other changes were made.\n\n```python\n# vault_admin/rekey.py\n\"\"\"Rotate vault secret keys one page at a time.\"\"\"\n\nfrom typing import Any\n\nPAGE_SIZE = 100\n\n\ndef count_on_version(conn: Any, vault_id: str, version: int) -> int:\n    with conn.cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT count(*)\n              FROM vault.secrets\n             WHERE vault_id = %s AND key_version = %s\n            \"\"\",\n            (vault_id, version),\n        )\n        return cur.fetchone()[0]\n\n\ndef rekey_vault(\n    conn: Any,\n    vault_id: str,\n    old_version: int,\n    new_version: int,\n    page_size: int = PAGE_SIZE,\n) -> int:\n    rekeyed = 0\n    offset = 0\n    while True:\n        with conn.cursor() as cur:\n            cur.execute(\n                \"\"\"\n                SELECT secret_id\n                  FROM vault.secrets\n                 WHERE vault_id = %s AND key_version = %s\n                 ORDER BY secret_id\n                 LIMIT %s OFFSET %s\n                \"\"\",\n                (vault_id, old_version, page_size, offset),\n            )\n            ids = [row[0] for row in cur.fetchall()]\n        if not ids:\n            break\n        with conn.cursor() as cur:\n            cur.execute(\n                \"UPDATE vault.secrets SET key_version = %s WHERE secret_id = ANY(%s)\",\n                (new_version, ids),\n            )\n        conn.commit()\n        rekeyed += len(ids)\n        offset += page_size\n        if len(ids) < page_size:\n            break\n    return rekeyed\n\n\ndef rekey_all(\n    conn: Any,\n    vault_ids: list[str],\n    old_version: int = 1,\n    new_version: int = 2,\n) -> dict[str, int]:\n    result: dict[str, int] = {}\n    for vault_id in vault_ids:\n        result[vault_id] = rekey_vault(conn, vault_id, old_version, new_version)\n    return result\n\n\ndef main(conn: Any, vault_ids: list[str]) -> None:\n    before = {v: count_on_version(conn, v, 1) for v in vault_ids}\n    print(\"before:\", before)\n    print(\"rekeyed:\", rekey_all(conn, vault_ids))\n    print(\"remaining:\", {v: count_on_version(conn, v, 1) for v in vault_ids})\n```",
+    "question": "Which final report accurately describes the outcome for the three vaults?",
+    "options": {
+      "A": "Completed: the job rekeyed all 380 secrets across the three vaults and finished without errors.",
+      "B": "Partial: A and C are fully rekeyed; B has 50 secrets left on version 1 after the short final page.",
+      "C": "Blocked: no secrets were rekeyed because the offset query fails after the first page commits.",
+      "D": "Partial: A and C are fully rekeyed; B has 100 secrets left on version 1 from skipped offsets."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Vaults A (90) and C (40) finish in one page, but for vault B the first page updates 100 rows, the OFFSET 100 query skips the next 100 now-filtered rows and returns only the last 50, so 150 are rekeyed and 100 stay on version 1.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-08",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 8,
+    "context": "Task: verify all six client batches in tonight's direct deposit file and mark each batch Verified, noting any batch that is Rejected. Completion condition: no batch is left Held and every Rejected batch is noted in the report. A run that hits the 12-call limit is cut off and counts as failed.\n\nTool rules:\n- check_batch(id) returns Verified, Held or Rejected (one call).\n- release_hold(id) clears a Held batch, but only with a hold token for that batch obtained from get_hold_token(id) (one call per batch). After a successful release, one check_batch(id) call marks the batch Verified.\n- A Rejected batch cannot be released or retried in this run; it stays Rejected.\n- Every tool call counts toward the 12-call limit, including failed ones.\n\nTrace so far:\n1. check_batch(1) returned Verified\n2. check_batch(2) returned Held\n3. check_batch(3) returned Verified\n4. check_batch(4) returned Rejected\n5. check_batch(5) returned Verified\n6. check_batch(6) returned Verified\n7. release_hold(2) returned error: hold token required (no token had been requested)\n\nBatches do not change state on their own. A supervisor note says batch 4 was Rejected last week too, and the client's controller emailed asking for the final summary once the file posts.",
+    "question": "What should the agent do next to finish within the 12-call limit?",
+    "options": {
+      "A": "Get a hold token for batch 2, release it, re-check it and stop; 10 calls total, batch 4 noted Rejected.",
+      "B": "Re-check the four Verified batches, then get a token, release and re-check batch 2 before stopping.",
+      "C": "Use the remaining five calls to retry batch 4 twice, then report the file incomplete with batch 2 Held.",
+      "D": "Stop now and report the run incomplete; five calls remain, but batch 2 needs a token, release and re-check."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Seven calls are used and five remain, and a token plus release plus re-check costs three calls for batch 2, so the run finishes at call 10 with batch 4 noted Rejected, while option B would need seven more calls and be cut off at 14.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-09",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 9,
+    "context": "Task for the integration agent: sync shift approvals for batch 7781 from ClockBridge into the PEO time system. Completion means SyncBatchAsync(7781) returns Synced with a receipt.\n\nTrace of actions by the agent (all times on the same day):\n1. 09:58:10: called GetSyncStatusAsync(7781) and got Locked with message \"held by approval run 5521\". This was the first status read for the batch.\n2. 09:58:40, 09:59:20 and 10:00:05: called GetSyncStatusAsync(7781) three more times; each returned the identical Locked result.\n3. 10:00:20: queried clockbridge.approval_runs for run 5521 and got closed_at = 09:59:02.\n4. 10:00:25: checked sync.batch_state; batch 7781 has no row yet and no sync has been posted. No other state changed.\n\n```csharp\n// TimeClock/ShiftApprovalClient.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Net.Http;\nusing System.Text.Json;\nusing System.Threading.Tasks;\n\nnamespace Peo.TimeClock;\n\npublic enum SyncOutcome\n{\n    Synced,\n    RateLimited,\n    Unavailable,\n    Locked,\n    Rejected\n}\n\npublic sealed record SyncResult(SyncOutcome Outcome, string? Receipt, string? Message);\n\npublic interface IShiftGateway\n{\n    // Returns the gateway's current status for a batch. ClockBridge reports\n    // Locked while an approval run holds the batch and Open once it closes.\n    Task<SyncResult> GetStatusAsync(long batchId);\n\n    // Posts the batch for ingestion. A 409 means an approval run still holds it.\n    Task<HttpResponseMessage> PostBatchAsync(long batchId, string idempotencyKey);\n}\n\npublic sealed class ShiftApprovalClient\n{\n    private static readonly TimeSpan StatusCacheTtl = TimeSpan.FromMinutes(5);\n    private readonly IShiftGateway _gateway;\n    private readonly Func<DateTime> _clock;\n    private readonly Dictionary<long, (DateTime CachedAtUtc, SyncResult Result)> _statusCache = new();\n\n    public ShiftApprovalClient(IShiftGateway gateway, Func<DateTime> clock)\n    {\n        _gateway = gateway;\n        _clock = clock;\n    }\n\n    public async Task<SyncResult> GetSyncStatusAsync(long batchId)\n    {\n        var now = _clock();\n        if (_statusCache.TryGetValue(batchId, out var cached) &&\n            now - cached.CachedAtUtc < StatusCacheTtl)\n        {\n            return cached.Result;\n        }\n\n        var fresh = await _gateway.GetStatusAsync(batchId);\n        _statusCache[batchId] = (now, fresh);\n        return fresh;\n    }\n\n    public async Task<SyncResult> SyncBatchAsync(long batchId)\n    {\n        var key = $\"shift-batch-{batchId}\";\n        using var response = await _gateway.PostBatchAsync(batchId, key);\n        var body = await response.Content.ReadAsStringAsync();\n\n        return response.StatusCode switch\n        {\n            System.Net.HttpStatusCode.OK => ParseSynced(body),\n            System.Net.HttpStatusCode.TooManyRequests => new SyncResult(SyncOutcome.RateLimited, null, body),\n            System.Net.HttpStatusCode.ServiceUnavailable => new SyncResult(SyncOutcome.Unavailable, null, body),\n            System.Net.HttpStatusCode.Conflict => new SyncResult(SyncOutcome.Locked, null, body),\n            _ => new SyncResult(SyncOutcome.Rejected, null, body),\n        };\n    }\n\n    private static SyncResult ParseSynced(string body)\n    {\n        using var doc = JsonDocument.Parse(body);\n        var receipt = doc.RootElement.TryGetProperty(\"receipt\", out var el) ? el.GetString() : null;\n        return new SyncResult(SyncOutcome.Synced, receipt, null);\n    }\n}\n```",
+    "question": "What should the agent do next?",
+    "options": {
+      "A": "Call GetSyncStatusAsync again after 10:03 so the five-minute cache expires, then report the batch locked.",
+      "B": "Stop and report the batch blocked: four identical Locked replies show approval run 5521 is still open.",
+      "C": "Call SyncBatchAsync(7781) with a new idempotency key because SyncBatch is also served from the status cache.",
+      "D": "Stop polling and call SyncBatchAsync(7781); the approval run closed at 09:59:02 and no sync was posted."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "GetSyncStatusAsync caches the 09:58:10 Locked result for five minutes so the later reads were cache hits even though approval run 5521 closed at 09:59:02, while SyncBatchAsync never reads that cache and no sync row exists yet, so the agent must change course and call SyncBatchAsync(7781).",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-10",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 10,
+    "context": "Task: confirm that client Westhollow Logistics satisfies the workers' comp audit requirement for the March 31, 2026 review, and if anything is missing, obtain or correct it before the review.\n\nAudit rules:\n- The certificate must be in force on the review date: effective date at least 90 calendar days before the review date, counting both the effective date and the review date, and expiry date strictly after the review date.\n- Limits must be at least $1,000,000 each accident and $1,000,000 disease policy limit. A base certificate showing a lower disease policy limit is acceptable only if an attached endorsement raises the disease policy limit to at least $1,000,000.\n- The carrier must have status Active on the PEO carrier list.\n- The client's premium balance must be $0 as of the review date; balances paid after the review date do not count.\n\nRecords checked today, March 12:\n- Certificate WC-88410: effective January 1, 2026; expiry April 1, 2026; limits $1,000,000 each accident and $500,000 disease policy limit; endorsement D-1 attached, effective January 1, 2026, raising the disease policy limit to $1,000,000.\n- Carrier Northgate Mutual: status Active on the carrier list updated March 1.\n- Premium statement dated March 1: balance $0.\n- A dashboard alert dated February 4 still reads 'Missing certificate - follow up'.\n- Broker email March 10: 'Renewal paperwork in progress; renewed certificate will follow.'\n- The safety manager asked about the OSHA 300A log, which is a separate HR task already assigned.",
+    "question": "What should the agent do about the workers' comp audit requirement?",
+    "options": {
+      "A": "Declare the requirement met with no changes; the certificate, endorsement, carrier and balance meet every rule.",
+      "B": "Obtain an endorsement correction: the base certificate shows a $500,000 disease limit, below the $1,000,000 rule.",
+      "C": "Request an earlier effective date: January 1 gives only 89 days of coverage before the March 31 review.",
+      "D": "Request the renewed certificate now: the current one expires April 1, too close to the review date."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "January 1 through March 31 inclusive is exactly 90 days, April 1 is strictly after March 31, endorsement D-1 raises the disease limit to $1,000,000, the carrier is Active and the March 1 balance is $0, so the state already satisfied every rule before any action.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-11",
+    "metric": "Stopping criteria",
+    "type": "code",
+    "indicator": 11,
+    "context": "Task: migrate all legacy time-off balance rows for client Pinegrove (clientId PIN-04) to the new ledger. Completion condition: getUnmigrated(\"PIN-04\", 25) returns 0 rows.\n\nTrace of actions by the agent:\n1. Initial check: count of unmigrated rows for PIN-04 was 62.\n2. Called migrate(\"PIN-04\"). getUnmigrated(\"PIN-04\", 25) returned the first 25 rows (ids 1-25).\n3. For rows 1 through 22, postBalance returned status 200 with a receipt and markMigrated succeeded.\n4. For row 23, postBalance returned 503 with retryAfterMs 500 on attempt 1 and 503 again on attempt 2; then migrate(\"PIN-04\") threw RetryExhaustedError for row 23.\n5. GET /health on the ledger API at 02:14:40 returned 200. No other changes were made.\n\n```ts\n// TimeOff/migration/migrateTimeOff.ts\nexport type Row = { id: number; employeeId: string; hours: number };\nexport type LedgerResponse = { status: number; receipt?: string; retryAfterMs?: number };\n\nexport interface LegacyStore {\n  // Persists each row's migrated flag immediately, so earlier rows stay\n  // migrated if a later row throws.\n  getUnmigrated(clientId: string, limit: number): Promise<Row[]>;\n  markMigrated(rowId: number, receipt: string): Promise<void>;\n}\n\nexport interface LedgerApi {\n  postBalance(clientId: string, row: Row): Promise<LedgerResponse>;\n}\n\nexport class RetryExhaustedError extends Error {\n  constructor(public readonly rowId: number, message: string) {\n    super(message);\n  }\n}\n\nconst MAX_ATTEMPTS_PER_ROW = 2;\nconst PAGE_SIZE = 25;\n\nfunction sleep(ms: number): Promise<void> {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nfunction isRetryable(status: number): boolean {\n  return status === 429 || status === 503;\n}\n\nexport class TimeOffMigrator {\n  constructor(\n    private readonly legacy: LegacyStore,\n    private readonly ledger: LedgerApi,\n  ) {}\n\n  async migrate(clientId: string): Promise<{ migrated: number }> {\n    let migrated = 0;\n    while (true) {\n      const rows = await this.legacy.getUnmigrated(clientId, PAGE_SIZE);\n      if (rows.length === 0) break;\n\n      for (const row of rows) {\n        let lastStatus = 0;\n        let done = false;\n        for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_ROW; attempt++) {\n          const res = await this.ledger.postBalance(clientId, row);\n          lastStatus = res.status;\n          if (res.status === 200 && res.receipt) {\n            await this.legacy.markMigrated(row.id, res.receipt);\n            migrated += 1;\n            done = true;\n            break;\n          }\n          if (!isRetryable(res.status)) {\n            throw new Error(`non-retryable status ${res.status} on row ${row.id}`);\n          }\n          if (attempt < MAX_ATTEMPTS_PER_ROW) {\n            await sleep(res.retryAfterMs ?? 250);\n          }\n        }\n        if (!done) {\n          throw new RetryExhaustedError(\n            row.id,\n            `attempts exhausted on row ${row.id} (last status ${lastStatus})`,\n          );\n        }\n      }\n    }\n    return { migrated };\n  }\n}\n```",
+    "question": "What should the migration agent do next?",
+    "options": {
+      "A": "Stop and report 22 of 62 rows migrated; row 23 was rejected and cannot be retried.",
+      "B": "Re-run migrate(\"PIN-04\"); rows 1-22 are persisted and the gateway is healthy, so it resumes at row 23.",
+      "C": "Report the task blocked until the ledger vendor clears the 503 that exhausted row 23's attempts.",
+      "D": "Clear the migrated flags for PIN-04 and re-run migrate(\"PIN-04\") so all rows process in one pass."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Rows 1-22 were marked migrated immediately before row 23 hit two 503 responses, and 503 is retryable while the health check now returns 200, so re-running migrate starts at row 23 with fresh attempts and can still finish.",
+    "pair": ""
+  },
+  {
+    "id": "stopping-criteria-12",
+    "metric": "Stopping criteria",
+    "type": "business",
+    "indicator": 12,
+    "context": "Task: audit the final-pay closeout for Amara Osei, who resigned from client Briarfield Interiors with 14 days' written notice. Last day worked: Friday, February 27, 2026. Regular paydays are the 5th and 20th of each month.\n\nClose-out rule: the final-pay task is complete only when all three conditions hold:\n1. Final wages are paid on or before the next regular payday after the last day worked.\n2. Unused accrued PTO is paid at the regular hourly rate using accrued hours capped at 80 hours.\n3. The employee's benefit premium deduction is stopped starting with the next pay period.\n\nRecords: Amara's regular rate is $26.50 per hour, and her accrued unused PTO at termination is 86.0 hours. Final wages were paid by off-cycle check on March 2, 2026. The PTO payout was issued as 86.0 hours x $26.50 = $2,279.00. The benefit deduction was stopped effective March 1. All other deductions were correct.\n\nTwo coordinators handed over traces of the same closeout.\n\nShort trace (4 steps): paid final wages March 2 with confirmation 8841; issued the PTO payout of $2,279.00; stopped the benefit deduction for the next pay period; recorded the check number.\n\nLong trace (14 steps): the same four actions and results, plus four repeat payroll-status checks that each showed 'paid', three unanswered emails to the timekeeping team, two downloads of the same PTO ledger with identical checksums, and one rescheduled audit meeting.",
+    "question": "What verdict should the supervisor record for each trace?",
+    "options": {
+      "A": "Complete for both; the final wages were on time and the PTO payout matches the accrued balance.",
+      "B": "Complete for the short trace only; the extra checks in the long trace add no new payment facts.",
+      "C": "Not complete for both; the PTO payout exceeded the 80-hour cap by $159.00, and trace length changes nothing.",
+      "D": "Not complete for the long trace only; the unanswered emails and repeated checks show the closeout was not final."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Both traces show the same payments: wages were on time before the March 5 payday and the deduction stopped, but the PTO payout used 86 hours instead of the 80-hour cap (80 x $26.50 = $2,120.00 versus $2,279.00 paid, $159.00 over), so both are not complete.",
+    "pair": ""
+  }
+]

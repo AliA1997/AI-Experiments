@@ -1,0 +1,17 @@
+Situation:
+Annual safety training for Tidewater Marine Supply.
+Client: Tidewater Marine Supply has 14 sites and 620 worksite employees. The services agreement requires every worksite employee to complete the PEO's 3-hour ladder and forklift safety module before the renewal date of April 30, 2026.
+
+Current plan: one PEO safety trainer delivers in person. PEO policy TRAIN-4 caps the trainer at 8 paid hours per day and 40 per week, with no weekend work, and travel time counts as paid hours. Each in-state site visit takes 3 hours of delivery plus 1 hour of travel each way (5 paid hours, one day). Each out-of-state site visit takes 3 hours of delivery plus 4 hours of travel each way (11 paid hours), so it requires two paid days. There are 2 in-state sites and 12 out-of-state sites. From April 6 to April 30 there are 19 business days; two mandatory investigation days are already booked, leaving 17 available days.
+
+Policy TRAIN-5: only a PEO staff trainer or a site supervisor who has completed the PEO's 2-hour remote train-the-trainer course may deliver the module. A certified site supervisor may deliver it in person at their own site. Remote certification runs on weekday evenings and takes 2 hours per supervisor.
+
+The safety director's first proposal was to have the trainer work 12-hour days and skip lunch to reach every site. HR replied: "No. The daily and weekly caps are contractual, travel counts as work, and weekends are not allowed. The April 30 date is fixed." A second proposal to shorten sessions to 90 minutes is under review, but TRAIN-4 requires the full 3-hour delivery for certification.
+
+Other facts: the client's brand color is blue, and two sites recently repaved their parking lots.
+
+The safety director asks what approach to take now.
+
+Question: Given HR's feedback on the trainer's hours, what approach should the PEO take now?
+
+Claim: The answer to the question "Given HR's feedback on the trainer's hours, what approach should the PEO take now?" is: Certify one supervisor at each uncovered site remotely to deliver the module in person at their own site.

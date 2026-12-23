@@ -1,0 +1,14 @@
+{
+"q0151": {"answer": "C", "conf": 0.98, "why": "The latest upload expires inside the window but has a renewal receipt dated before the start date."},
+"q0152": {"answer": "B", "conf": 0.95, "why": "amountCents depends on the injected getPlanRate, whose values are not shown."},
+"q0153": {"answer": "C", "conf": 0.98, "why": "Only the requested dental line may be changed, using the client's signed sheet."},
+"q0154": {"answer": "C", "conf": 0.97, "why": "The interval doubles per third, giving rotations on 6, 3 and 1 sends."},
+"q0155": {"answer": "B", "conf": 0.97, "why": "The standard forbids omitting unresolved rows without Compliance Office written approval."},
+"q0156": {"answer": "C", "conf": 0.97, "why": "All conditions are met and the remaining annual cap is $2,100."},
+"q0157": {"answer": "B", "conf": 0.99, "why": "A late claim is dated with the actual date and sent to the Late Claims queue."},
+"q0158": {"answer": "A", "conf": 0.95, "why": "Week start and daily overtime settings come from config that is not shown."},
+"q0159": {"answer": "A", "conf": 0.98, "why": "The policy takes the lesser cap, and this change respects both file restrictions."},
+"q0160": {"answer": "D", "conf": 0.98, "why": "Eight quarantined PDFs match the eight non-allowlisted remote submissions."},
+"q0161": {"answer": "C", "conf": 0.98, "why": "The procedure requires one accepted ledger batch with the expected total and one matching debit."},
+"q0162": {"answer": "A", "conf": 0.98, "why": "The assignment requires queue retry, idempotency and an unchanged schema."}
+}

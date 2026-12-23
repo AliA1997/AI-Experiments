@@ -1,0 +1,10 @@
+Situation:
+On Tuesday, March 3, 2026, Thorndale Security submitted an off-cycle correction for a guard who was shorted eight hours on the February 27 paycheck. The correction is for $2,760.00 and was submitted through the PEO's payroll portal at 11:40 a.m.
+
+Under the PEO's off-cycle funding policy: requests received on or before noon on a Tuesday are funded on that week's Wednesday run, and requests received after noon on Tuesday are funded on that week's Friday run; requests submitted Wednesday or later are funded on the Friday of the following week. Any request over $2,500.00 requires controller approval, which adds one business day to the funding date. The PEO observes a company holiday on Friday, March 6, 2026; when a funding run day falls on a company holiday, that run moves to the next business day. The holiday shift is applied to the run day first, and controller approval then adds one business day to the resulting date. The guard's rent was due March 5, and the site supervisor approved the corrected timecard on March 2.
+
+Suppose the correction request had been submitted at 12:15 p.m. on Tuesday, March 3 instead of 11:40 a.m. On what date would the correction have been funded?
+
+Question: Suppose the correction request had been submitted at 12:15 p.m. on Tuesday, March 3 instead of 11:40 a.m. On what date would the correction have been funded?
+
+Claim: The answer to the question "Suppose the correction request had been submitted at 12:15 p.m. on Tuesday, March 3 instead of 11:40 a.m. On what date would the correction have been funded?" is: Thursday, March 5, 2026.

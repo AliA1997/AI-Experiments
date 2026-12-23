@@ -1,0 +1,12 @@
+Situation:
+You lead the PEO's annual wage statement filing run for 1,900 employees. Under the filing rule the statements are due January 31 each year, and a late filing costs $50 per statement per month, with any part of a late month billed as a full month and the fee billed to the PEO unless a client caused the delay.
+
+The PEO's stop-work standard says a stop-work notice from the tax operations director freezes the affected transmission at once; only the tax operations director may lift a freeze in writing, and no other officer may authorize transmission during a freeze. Penalties that result from a freeze are documented in an incident report and handled through penalty abatement.
+
+On January 30 at 3:00 pm the tax operations director sent the filing team a stop-work notice: "Do not transmit the wage statement batch. I found a client payroll code mapping error that may touch four clients, and the corrected data arrives tomorrow morning. Freeze the batch until I release it in writing." The batch is built and staged. The mapping audit log shows 1,650 statements belong to clients with no mapping error, while 250 statements are in the four flagged clients. A client services vice president emailed asking that at least the clean filings go out before midnight. The tax director is presenting at a conference Wednesday and may reply slowly.
+
+Question: What should you do?
+
+Question: What should you do?
+
+Claim: The answer to the question "What should you do?" is: Hold the entire batch and send the tax director a note with the deadline and the $95,000 fee exposure.

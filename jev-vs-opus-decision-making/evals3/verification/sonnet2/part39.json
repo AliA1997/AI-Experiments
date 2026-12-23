@@ -1,0 +1,4 @@
+{
+  "q0319": {"answer": "A", "conf": 0.99, "why": "The signed semiweekly status makes a Tuesday pay date due Friday April 3, which is a holiday, so it moves to Monday April 6."},
+  "q0326": {"answer": "C", "conf": 0.99, "why": "A required county search is still pending, so the policy says to hold the file and request the result."}
+}

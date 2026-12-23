@@ -1,0 +1,98 @@
+Situation:
+Incident INC-9081: the nightly payroll-export job is paused while the incident bridge waits for one number, the retry window in minutes for payroll-export. I have the config sub-agent, which usually answers in five to ten minutes, and jobs-config.ts is open in my editor. The bridge facilitator needs the value in the next minute.
+
+```ts
+// jobs-config.ts
+// Defaults for the nightly payroll and tax jobs.
+
+export type JobName = "payroll-export" | "tax-filing" | "benefits-sync";
+
+export interface RetryPolicy {
+  windowMinutes: number;
+  maxAttempts: number;
+  backoff: "fixed" | "exponential";
+}
+
+export interface JobConfig {
+  name: JobName;
+  retry: RetryPolicy;
+  concurrency: number;
+  dryRun: boolean;
+}
+
+// Old default was 15 minutes; raised in the March hardening pass.
+export const RETRY_WINDOW_MINUTES = 45;
+export const MAX_ATTEMPTS = 3;
+export const RETRY_BACKOFF: RetryPolicy["backoff"] = "exponential";
+
+const JOB_OVERRIDES: Partial<Record<JobName, Partial<RetryPolicy>>> = {
+  "tax-filing": { windowMinutes: 15 },
+  "payroll-export": {
+    windowMinutes: RETRY_WINDOW_MINUTES + 15,
+    maxAttempts: 5,
+  },
+};
+
+const LOCAL_RUN = process.env.PEO_LOCAL_RUN === "1";
+
+export function buildRetryPolicy(
+  name: JobName,
+  overrides?: Partial<RetryPolicy>
+): RetryPolicy {
+  const defaults: RetryPolicy = {
+    windowMinutes: RETRY_WINDOW_MINUTES,
+    maxAttempts: MAX_ATTEMPTS,
+    backoff: RETRY_BACKOFF,
+  };
+  return {
+    ...defaults,
+    ...JOB_OVERRIDES[name],
+    ...overrides,
+  };
+}
+
+export function buildJobConfig(
+  name: JobName,
+  overrides?: Partial<Omit<JobConfig, "retry">> & { retry?: Partial<RetryPolicy> }
+): JobConfig {
+  return {
+    name,
+    concurrency: name === "payroll-export" ? 2 : 1,
+    dryRun: LOCAL_RUN,
+    ...overrides,
+    retry: buildRetryPolicy(name, overrides?.retry),
+  };
+}
+
+export const NIGHTLY_JOBS: JobConfig[] = [
+  buildJobConfig("payroll-export"),
+  buildJobConfig("tax-filing", { concurrency: 1 }),
+  buildJobConfig("benefits-sync", { dryRun: false }),
+];
+
+export function formatRetrySummary(policy: RetryPolicy): string {
+  const unit = policy.windowMinutes === 1 ? "minute" : "minutes";
+  return `${policy.maxAttempts} attempts within ${policy.windowMinutes} ${unit} (${policy.backoff})`;
+}
+
+export function findJobConfig(name: JobName): JobConfig {
+  const found = NIGHTLY_JOBS.find((job) => job.name === name);
+  if (!found) {
+    throw new Error(`Unknown job: ${name}`);
+  }
+  return found;
+}
+
+export function describeJob(name: JobName): string {
+  const job = findJobConfig(name);
+  const mode = job.dryRun ? "dry run" : "live";
+  return `${name} (${mode}): ${formatRetrySummary(job.retry)}`;
+}
+
+// The nightly scheduler reads the retry policy through buildRetryPolicy.
+// The payroll export pauses after a failed attempt until the window closes.
+```
+
+Question: What should you do next?
+
+Claim: The answer to the question "What should you do next?" is: Escalate to the on-call engineer to trace the override chain.

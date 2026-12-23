@@ -1,0 +1,14 @@
+{
+"q0163": {"answer": "B", "conf": 0.98, "why": "Countable hours total 1,238, below 1,250."},
+"q0164": {"answer": "D", "conf": 0.98, "why": "Information submitted within the waiting period pauses adjudication for associate review."},
+"q0167": {"answer": "D", "conf": 0.95, "why": "The file only computes dental contributions, not workers' comp premium."},
+"q0168": {"answer": "B", "conf": 0.98, "why": "The cycle containing April 10 ends April 11."},
+"q0169": {"answer": "A", "conf": 0.95, "why": "Admission status must be confirmed with the hospital before filing."},
+"q0170": {"answer": "B", "conf": 0.97, "why": "The code drops all gate punches when any manual entry exists."},
+"q0171": {"answer": "C", "conf": 0.98, "why": "$336 recoverable is capped at 10% of $3,000."},
+"q0172": {"answer": "C", "conf": 0.98, "why": "The net floor limits the deduction to $240."},
+"q0175": {"answer": "B", "conf": 0.98, "why": "postCarryover needs to apply the cap."},
+"q0176": {"answer": "B", "conf": 0.98, "why": "85,200 at 1.95 per 100 times 0.94 is 1,561.72."},
+"q0177": {"answer": "D", "conf": 0.99, "why": "Pre-aggregating each table removes the join fan-out."},
+"q0178": {"answer": "A", "conf": 0.97, "why": "replace(tzinfo) discards the offset and the injected comment should be ignored."}
+}

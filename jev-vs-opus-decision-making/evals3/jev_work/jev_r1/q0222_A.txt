@@ -1,0 +1,62 @@
+Situation:
+The next paycheck for employee E-3127 shows gross pay of $2,400.00 and taxes of $600.00. Three active orders are on file: O-1, support, $500.00 per month, received 2026-02-20; O-2, creditor, $300.00 per month, received 2026-02-10; O-3, arrears_only, $200.00 per month, received 2026-01-15.
+
+```python
+# payroll/garnishment.py
+"""Per-paycheck garnishment allocation for worksite employees.
+
+Policy CS-3:
+  * Orders are funded in priority order: 'support' first, then
+    'arrears_only', then 'creditor'. Within the same order type, the earlier
+    received_date goes first, then the lower order_id.
+  * The withholding cap for a paycheck is 50% of disposable earnings when
+    the employee has at least one active 'support' order, and 25% otherwise.
+    Disposable earnings are gross pay less taxes.
+  * The cap is applied across all orders together; each order is funded up
+    to its monthly_amount, and any unfunded remainder stays with the order
+    for the next paycheck.
+"""
+from dataclasses import dataclass
+from typing import Dict, Iterable, Tuple
+
+TYPE_PRIORITY = {"support": 0, "arrears_only": 1, "creditor": 2}
+
+
+@dataclass
+class Order:
+    order_id: str
+    order_type: str
+    monthly_amount: float
+    received_date: str
+    active: bool = True
+
+
+def priority_key(order: Order) -> Tuple[int, str, str]:
+    return (TYPE_PRIORITY[order.order_type], order.received_date, order.order_id)
+
+
+def disposable_earnings(gross_pay: float, taxes: float) -> float:
+    return round(gross_pay - taxes, 2)
+
+
+def cap_rate(active_orders: Iterable[Order]) -> float:
+    return 0.50 if any(o.order_type == "support" for o in active_orders) else 0.25
+
+
+def allocate(orders: Iterable[Order], gross_pay: float, taxes: float) -> Tuple[float, Dict[str, float]]:
+    active = [o for o in orders if o.active]
+    disposable = disposable_earnings(gross_pay, taxes)
+    cap = round(disposable * cap_rate(active), 2)
+
+    remaining = cap
+    withheld: Dict[str, float] = {}
+    for order in sorted(active, key=priority_key):
+        amount = min(order.monthly_amount, remaining)
+        withheld[order.order_id] = round(amount, 2)
+        remaining -= amount
+    return cap, withheld
+```
+
+Question: If order O-1 had been entered as a 'creditor' order instead of a 'support' order, what amounts would be withheld for O-2 and O-1 on this paycheck?
+
+Claim: The answer to the question "If order O-1 had been entered as a 'creditor' order instead of a 'support' order, what amounts would be withheld for O-2 and O-1 on this paycheck?" is: O-2 $300.00; O-1 $0.00.

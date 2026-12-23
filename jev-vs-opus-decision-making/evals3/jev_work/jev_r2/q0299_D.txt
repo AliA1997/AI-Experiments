@@ -1,0 +1,60 @@
+Situation:
+Task: The time-and-attendance team is investigating why `StickyTemplatePicker` stayed on one reminder template. At the start of August the picker was seeded with `current = "clock_in"`, `sends_since_check = 0`, and these totals: clock_in 14 sends and 3 responses; meal_break 12 sends and 5 responses; overtime 7 sends and 1 response; shift_swap 5 sends and 2 responses. After each of the next 12 sends, `record()` was called; all 12 sends returned `clock_in`, and responses arrived only on sends 2 and 7. Which statement best explains why the picker stayed on `clock_in`?
+
+```python
+from dataclasses import dataclass
+
+TEMPLATES = ("clock_in", "meal_break", "overtime", "shift_swap")
+
+
+@dataclass
+class TemplateStats:
+    sends: int = 0
+    responses: int = 0
+
+    @property
+    def rate(self) -> float:
+        return self.responses / self.sends if self.sends else 0.0
+
+
+class StickyTemplatePicker:
+    RECHECK_EVERY = 10
+
+    def __init__(self) -> None:
+        self.stats = {name: TemplateStats() for name in TEMPLATES}
+        self.current = None
+        self.sends_since_check = 0
+
+    def _best_excluding(self, excluded):
+        candidates = [name for name in TEMPLATES if name != excluded]
+        return max(
+            candidates,
+            key=lambda name: (self.stats[name].rate, -TEMPLATES.index(name)),
+        )
+
+    def pick(self) -> str:
+        if self.current is None:
+            self.current = self._best_excluding(None)
+
+        self.sends_since_check += 1
+
+        if self.sends_since_check >= self.RECHECK_EVERY:
+            challenger = self._best_excluding(self.current)
+            if self.stats[challenger].rate > self.stats[self.current].rate:
+                self.current = challenger
+            self.sends_since_check = 0
+
+        return self.current
+
+    def record(self, template: str, responded: bool) -> None:
+        stats = self.stats[template]
+        stats.sends += 1
+        if responded:
+            stats.responses += 1
+            # Restart the review count whenever the campaign gets a reply.
+            self.sends_since_check = 0
+```
+
+Question: Which statement best explains why the picker stayed on `clock_in` for all 12 sends?
+
+Claim: The answer to the question "Which statement best explains why the picker stayed on `clock_in` for all 12 sends?" is: `meal_break` has a lower observed response rate than `clock_in`, so the switch comparison stays false throughout.

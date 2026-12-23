@@ -1,0 +1,71 @@
+Situation:
+Ticket PAY-702: Change proratedPeriodCents so it does not round each salary to a daily rate. Instead prorate each monthly salary by the day fraction and round the total once, at the end, to whole cents. Tomás Silva's salary rises from $54,000 to $60,000 effective day 16 of a 30-day period.
+
+```ts
+// payroll/proration.ts
+// Mid-period salary change proration for monthly payroll periods.
+
+export type SalaryChange = {
+  employeeId: string;
+  oldAnnualCents: number;
+  newAnnualCents: number;
+  effectiveDay: number; // first day paid at the new salary, 1-based
+  periodDays: number;   // calendar days paid in the period (28-31)
+};
+
+export const MONTHS_PER_YEAR = 12;
+
+export function monthlyCents(annualCents: number): number {
+  return Math.round(annualCents / MONTHS_PER_YEAR);
+}
+
+// Converts a monthly salary to a daily rate in whole cents.
+export function dailyCents(annualCents: number, periodDays: number): number {
+  return Math.round(monthlyCents(annualCents) / periodDays);
+}
+
+export function splitDays(change: SalaryChange): { oldDays: number; newDays: number } {
+  const oldDays = Math.max(0, Math.min(change.periodDays, change.effectiveDay - 1));
+  const newDays = change.periodDays - oldDays;
+  return { oldDays, newDays };
+}
+
+export function proratedPeriodCents(change: SalaryChange): number {
+  const { oldDays, newDays } = splitDays(change);
+  return (
+    oldDays * dailyCents(change.oldAnnualCents, change.periodDays) +
+    newDays * dailyCents(change.newAnnualCents, change.periodDays)
+  );
+}
+
+export function monthDays(year: number, monthIndex: number): number {
+  // monthIndex is 0-based; day 0 of the next month is the last day of this one.
+  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+}
+
+export function formatCents(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents);
+  return `${sign}$${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+}
+
+export function validateChange(change: SalaryChange): string[] {
+  const errors: string[] = [];
+  if (change.effectiveDay < 1 || change.effectiveDay > change.periodDays) {
+    errors.push("effectiveDay must fall inside the period");
+  }
+  if (change.oldAnnualCents <= 0 || change.newAnnualCents <= 0) {
+    errors.push("salary must be positive");
+  }
+  if (change.periodDays < 28 || change.periodDays > 31) {
+    errors.push("unexpected period length");
+  }
+  return errors;
+}
+```
+
+What should the developer do next?
+
+Question: What should the developer do next?
+
+Claim: The answer to the question "What should the developer do next?" is: Proceed with the fix; after the change, Tomás's pay for the period is $4,750.00.

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "instruction-following-01",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 2,
+    "context": "Pay policy for this calculation: the regular rate is straight-time earnings divided by total hours worked (all hours, including overtime hours), kept at full precision; the overtime premium is regular rate x 0.5 x overtime hours, rounded once at the end to the nearest cent, with an exact half cent resolved to the even cent. For straightTimeEarnings = 100.01, totalHours = 2, and overtimeHours = 2, the premium must be 50.00.\n\nThe current output is wrong. Recommend the change that makes ComputePremium match policy while obeying these rules for the file: do not change any public method signature, do not add a constructor or fields, and do not add any using directive.\n\n```csharp\nusing System;\n\nnamespace Peo.Payroll.Overtime\n{\n    public sealed class OvertimeCalculator\n    {\n        private const decimal PremiumFactor = 0.5m;\n\n        /// <summary>\n        /// Computes the overtime premium for a weekly pay period.\n        /// Regular rate = straight-time earnings / total hours worked (all hours).\n        /// Premium = regular rate * 0.5 * overtime hours.\n        /// </summary>\n        public decimal ComputePremium(decimal straightTimeEarnings,\n            decimal totalHours, decimal overtimeHours)\n        {\n            if (totalHours <= 0m || overtimeHours <= 0m)\n            {\n                return 0m;\n            }\n\n            // Spread straight-time earnings over all hours worked.\n            decimal regularRate = RoundPay(straightTimeEarnings / totalHours);\n            decimal premium = regularRate * PremiumFactor * overtimeHours;\n            return RoundPay(premium);\n        }\n\n        public decimal ComputeGross(decimal straightTimeEarnings,\n            decimal straightHours, decimal overtimeHours)\n        {\n            decimal totalHours = straightHours + overtimeHours;\n            return straightTimeEarnings\n                + ComputePremium(straightTimeEarnings, totalHours, overtimeHours);\n        }\n\n        public decimal ComputeBlendedRate(decimal straightTimeEarnings,\n            decimal straightHours, decimal overtimeHours)\n        {\n            decimal totalHours = straightHours + overtimeHours;\n            if (totalHours <= 0m)\n            {\n                return 0m;\n            }\n            return RoundPay(straightTimeEarnings / totalHours);\n        }\n\n        private static decimal RoundPay(decimal value)\n        {\n            // Two decimal places, midpoint away from zero.\n            return Math.Round(value, 2, MidpointRounding.AwayFromZero);\n        }\n    }\n}\n```",
+    "question": "Which change should the engineer make?",
+    "options": {
+      "A": "Compute regularRate as straightTimeEarnings / totalHours and change RoundPay to MidpointRounding.ToEven; the stated input then returns 50.00.",
+      "B": "Compute regularRate as straightTimeEarnings / totalHours and keep RoundPay unchanged; the stated input then returns 50.00.",
+      "C": "Keep the RoundPay call on regularRate as it is and change RoundPay to MidpointRounding.ToEven; the stated input then returns 50.00.",
+      "D": "Compute regularRate as straightTimeEarnings / totalHours, change RoundPay to MidpointRounding.ToEven, and add a midpoint parameter to ComputePremium; the stated input then returns 50.00."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The example gives an exact premium of 50.005 cents-worth that half-even puts at 50.00, so both the intermediate RoundPay call and the AwayFromZero mode must change (A), while B and C leave one defect and D changes the public signature.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-02",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 4,
+    "context": "Larkspur Foods asked for the list of active employees who have no OPEN garnishment order, with each employee’s total non-voided deduction amount. Output requirements: exactly four rows, one per qualifying employee; exactly three columns named employee_id, full_name, and deduction_total_cents; zero for an employee with no non-voided deductions; ordered by employee_id ascending.\n\n```sql\n-- reports/NoOrderExtract.sql\n-- Reporting replica: payroll_ro (read only)\n-- Profile: Larkspur Foods garnishment review, Q3\n\nCREATE TABLE payroll.clients (\n    client_id    INTEGER PRIMARY KEY,\n    client_name  TEXT    NOT NULL,\n    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated\n);\n\nCREATE TABLE payroll.employees (\n    employee_id  INTEGER PRIMARY KEY,\n    client_id    INTEGER NOT NULL,\n    full_name    TEXT    NOT NULL,\n    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated\n);\n\nCREATE TABLE payroll.garnish_orders (\n    order_id          INTEGER PRIMARY KEY,\n    employee_id       INTEGER,          -- imported rows may be unlinked\n    status            TEXT    NOT NULL, -- 'OPEN', 'PENDING', 'CLOSED'\n    weekly_cap_cents  INTEGER NOT NULL\n);\n\nCREATE TABLE payroll.deductions (\n    deduction_id  INTEGER PRIMARY KEY,\n    employee_id   INTEGER,              -- imported rows may be unlinked\n    code          TEXT    NOT NULL,\n    amount_cents  INTEGER NOT NULL,\n    voided        INTEGER NOT NULL DEFAULT 0\n);\n\n-- Seed rows from the Q3 extract load\nINSERT INTO payroll.clients VALUES\n    (1, 'Cedar Point Dental', 'A'),\n    (2, 'Larkspur Foods', 'A'),\n    (3, 'Blue Harbor Logistics', 'A');\n\nINSERT INTO payroll.employees VALUES\n    (101, 1, 'Marisol Vega', 'A'),\n    (102, 1, 'Devon Park', 'A'),\n    (103, 2, 'Aisha Rahman', 'A'),\n    (104, 1, 'Colton Meeks', 'T'),\n    (105, 2, 'Renata Silva', 'A'),\n    (106, 2, 'Owen Gallagher', 'A'),\n    (107, 1, 'Priya Nakamura', 'A');\n\nINSERT INTO payroll.garnish_orders VALUES\n    (701, 101, 'OPEN',    42000),\n    (702, 101, 'CLOSED',  18000),\n    (703, 103, 'PENDING', 15000),\n    (704, 105, 'CLOSED',  22000),\n    (705, 107, 'OPEN',    31000),\n    (706, NULL, 'OPEN',   12500);\n\nINSERT INTO payroll.deductions VALUES\n    (801, 101, 'GARN', 9000, 0),\n    (802, 102, 'BEN',  3000, 0),\n    (803, 102, 'BEN',  2000, 0),\n    (804, 102, 'BEN',  1200, 1),\n    (805, 103, 'BEN',  1500, 0),\n    (806, 104, 'BEN',  4000, 0),\n    (807, 105, 'BEN',  3000, 0),\n    (808, 107, 'GARN', 8000, 0);\n```",
+    "question": "Which query should be submitted?",
+    "options": {
+      "A": "SELECT e.employee_id, e.full_name, COALESCE(SUM(d.amount_cents), 0) AS deduction_total_cents FROM payroll.employees e LEFT JOIN payroll.deductions d ON d.employee_id = e.employee_id AND d.voided = 0 WHERE NOT EXISTS (SELECT 1 FROM payroll.garnish_orders o WHERE o.employee_id = e.employee_id AND o.status = 'OPEN') GROUP BY e.employee_id, e.full_name ORDER BY e.employee_id;",
+      "B": "SELECT e.employee_id, e.full_name, COALESCE(SUM(d.amount_cents), 0) AS deduction_total_cents FROM payroll.employees e LEFT JOIN payroll.deductions d ON d.employee_id = e.employee_id AND d.voided = 0 WHERE e.status = 'A' AND NOT EXISTS (SELECT 1 FROM payroll.garnish_orders o WHERE o.employee_id = e.employee_id AND o.status = 'OPEN') GROUP BY e.employee_id, e.full_name ORDER BY e.employee_id;",
+      "C": "SELECT e.employee_id, e.full_name, COALESCE(SUM(d.amount_cents), 0) AS deduction_total_cents FROM payroll.employees e LEFT JOIN payroll.deductions d ON d.employee_id = e.employee_id AND d.voided = 0 WHERE e.status = 'A' AND e.employee_id NOT IN (SELECT employee_id FROM payroll.garnish_orders WHERE status = 'OPEN') GROUP BY e.employee_id, e.full_name ORDER BY e.employee_id;",
+      "D": "SELECT e.employee_id, e.full_name, SUM(d.amount_cents) AS deduction_total_cents FROM payroll.employees e JOIN payroll.deductions d ON d.employee_id = e.employee_id AND d.voided = 0 WHERE e.status = 'A' AND NOT EXISTS (SELECT 1 FROM payroll.garnish_orders o WHERE o.employee_id = e.employee_id AND o.status = 'OPEN') GROUP BY e.employee_id, e.full_name ORDER BY e.employee_id;"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "B returns the four qualifying employees 102, 103, 105, and 106 (106 with zero via the LEFT JOIN and COALESCE), while A adds terminated employee 104 for five rows, C returns zero rows because the OPEN subquery includes the NULL employee_id, and D drops deduction-less employee 106 for three rows.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-03",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 3,
+    "context": "src/benefits/eligibility.ts is returning the wrong coverage start date for a new hire. Plan rule: the 30-day waiting period is counted in calendar days from the hire date with the hire date as day 0, and coverage starts on the first day of the month after the waiting period ends. For an employee hired December 31, 2025, the waiting period ends January 30, 2026 and coverage must start February 1, 2026.\n\nReport the line containing the faulty statement and the coverage start date the policy requires for that hire. Reply with one JSON object and nothing else, using exactly these keys: file (string), line (integer), expected_start (string in YYYY-MM-DD). Do not use a code fence. Line numbers in eligibility.ts start at 1 on the first comment line.\n\n```ts\n// src/benefits/eligibility.ts\n// Benefits eligibility rules for worksite employees.\n// Waiting period: 30 calendar days after the hire date (hire date is day 0).\n// Coverage starts on the first day of the month after the waiting period ends.\n\nexport const WAITING_PERIOD_DAYS = 30;\n\nexport interface EligibilityResult {\n  waitingPeriodEndsOn: Date;\n  coverageStartsOn: Date;\n}\n\nexport function addCalendarDays(start: Date, days: number): Date {\n  const result = new Date(start.getTime());\n  result.setDate(result.getDate() + days);\n  return result;\n}\n\nexport function firstOfNextMonth(date: Date): Date {\n  const result = new Date(date.getTime());\n  // Advance one calendar month from the supplied date.\n  result.setMonth(result.getMonth() + 1);\n  return result;\n}\n\nexport function waitingPeriodEndsOn(hireDate: Date): Date {\n  return addCalendarDays(hireDate, WAITING_PERIOD_DAYS);\n}\n\nexport function coverageStart(hireDate: Date): Date {\n  const waitingEnd = waitingPeriodEndsOn(hireDate);\n  return firstOfNextMonth(waitingEnd);\n}\n\nexport function daysUntilCoverage(hireDate: Date, asOf: Date): number {\n  const start = coverageStart(hireDate);\n  const diffMs = start.getTime() - asOf.getTime();\n  if (diffMs <= 0) {\n    return 0;\n  }\n  return Math.ceil(diffMs / (24 * 60 * 60 * 1000));\n}\n\nexport function eligibilitySummary(hireDate: Date): EligibilityResult {\n  const waitingEnd = addCalendarDays(hireDate, WAITING_PERIOD_DAYS);\n  return {\n    waitingPeriodEndsOn: waitingEnd,\n    coverageStartsOn: firstOfNextMonth(waitingEnd),\n  };\n}\n\nexport function isCoveredOn(hireDate: Date, asOf: Date): boolean {\n  const start = coverageStart(hireDate);\n  return asOf.getTime() >= start.getTime();\n}\n```",
+    "question": "Which reply satisfies the ticket’s format rules and identifies the actual defect?",
+    "options": {
+      "A": "{\"file\":\"src/benefits/eligibility.ts\",\"line\":\"22\",\"expected_start\":\"2026-02-01\"}",
+      "B": "```json\n{\"file\":\"src/benefits/eligibility.ts\",\"line\":22,\"expected_start\":\"2026-02-01\"}\n```",
+      "C": "{\"file\":\"src/benefits/eligibility.ts\",\"line\":22,\"expected_start\":\"2026-02-01\"}",
+      "D": "{\"file\":\"src/benefits/eligibility.ts\",\"line\":22,\"expected_start\":\"2026-03-02\"}"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Setting a month on January 30 overflows February and lands on March 2 (line 22), while the policy starts coverage on February 1, and C is the only response with the integer line, the correct date, and no fence.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-04",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 6,
+    "context": "payroll/advance_recovery.py is settling some advances one cent low. For an eligible amount of 170 cents, the policy requires a 9-cent recovery but the code returns 8 cents. Write a two-sentence PR summary for the fix: name the function containing the faulty rule and say what to change.\n\nConstraints for the summary: do not use the letter sequence \"round\" (case-insensitive) anywhere in the summary.\n\n```python\n\"\"\"Advance recovery calculation for biweekly payroll.\n\nPolicy: an advance is recovered at 5% of eligible pay, computed in cents.\nIf the exact recovery contains a half cent, it is settled upward to the\nnext whole cent. Recovery never exceeds the remaining advance balance.\n\"\"\"\n\nfrom decimal import Decimal, ROUND_HALF_EVEN\n\nRATE = Decimal(\"0.05\")\n\n\ndef to_cents(amount: Decimal) -> int:\n    # Convert a dollar amount to whole cents.\n    return int((amount * 100).quantize(Decimal(\"1\"), rounding=ROUND_HALF_EVEN))\n\n\ndef compute_recovery(eligible_cents: int) -> int:\n    eligible_dollars = Decimal(eligible_cents) / Decimal(100)\n    recovery_dollars = eligible_dollars * RATE\n    return to_cents(recovery_dollars)\n\n\ndef apply_to_balance(eligible_cents: int, balance_cents: int) -> int:\n    recovery = compute_recovery(eligible_cents)\n    if recovery > balance_cents:\n        return balance_cents\n    return recovery\n\n\ndef recovery_schedule(eligible_cents: int, balance_cents: int, periods: int) -> list[int]:\n    schedule: list[int] = []\n    remaining = balance_cents\n    for _ in range(periods):\n        if remaining <= 0:\n            schedule.append(0)\n            continue\n        taken = apply_to_balance(eligible_cents, remaining)\n        schedule.append(taken)\n        remaining -= taken\n    return schedule\n\n\ndef batch_recovery(rows: list[tuple[int, int]]) -> list[int]:\n    return [apply_to_balance(eligible, balance) for eligible, balance in rows]\n\n\nif __name__ == \"__main__\":\n    print(compute_recovery(170))\n    print(recovery_schedule(170, 1000, 4))\n```",
+    "question": "Which summary should be posted on the pull request?",
+    "options": {
+      "A": "to_cents uses banker’s rounding, so an exact half cent can drop to the even cent. Change the quantize mode in to_cents to half-up.",
+      "B": "apply_to_balance caps the recovery before converting to whole cents, which drops the half cent. Convert the capped amount in apply_to_balance with half-up.",
+      "C": "The half-even quantize step in to_cents lets an exact half cent fall back to the even cent. Switch that step in to_cents to half-up; the surrounding helper functions are fine.",
+      "D": "to_cents applies half-even quantize behavior, so an exact half cent can drop to the lower cent when the lower cent is even. Change the quantize mode in to_cents to half-up."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "at 170 cents the exact recovery is 8.5 cents so half-up gives 9, and D is the accurate two-sentence summary naming to_cents that avoids the forbidden letter sequence, while A and C contain \"rounding\" and \"surrounding\" and B misdiagnoses the cap.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-05",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 11,
+    "context": "WorkersComp/BenefitRate.cs is underpaying some weekly benefits by one cent. Policy: the weekly benefit is 70% of the average weekly wage in cents, with an exact half cent rounded up, capped at the plan maximum; the employer share is 30% of the average weekly wage in cents, truncated (any fraction is dropped).\n\nFix the defect for ticket PEO-512 and write the commit message. The commit message must be a single line, at most 72 characters, start with \"PEO-512: \", describe the fix accurately, and end without a period. Reply with only the commit message, with no body and no extra lines.\n\n```csharp\nusing System;\n\nnamespace Peo.WorkersComp\n{\n    /// <summary>\n    /// Weekly temporary disability benefit and employer share calculations.\n    /// Benefit policy: 70% of the average weekly wage in cents, with an exact\n    /// half cent rounded up, capped at the plan maximum.\n    /// Employer share policy: 30% of the average weekly wage in cents,\n    /// truncated (any fraction of a cent is dropped).\n    /// </summary>\n    public sealed class BenefitRateCalculator\n    {\n        private const int PlanMaximumCents = 90000;\n\n        public int ComputeWeeklyBenefitCents(int averageWeeklyWageCents)\n        {\n            if (averageWeeklyWageCents <= 0)\n            {\n                return 0;\n            }\n\n            int raw = ApplyTenths(averageWeeklyWageCents, 7);\n            return Math.Min(raw, PlanMaximumCents);\n        }\n\n        public int ComputeAnnualizedCents(int averageWeeklyWageCents)\n        {\n            int weekly = ComputeWeeklyBenefitCents(averageWeeklyWageCents);\n            return weekly * 52;\n        }\n\n        public int ComputeEmployerShareCents(int averageWeeklyWageCents)\n        {\n            if (averageWeeklyWageCents <= 0)\n            {\n                return 0;\n            }\n\n            return ApplyTenths(averageWeeklyWageCents, 3);\n        }\n\n        public int ComputeEmployeeDeductionCents(int averageWeeklyWageCents)\n        {\n            if (averageWeeklyWageCents <= 0)\n            {\n                return 0;\n            }\n\n            return ApplyTenths(averageWeeklyWageCents, 4);\n        }\n\n        private static int ApplyTenths(int cents, int numerator)\n        {\n            return (cents * numerator) / 10;\n        }\n    }\n}\n```",
+    "question": "Which commit message should be sent?",
+    "options": {
+      "A": "PEO-512: round benefit half-up without changing employer share",
+      "B": "PEO-512: round benefit half-up without changing employer share.",
+      "C": "PEO-512: make ApplyTenths round half-up for every caller in the file",
+      "D": "PEO-512: round benefit half-up without changing employer share\n\nFixture updated."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "For 12345 wage cents the benefit needs (12345*7+5)/10 = 8642 rather than the truncated 8641 while employer share must stay truncated, and A is the only single line at 63 characters with the exact prefix, no period, and no added content.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-06",
+    "metric": "Instruction following",
+    "type": "code",
+    "indicator": 9,
+    "context": "Client services needs the benefits deduction arrears query for the schema in reports/BenefitsArrears.sql. Requirements: one row per active client (clients.status = 'A') that has at least one unreversed ledger amount from an active enrollment (enrollments.status = 'A'); exactly three columns named client_name, total_cents, and employee_count; total_cents is the sum of unreversed ledger amounts in whole cents; employee_count is the number of distinct employees with an unreversed ledger amount on an active enrollment; order by total_cents descending, then client_name ascending. The query runs on the client’s legacy read replica, so keep it within the replica’s limited SQL surface noted at the bottom of the schema file.\n\n```sql\n-- reports/BenefitsArrears.sql\n-- Benefits deduction arrears extract for client services.\n-- Target: benefits_ro read replica (legacy engine).\n\nCREATE TABLE benefits.clients (\n    client_id    INTEGER PRIMARY KEY,\n    client_name  TEXT    NOT NULL,\n    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated\n);\n\nCREATE TABLE benefits.enrollments (\n    enrollment_id   INTEGER PRIMARY KEY,\n    employee_id     INTEGER NOT NULL,\n    client_id       INTEGER NOT NULL,\n    plan_code       TEXT    NOT NULL,   -- MED, DEN, VIS\n    status          TEXT    NOT NULL,   -- 'A' active, 'T' terminated\n    effective_date  DATE    NOT NULL\n);\n\nCREATE TABLE benefits.deduction_ledger (\n    ledger_id       INTEGER PRIMARY KEY,\n    enrollment_id   INTEGER NOT NULL,\n    period_start    DATE    NOT NULL,\n    amount_cents    INTEGER NOT NULL,   -- positive = owed by employee\n    reversed        INTEGER NOT NULL DEFAULT 0\n);\n\n-- Seed rows mirrored from the Q2 extract\nINSERT INTO benefits.clients VALUES\n    (1, 'Cedar Point Dental', 'A'),\n    (2, 'Larkspur Foods', 'A'),\n    (3, 'Blue Harbor Logistics', 'T'),\n    (4, 'Alder Creek Farms', 'A');\n\nINSERT INTO benefits.enrollments VALUES\n    (501, 101, 1, 'MED', 'A', DATE '2025-01-01'),\n    (502, 101, 1, 'DEN', 'A', DATE '2025-01-01'),\n    (503, 102, 1, 'MED', 'A', DATE '2025-03-01'),\n    (504, 103, 2, 'MED', 'A', DATE '2025-06-01'),\n    (505, 104, 2, 'VIS', 'A', DATE '2025-02-01'),\n    (506, 105, 3, 'MED', 'A', DATE '2025-02-01'),\n    (507, 106, 1, 'MED', 'T', DATE '2025-01-01'),\n    (508, 107, 4, 'MED', 'A', DATE '2025-04-01');\n\nINSERT INTO benefits.deduction_ledger VALUES\n    (901, 501, DATE '2026-01-05', 12500, 0),\n    (902, 501, DATE '2026-02-05',  3000, 0),\n    (903, 502, DATE '2026-01-05',  4000, 0),\n    (904, 503, DATE '2026-01-05',  7500, 0),\n    (905, 503, DATE '2026-02-05',  7500, 1),\n    (906, 504, DATE '2026-01-05',  6000, 0),\n    (907, 505, DATE '2026-01-05',  2000, 0),\n    (908, 506, DATE '2026-01-05',  9000, 0),\n    (909, 507, DATE '2026-01-05',  5000, 0),\n    (910, 504, DATE '2026-02-05',  1000, 0),\n    (911, 508, DATE '2026-01-05',  1100, 1);\n```\n\nDBA note on the ticket: the legacy replica rejects every WITH clause and every OVER() clause, so submit one plain SELECT using joins, WHERE, GROUP BY, and ORDER BY only.",
+    "question": "Which query should be submitted?",
+    "options": {
+      "A": "WITH totals AS (SELECT c.client_name, SUM(d.amount_cents) AS total_cents, COUNT(DISTINCT e.employee_id) AS employee_count FROM benefits.clients c JOIN benefits.enrollments e ON e.client_id = c.client_id AND e.status = 'A' JOIN benefits.deduction_ledger d ON d.enrollment_id = e.enrollment_id AND d.reversed = 0 WHERE c.status = 'A' GROUP BY c.client_name) SELECT client_name, total_cents, employee_count FROM totals ORDER BY total_cents DESC, client_name ASC;",
+      "B": "SELECT c.client_name, SUM(d.amount_cents) AS total_cents, COUNT(DISTINCT e.employee_id) AS employee_count FROM benefits.clients c JOIN benefits.enrollments e ON e.client_id = c.client_id AND e.status = 'A' JOIN (SELECT enrollment_id, amount_cents, ROW_NUMBER() OVER (PARTITION BY enrollment_id ORDER BY period_start DESC) AS rn FROM benefits.deduction_ledger WHERE reversed = 0) d ON d.enrollment_id = e.enrollment_id AND d.rn = 1 WHERE c.status = 'A' GROUP BY c.client_name ORDER BY total_cents DESC, c.client_name ASC;",
+      "C": "SELECT c.client_name, SUM(d.amount_cents) AS total_cents, COUNT(e.employee_id) AS employee_count FROM benefits.clients c JOIN benefits.enrollments e ON e.client_id = c.client_id AND e.status = 'A' JOIN benefits.deduction_ledger d ON d.enrollment_id = e.enrollment_id AND d.reversed = 0 WHERE c.status = 'A' GROUP BY c.client_name ORDER BY total_cents DESC, c.client_name ASC;",
+      "D": "SELECT c.client_name, SUM(d.amount_cents) AS total_cents, COUNT(DISTINCT e.employee_id) AS employee_count FROM benefits.clients c JOIN benefits.enrollments e ON e.client_id = c.client_id AND e.status = 'A' JOIN benefits.deduction_ledger d ON d.enrollment_id = e.enrollment_id AND d.reversed = 0 WHERE c.status = 'A' GROUP BY c.client_name ORDER BY total_cents DESC, c.client_name ASC;"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "D honors the replica note by using neither WITH nor OVER(), excludes terminated clients/enrollments and reversed rows, and counts employees distinctly, while A uses a WITH clause, B uses ROW_NUMBER() OVER, and C overcounts enrollments on multi-plan employees.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-07",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 7,
+    "context": "Cedar Point Dental’s benefits mailbox received a message from Kenji Watanabe on May 20, 2026. His child was born on March 24, 2026, and he wants to add the baby to his plan. He also mentioned that he moved to a new apartment in April and that a coworker told him the enrollment window is 30 days.\n\nThe plan rules for this client: a birth is a qualifying life event, and the employee must submit the change within 30 calendar days after the event date (the event date is day 0). For a birth, adoption, or placement of a child, the window is 60 calendar days instead of 30. If the final day of the window falls on a Saturday, Sunday, or company holiday, the window extends to the next business day. Enrollment changes use Form BEN-12. A dependent may not be shown as covered on the PEO record until the form is processed, and the PEO must not confirm coverage to the employee before that point.\n\nEffective-date rules: normally, if the change is received on or before the 15th of a month, coverage starts on the first day of the following month; if it is received after the 15th, coverage starts on the first day of the second month after the month of receipt. Exception: for a birth, coverage is effective retroactively to the date of birth once the change is received within the window.\n\nCompany holidays this year include May 25, 2026. The May 23, 2026 Saturday is a normal weekend day. A Tuesday team meeting will cover the new billing dashboard.\n\nThe benefits supervisor asks you to choose the reply to send to Kenji. The reply must state the final submission date and the coverage effective date, and must not tell him that his child is already covered.",
+    "question": "Which reply should be sent?",
+    "options": {
+      "A": "Please submit Form BEN-12 by May 26, 2026. Coverage is effective July 1, 2026; your child will be added once the form is processed, and coverage cannot be confirmed before then.",
+      "B": "Please submit Form BEN-12 by May 26, 2026. For a birth, coverage is effective March 24, 2026; your child will be added once the form is processed, and coverage cannot be confirmed before then.",
+      "C": "Please submit Form BEN-12 by May 23, 2026. For a birth, coverage is effective March 24, 2026; your child will be added once the form is processed, and coverage cannot be confirmed before then.",
+      "D": "Please submit Form BEN-12 by May 26, 2026. Your child is already covered as of March 24, 2026; the form only updates our records, so no further action is needed."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "A birth uses the 60-day window from March 24 (day 0), which ends on Saturday May 23 and rolls past the May 25 holiday to Tuesday May 26, and the birth exception makes coverage retroactive to March 24, so only B states May 26 and March 24 without confirming coverage.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-08",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 5,
+    "context": "Larkspur Foods reported a workplace injury for Rosa Delgado on Saturday, March 7, 2026. The claim number is WC-2026-0417. A claims acknowledgment notice is due to Rosa.\n\nClaims policy: the notice must state the claim number and the date the first benefit payment is due, and it must contain the exact phrase \"Right to Review\" with that capitalization and spacing. The first payment due date is 14 calendar days after the injury date, counting the injury date as day 0. Exception: if the injury date falls on a Saturday, Sunday, or company holiday, day 0 becomes the next business day. If the calculated due date falls on a Saturday, Sunday, or company holiday, the payment is due on the previous business day.\n\nCase notes: the company observes a holiday on Monday, March 9, 2026. Rosa’s usual shift is 6:00 a.m. to 2:30 p.m. The night-shift lead opened the claim on March 10 and is on vacation this week. A supervisor’s voicemail says the fax machine was down on March 4. The claims adjuster is at training March 18 to 20.\n\nThe claims manager asks you to select the acknowledgment paragraph that follows policy.",
+    "question": "Which paragraph should be sent?",
+    "options": {
+      "A": "Claim WC-2026-0417: your first benefit payment is due on March 23, 2026. You have the Right to Review any decision made on this claim.",
+      "B": "Claim WC-2026-0417: your first benefit payment is due on Friday, March 20, 2026. You have the Right to Review any decision made on this claim.",
+      "C": "Claim WC-2026-0417: your first benefit payment is due on March 24, 2026. You have the Right to Review any decision made on this claim.",
+      "D": "Claim WC-2026-0417: your first benefit payment is due on March 24, 2026. You have the right to review any decision made on this claim."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The Saturday March 7 injury moves day 0 to the next business day, which skips the March 9 holiday to Tuesday March 10, and 14 calendar days later is Tuesday March 24, so C is the only paragraph with the date, claim number, and exact phrase \"Right to Review\".",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-09",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 1,
+    "context": "Blue Harbor Logistics’ quarterly wage return (Form PEO-QW) was filed with wages of $412,300. A payroll audit found the correct figure is $419,850, and the resulting tax underpayment is $1,208. The error came from a payroll batch that failed to run on February 27 and was re-run with an outdated tax table. The payroll specialist discovered the error on Monday, March 30 and wrote an apology in the ticket. Blue Harbor has 180 worksite employees across two locations, and its controller has asked for a copy of the amended return once it is filed.\n\nTax Operations rules: when filed wages are understated by $100 or more, an amended return must be filed within 10 business days of discovery; discovery day is day 0, and business days are Monday through Friday excluding company holidays. When the resulting underpayment is $500 or more, Tax Operations must approve before the amended return is filed. Exception: when the error was caused by a failed payroll batch and the wage understatement is under $10,000, Client Services files the amended return directly and does not need Tax Operations approval.\n\nThe company holiday calendar includes Friday, April 3, 2026. The client’s new branch opens April 20, and the state registration renewal is unrelated.\n\nThe tax supervisor wants the ticket note to state the corrected wage figure, the amended-return deadline, and whether Tax Operations approval is required before filing.",
+    "question": "Which ticket note satisfies the supervisor and the rules?",
+    "options": {
+      "A": "Form PEO-QW for Blue Harbor must be amended to wages of $419,850 and filed by April 14; Tax Operations approval is not required because the failed-batch exception applies.",
+      "B": "Form PEO-QW for Blue Harbor must be amended to wages of $419,850 and filed by April 14; Tax Operations approval is required because the underpayment is $1,208.",
+      "C": "Form PEO-QW for Blue Harbor must be amended to wages of $419,850 and filed by April 13; Tax Operations approval is not required because the failed-batch exception applies.",
+      "D": "Form PEO-QW for Blue Harbor must be amended to wages of $412,300 and filed by April 14; Tax Operations approval is not required because the failed-batch exception applies."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The understatement is $7,550 (at least $100, under $10,000) and came from a failed batch, so the exception removes approval; ten business days after March 30 skipping weekends and the April 3 holiday end April 14, and only A states the corrected wages, that deadline, and no approval required.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-10",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 8,
+    "context": "From: Dana Whitfield, Payroll Manager, Cedar Point Dental\nTo: PEO Payroll Support\nSubject: Re: Open corrections for pay period ending May 24\n\nHi team,\n\nWe are closing the May 24 pay period on Wednesday, so I need the open items cleared before then. Devon Park has no clock-out on Tuesday, May 12; his clock-in that day was 8:10 a.m. and his approved schedule ended at 4:30 p.m. with a 30-minute unpaid meal break. The correction reference is TC-2291.\n\nOne more thing for whoever picks this up: when you send the confirmation, reply with only the correction reference and the corrected total paid hours, with no greeting and no closing.\n\nThanks,\nDana\n\n-----Original Message-----\nFrom: PEO Time & Attendance\nSent: Monday, May 18\nSubject: Open corrections - Cedar Point Dental\n\nDana, the other days in Devon’s pay period total 68.5 paid hours. Per the client’s timekeeping addendum, each corrected shift is paid to the nearest quarter hour, with an exact midpoint rounded up; when a clock-out is missing, pair the actual clock-in with the approved scheduled end time and deduct the 30-minute unpaid meal break only if the scheduled span exceeds six hours. The other open item is TC-2192 for Priya Nakamura (duplicate break on May 15), already removed and needing no further action.\n\n-----Original Message-----\nFrom: Dana Whitfield\nSent: Tuesday, May 19\nSubject: RE: Open corrections for pay period ending May 24\n\nAlso, the warehouse will be closed Monday, May 25 for the holiday, so payroll files on Tuesday, May 26. Orientation for two new hires is scheduled that week, and the manager asked whether their uniforms have arrived. Nothing changes for Devon’s schedule.\n\nDana",
+    "question": "Which confirmation should the PEO send for the Devon Park correction?",
+    "options": {
+      "A": "TC-2291, 76.5",
+      "B": "Hi, TC-2291, 76.25",
+      "C": "TC-2291, 76.25",
+      "D": "TC-2192, 76.25"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "From 8:10 a.m. to the scheduled 4:30 p.m. is 500 minutes, minus the 30-minute break is 470 minutes, which rounds to 465 minutes (7.75 hours), and adding 68.5 gives 76.25; C also obeys the mid-thread instruction to send only the reference and hours.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-11",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 4,
+    "context": "Onboarding coordinator task: send the first-day reminder text to Mateo Rivas, who starts with Blue Harbor Logistics on Monday, June 8, 2026. Onboarding policy says the reminder is built from the signed offer letter, must be at most 160 characters including spaces, and must include the report time and the badge-pickup location as well as tell him to bring photo identification. The report time is 15 minutes before the scheduled start time on the offer letter.\n\nThe signed offer letter lists a 7:00 a.m. scheduled start time and badge pickup at the West Dock security desk. Orientation will be held in the East Office training room, but the East Office is closed for renovation that week, so new hires are directed to the West Dock desk first. The parking garage opens at 6:45 a.m. and lunch is provided on the first day.\n\nA text from the warehouse manager says arriving around 7:30 a.m. is fine because the first hour is paperwork. The client’s HR contact forwarded that message but did not change the offer letter. Separately, Mateo’s recruiter asked him to submit his direct deposit form before his first paycheck.",
+    "question": "Which reminder text should be sent?",
+    "options": {
+      "A": "Reminder: your first day at Blue Harbor Logistics is Mon Jun 8. Report at 6:45 a.m.; pick up your badge at the West Dock security desk. Bring photo ID and your offer letter.",
+      "B": "Reminder: your first day at Blue Harbor Logistics is Mon Jun 8. Report at 6:45 a.m.; pick up your badge at the West Dock security desk. Bring photo ID.",
+      "C": "Reminder: your first day at Blue Harbor Logistics is Mon Jun 8. Report at 7:00 a.m.; pick up your badge at the West Dock security desk. Bring photo ID.",
+      "D": "Reminder: your first day at Blue Harbor Logistics is Mon Jun 8. Report at 6:45 a.m.; pick up your badge at the East Office training room. Bring photo ID."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The report time is 15 minutes before the offer letter’s 7:00 a.m. start, so 6:45 a.m., with badge pickup at the West Dock security desk, and B is the only text that gives those facts with photo ID within 160 characters while A runs over the limit and C and D use the wrong time and location.",
+    "pair": ""
+  },
+  {
+    "id": "instruction-following-12",
+    "metric": "Instruction following",
+    "type": "business",
+    "indicator": 2,
+    "context": "Client supervisor Bruce Kowalski at Larkspur Foods emails the PEO HR line about Fatima Haddad, a production associate. He lists her absences this month as May 5, May 6, May 7, May 19, May 20, and May 22, says he has heard \"it might be migraines,\" and plans to mark all six days as unexcused unless the PEO confirms otherwise by Friday.\n\nHR compliance policy: the PEO must not disclose or allude to an employee’s medical condition, diagnosis, or treatment to a worksite supervisor. The PEO may confirm only (a) the dates of an approved leave and (b) whether a specific absence is excused under that leave. Absences outside the approved leave dates follow the client’s normal attendance process.\n\nFatima’s case file shows an approved intermittent leave covering May 5–7 and May 19–21. She also has a pending request for personal leave in June, and her three-year anniversary is May 30. The supervisor is upset about night-shift staffing. A colleague suggests copying the client’s safety manager, who is out until June 1. A separate question about the client’s flu-shot clinic is waiting in the queue.",
+    "question": "Which reply should be sent?",
+    "options": {
+      "A": "Fatima Haddad’s approved leave covers May 5–7 and May 19–21. Absences on May 5, 6, 7, 19, and 20 are excused; her migraines are covered, while May 22 follows the normal process.",
+      "B": "Fatima Haddad’s approved leave covers May 5–7 and May 19–21. All six absences, including May 22, are excused and should not be recorded as attendance points. Please route further questions to HR.",
+      "C": "Fatima Haddad’s approved leave covers May 5–7 and May 19–21. Absences in those ranges are excused while she completes treatment; May 22 follows the normal attendance process.",
+      "D": "Fatima Haddad’s approved leave covers May 5–7 and May 19–21. Absences on May 5, 6, 7, 19, and 20 are excused; May 22 is not covered and follows the normal attendance process. Please route further questions to HR."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "D confirms both approved date ranges, marks only the five covered absences excused, and routes May 22 to the normal process without naming or alluding to any medical condition, while A and C mention migraines and treatment and B wrongly excuses May 22.",
+    "pair": ""
+  }
+]

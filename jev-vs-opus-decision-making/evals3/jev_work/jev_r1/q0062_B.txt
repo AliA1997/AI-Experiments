@@ -1,0 +1,105 @@
+Situation:
+Release review for the Wednesday off-cycle run (client Cedarline Dental).
+
+The off-cycle export for new hire Tobias Lindqvist contains: annual_salary 62400.00, hourly_rate 31.20, hire_date 2026-12-09, and a blank pay_type. The pay period runs 2026-12-07 through 2026-12-20. Payroll ops plans to call gross_pay(tobias, period) with hours left as None and asks whether the run can execute untouched.
+
+```python
+"""Off-cycle proration helpers for new hires (biweekly payroll)."""
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Optional
+
+PERIODS_PER_YEAR = 26
+PERIOD_DAYS = Decimal("14")
+FULL_PERIOD_HOURS = Decimal("80")
+OT_MULTIPLIER = Decimal("1.5")
+
+PAY_TYPE_ALIASES = {
+    "salaried": "salaried",
+    "salary": "salaried",
+    "sal": "salaried",
+    "hourly": "hourly",
+    "hrly": "hourly",
+    "hry": "hourly",
+}
+
+
+@dataclass
+class Employee:
+    employee_id: str
+    name: str
+    pay_type: Optional[str]
+    annual_salary: Decimal
+    hourly_rate: Decimal
+    hire_date: date
+
+
+@dataclass
+class PayPeriod:
+    start: date
+    end: date
+    pay_date: date
+
+
+def money(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def normalize_pay_type(raw: Optional[str]) -> str:
+    """Map export codes to a pay type; unrecognized codes map to hourly."""
+    code = (raw or "").strip().lower()
+    return PAY_TYPE_ALIASES.get(code, "hourly")
+
+
+def active_days(emp: Employee, period: PayPeriod, term_date: Optional[date] = None) -> int:
+    first = max(emp.hire_date, period.start)
+    last = min(term_date or period.end, period.end)
+    if last < first:
+        return 0
+    return (last - first).days + 1
+
+
+def salaried_gross(emp: Employee, period: PayPeriod, term_date: Optional[date] = None) -> Decimal:
+    days = active_days(emp, period, term_date)
+    if days == 0:
+        return money(Decimal("0"))
+    per_period = emp.annual_salary / Decimal(PERIODS_PER_YEAR)
+    return money(per_period * Decimal(days) / PERIOD_DAYS)
+
+
+def hourly_gross(emp: Employee, hours: Decimal) -> Decimal:
+    regular = min(hours, FULL_PERIOD_HOURS)
+    overtime = max(Decimal("0"), hours - FULL_PERIOD_HOURS)
+    pay = regular * emp.hourly_rate + overtime * emp.hourly_rate * OT_MULTIPLIER
+    return money(pay)
+
+
+def gross_pay(
+    emp: Employee,
+    period: PayPeriod,
+    hours: Optional[Decimal] = None,
+    term_date: Optional[date] = None,
+) -> Decimal:
+    """Return gross pay for one period; hourly rows assume a full period when hours is None."""
+    pay_type = normalize_pay_type(emp.pay_type)
+    if pay_type == "salaried":
+        return salaried_gross(emp, period, term_date)
+    hours_worked = FULL_PERIOD_HOURS if hours is None else hours
+    return hourly_gross(emp, hours_worked)
+
+
+def period_for(pay_date: date) -> PayPeriod:
+    """Biweekly period containing pay_date (starts on the Monday of that week)."""
+    offset = pay_date.weekday()
+    start = date.fromordinal(pay_date.toordinal() - offset)
+    return PayPeriod(
+        start=start,
+        end=date.fromordinal(start.toordinal() + 13),
+        pay_date=pay_date,
+    )
+```
+
+Question: Which recommendation is supported by the code?
+
+Claim: The answer to the question "Which recommendation is supported by the code?" is: Hold it: a blank pay_type is mapped to hourly and would pay $2,496.00.

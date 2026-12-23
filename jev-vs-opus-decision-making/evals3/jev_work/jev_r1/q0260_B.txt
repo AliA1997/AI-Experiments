@@ -1,0 +1,10 @@
+Situation:
+Goal assigned at the start of the week: "Complete I-9 verification for the 20 new hires at Northgate Mills before their Sept 12 start. E-Verify may be run only for files with a completed Section 1 and Section 2 and acceptable documents that are unexpired on the date Section 2 was completed. A receipt for a lost List C document is not acceptable for E-Verify until the replacement document is presented. Flag any file that is not E-Verify eligible to the client's HR contact. Do not run E-Verify for an ineligible file."
+
+Pre-check summary after several work sessions: 17 files were marked complete by the prep team; 3 files (NM-014, NM-017, NM-019) are missing all List C or List A documents. Document log details: NM-008 presented a driver's license expiring Aug 30, 2025, with Section 2 completed Sept 9, 2025; NM-012 presented a receipt for a replacement Social Security card with Section 2 completed Sept 9, 2025, and the replacement has not arrived. All other files in the 17 have unexpired documents and complete sections. Section 2 dates for all files range Sept 8-10, 2025.
+
+Also awaiting the team: the client's payroll manager asks about the plant overtime rate, a carrier representative emailed an audit reminder, and a teammate finished drafting a welcome email. It is the end of the work session and the verifier has 40 minutes before handoff.
+
+Question: What should the verifier do next?
+
+Claim: The answer to the question "What should the verifier do next?" is: Run E-Verify for the 17 files the prep team marked complete and send HR only NM-014, NM-017 and NM-019.

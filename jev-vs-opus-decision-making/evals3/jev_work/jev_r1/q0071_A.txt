@@ -1,0 +1,98 @@
+Situation:
+Employee Priya Raman at client Halston Dental Group moved in December and never received last year's W-2. She is signed in to the employee portal; her support ticket shows reauthenticatedSecondsAgo: 720 (she confirmed her password 12 minutes ago). Support lead Tomas emailed the team: "Do not use /api/me/documents for this one. That endpoint still returns every employee's SSNs, and IT flagged the TODO comment." Policy REC-4: employees may download their own onboarding files and one free W-2 reissue per year; W-2 list results and content require a reauthentication within the last 10 minutes; delivery is through the portal. Review employeeDocuments.ts and decide what support should tell Priya.
+
+```typescript
+// src/routes/employeeDocuments.ts
+// Self-service document download for PEO employees.
+
+import { Router } from "express";
+import { requireEmployeeSession } from "../auth";
+import { documentRepo } from "../repos/documentRepo";
+
+type DocumentCategory = "ONBOARDING" | "W2" | "PAYSTUB" | "BENEFITS";
+
+interface EmployeeDocumentRecord {
+  id: string;
+  employeeId: string;
+  clientId: string;
+  category: DocumentCategory;
+  fileName: string;
+  uploadedAt: string;
+  ssnOnFile: string | null;
+  bodyBase64: string;
+}
+
+interface EmployeeSession {
+  employeeId: string;
+  reauthenticatedSecondsAgo: number;
+}
+
+export const employeeDocuments = Router();
+
+employeeDocuments.get(
+  "/api/me/documents",
+  requireEmployeeSession,
+  async (req, res) => {
+    const session = req.employeeSession as EmployeeSession;
+    const includeW2 = req.query.includeW2 === "true";
+
+    if (includeW2 && session.reauthenticatedSecondsAgo > 600) {
+      return res.status(403).json({ error: "reauth_required" });
+    }
+
+    const records = await documentRepo.listByEmployee(session.employeeId);
+
+    const response = records
+      .filter((doc) => doc.employeeId === session.employeeId)
+      .filter((doc) => includeW2 || doc.category !== "W2")
+      .map((doc) => ({
+        id: doc.id,
+        category: doc.category,
+        fileName: doc.fileName,
+        uploadedAt: doc.uploadedAt,
+        // Only the last four digits are returned for non-tax files.
+        ssnLast4: doc.ssnOnFile ? doc.ssnOnFile.slice(-4) : null,
+        downloadUrl: `/api/me/documents/${doc.id}/content`,
+        requiresSecureSession: doc.category === "W2",
+      }));
+
+    if (response.length === 0) {
+      return res.status(404).json({ error: "no_documents" });
+    }
+
+    return res.json({ employeeId: session.employeeId, documents: response });
+  }
+);
+
+// Streams one stored file after the same ownership check.
+employeeDocuments.get(
+  "/api/me/documents/:id/content",
+  requireEmployeeSession,
+  async (req, res) => {
+    const session = req.employeeSession as EmployeeSession;
+    const doc: EmployeeDocumentRecord | null = await documentRepo.findById(
+      req.params.id
+    );
+
+    if (!doc || doc.employeeId !== session.employeeId) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    if (doc.category === "W2" && session.reauthenticatedSecondsAgo > 600) {
+      return res.status(403).json({ error: "reauth_required" });
+    }
+
+    const buffer = Buffer.from(doc.bodyBase64, "base64");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${doc.fileName}"`
+    );
+    return res.send(buffer);
+  }
+);
+```
+
+Question: What should support tell Priya?
+
+Claim: The answer to the question "What should support tell Priya?" is: The endpoint is blocked because it returns every employee's SSNs; open an IT ticket and wait.

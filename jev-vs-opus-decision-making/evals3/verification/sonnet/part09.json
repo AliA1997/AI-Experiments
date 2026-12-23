@@ -1,0 +1,14 @@
+{
+"q0099": {"answer":"B","conf":0.93,"why":"The 'voided duplicate' note is not filtered, and round 4 partner D leaves a zero trailing streak."},
+"q0100": {"answer":"A","conf":0.95,"why":"The sub-agent returns only paths, avoiding a huge context dump."},
+"q0101": {"answer":"D","conf":0.98,"why":"1,140 punches exceeds the 25 threshold."},
+"q0102": {"answer":"D","conf":0.95,"why":"Cap is $73.15 and the shortage must be documented first."},
+"q0103": {"answer":"D","conf":0.99,"why":"The open file shows 45 minutes."},
+"q0104": {"answer":"A","conf":0.99,"why":"All paper-check conditions are met."},
+"q0105": {"answer":"D","conf":0.97,"why":"3 hours owed, 1 to reach 40 and 2 at overtime = $86."},
+"q0106": {"answer":"A","conf":0.98,"why":"Only the display name is in scope."},
+"q0107": {"answer":"C","conf":0.97,"why":"Revert the harmful prior edits and make the scoped fix."},
+"q0108": {"answer":"A","conf":0.98,"why":"Only the acknowledged client may be changed."},
+"q0109": {"answer":"C","conf":0.96,"why":"The procedure never shifts for the April 6 holiday."},
+"q0110": {"answer":"D","conf":0.98,"why":"The request was 31 days after the marriage."}
+}

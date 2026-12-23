@@ -1,0 +1,12 @@
+Situation:
+Alder & Finch Landscaping's employee Tomas Vega resigned voluntarily. His last day worked was Thursday, April 16, 2026, and final pay is scheduled for the regular payday, Friday, April 24. The client's bookkeeper emailed that the April 17 benefits portal outage was resolved and that the summer crew schedule is posted.
+
+Final pay file: 36.0 hours worked at $25.00/hour; 16.0 unused PTO hours paid at $25.00/hour; mandatory tax withholding is 20% of total final pay. A child-support order requires $100.00 per pay period. A creditor garnishment order has a $900.00 remaining balance and no priority over child support.
+
+PEO policy: PTO payout is included in final gross pay but excluded from disposable earnings. Disposable earnings equal final gross pay minus mandatory tax withholding minus unused PTO payout. Child support is withheld first, at the lesser of 40% of disposable earnings or the order amount. Creditor garnishment is then the lesser of its remaining balance or 25% of disposable earnings remaining after the child-support withholding. If total withholding exceeds 50% of disposable earnings, creditor withholding alone is reduced to stay under that cap.
+
+The payroll preview shows net pay $780.00. The payroll administrator's note reads: `25% of $640.00 disposable = $160.00 creditor; tax $260.00 and child support $100.00 are correct.`
+
+Question: Which explanation accounts for the $780.00 preview and the correct final net pay?
+
+Claim: The answer to the question "Which explanation accounts for the $780.00 preview and the correct final net pay?" is: The preview treated the child-support order as a 40% cap and withheld $256.00, leaving $384.00 for a $96.00 creditor withholding and $788.00 net pay.

@@ -1,0 +1,10 @@
+Situation:
+Release 2026.1 of the PEO's payroll tax filing platform changes only the 941 Schedule B generator and the EFTPS batch header builder; both sit in the Tier 1 tax filing scope. At 5:40 pm the QA engineer posted in the release channel: "All critical tests pass, ship it." The attached CI summary reads:
+- tests/tax_941/test_schedule_b.py: 118 passed, 1 failed, 0 skipped
+- tests/tax_eftps/test_batch_header.py: 64 passed, 0 failed, 2 skipped (sandbox timeout)
+- tests/benefits/test_carrier_edi.py (Tier 2): 211 passed, 2 failed, 0 skipped
+The nightly gate archives the summary to the release ticket; the numbers above were attached after the message was posted. The release policy states that a build may not deploy while any Tier 1 test fails or is skipped; the overall pass rate is passed tests divided by all listed tests, with skipped tests counted in the denominator and not counted as passed; and deployment requires an overall pass rate of at least 99.0% plus compliance with the Tier 1 rule. The product owner wants to deploy tonight for a state filing deadline, marketing has already announced 2026.1 in next week's customer newsletter, and the on-call engineer calls the failures "probably snapshot noise." Which statement should the release manager use?
+
+Question: Which statement should the release manager use?
+
+Claim: The answer to the question "Which statement should the release manager use?" is: Hold only until the two Tier 2 failures are fixed; the Tier 1 failure and the two skips are within the retry allowance.

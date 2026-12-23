@@ -1,0 +1,14 @@
+{
+"q0369":{"answer":"C","conf":0.98,"why":"Procedure says deactivate as DUP-OTHER and link."},
+"q0370":{"answer":"C","conf":0.99,"why":"$184 is limited to the $150 remaining under the cap."},
+"q0371":{"answer":"D","conf":0.98,"why":"It gives all approved dates with no medical allusion."},
+"q0372":{"answer":"B","conf":0.99,"why":"A 429 is safely retried with the same key after the delay."},
+"q0373":{"answer":"B","conf":0.98,"why":"Two-thirds of $1,040 is $693.33, capped at $650."},
+"q0374":{"answer":"D","conf":0.97,"why":"The count depends on CSV data that was not provided."},
+"q0375":{"answer":"D","conf":0.99,"why":"Return-to-work dates and claim status belong to wc-claims."},
+"q0376":{"answer":"C","conf":0.99,"why":"Only the address changes, and the deduction stays capped at $450."},
+"q0377":{"answer":"B","conf":0.96,"why":"All required items are present and the expedite fee was accepted."},
+"q0378":{"answer":"A","conf":0.99,"why":"It is the only plan meeting all four constraints."},
+"q0379":{"answer":"B","conf":0.93,"why":"Retention forbids deletion and voiding is only for wrong details."},
+"q0380":{"answer":"B","conf":0.96,"why":"The improvement comes through early Section 1 completion."}
+}

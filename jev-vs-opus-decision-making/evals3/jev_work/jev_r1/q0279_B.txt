@@ -1,0 +1,80 @@
+Situation:
+Policy P-77120 had effective date 2026-01-01, annual payroll of $420,000.00 and a class rate of $1.20 per $100. It was cancelled effective 2026-04-15, and the premium calculator below was used to bill the earned premium.
+
+```csharp
+using System;
+
+namespace Peo.WorkersComp;
+
+/// <summary>
+/// Short-rate earned premium for cancelled workers' compensation policies.
+/// Policy WC-3:
+///   * Annual manual premium = annual payroll / 100 * class rate per $100.
+///   * Completed months are the whole calendar months between the policy
+///     effective date and the cancellation effective date.
+///   * A partial month counts as a completed month only when at least
+///     15 days of that month fall before the cancellation effective date.
+///   * Short-rate factors by completed month (0 through 10+):
+///     0: 0.25, 1: 0.30, 2: 0.37, 3: 0.45, 4: 0.54, 5: 0.64,
+///     6: 0.75, 7: 0.86, 8: 0.94, 9: 0.98, 10 or more: 1.00.
+///   * Earned premium is never less than 25% of annual manual premium.
+///   * Currency values are rounded to cents, half away from zero.
+/// </summary>
+public sealed record Policy(
+    string PolicyId,
+    DateOnly EffectiveDate,
+    DateOnly CancellationDate,
+    decimal AnnualPayroll,
+    decimal ClassRate);
+
+public static class PremiumCalculator
+{
+    private static readonly decimal[] ShortRateFactors =
+    {
+        0.25m, 0.30m, 0.37m, 0.45m, 0.54m, 0.64m,
+        0.75m, 0.86m, 0.94m, 0.98m, 1.00m
+    };
+
+    private const decimal MinimumPremiumRate = 0.25m;
+
+    public static int CompletedMonths(Policy policy)
+    {
+        var months = (policy.CancellationDate.Year - policy.EffectiveDate.Year) * 12
+                     + (policy.CancellationDate.Month - policy.EffectiveDate.Month);
+        if (policy.CancellationDate.Day < policy.EffectiveDate.Day)
+        {
+            months--;
+        }
+        var partialDaysBeforeCancellation = policy.CancellationDate.Day - 1;
+        if (partialDaysBeforeCancellation >= 15)
+        {
+            months++;
+        }
+        return Math.Max(0, months);
+    }
+
+    public static decimal ShortRateFactor(int completedMonths)
+    {
+        var index = Math.Min(completedMonths, ShortRateFactors.Length - 1);
+        return ShortRateFactors[index];
+    }
+
+    public static decimal AnnualManualPremium(Policy policy)
+    {
+        return Math.Round(policy.AnnualPayroll / 100m * policy.ClassRate, 2, MidpointRounding.AwayFromZero);
+    }
+
+    public static decimal EarnedPremium(Policy policy)
+    {
+        var annual = AnnualManualPremium(policy);
+        var months = CompletedMonths(policy);
+        var shortRate = Math.Round(annual * ShortRateFactor(months), 2, MidpointRounding.AwayFromZero);
+        var minimum = Math.Round(annual * MinimumPremiumRate, 2, MidpointRounding.AwayFromZero);
+        return Math.Max(shortRate, minimum);
+    }
+}
+```
+
+Question: If the policy had been cancelled effective 2026-04-16 instead of 2026-04-15, what earned premium would be due?
+
+Claim: The answer to the question "If the policy had been cancelled effective 2026-04-16 instead of 2026-04-15, what earned premium would be due?" is: $1,680.00

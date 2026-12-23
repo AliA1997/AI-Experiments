@@ -1,0 +1,16 @@
+Situation:
+Harborview Physiotherapy offers medical coverage through the PEO. Policy: a dependent may be added within 30 calendar days of a qualifying life event. The event date itself is not counted; day 1 is the day after the event. If day 30 falls on a Saturday, Sunday, or PEO holiday, the deadline rolls to the next business day. If enrollment is completed by the deadline, coverage begins the first day of the month after the event; if completed late, coverage begins the first day of the month after completion.
+
+Case log (completion dates are upload dates; none fell on a PEO holiday):
+- Event May 9; completed June 8; system set coverage effective July 1.
+- Event May 15; completed June 15; system set coverage effective July 1.
+- Event May 29; completed June 2; system set coverage effective June 1.
+- Event June 1; completed July 1; system set coverage effective August 1.
+
+A benefits analyst first guessed the system always starts coverage the month after completion, because the first two cases both showed July 1. The May 29 case then appeared in the audit. The client's office manager asked whether the June 1 case was affected by the June 15 payroll deadline; a dental claim for an unrelated employee is also open.
+
+The benefits manager asks which explanation accounts for all four system effective dates.
+
+Question: Which explanation accounts for all four system effective dates?
+
+Claim: The answer to the question "Which explanation accounts for all four system effective dates?" is: The calculator starts coverage the month after the event only when event and completion occur in different months, so the May 29 case alone receives the event-month rule.

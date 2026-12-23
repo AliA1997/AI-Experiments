@@ -1,0 +1,71 @@
+Situation:
+Task note: "The Q1 2027 vendor rate file is staged in changed_state_rates (12 changed states, 4 quarters each). The live table has 50 states x 4 quarters. Run the migration below to apply the new rates; the other 38 states keep their current rates."
+
+```sql
+-- 2026_11_04_refresh_state_withholding_rates.sql
+-- Applies the Q1 2027 vendor rate file.
+--
+-- Inputs:
+--   changed_state_rates: staged vendor rows, 48 rows = 12 states x 4 quarters
+--   state_withholding_rates: live rates, 200 rows = 50 states x 4 quarters
+--
+-- The other 38 states keep their current rates.
+-- Approval: payroll tax manager sign-off recorded on TAX-4412.
+
+BEGIN;
+
+-- Guard: abort if the staged vendor file is not the expected shape.
+DO $$
+DECLARE
+    staged_states integer;
+    staged_rows integer;
+BEGIN
+    SELECT COUNT(*), COUNT(DISTINCT state_code)
+      INTO staged_rows, staged_states
+      FROM changed_state_rates;
+
+    IF staged_rows <> 48 OR staged_states <> 12 THEN
+        RAISE EXCEPTION 'unexpected vendor batch shape: % rows, % states',
+            staged_rows, staged_states;
+    END IF;
+END $$;
+
+-- Snapshot counts for the migration log.
+SELECT COUNT(*) AS live_rows_before,
+       COUNT(DISTINCT state_code) AS live_states_before
+FROM state_withholding_rates;
+
+-- Remove the superseded rows for the states covered by the vendor file.
+DELETE FROM state_withholding_rates r
+USING changed_state_rates c
+WHERE r.state_code <> c.state_code;
+
+-- Insert the new rows from the vendor file.
+INSERT INTO state_withholding_rates
+    (state_code, quarter, pay_periods, rate, effective_date)
+SELECT state_code,
+       quarter,
+       pay_periods,
+       rate,
+       effective_date
+FROM changed_state_rates;
+
+-- Confirm the new effective dates are all inside Q1 2027.
+SELECT MIN(effective_date) AS first_effective,
+       MAX(effective_date) AS last_effective
+FROM state_withholding_rates
+WHERE state_code IN (SELECT state_code FROM changed_state_rates);
+
+ANALYZE state_withholding_rates;
+
+COMMIT;
+
+-- Verification after the load:
+SELECT COUNT(*) AS rate_rows,
+       COUNT(DISTINCT state_code) AS states_covered
+FROM state_withholding_rates;
+```
+
+Question: What should you do next?
+
+Claim: The answer to the question "What should you do next?" is: Do not run it as written: every old row matches a staging row with a different code, so all 200 rows are deleted; upsert the 48 staging rows instead.

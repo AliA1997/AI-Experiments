@@ -1,0 +1,14 @@
+Situation:
+Scenario (benefits open enrollment): Meridian Field Services has 412 employees, and its open enrollment window closes tonight at 11:59 p.m.
+
+Carrier file rules: a provisional eligibility file may be submitted before the close when dependent Social Security numbers are missing, provided each affected dependent row carries the PENDING flag; the final file is due within five business days with a valid SSN for every dependent. The carrier rejects the entire file if any employee ID appears on more than one row, even when the rows are identical, and it does not repair duplicates at upload. Where two active rows exist for the same employee, the row matching the latest signed election form is the valid one. PENDING rows are not billed until confirmed in the final file.
+
+The client's HR director, Dana Okonkwo, wrote at 4:12 p.m.: "We know seven dependents are missing SSNs. We'd rather submit the provisional file tonight than hold everything, so please use the provisional route. Also, our new wellness vendor needs a headcount for June."
+
+The analyst's audit found seven dependent rows with blank SSNs across six employees and two duplicated employee IDs: E-2041 appears twice with identical rows, and E-3176 appears twice, with an EE row listed first and an EE+SP row second. E-3176's latest signed election form, dated March 18, elects EE+SP; the EE row matches an older superseded form. Payroll for the period is complete, and the broker asked whether the PENDING flag costs extra.
+
+What should the PEO team file before the 11:59 p.m. close?
+
+Question: What should the PEO team file before the 11:59 p.m. close?
+
+Claim: The answer to the question "What should the PEO team file before the 11:59 p.m. close?" is: Hold the file until the seven SSNs arrive, then submit a final file before the 11:59 p.m. close with both duplicate rows corrected.

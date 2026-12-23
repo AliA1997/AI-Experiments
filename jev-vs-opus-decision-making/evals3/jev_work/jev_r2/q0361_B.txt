@@ -1,0 +1,87 @@
+Situation:
+Task note (Benefits Billing): Client Copperleaf Dental. The report lists employees who were enrolled in MEDICAL on the June 15, 2026 pay date and have no MEDICAL deduction row on their June 15, 2026 pay stub. An enrollment is active on the pay date when effective_date is on or before June 15 and terminated_date is null or after June 15. A MEDICAL row with amount 0 is a signed waiver and counts as a row. Each employee must appear at most once in the report. Every employee below has exactly one June 15 pay stub, PS1 through PS8 for E1 through E8.
+
+Enrollments:
+| employee_id | plan_code | effective_date | terminated_date |
+| E1 | MEDICAL | 2026-01-01 | null |
+| E2 | MEDICAL | 2026-03-01 | null |
+| E3 | MEDICAL | 2026-02-15 | null |
+| E4 | MEDICAL | 2025-11-01 | 2026-06-15 |
+| E5 | DENTAL | 2026-01-01 | null |
+| E6 | MEDICAL | 2025-08-01 | 2026-05-31 |
+| E6 | MEDICAL | 2026-06-01 | null |
+| E7 | MEDICAL | 2026-01-01 | null |
+| E7 | MEDICAL | 2026-01-01 | null |
+| E8 | MEDICAL | 2026-06-16 | null |
+
+Deductions:
+| pay_stub_id | code | amount |
+| PS1 | MEDICAL | 120.00 |
+| PS2 | MEDICAL | 0.00 |
+| PS3 | DENTAL | 18.00 |
+| PS4 | DENTAL | 22.00 |
+| PS5 | DENTAL | 15.00 |
+| PS6 | DENTAL | 12.00 |
+| PS7 | DENTAL | 0.00 |
+| PS8 | MEDICAL | 0.00 |
+
+(PS1-PS8 are the June 15 stubs for E1-E8; rows not shown do not exist. PS4 has no MEDICAL row, and PS7 has only a DENTAL row.)
+
+The analyst who maintains the report says: "The query is correct as written. The LEFT JOIN keeps every June 15 pay stub, and the WHERE only drops negative adjustments, so any missing deductions would be an upstream data issue."
+
+```sql
+-- file: reports/missing_medical_deductions.sql
+-- Purpose: June 15, 2026 pay date - enrolled employees with no MEDICAL deduction.
+-- Tables:
+--   payroll.pay_stubs(pay_stub_id, employee_id, pay_date, gross_pay)
+--   payroll.deductions(pay_stub_id, code, amount)
+--   benefits.enrollments(employee_id, plan_code, effective_date, terminated_date)
+-- Notes:
+--   - amount = 0 on a MEDICAL row is a signed waiver.
+--   - A pay stub can have many deduction rows (MEDICAL, DENTAL, VISION).
+--   - effective_date and terminated_date are whole calendar dates.
+--   - plan_code values are stored in uppercase.
+--   - Amounts are stored as numeric dollars.
+
+WITH june_stubs AS (
+    SELECT
+        s.pay_stub_id,
+        s.employee_id,
+        s.pay_date
+    FROM payroll.pay_stubs s
+    WHERE s.pay_date = DATE '2026-06-15'
+),
+active_medical AS (
+    SELECT
+        e.employee_id
+    FROM benefits.enrollments e
+    WHERE e.plan_code = 'MEDICAL'
+      AND e.effective_date <= DATE '2026-06-15'
+      AND (e.terminated_date IS NULL
+           OR e.terminated_date > DATE '2026-06-15')
+),
+medical_rows AS (
+    SELECT
+        d.pay_stub_id,
+        d.code,
+        d.amount
+    FROM payroll.deductions d
+    WHERE d.code = 'MEDICAL'
+)
+SELECT
+    s.employee_id,
+    s.pay_stub_id,
+    s.pay_date
+FROM june_stubs s
+JOIN active_medical a
+    ON a.employee_id = s.employee_id
+LEFT JOIN medical_rows d
+    ON d.pay_stub_id = s.pay_stub_id
+WHERE d.amount > 0
+   OR d.amount = 0
+ORDER BY s.employee_id;
+```
+
+Question: Which employees should the corrected report return?
+
+Claim: The answer to the question "Which employees should the corrected report return?" is: E3, E6, and E7, with E7 appearing twice.

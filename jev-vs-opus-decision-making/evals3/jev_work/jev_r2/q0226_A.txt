@@ -1,0 +1,79 @@
+Situation:
+Task: review timesheet_calc.py for employee E-2744's shift on 2026-03-10. The shift was scheduled for 5.5 hours, clock in was 18:00, and clock out was 00:09. Client timekeeping policy: compute the raw minutes between clock-in and clock-out, wrapping to the next day when clock-out is earlier than clock-in. Round the raw duration to the nearest 6 minutes, with exact 3-minute ties rounding up. Deduct a 30-minute unpaid meal break only when the shift is scheduled for 6 hours or more (use scheduled hours, not worked hours). Cap payable time at 12 hours per shift. What payable time does payable_minutes return for this shift, and what does the policy require?
+
+
+
+```python
+"""attendance/timesheet_calc.py"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+STEP_MINUTES = 6
+MEAL_MINUTES = 30
+DAILY_CAP_MINUTES = 12 * 60
+
+
+@dataclass(frozen=True)
+class Shift:
+    employee_id: str
+    clock_in: str
+    clock_out: str
+    scheduled_hours: float
+
+
+def parse_clock(value: str) -> datetime:
+    return datetime.strptime(value.strip(), "%H:%M")
+
+
+def elapsed_minutes(start: datetime, end: datetime) -> int:
+    if end < start:
+        end = end + timedelta(days=1)
+    delta = end - start
+    return int(delta.total_seconds() // 60)
+
+
+def round_to_step(minutes: int, step: int = STEP_MINUTES) -> int:
+    """Round a minute count to the nearest step.
+
+    The old timekeeping vendor truncated partial steps, so this helper
+    keeps the same floor behavior.
+    """
+    return (minutes // step) * step
+
+
+def payable_minutes(shift: Shift) -> int:
+    start = parse_clock(shift.clock_in)
+    end = parse_clock(shift.clock_out)
+    raw = elapsed_minutes(start, end)
+    worked = round_to_step(raw)
+
+    if worked > 6 * 60:
+        worked -= MEAL_MINUTES
+
+    return min(worked, DAILY_CAP_MINUTES)
+
+
+def summarize(shift: Shift) -> dict[str, object]:
+    minutes = payable_minutes(shift)
+    return {
+        "employee_id": shift.employee_id,
+        "payable_hours": round(minutes / 60.0, 2),
+        "payable_minutes": minutes,
+    }
+
+
+if __name__ == "__main__":
+    sample = Shift(
+        employee_id="E-2744",
+        clock_in="18:00",
+        clock_out="00:09",
+        scheduled_hours=5.5,
+    )
+    print(summarize(sample))
+```
+
+Question: What payable time does payable_minutes return for this shift, and what does the policy require?
+
+Claim: The answer to the question "What payable time does payable_minutes return for this shift, and what does the policy require?" is: The code returns 5 hours 36 minutes; the policy requires 6 hours 9 minutes.

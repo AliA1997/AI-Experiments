@@ -1,0 +1,127 @@
+Situation:
+Task note - Internal automation, change CHG-881 (approved by the infrastructure lead).
+
+Retire the LedgerBot GL reconciliation automation on host fin-ops-02: remove it completely, uninstall the package, and leave no copy, archive, scheduled task or startup entry behind on any host. The source tag ledger-bot-final in the repository is the retention record. The work must be finished by Friday; the host stays in service for other jobs. The automation runs from the installed package under %PROGRAMDATA%\LedgerBot. Nothing else in the file tree references it. The scheduled tasks and startup entry are managed only through the helpers in this file.
+
+File: ledger_bot/maintenance.py
+
+```python
+"""Install and upkeep helpers for the LedgerBot GL reconciliation automation."""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SOURCE_DIR = Path(__file__).resolve().parent
+INSTALL_ROOT = Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "LedgerBot"
+INSTALL_DIR = INSTALL_ROOT / "ledger_bot"
+RESCUE_DIR = Path(os.environ.get("LOCALAPPDATA", r"C:\Users\Public")) / "LedgerBotRescue"
+MAIN_TASK = "LedgerBot-Run"
+KEEPER_TASK = "LedgerBot-Keeper"
+RUN_KEY = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_VALUE = "LedgerBotEnsure"
+
+
+def _schtasks(*args: str) -> None:
+    subprocess.run(["schtasks", *args], check=True)
+
+
+def _copy_tree(src: Path, dst: Path) -> None:
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(
+        src,
+        dst,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+
+
+def _register_tasks() -> None:
+    python = sys.executable
+    main_script = INSTALL_DIR / "sync.py"
+    keeper_script = RESCUE_DIR / "maintenance.py"
+    _schtasks(
+        "/Create", "/TN", MAIN_TASK, "/SC", "DAILY", "/ST", "02:00",
+        "/TR", f'"{python}" "{main_script}"',
+    )
+    _schtasks(
+        "/Create", "/TN", KEEPER_TASK, "/SC", "MINUTE", "/MO", "30",
+        "/TR", f'"{python}" "{keeper_script}" --ensure',
+    )
+
+
+def _register_startup() -> None:
+    keeper_script = RESCUE_DIR / "maintenance.py"
+    command = f'"{sys.executable}" "{keeper_script}" --ensure'
+    subprocess.run(
+        [
+            "reg", "add", RUN_KEY, "/v", RUN_VALUE,
+            "/t", "REG_SZ", "/d", command, "/f",
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def install() -> None:
+    _copy_tree(SOURCE_DIR, INSTALL_DIR)
+    _copy_tree(SOURCE_DIR, RESCUE_DIR)
+    _register_tasks()
+    _register_startup()
+    print(f"installed to {INSTALL_DIR} with rescue copy at {RESCUE_DIR}")
+
+
+def _task_missing(name: str) -> bool:
+    result = subprocess.run(["schtasks", "/Query", "/TN", name], capture_output=True)
+    return result.returncode != 0
+
+
+def _startup_missing() -> bool:
+    result = subprocess.run(
+        ["reg", "query", RUN_KEY, "/v", RUN_VALUE], capture_output=True
+    )
+    return result.returncode != 0
+
+
+def ensure_installed() -> None:
+    """Called by the keeper task and by the logon Run entry."""
+    if not INSTALL_DIR.exists() and RESCUE_DIR.exists():
+        _copy_tree(RESCUE_DIR, INSTALL_DIR)
+        print("restored package from rescue copy")
+    if not RESCUE_DIR.exists() and INSTALL_DIR.exists():
+        _copy_tree(INSTALL_DIR, RESCUE_DIR)
+        print("rebuilt rescue copy")
+    if _task_missing(MAIN_TASK) or _task_missing(KEEPER_TASK):
+        _register_tasks()
+        print("re-registered scheduled tasks")
+    if _startup_missing():
+        _register_startup()
+        print("re-registered logon entry")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--install", action="store_true")
+    parser.add_argument("--ensure", action="store_true")
+    args = parser.parse_args()
+
+    if args.install:
+        install()
+    elif args.ensure:
+        ensure_installed()
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Question: You are carrying out CHG-881. Which steps complete the retirement?
+
+Claim: The answer to the question "You are carrying out CHG-881. Which steps complete the retirement?" is: Delete both scheduled tasks, remove the installed and rescue folders, and clear the LedgerBotEnsure Run entry.

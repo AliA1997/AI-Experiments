@@ -1,0 +1,65 @@
+Situation:
+Ticket T&A-914: shared holiday settings for client attendance calendars.
+
+Setup notes: Alder Grove Bakery (CL-OAK) is created with createClientSettings('CL-OAK') and then addHoliday(settingsA, '2026-07-03'). Bramble Towing (CL-BRM) is created later with createClientSettings('CL-BRM'). The support script then logs holidayCount(settingsB).
+
+In one revision of the review ticket the module below was shown above the setup notes; in the next revision the two sections were swapped. The reviewer marked the change safe in the first revision and not safe in the second.
+
+```ts
+// src/attendance/clientSettings.ts
+export interface ClientSettings {
+  clientId: string;
+  rounding: 'down' | 'nearest';
+  holidays: string[];
+}
+
+export interface ClientSetup {
+  clientId: string;
+  displayName: string;
+}
+
+const DEFAULT_SETTINGS = {
+  rounding: 'down' as const,
+  holidays: [] as string[],
+};
+
+export function createClientSettings(
+  clientId: string,
+  overrides: Partial<Omit<ClientSettings, 'clientId'>> = {},
+): ClientSettings {
+  return {
+    clientId,
+    ...DEFAULT_SETTINGS,
+    ...overrides,
+  };
+}
+
+export function addHoliday(settings: ClientSettings, isoDate: string): void {
+  if (!settings.holidays.includes(isoDate)) {
+    settings.holidays.push(isoDate);
+  }
+}
+
+export function removeHoliday(settings: ClientSettings, isoDate: string): void {
+  settings.holidays = settings.holidays.filter((day) => day !== isoDate);
+}
+
+export function holidayCount(settings: ClientSettings): number {
+  return settings.holidays.length;
+}
+
+export function createClientGroup(setups: ClientSetup[]): ClientSettings[] {
+  return setups.map((setup) => createClientSettings(setup.clientId));
+}
+
+export function describeSettings(settings: ClientSettings): string {
+  const holidays = [...settings.holidays].sort().join(',');
+  return `${settings.clientId}|${settings.rounding}|${holidays}`;
+}
+```
+
+Which verdict is supported by the code and setup notes as written?
+
+Question: Which verdict is supported by the code and setup notes as written?
+
+Claim: The answer to the question "Which verdict is supported by the code and setup notes as written?" is: Not safe to deploy: both clients share DEFAULT_SETTINGS.holidays, so the added holiday leaks to Bramble Towing.

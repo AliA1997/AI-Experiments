@@ -1,0 +1,77 @@
+Situation:
+Before the January 2026 deduction export, a client asks how many rows the script returns, which employees appear, and whether the total deduction amount can be quoted. The staging view holds these rows:
+employee_id | client_id | pay_group | plan_code | base_amount | status | effective_date
+E2001 | CEDAR | BW1 | MED-A | 120.00 | ACTIVE | 2025-11-01
+E2001 | CEDAR | BW1 | MED-A | 30.00 | ACTIVE | 2025-12-01
+E2002 | CEDAR | BW1 | MED-A | NULL | ACTIVE | 2025-10-01
+E2003 | CEDAR | BW2 | DEN-B | 60.00 | ACTIVE | 2025-06-01
+E2003 | CEDAR | BW2 | DEN-B | NULL | ACTIVE | 2025-07-01
+E2004 | CEDAR | BW1 | MED-A | 40.00 | TERMINATED | 2024-02-01
+E2005 | CEDAR | BW2 | VIS-C | 0.00 | ACTIVE | 2025-12-01
+E2006 | OAK | BW1 | DEN-B | 75.00 | ACTIVE | 2025-01-01
+E2007 | OAK | BW1 | VIS-C | NULL | ACTIVE | 2025-08-01
+E2008 | OAK | BW2 | MED-A | 85.00 | ACTIVE | 2026-01-02
+
+```sql
+-- monthly_deduction_export.sql
+-- Job: PAY-DED-EXPORT (runs on the 3rd business day of each month)
+-- Source view payroll.v_employee_deductions:
+--   employee_id text, client_id text, pay_group text, plan_code text,
+--   base_amount numeric(10,2), status text, effective_date date
+--
+-- Rate lookup:
+--   payroll.fn_effective_rate(plan_code text, as_of date) RETURNS numeric
+--   Defined in schema payroll_rates and maintained in another repository.
+--
+-- 2026-01 cycle cutoff: 2026-01-01.
+
+WITH active_lines AS (
+    SELECT
+        d.employee_id,
+        d.client_id,
+        d.pay_group,
+        d.plan_code,
+        d.base_amount
+    FROM payroll.v_employee_deductions d
+    WHERE d.status = 'ACTIVE'
+      AND d.effective_date <= DATE '2026-01-01'
+),
+grouped AS (
+    SELECT
+        employee_id,
+        client_id,
+        pay_group,
+        plan_code,
+        SUM(base_amount) AS base_total
+    FROM active_lines
+    GROUP BY
+        employee_id,
+        client_id,
+        pay_group,
+        plan_code
+),
+rated AS (
+    SELECT
+        g.employee_id,
+        g.client_id,
+        g.pay_group,
+        g.plan_code,
+        g.base_total,
+        payroll.fn_effective_rate(g.plan_code, DATE '2026-01-01') AS rate
+    FROM grouped g
+)
+SELECT
+    client_id,
+    employee_id,
+    pay_group,
+    plan_code,
+    base_total,
+    ROUND(base_total * rate, 2) AS deduction_amount
+FROM rated
+WHERE base_total > 0
+ORDER BY deduction_amount DESC, employee_id;
+```
+
+Question: What can be concluded about the export's output from the SQL file and these rows?
+
+Claim: The answer to the question "What can be concluded about the export's output from the SQL file and these rows?" is: Four rows appear (E2001, E2002, E2003, E2006), because a group with only a NULL base_amount counts as zero and is retained.

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "partial-observability-01",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 3,
+    "context": "Child support withholding — Priya Raman (client Lakeshore Marine Supply)\n\nPEO garnishment desk rules (GAR-09):\n- Order of precedence: a child support withholding order is applied before any creditor garnishment, regardless of which order arrived first.\n- Semimonthly disposable earnings equal gross pay minus mandatory deductions (federal income tax, state income tax and FICA).\n- Child support withholding is the lesser of the amount stated in the order and the applicable limit: 50% of disposable earnings when the employee supports another dependent, or 60% when the employee does not support another dependent. 'Another dependent' means a tax dependent other than the child named in the support order, confirmed by the employee's signed dependent attestation. W-4 filing status and a spouse's employment do not establish that a dependent is supported.\n- If the attestation is missing, the desk must not guess; confirm dependent status with the employee before withholding.\n- A creditor garnishment may only reach disposable earnings remaining after child support, up to 25% of those remaining earnings.\n\nFacts on file for the December 31 semimonthly run:\n- Gross pay: $2,400.00. Mandatory deduction rates: federal income tax 15%, state income tax 2%, FICA 7.65%.\n- Child support order served November 20: withhold $1,000.00 per semimonthly pay period. The child is Priya's 9-year-old son.\n- Creditor garnishment order served November 3: $400.00 per month.\n- Priya's W-4 shows married filing jointly; the intake notes say her spouse works full time at a shipyard.\n- The employee file has no dependent attestation on record; the intake clerk wrote 'employee did not return our dependent form.'\n- A PTO request for January 8 is also in the folder.\n\nQuestion: What child support withholding should the PEO apply to Priya's December 31 run?",
+    "question": "What child support withholding should the PEO apply to Priya's December 31 run?",
+    "options": {
+      "A": "Hold and confirm dependent status; the withholding is $1,000.00 or $904.20.",
+      "B": "Withhold $1,000.00, the full order amount, which is below the 60% limit.",
+      "C": "Withhold $904.20, applying the 50% limit based on her married filing status.",
+      "D": "Withhold $1,200.00, applying the 50% limit to her gross earnings."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Disposable earnings are $1,808.40 ($2,400.00 less 24.65% mandatory deductions), so the withholding is $1,000.00 under the 60% limit or $904.20 under the 50% limit, and GAR-09 forbids guessing because the required dependent attestation is missing.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-02",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 5,
+    "context": "Release review for the Wednesday off-cycle run (client Cedarline Dental).\n\nThe off-cycle export for new hire Tobias Lindqvist contains: annual_salary 62400.00, hourly_rate 31.20, hire_date 2026-12-09, and a blank pay_type. The pay period runs 2026-12-07 through 2026-12-20. Payroll ops plans to call gross_pay(tobias, period) with hours left as None and asks whether the run can execute untouched.\n\n```python\n\"\"\"Off-cycle proration helpers for new hires (biweekly payroll).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Optional\n\nPERIODS_PER_YEAR = 26\nPERIOD_DAYS = Decimal(\"14\")\nFULL_PERIOD_HOURS = Decimal(\"80\")\nOT_MULTIPLIER = Decimal(\"1.5\")\n\nPAY_TYPE_ALIASES = {\n    \"salaried\": \"salaried\",\n    \"salary\": \"salaried\",\n    \"sal\": \"salaried\",\n    \"hourly\": \"hourly\",\n    \"hrly\": \"hourly\",\n    \"hry\": \"hourly\",\n}\n\n\n@dataclass\nclass Employee:\n    employee_id: str\n    name: str\n    pay_type: Optional[str]\n    annual_salary: Decimal\n    hourly_rate: Decimal\n    hire_date: date\n\n\n@dataclass\nclass PayPeriod:\n    start: date\n    end: date\n    pay_date: date\n\n\ndef money(value: Decimal) -> Decimal:\n    return value.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef normalize_pay_type(raw: Optional[str]) -> str:\n    \"\"\"Map export codes to a pay type; unrecognized codes map to hourly.\"\"\"\n    code = (raw or \"\").strip().lower()\n    return PAY_TYPE_ALIASES.get(code, \"hourly\")\n\n\ndef active_days(emp: Employee, period: PayPeriod, term_date: Optional[date] = None) -> int:\n    first = max(emp.hire_date, period.start)\n    last = min(term_date or period.end, period.end)\n    if last < first:\n        return 0\n    return (last - first).days + 1\n\n\ndef salaried_gross(emp: Employee, period: PayPeriod, term_date: Optional[date] = None) -> Decimal:\n    days = active_days(emp, period, term_date)\n    if days == 0:\n        return money(Decimal(\"0\"))\n    per_period = emp.annual_salary / Decimal(PERIODS_PER_YEAR)\n    return money(per_period * Decimal(days) / PERIOD_DAYS)\n\n\ndef hourly_gross(emp: Employee, hours: Decimal) -> Decimal:\n    regular = min(hours, FULL_PERIOD_HOURS)\n    overtime = max(Decimal(\"0\"), hours - FULL_PERIOD_HOURS)\n    pay = regular * emp.hourly_rate + overtime * emp.hourly_rate * OT_MULTIPLIER\n    return money(pay)\n\n\ndef gross_pay(\n    emp: Employee,\n    period: PayPeriod,\n    hours: Optional[Decimal] = None,\n    term_date: Optional[date] = None,\n) -> Decimal:\n    \"\"\"Return gross pay for one period; hourly rows assume a full period when hours is None.\"\"\"\n    pay_type = normalize_pay_type(emp.pay_type)\n    if pay_type == \"salaried\":\n        return salaried_gross(emp, period, term_date)\n    hours_worked = FULL_PERIOD_HOURS if hours is None else hours\n    return hourly_gross(emp, hours_worked)\n\n\ndef period_for(pay_date: date) -> PayPeriod:\n    \"\"\"Biweekly period containing pay_date (starts on the Monday of that week).\"\"\"\n    offset = pay_date.weekday()\n    start = date.fromordinal(pay_date.toordinal() - offset)\n    return PayPeriod(\n        start=start,\n        end=date.fromordinal(start.toordinal() + 13),\n        pay_date=pay_date,\n    )\n```",
+    "question": "Which recommendation is supported by the code?",
+    "options": {
+      "A": "Run it: annual_salary is populated, so it pays the prorated salary of $2,057.14.",
+      "B": "Hold it: a blank pay_type is mapped to hourly and would pay $2,496.00.",
+      "C": "Run it: a blank pay level pays the full-period salary of $2,400.00.",
+      "D": "Hold it: a blank pay_type is read as salaried and would pay $2,057.14."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "normalize_pay_type maps a blank pay_type to 'hourly', and gross_pay with hours=None then pays 80 x $31.20 = $2,496.00, so the pay type must be confirmed before running.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-03",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 4,
+    "context": "Benefits change request — dependent addition (client Harborlight Books)\n\nPEO benefits policy BEN-11 (qualifying life events):\n- The qualifying event date for a marriage is the date of the marriage ceremony, not the date the license is issued.\n- Day 1 of the 30-day submission window is the day after the event date; the 30th day is included. A request submitted after day 30 is late and must wait for the next annual open enrollment.\n- If a request is on time, coverage is effective the first day of the month following the event date. Exception: if the event date falls within the last 10 calendar days of its month, coverage is effective the first day of the second month following the event date.\n- Proof documents are due within 60 days after submission; a missing proof document neither blocks approval nor changes the effective date.\n\nRecord on file for Marisol Ortega:\n- Marriage license issued: May 20, 2026.\n- Marriage ceremony: May 25, 2026.\n- Dependent addition request submitted through the portal: June 24, 2026 at 4:30 pm.\n- Spouse Daniel Ortega added; proof document uploaded July 2, 2026.\n- Annual open enrollment for the 2027 plan year runs November 2-20, 2026.\n- Marisol's manager emailed that the team is short-staffed the week of July 6 and asked that any coverage change be delayed until August.\n- A separate accommodation request from another Harborlight employee is waiting on a doctor's note.\n\nQuestion: What should the benefits team decide?",
+    "question": "What should the benefits team decide about Marisol Ortega's dependent addition?",
+    "options": {
+      "A": "Deny it; the request arrived on day 31 after the ceremony, so it must wait for open enrollment.",
+      "B": "Approve it with coverage effective June 1, the first day of the month after the ceremony.",
+      "C": "Approve it with coverage effective July 1; the request was on time and the late-month rule applies.",
+      "D": "Cannot determine; the effective date is set only after proof documents are uploaded."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "With the ceremony on May 25 as the event, day 1 is May 26 and day 30 is June 24, so the June 24 submission is on time, and because May 25 falls in the last 10 days of May the exception moves coverage from June 1 to July 1, 2026.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-04",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 7,
+    "context": "Tax setup review — client Stonebridge Interiors (client ID STB-019)\n\nPayroll ops note: For state unemployment (SUTA) withholding, the rate printed on the state workforce agency notice covering the current calendar year is the system of record. A voluntary contribution credit is applied by the agency when it issues the following year's notice; the employer may not net a credit against the current notice. A client's CPA letter, owner email or internal tracker cannot change the rate. A prior-year notice is superseded on January 1.\n\nSources on file (today is March 12, 2026):\n1. State workforce agency notice effective January 1, 2026: rate 2.7%, taxable wage base $7,000 per employee. A footnote mentions a 0.3% late-deposit interest assessment that applies only if a Q1 deposit is late.\n2. State workforce agency notice effective January 1, 2025: rate 1.9%.\n3. Stonebridge owner Carla Mendez email, March 10, forwarding a CPA letter: '2.7% less the 1.5% voluntary contribution credit = 1.2% net; please remit at 1.2%.'\n4. Shared spreadsheet 'STB tax', last edited by a former account manager: 1.2%, with the note 'per owner'.\n5. March payroll register: 14 employees and $61,400 in Q1 taxable wages.\n6. Stonebridge's workers' compensation policy renewed in February with a different carrier.\n\nQuestion: Which SUTA rate should be applied to Stonebridge's next payroll run?",
+    "question": "Which SUTA rate should be applied to Stonebridge's next payroll run?",
+    "options": {
+      "A": "1.2%, applying the 1.5-point voluntary contribution credit to the 2026 rate.",
+      "B": "1.9%, the last rate finalized by the agency for this account.",
+      "C": "2.4%, after excluding the 0.3% late-deposit interest assessment.",
+      "D": "2.7%, the rate printed on the current-year agency notice."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The ops note makes the current-calendar-year agency notice the system of record, the 2026 notice prints 2.7%, and the credit, the 2025 notice, the owner/CPA email, the tracker and the footnote assessment cannot change the rate.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-05",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 7,
+    "context": "Bug ticket WC-2388 (client Brightwater Foundry, class code 8810)\n\nA payroll analyst reviewed a sample record (44 regular hours, 6 overtime hours at $30.00/hour, class code 8810) and says the resulting premium looks too high. The analyst points to the XML comment on LegacyPremiumBasis, which says overtime is excluded, and asks that the calculation be changed to exclude overtime. The production job calls BuildRow for each record. The client's signed participation agreement, the governing document for this program, states that the premium basis is total gross wages including overtime premium.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.WorkersComp\n{\n    public sealed class HoursRecord\n    {\n        public string EmployeeId { get; init; } = \"\";\n        public decimal RegularHours { get; init; }\n        public decimal OvertimeHours { get; init; }\n        public decimal BaseRate { get; init; }\n    }\n\n    public sealed class PremiumRow\n    {\n        public string EmployeeId { get; init; } = \"\";\n        public decimal Basis { get; init; }\n        public decimal Premium { get; init; }\n    }\n\n    public static class PremiumBasis\n    {\n        private const decimal OvertimeMultiplier = 1.5m;\n        private const decimal ClassCodeRate8810 = 0.42m; // per $100 of basis\n\n        /// <summary>\n        /// Premium basis for class codes paid on a flat hourly rate.\n        /// Overtime earnings are EXCLUDED from the basis.\n        /// </summary>\n        [Obsolete(\"Superseded by ComputeBasis\")]\n        public static decimal LegacyPremiumBasis(HoursRecord hours)\n        {\n            return Money(hours.RegularHours * hours.BaseRate);\n        }\n\n        public static decimal ComputeBasis(HoursRecord hours)\n        {\n            var regularPay = Money(hours.RegularHours * hours.BaseRate);\n            var overtimePay = OvertimePay(hours);\n            // Basis is total gross earnings for the period.\n            return regularPay + overtimePay;\n        }\n\n        private static decimal OvertimePay(HoursRecord hours)\n        {\n            if (hours.OvertimeHours <= 0m)\n                return 0m;\n            return Money(hours.OvertimeHours * hours.BaseRate * OvertimeMultiplier);\n        }\n\n        public static PremiumRow BuildRow(HoursRecord hours)\n        {\n            var basis = ComputeBasis(hours);\n            var premium = Math.Round(basis / 100m * ClassCodeRate8810, 2, MidpointRounding.AwayFromZero);\n            return new PremiumRow\n            {\n                EmployeeId = hours.EmployeeId,\n                Basis = basis,\n                Premium = premium\n            };\n        }\n\n        public static List<PremiumRow> BuildRows(IEnumerable<HoursRecord> records)\n        {\n            var rows = new List<PremiumRow>();\n            foreach (var record in records)\n            {\n                rows.Add(BuildRow(record));\n            }\n            return rows;\n        }\n\n        private static decimal Money(decimal value) =>\n            Math.Round(value, 2, MidpointRounding.AwayFromZero);\n    }\n}\n```",
+    "question": "What is the correct response to the ticket?",
+    "options": {
+      "A": "Keep ComputeBasis; the premium is $6.68, following the agreement and the active path.",
+      "B": "Switch BuildRow to LegacyPremiumBasis; the premium becomes $5.54, per the documented rule.",
+      "C": "Exclude only the half-time overtime premium; the premium becomes $5.92.",
+      "D": "Hold the ticket; the premium cannot be set until the client chooses which rule applies."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "BuildRow calls ComputeBasis, which returns $1,320.00 regular plus $270.00 overtime pay for a $1,590.00 basis and a $6.68 premium, matching the governing agreement that includes overtime, while LegacyPremiumBasis is unused.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-06",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 6,
+    "context": "Final pay review — Pinecrest Café Group\nEmployee: Darius Bell, hourly, last day Thursday, December 17, 2026.\n\nPEO policy FIN-07:\n- Written resignation notice must be received at least 48 hours before the end of the employee's last scheduled shift for accrued PTO to be paid on separation; otherwise accrued PTO is forfeited.\n- PTO accrues at 6.15 hours per full biweekly period worked, prorated for the final period as 6.15 x days worked / 14, truncated to two decimal places.\n- Accrued PTO is paid at the base hourly rate only; shift differential and bonuses are excluded, and the payout is capped at 120.00 hours.\n- Final pay including PTO is due on the next regular payday. A client's request to delay a final paycheck does not change the payment date.\n\nRecord:\n- Written resignation received Monday, December 14 at 9:05 am; last scheduled shift Thursday, December 17 ends at 6:00 pm.\n- Opening accrued PTO balance at the start of the final biweekly period: 118.40 hours; no PTO used in the final period.\n- The client confirmed Darius worked 10 days in the final period (December 7-20).\n- Base hourly rate: $19.75. Evening shift differential: $1.25/hour (Darius moved to the evening shift in October).\n- Next regular payday: Friday, December 18, 2026.\n- Pinecrest's general manager emailed: 'Darius is leaving for a competitor downtown. Could we hold his last check until the new year?'\n- The client account also shows an open $2,300 invoice for November COBRA administration, unrelated to wages, and December kiosk rent.\n\nQuestion: What PTO payout should be included in Darius's final check?",
+    "question": "What PTO payout should be included in Darius Bell's final check?",
+    "options": {
+      "A": "$2,425.10 — 122.79 hours at the base rate.",
+      "B": "$2,370.00 — 120.00 capped hours at the base rate.",
+      "C": "$2,338.40 — 118.40 opening hours at the base rate.",
+      "D": "$2,520.00 — 120.00 hours at base rate plus shift differential."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Notice from Monday 9:05 am to the end of Thursday's shift exceeds 48 hours, accrual is 6.15 x 10 / 14 = 4.3928 truncated to 4.39 hours, giving 122.79 hours capped at 120.00 and paid at the base rate only: 120.00 x $19.75 = $2,370.00.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-07",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 10,
+    "context": "Workers' compensation quote — Riverbend Landscaping (prospect RB-2231)\n\nPEO underwriting policy UW-09:\n- Landscape clients are classified as class code 9855 (rate $1.85 per $100 of payroll) only when a signed height attestation from an owner or officer of the client states the maximum working height; otherwise the conservative code 5551 (rate $4.40 per $100 of payroll) applies for the initial policy term.\n- A broker-prepared form, including an ACORD application, or an informal owner or broker email is not a signed height attestation.\n- The class code on an expiring policy from another carrier is not evidence for the PEO's classification.\n- The initial term may be endorsed to 9855 once a signed attestation is received, effective from the endorsement date, not retroactively.\n- Minimum premium: $1,500 per policy term.\n\nQuote request: Riverbend wants annual coverage for its 9 crew members, estimated annual payroll $412,000, before its current carrier cancels on January 15, 2027.\n\nFile notes:\n- Broker Diane Lu submitted an ACORD application on December 10 with the height field marked 'under 15 ft'. The applicant signature line is blank; Diane wrote 'owner will sign at the January 8 owner party.'\n- Owner Sam Whitfield emailed December 9: 'We mostly do mowing and hedges, nothing above one story, so use the low rate.'\n- Riverbend's expiring policy from another carrier lists class code 9855 and expires January 15, 2027.\n- Underwriting assistant reminder: the binder must be issued by January 12.\n\nQuestion: What should underwriting do?",
+    "question": "What should underwriting do with Riverbend's quote?",
+    "options": {
+      "A": "Bind at 9855, $7,622.00; the broker's ACORD form states height under 15 ft.",
+      "B": "Bind at 9855, $7,622.00; the expiring carrier classified the crew at 9855.",
+      "C": "Bind at 5551, $18,128.00; no signed client attestation is on file.",
+      "D": "Decline to quote; no class code may be assigned until the attestation is signed."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "No signed client height attestation exists, so UW-09 requires class code 5551 for the initial term at $412,000 / 100 x $4.40 = $18,128.00, and the ACORD form, emails and other carrier's policy cannot substitute.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-08",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 12,
+    "context": "Benefits audit query — ticket BEN-5520\n\nFirst request (Monday): 'The report of employed employees with no active enrollment includes terminated rehires. Add a status filter (status = A) and ship it.'\n\nFollow-up from the data steward (Tuesday): 'The status column has not been maintained since the 2024 HR migration and still shows A for many terminated employees. Use termination_date as the authoritative record. Also, the report definition is inclusive of :as_of for both employment and enrollment: an employee is employed on :as_of when termination_date is null or termination_date is on or after :as_of, and an enrollment is active on :as_of when effective_date is on or before :as_of, end_date is null or on or after :as_of, and voided = 0. A future effective_date or a voided row is not active.'\n\nValidation sample, client Fernhill Labs, as_of = 2026-12-22 (employee_id, status, termination_date, enrollment):\nE-101, A, NULL, none\nE-102, T, 2026-11-30, none\nE-103, A, 2026-12-31, none\nE-104, T, NULL, none\nE-105, A, 2026-12-15, none\nE-106, A, NULL, effective 2025-01-01, end NULL, voided 0\nE-107, A, NULL, effective 2025-01-01, end 2026-12-01, voided 0\nE-108, A, 2027-01-02, effective 2026-01-01, end NULL, voided 0\nE-109, A, NULL, effective 2026-06-01, end NULL, voided 1\nE-110, A, 2027-01-10, effective 2027-01-01, end NULL, voided 0\nE-111, A, 2026-12-22, none\nE-112, A, 2026-12-21, none\nE-113, A, NULL, effective 2025-01-01, end 2026-12-22, voided 0\nE-114, A, NULL, effective 2026-12-23, end NULL, voided 0\nE-115, A, NULL, effective 2026-12-01, end NULL, voided 0\n\n```sql\n-- benefits/audit_missing_enrollment.sql\n-- Report: employed employees with no active enrollment as of :as_of\n-- Owner: benefits data team\n-- Last updated: 2025-08-14\n\n/*\nSchema excerpt (PostgreSQL 15)\n  employees (\n    employee_id      text primary key,\n    client_id        text not null,\n    display_name     text not null,\n    hire_date        date not null,\n    termination_date date,            -- null while employed\n    status           text not null    -- legacy HR status ('A' active, 'T' terminated)\n  )\n  enrollments (\n    enrollment_id    bigint primary key,\n    employee_id      text not null,\n    plan_code        text not null,\n    effective_date   date not null,\n    end_date         date,            -- null while coverage is open\n    voided           smallint not null default 0\n  )\n*/\n\nWITH active_enrollments AS (\n    SELECT DISTINCT en.employee_id\n    FROM enrollments en\n    WHERE en.voided = 0\n      AND en.effective_date <= :as_of\n      AND (en.end_date IS NULL OR en.end_date > :as_of)\n),\ncandidates AS (\n    SELECT e.employee_id,\n           e.client_id,\n           e.display_name,\n           e.hire_date,\n           e.termination_date,\n           e.status\n    FROM employees e\n    WHERE e.client_id = :client_id\n      AND e.hire_date <= :as_of\n)\nSELECT c.employee_id,\n       c.display_name,\n       c.hire_date,\n       c.termination_date,\n       c.status\nFROM candidates c\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM active_enrollments ae\n    WHERE ae.employee_id = c.employee_id\n)\nORDER BY c.employee_id;\n```",
+    "question": "Which change should ship, and how many rows will the report return on this sample?",
+    "options": {
+      "A": "Use status = 'A' with inclusive enrollment logic; returns 7 rows.",
+      "B": "Use termination_date with end_date > @as_of strict; returns 9 rows.",
+      "C": "Use termination_date and count future-dated enrollments as active; returns 6 rows.",
+      "D": "Use termination_date null-or->= @as_of with inclusive enrollment dates; returns 8 rows."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Per the data steward, status is stale and both comparisons include :as_of, so filtering termination_date null or >= 2026-12-22 and enrollment end_date null or >= 2026-12-22 returns E-101, E-103, E-104, E-107, E-109, E-110, E-111 and E-114, which is 8 rows.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-09",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 3,
+    "context": "Overtime preview — client Fernwater (client ID FW-042)\n\nA support engineer asks why the overtime preview for employee Rosalind Achebe shows an unexpected figure. The preview job runs:\n\n    computeOvertime(entries, await loadClientConfig('FW-042'))\n\nThe entries passed in: Sun 2026-12-13: 6.0, Mon 2026-12-14: 9.0, Tue 2026-12-15: 9.0, Wed 2026-12-16: 9.0, Thu 2026-12-17: 9.0, Fri 2026-12-18: 8.0 (50.0 total).\n\nThe client config store is not reachable from this ticket and the config values were not captured in the logs.\n\n```typescript\n// time-and-attendance/overtime.ts\nexport type WeekStart = \"sunday\" | \"monday\";\n\nexport interface ClientConfig {\n  clientId: string;\n  weekStartsOn: WeekStart;\n  dailyOtEnabled: boolean;\n  dailyOtThresholdHours: number;\n}\n\nexport interface TimeEntry {\n  workDate: string; // ISO yyyy-mm-dd\n  hours: number;\n}\n\nexport interface OvertimeResult {\n  weekStart: string;\n  weeklyOtHours: number;\n  dailyOtHours: number;\n  totalOtHours: number;\n}\n\nexport async function loadClientConfig(clientId: string): Promise<ClientConfig> {\n  const response = await fetch(`/api/clients/${encodeURIComponent(clientId)}/config`);\n  if (!response.ok) {\n    throw new Error(`config lookup failed for ${clientId}: ${response.status}`);\n  }\n  return (await response.json()) as ClientConfig;\n}\n\nfunction startOfWeek(isoDate: string, weekStartsOn: WeekStart): string {\n  const d = new Date(`${isoDate}T00:00:00Z`);\n  const offset = weekStartsOn === \"sunday\" ? d.getUTCDay() : (d.getUTCDay() + 6) % 7;\n  d.setUTCDate(d.getUTCDate() - offset);\n  return d.toISOString().slice(0, 10);\n}\n\nexport function computeOvertime(entries: TimeEntry[], cfg: ClientConfig): OvertimeResult {\n  const byWeek = new Map<string, TimeEntry[]>();\n  for (const entry of entries) {\n    const key = startOfWeek(entry.workDate, cfg.weekStartsOn);\n    const bucket = byWeek.get(key) ?? [];\n    bucket.push(entry);\n    byWeek.set(key, bucket);\n  }\n\n  let weeklyOtHours = 0;\n  let dailyOtHours = 0;\n  let firstWeekStart = \"\";\n\n  for (const [weekStart, weekEntries] of byWeek) {\n    if (!firstWeekStart) firstWeekStart = weekStart;\n    let weekTotal = 0;\n    for (const entry of weekEntries) {\n      weekTotal += entry.hours;\n      if (cfg.dailyOtEnabled && entry.hours > cfg.dailyOtThresholdHours) {\n        dailyOtHours += entry.hours - cfg.dailyOtThresholdHours;\n      }\n    }\n    if (weekTotal > 40) {\n      weeklyOtHours += weekTotal - 40;\n    }\n  }\n\n  return {\n    weekStart: firstWeekStart,\n    weeklyOtHours,\n    dailyOtHours,\n    totalOtHours: weeklyOtHours + dailyOtHours,\n  };\n}\n```",
+    "question": "Which statement about the preview's overtime figure is supported by the file?",
+    "options": {
+      "A": "Cannot determine: week grouping and the daily threshold both come from Fernwater's config.",
+      "B": "Weekly overtime is 10.0 hours, because the Sunday shift joins the Monday-Friday week.",
+      "C": "Weekly overtime is 4.0 hours, because the Sunday shift belongs to the prior week.",
+      "D": "Total overtime is 14.0 hours: 10.0 weekly hours plus 4.0 daily premium hours."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "computeOvertime reads cfg.weekStartsOn (which decides whether the Sunday shift joins the Mon-Fri week) and cfg.dailyOtEnabled with cfg.dailyOtThresholdHours from loadClientConfig('FW-042'), and those config values are not supplied, so the figure cannot be determined.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-10",
+    "metric": "Partial observability",
+    "type": "business",
+    "indicator": 12,
+    "context": "Payroll funding check — Coppermill Dental Group (run 2026-12-30)\n\nPEO policy FUND-02:\n- A client's payroll may be released only after the full net payroll amount has cleared in the client's funding account.\n- A same-day wire counts as cleared only if treasury confirms it posted by the 3:00 pm ET cutoff.\n- An ACH deposit counts only while it remains posted; a returned ACH does not count.\n- PEO funds must never cover a client shortfall, and a client's promise to pay later is not funding.\n\nFacts on file (today, 2:10 pm ET):\n- Net payroll total: $142,600.00.\n- 9:40 am bank feed: client ACH deposit of $134,200.00 posted.\n- 9:42 am: a second ACH deposit of $8,400.00 from Coppermill was submitted and shown as pending.\n- 11:15 am: account manager Nina Patel emails 'Coppermill says their AP will send the rest early next week. Let's go ahead; they have never missed a payment.'\n- 12:10 pm treasury notice: the $8,400.00 ACH submitted at 9:42 am was returned at 11:50 am for insufficient funds.\n- 2:05 pm treasury notice: a same-day wire of $8,400.00 from Coppermill posted to the funding account at 2:02 pm.\n- Open item unrelated to this run: a $2,300 invoice for November COBRA administration.\n- The client's office manager asked to move the run cutoff to 2:30 pm for everyone, but no policy change has been approved.\n\nQuestion: What should payroll ops do now?",
+    "question": "What should payroll ops do now?",
+    "options": {
+      "A": "Hold and escalate; the $8,400 ACH return at 11:50 am leaves the run short.",
+      "B": "Release; the $134,200 deposit plus the $8,400 wire equals the $142,600 total.",
+      "C": "Release and invoice Coppermill the $8,400 on the next payroll cycle.",
+      "D": "Hold until tomorrow; a wire confirmed at 2:02 pm misses the same-day cutoff."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The returned 9:42 am ACH no longer counts, but the $134,200 posted deposit plus the treasury-confirmed 2:02 pm wire of $8,400 equals the $142,600 net payroll and cleared before the 3:00 pm ET cutoff, so FUND-02 permits release.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-11",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 4,
+    "context": "Offboarding payout check — Northgate Property Management\n\nEmployee: Imani Choi, hourly rate $24.50. Hire date: April 12, 2021. Separation date: April 11, 2026. She resigned with three weeks' written notice.\nOpening accrued PTO balance at the start of the final biweekly period: 74.00 hours. Days worked in the final period: 7.\n\n```csharp\nusing System;\n\nnamespace Peo.Payroll\n{\n    public sealed class PtoPayoutRequest\n    {\n        public string EmployeeId { get; init; } = \"\";\n        public decimal HourlyRate { get; init; }\n        public decimal OpeningAccruedHours { get; init; }\n        public DateOnly HireDate { get; init; }\n        public DateOnly SeparationDate { get; init; }\n        public int FinalPeriodDaysWorked { get; init; }\n        public bool GaveAtLeastTwoWeeksNotice { get; init; }\n    }\n\n    public sealed class PtoPayoutResult\n    {\n        public decimal AccruedHours { get; init; }\n        public decimal PayoutAmount { get; init; }\n    }\n\n    public static class PtoPayoutCalculator\n    {\n        private const decimal EntryAccrualPerPeriod = 4.62m;     // under 1 year\n        private const decimal StandardAccrualPerPeriod = 6.15m;  // 1 to 4 years\n        private const decimal SeniorAccrualPerPeriod = 7.69m;    // 5 or more years\n        private const decimal PeriodDays = 14m;\n\n        public static PtoPayoutResult Calculate(PtoPayoutRequest request)\n        {\n            if (!request.GaveAtLeastTwoWeeksNotice)\n            {\n                return new PtoPayoutResult { AccruedHours = 0m, PayoutAmount = 0m };\n            }\n\n            var completedYears = CompletedYears(request.HireDate, request.SeparationDate);\n            var accrualRate = AccrualRateFor(completedYears);\n\n            var rawAccrual = accrualRate * request.FinalPeriodDaysWorked / PeriodDays;\n            var finalPeriodAccrual = decimal.Round(rawAccrual, 2, MidpointRounding.ToZero);\n            var totalHours = request.OpeningAccruedHours + finalPeriodAccrual;\n            var payout = Math.Round(totalHours * request.HourlyRate, 2, MidpointRounding.AwayFromZero);\n\n            return new PtoPayoutResult\n            {\n                AccruedHours = totalHours,\n                PayoutAmount = payout,\n            };\n        }\n\n        private static decimal AccrualRateFor(int completedYears)\n        {\n            if (completedYears >= 5)\n                return SeniorAccrualPerPeriod;\n            if (completedYears >= 1)\n                return StandardAccrualPerPeriod;\n            return EntryAccrualPerPeriod;\n        }\n\n        private static int CompletedYears(DateOnly hire, DateOnly separation)\n        {\n            var years = separation.Year - hire.Year;\n            if (separation.Month < hire.Month ||\n                (separation.Month == hire.Month && separation.Day < hire.Day))\n            {\n                years -= 1;\n            }\n            return years;\n        }\n    }\n}\n```",
+    "question": "What PTO payout should the system produce for Imani Choi?",
+    "options": {
+      "A": "$1,888.46 — 77.08 hours at the $24.50 base rate after rounding accrual up.",
+      "B": "$1,907.08 — 77.84 hours at the five-year accrual rate of 7.69.",
+      "C": "$1,888.22 — 77.07 hours at the $24.50 base rate after truncating accrual.",
+      "D": "Cannot be determined until the client confirms the days worked."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "CompletedYears(2021-04-12, 2026-04-11) is 4, so the accrual rate is 6.15 and 6.15 x 7 / 14 = 3.075 truncates to 3.07 hours; 74.00 + 3.07 = 77.07 hours x $24.50 = $1,888.215 rounds away from zero to $1,888.22.",
+    "pair": ""
+  },
+  {
+    "id": "partial-observability-12",
+    "metric": "Partial observability",
+    "type": "code",
+    "indicator": 5,
+    "context": "Deduction audit query — ticket PAY-8814 (client Calder & Finch)\n\nA developer wants to release the query below as the monthly deduction audit for the December 2026 pay period. The report has returned 0 rows since Monday's staging import. The developer says zero rows confirms every active deduction setup posted a deduction this period and asks to release it. Monday's staging import included several unmatched bank lines, which the loader stores before matching them to employees.\n\n```sql\n-- payroll/deduction_audit.sql\n-- Report: active deduction setups with no posting in the pay period\n-- Owner: payroll engineering\n-- Last updated: 2026-11-04\n-- Notes:\n--   - Run after the pay period closes on the fifth business day.\n--   - active = 1 means the deduction is currently elected.\n--   - Scope is limited to one client and one pay period.\n-- Indexes: deduction_setups(client_id, active), deduction_postings(client_id, pay_period)\n\n/*\nSchema excerpt (PostgreSQL 15)\n  deduction_setups (\n    setup_id        bigint primary key,\n    employee_id     text not null,\n    client_id       text not null,\n    deduction_code  text not null,\n    effective_date  date not null,\n    active          smallint not null\n  )\n  deduction_postings (\n    posting_id      bigint primary key,\n    employee_id     text,              -- nullable while an import row is staged\n    client_id       text not null,\n    pay_period      text not null,\n    amount          numeric(12,2) not null,\n    source          text not null      -- 'payroll' or 'bank_import'\n  )\n*/\n\nWITH setups AS (\n    SELECT ds.employee_id,\n           ds.deduction_code\n    FROM deduction_setups ds\n    WHERE ds.client_id = :client_id\n      AND ds.active = 1\n      AND ds.effective_date <= :period_end\n),\nposted AS (\n    SELECT dp.employee_id\n    FROM deduction_postings dp\n    WHERE dp.client_id = :client_id\n      AND dp.pay_period = :pay_period\n)\nSELECT s.employee_id,\n       s.deduction_code\nFROM setups s\nWHERE s.employee_id NOT IN (\n    SELECT p.employee_id\n    FROM posted p\n)\nORDER BY s.employee_id, s.deduction_code;\n```",
+    "question": "What should the reviewer do before this query is released?",
+    "options": {
+      "A": "Release it; zero rows confirms every active setup posted a deduction this period.",
+      "B": "Keep `NOT IN` and add `s.employee_id IS NOT NULL` to the outer query.",
+      "C": "Add `SELECT DISTINCT` inside the `NOT IN` subquery so duplicate postings collapse.",
+      "D": "Replace `NOT IN` with a correlated `NOT EXISTS`, which stays correct when a posting has a NULL employee_id."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "deduction_postings.employee_id is nullable and Monday's staging import left unmatched rows, and a single NULL in a NOT IN subquery makes the predicate UNKNOWN for every row, so the 0-row result is not evidence; a correlated NOT EXISTS keeps the audit correct.",
+    "pair": ""
+  }
+]

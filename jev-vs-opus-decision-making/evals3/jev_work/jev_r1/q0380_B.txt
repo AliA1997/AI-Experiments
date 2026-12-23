@@ -1,0 +1,12 @@
+Situation:
+After a state audit found missing I-9 records, the PEO rolled out a pre-start text reminder program for Northstar Logistics in Q3. New hires receive three texts before their start date prompting them to complete Section 1 online; managers continue to complete Section 2 under the existing process. Onboarding policy defines a file as complete at first week when both Section 1 and Section 2 are done by day 3 after the start date.
+
+The operations analyst compared all hires from the two quarters before the rollout (200 hires) with the first two quarters after (240 hires):
+- Before: 84 hires completed Section 1 before start, and 80 of those 84 were complete at first week. Of the remaining 116 hires, 82 were complete at first week.
+- After: 194 hires completed Section 1 before start, and 187 of those 194 were complete at first week. Of the remaining 46 hires, 36 were complete at first week.
+
+Average manager Section 2 completion stayed at 0.9 days after start in both periods. The Northstar account director proposes canceling the pre-start texts and instead sending managers an automated reminder on the morning of day one, arguing that managers are the ones who complete the form. The onboarding policy requires director sign-off for any change to a client's documented onboarding steps, and the contract renews July 1. A pilot survey found 88% of new hires liked receiving the texts, and Northstar's HR manager asked whether the texts could include parking information.
+
+Question: What should the onboarding director decide about the account director's proposal?
+
+Claim: The answer to the question "What should the onboarding director decide about the account director's proposal?" is: Reject it; the gain tracks pre-start Section 1 completion, which a day-one manager reminder cannot affect.

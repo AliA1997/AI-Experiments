@@ -1,0 +1,74 @@
+Situation:
+Ticket PAY-4412: benefits deduction proration.
+
+A payroll analyst posted this answer for worksite employee Rivka Feldman: "The prorated dental deduction for this pay period is $15.03."
+
+The analyst's inputs: per-period dental deduction $100.10; the pay period runs April 1-30, 2025; two weekday client holidays fall in the period; the hire date leaves exactly 3 scheduled workdays in the period.
+
+The client plan rule is: multiply the per-period amount by the remaining scheduled workdays, divide by the scheduled workdays in the period, and round once at the end to the nearest cent, half away from zero. The ticket asks whether the analyst's figure is the amount the client plan requires. The class below produces the figure printed on the pay stub.
+
+```csharp
+// Payroll/DeductionProrator.cs
+// Prorates per-period benefits deductions for employees who start mid-period.
+// The client plan rule is stated on the ticket; this class produces the
+// amount printed on the pay stub.
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Payroll
+{
+    public sealed class DeductionProrator
+    {
+        private static decimal RoundCents(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }
+
+        public decimal Prorate(
+            decimal perPeriodDeduction,
+            DateTime periodStart,
+            DateTime periodEnd,
+            DateTime hireDate,
+            IReadOnlyCollection<DateTime> holidays)
+        {
+            if (perPeriodDeduction < 0m)
+                throw new ArgumentOutOfRangeException(nameof(perPeriodDeduction));
+
+            if (periodEnd < periodStart)
+                throw new ArgumentException("Period end precedes period start.");
+
+            if (hireDate.Date > periodEnd.Date)
+                return 0m;
+
+            var scheduledDays = 0;
+            var daysRemaining = 0;
+
+            for (var day = periodStart.Date; day <= periodEnd.Date; day = day.AddDays(1))
+            {
+                if (day.DayOfWeek == DayOfWeek.Saturday || day.DayOfWeek == DayOfWeek.Sunday)
+                    continue;
+                if (holidays.Contains(day.Date))
+                    continue;
+
+                scheduledDays++;
+
+                if (day >= hireDate.Date)
+                    daysRemaining++;
+            }
+
+            if (scheduledDays == 0)
+                return 0m;
+
+            // Show the daily figure in whole cents on the earnings detail.
+            var dailyRate = RoundCents(perPeriodDeduction / scheduledDays);
+            return dailyRate * daysRemaining;
+        }
+    }
+}
+```
+
+Which verdict on the analyst's answer is correct?
+
+Question: Which verdict on the analyst's answer is correct?
+
+Claim: The answer to the question "Which verdict on the analyst's answer is correct?" is: Incorrect: the rule rounds once at the end, and $100.10 x 3 / 20 = $15.02.

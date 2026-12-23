@@ -1,0 +1,230 @@
+[
+  {
+    "id": "trade-off-reasoning-01",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note (payroll engineering): `PayrollBatchProcessor` has run every night for six weeks against the sandbox fake ledger, which ignores idempotency keys and records every call. Finance has scheduled it against the live ledger tonight for a catch-up cycle. The live ledger creates a payment for each new idempotency key, suppresses a second call that repeats an identical key, and cannot reverse a payment. The catch-up cycle has several thousand Pending rows and employees are paid tomorrow.\n\n```csharp\n// PayrollBatchProcessor.cs\n// Posts pending deduction rows for one pay cycle.\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Threading;\n\nnamespace Peo.Payroll\n{\n    public class DeductionRow\n    {\n        public int Id { get; set; }\n        public string EmployeeId { get; set; } = \"\";\n        public decimal Amount { get; set; }\n        public string Status { get; set; } = \"Pending\";\n        public string? PostingRef { get; set; }\n    }\n\n    public interface IRowStore\n    {\n        void Save(DeductionRow row);\n    }\n\n    public interface ILedger\n    {\n        // Creates a payment for a new key; a repeated key is suppressed.\n        // There is no lookup by PostingRef and no reversal endpoint.\n        void Post(string employeeId, decimal amount, string idempotencyKey);\n    }\n\n    public class PayrollBatchProcessor\n    {\n        private readonly ILedger _ledger;\n        private readonly IRowStore _store;\n\n        public PayrollBatchProcessor(ILedger ledger, IRowStore store)\n        {\n            _ledger = ledger;\n            _store = store;\n        }\n\n        public int Run(IEnumerable<DeductionRow> rows)\n        {\n            int posted = 0;\n            foreach (var row in rows.Where(r => r.Status == \"Pending\" && r.Amount > 0m))\n            {\n                for (int attempt = 1; attempt <= 3; attempt++)\n                {\n                    try\n                    {\n                        _ledger.Post(row.EmployeeId, row.Amount, IdempotencyKey(row, attempt));\n                        row.PostingRef = $\"PR-{row.Id}\";\n                        row.Status = \"Processed\";\n                        _store.Save(row);\n                        posted++;\n                        break;\n                    }\n                    catch (TimeoutException)\n                    {\n                        // The ledger may have committed the payment before timing out.\n                        Thread.Sleep(200 * attempt);\n                    }\n                }\n            }\n            return posted;\n        }\n\n        private static string IdempotencyKey(DeductionRow row, int attempt)\n        {\n            // Unique per row and attempt so a retry never collides with the first call.\n            return $\"PR-{row.Id}-{attempt}\";\n        }\n    }\n}\n```",
+    "question": "What should the engineer do before the live run tonight?",
+    "options": {
+      "A": "Deploy as written; the per-attempt key gives a timed-out retry a fresh key so it will not collide with the first posting.",
+      "B": "Deploy with the retry loop capped at one attempt, so a timeout after a partial failure can never send a second key for the same row.",
+      "C": "Change IdempotencyKey to return `PR-{row.Id}`, then deploy; retries reuse the key and the ledger suppresses a duplicate.",
+      "D": "Deploy after saving the row with its PostingRef before calling Post; the stored reference prevents a second payment."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The live ledger suppresses only a repeated idempotency key, but IdempotencyKey returns PR-{Id}-{attempt}, so a timeout after commit is retried with a new key and pays twice; returning PR-{Id} makes every retry reuse the same key.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-02",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note (onboarding compliance): the nightly purge runs tonight against the records in `EXPORT` using today's date of 2025-03-01. Records are deleted permanently, so the selection must match the retention policy in the module docstring.\n\n```python\n\"\"\"Selects dormant onboarding records for the nightly purge job.\n\nRetention policy:\n- A record with an open I-9 case is never purged.\n- A record is dormant only when last activity is strictly more than five\n  calendar years before today. Eligibility begins the day after the five-year\n  anniversary of last activity.\n- When a five-year anniversary falls on February 29, the anniversary is\n  treated as March 1.\n\"\"\"\nfrom datetime import date\n\nDORMANT_YEARS = 5\n\n\ndef years_before(d, years):\n    try:\n        return d.replace(year=d.year - years)\n    except ValueError:\n        return d.replace(year=d.year - years, day=28)\n\n\ndef is_dormant(record, today):\n    cutoff = years_before(today, DORMANT_YEARS)\n    return date.fromisoformat(record[\"last_activity\"]) <= cutoff\n\n\ndef is_protected(record):\n    return record.get(\"i9_status\") == \"open\"\n\n\ndef select_purgeable(records, today):\n    return [\n        rec[\"id\"]\n        for rec in records\n        if is_dormant(rec, today) and not is_protected(rec)\n    ]\n\n\ndef preview(records, today):\n    ids = select_purgeable(records, today)\n    return f\"PURGE {len(ids)}: {', '.join(ids)}\"\n\n\nEXPORT = [\n    {\"id\": \"ONB-5001\", \"last_activity\": \"2020-02-28\", \"i9_status\": \"closed\"},\n    {\"id\": \"ONB-5002\", \"last_activity\": \"2020-02-29\", \"i9_status\": \"closed\"},\n    {\"id\": \"ONB-5003\", \"last_activity\": \"2020-03-01\", \"i9_status\": \"closed\"},\n    {\"id\": \"ONB-5004\", \"last_activity\": \"2019-05-10\", \"i9_status\": \"open\"},\n    {\"id\": \"ONB-5005\", \"last_activity\": \"2018-11-30\", \"i9_status\": \"closed\"},\n]\n\n\nif __name__ == \"__main__\":\n    print(preview(EXPORT, date(2025, 3, 1)))\n```",
+    "question": "Which change must be made before the purge runs?",
+    "options": {
+      "A": "Run it as written; all three 2020 boundary records have last activity more than five years before today.",
+      "B": "Change `<=` to `<` in is_dormant, then run; that excludes the exact-anniversary record from the queue.",
+      "C": "Change years_before to map a February 29 anniversary to March 1, then run; that corrects the leap-day record.",
+      "D": "Compare today against the five-year anniversary of last_activity, apply the March 1 leap rule, then preview the queue."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Against 2025-03-01 the policy makes ONB-5001 (anniversary 2025-02-28) eligible while ONB-5002 (Feb 29 anniversary treated as Mar 1) and ONB-5003 (anniversary 2025-03-01) are not eligible until March 2, but the cutoff test queues both, and only comparing today with the anniversary of last_activity and using the March 1 leap rule fixes both.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-03",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note (payroll analytics): the report below is delivered to client finance teams at 6:00 a.m. and must finish under two seconds. After a December acquisition the tables grew, and the current query now takes 4.8 s p95. This sprint's release train is frozen, so no schema migration can ship. The rule that employees with NULL plan_id are excluded stays as written. A data audit confirmed that several closed periods contain at least one migrated deduction_line row whose employee_id is NULL. Four candidates were measured on the full data set:\n\n- Current query: 4.8 s, 420 MB, no migration.\n- Rewrite the anti-join as NOT EXISTS and pre-aggregate deductions per period: 1.2 s, 95 MB, no migration.\n- Add a covering index on deduction_line(employee_id, period_id, voided): 0.3 s, 60 MB, requires migration.\n- Replace the LEFT JOIN with an INNER JOIN and add DISTINCT: 1.5 s, 110 MB, no migration.\n\n```sql\n-- benefits_gap_report.sql\n-- Lists active employees who have an active benefit plan but no deduction line\n-- for a closed pay period in 2026. Runs nightly in PostgreSQL 15.\n--\n-- Tables:\n--   employee(employee_id, client_id, status, plan_id, hire_date, termination_date)\n--   pay_period(period_id, client_id, period_start, period_end, status)\n--   deduction_line(line_id, employee_id, period_id, deduction_type, amount, voided)\n--\n-- Migration 2025-11 made deduction_line.employee_id nullable; some migrated\n-- rows for closed periods have a NULL employee_id.\n--\n-- Existing indexes:\n--   employee(status, client_id)\n--   pay_period(status, period_end)\n--   deduction_line(employee_id, period_id)\n\nWITH active_employees AS (\n    SELECT e.employee_id,\n           e.client_id,\n           e.plan_id\n    FROM employee e\n    WHERE e.status = 'Active'\n      AND e.termination_date IS NULL\n),\nclosed_periods AS (\n    SELECT p.period_id,\n           p.client_id,\n           p.period_start,\n           p.period_end\n    FROM pay_period p\n    WHERE p.status = 'Closed'\n      AND p.period_end >= DATE '2026-01-01'\n),\nplan_deductions AS (\n    SELECT d.employee_id,\n           d.period_id,\n           SUM(d.amount) AS deducted\n    FROM deduction_line d\n    WHERE d.deduction_type IN ('MED', 'DEN', 'VIS')\n      AND d.voided = FALSE\n    GROUP BY d.employee_id, d.period_id\n)\nSELECT cp.period_id,\n       ae.employee_id,\n       ae.plan_id,\n       COALESCE(pd.deducted, 0) AS deducted\nFROM active_employees ae\nJOIN closed_periods cp\n  ON cp.client_id = ae.client_id\nLEFT JOIN plan_deductions pd\n       ON pd.employee_id = ae.employee_id\n      AND pd.period_id = cp.period_id\nWHERE ae.plan_id IS NOT NULL\n  AND ae.employee_id NOT IN (\n      SELECT dl.employee_id\n      FROM deduction_line dl\n      WHERE dl.period_id = cp.period_id\n        AND dl.voided = FALSE\n  )\nORDER BY cp.period_id, ae.employee_id;\n```",
+    "question": "Which change should the team ship for tonight's run?",
+    "options": {
+      "A": "Keep the current query; it passes the overnight SLA on small clients and needs no migration or extra storage.",
+      "B": "Rewrite the anti-join as NOT EXISTS and pre-aggregate deductions per period; it runs in 1.2 s, uses 95 MB and needs no migration.",
+      "C": "Add the covering index on deduction_line; it runs in 0.3 s with 60 MB and passes checks once the migration slot opens.",
+      "D": "Replace the LEFT JOIN with an INNER JOIN on plan deductions and add DISTINCT; it runs in 1.5 s, uses 110 MB and needs no migration."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Every closed period with a NULL deduction_line.employee_id makes the NOT IN subquery include NULL and returns no rows for that period, and the 4.8 s runtime misses the two-second target; NOT EXISTS with pre-aggregation fixes the NULL logic without a migration (and dominates A on latency and memory), the index violates the migration freeze, and the INNER JOIN drops the missing-deduction employees the report seeks.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-04",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 9,
+    "context": "Task note (tax filing platform): a client's amended quarterly filing has a balance due of $50,000, no signed authorization form on file, and is due in two days. The platform can send only one of the four profiles defined in `PROFILES`; it has no custom or combined profiles. The request is passed to `selectProfile` exactly as described.\n\n```typescript\n// filing_policy.ts\n// Chooses a supported filing profile for a payroll tax filing.\n\nexport type Channel = \"ach\" | \"wire\" | \"check\";\nexport type Timing = \"immediate\" | \"scheduled\";\n\nexport interface FilingProfile {\n  id: string;\n  channel: Channel;\n  timing: Timing;\n  maxAmount: number;\n  requiresSignedForm: boolean;\n  amendedOnly: boolean;\n}\n\nexport const PROFILES: readonly FilingProfile[] = [\n  {\n    id: \"standard-ach\",\n    channel: \"ach\",\n    timing: \"scheduled\",\n    maxAmount: 100_000,\n    requiresSignedForm: false,\n    amendedOnly: false,\n  },\n  {\n    id: \"high-value-wire\",\n    channel: \"wire\",\n    timing: \"immediate\",\n    maxAmount: 1_000_000,\n    requiresSignedForm: true,\n    amendedOnly: false,\n  },\n  {\n    id: \"amended-check\",\n    channel: \"check\",\n    timing: \"immediate\",\n    maxAmount: 50_000,\n    requiresSignedForm: false,\n    amendedOnly: true,\n  },\n  {\n    id: \"amended-wire\",\n    channel: \"wire\",\n    timing: \"scheduled\",\n    maxAmount: 500_000,\n    requiresSignedForm: true,\n    amendedOnly: true,\n  },\n];\n\nexport interface FilingRequest {\n  isAmended: boolean;\n  balanceDue: number;\n  signedFormOnFile: boolean;\n  daysUntilDue: number;\n}\n\nexport function eligibleProfiles(request: FilingRequest): FilingProfile[] {\n  return PROFILES.filter((profile) => {\n    if (profile.amendedOnly !== request.isAmended) return false;\n    if (request.balanceDue > profile.maxAmount) return false;\n    if (profile.requiresSignedForm && !request.signedFormOnFile) return false;\n    return true;\n  });\n}\n\nexport function selectProfile(request: FilingRequest): FilingProfile | null {\n  const eligible = eligibleProfiles(request);\n  if (eligible.length === 0) return null;\n  const urgent = request.daysUntilDue <= 2;\n  const ordered = [...eligible].sort((a, b) => {\n    if (urgent && a.timing !== b.timing) {\n      return a.timing === \"immediate\" ? -1 : 1;\n    }\n    return a.channel.localeCompare(b.channel);\n  });\n  return ordered[0];\n}\n```",
+    "question": "What should the platform send for this request?",
+    "options": {
+      "A": "amended-check; the balance exactly equals its $50,000 cap, the cap rejects only amounts above it, and no signed form is required.",
+      "B": "amended-wire; the two-day deadline puts the request in the urgent branch, which favors an immediate-timing profile.",
+      "C": "No profile; the balance equals amended-check's $50,000 maximum, which the code treats as over the limit.",
+      "D": "A combined amended-check profile with immediate wire timing, because no single listed profile matches the amendment flag and amount."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "amendedOnly excludes the two non-amended profiles, the `balanceDue > maxAmount` test is false at exactly $50,000 so amended-check stays eligible, and amended-wire is excluded because it requires a signed form, leaving the existing amended-check profile as the only result.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-05",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Task note (benefits billing review): plan rule says to prorate using the inclusive number of covered calendar days divided by the inclusive number of calendar days in the period, rounding the premium to cents with half away from zero. For the February 2027 period (February 1 through February 28), an employee whose coverage starts February 22 has a $402.26 monthly premium. The pull request contains only the calculator below and no test changes. The calculated result shown by the branch is $89.39.\n\n```csharp\n// ProrationCalculator.cs\n// Prorates monthly benefit premiums for coverage that starts mid-period.\nusing System;\n\nnamespace Peo.Benefits\n{\n    public class ProrationRequest\n    {\n        public DateTime PeriodStart { get; set; }\n        public DateTime PeriodEnd { get; set; }\n        public DateTime CoverageStart { get; set; }\n        public decimal MonthlyPremium { get; set; }\n    }\n\n    public static class ProrationCalculator\n    {\n        public static bool IsValid(ProrationRequest request)\n        {\n            return request.PeriodEnd > request.PeriodStart\n                && request.CoverageStart <= request.PeriodEnd\n                && request.MonthlyPremium >= 0m;\n        }\n\n        public static int CoveredDays(ProrationRequest request)\n        {\n            DateTime start = request.CoverageStart > request.PeriodStart\n                ? request.CoverageStart\n                : request.PeriodStart;\n            return (request.PeriodEnd - start).Days;\n        }\n\n        public static int PeriodDays(ProrationRequest request)\n        {\n            return (request.PeriodEnd - request.PeriodStart).Days;\n        }\n\n        public static decimal Prorate(ProrationRequest request)\n        {\n            if (!IsValid(request))\n            {\n                throw new ArgumentException(\"Invalid proration request.\");\n            }\n\n            int activeDays = CoveredDays(request);\n            int periodDays = PeriodDays(request);\n\n            if (activeDays <= 0)\n            {\n                return 0m;\n            }\n\n            if (activeDays >= periodDays)\n            {\n                return request.MonthlyPremium;\n            }\n\n            decimal raw = request.MonthlyPremium * activeDays / periodDays;\n            return Math.Round(raw, 2, MidpointRounding.ToEven);\n        }\n    }\n}\n```",
+    "question": "Which review comment is correct?",
+    "options": {
+      "A": "Reject: the active-day count is right, but Math.Round uses ToEven, so the premium should be $100.56 rather than $89.39.",
+      "B": "Reject: both day count and rounding are wrong; inclusive days give 7/28 and away-from-zero gives $100.57, not $89.39.",
+      "C": "Approve: the $11.18 difference sits inside the plan's standard materiality threshold for mid-month coverage starts.",
+      "D": "Approve: a 30/360 day-count convention is standard for monthly premium billing, so 6/27 is the expected fraction."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "February 22 through February 28 inclusive is 7 covered days and February 1 through 28 inclusive is 28 days, so $402.26 x 7/28 = $100.565 rounds half away from zero to $100.57, while the code computes 6/27 and applies ToEven; the other comments rely on outside conventions or thresholds not stated in the context.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-06",
+    "metric": "Trade-off reasoning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note (benefits implementation): tonight's enrollment load for client Calder & Moss must start uploading by 10:40 p.m., and it is now 9:05 p.m.; there is no resubmission window after 10:40 p.m. Any code change requires a 30-minute regression suite and a 20-minute staging dry-run before upload, and building the file takes 10 minutes. The full `EmployeeId` refactor is estimated at 3 hours 15 minutes of coding; calling the existing `canonical_id` helper inside `validate_rows` is estimated at 25 minutes of coding. The carrier rejects a file if two accepted rows have employee IDs that match after trimming and upper-casing. The client has confirmed tonight's file is final and cannot resend it.\n\n```python\n\"\"\"Enrollment file validation for the benefits carrier import.\"\"\"\nfrom dataclasses import dataclass, field\nfrom typing import Iterable\n\n\ndef canonical_id(value: str) -> str:\n    \"\"\"Trim surrounding whitespace and upper-case an employee identifier.\"\"\"\n    return value.strip().upper() if value else \"\"\n\n\n@dataclass\nclass EnrollmentRow:\n    employee_id: str\n    plan_code: str\n    coverage_level: str\n    effective_date: str\n\n\n@dataclass\nclass ValidationReport:\n    accepted: list = field(default_factory=list)\n    rejected: list = field(default_factory=list)\n\n\ndef validate_rows(rows: Iterable[EnrollmentRow]) -> ValidationReport:\n    # Reject duplicate employees before the carrier sees the file.\n    report = ValidationReport()\n    seen = set()\n    for row in rows:\n        employee_id = row.employee_id\n        if not employee_id:\n            continue\n        if employee_id in seen:\n            report.rejected.append((row, \"duplicate employee\"))\n            continue\n        if row.plan_code not in {\"MED\", \"DEN\", \"VIS\"}:\n            report.rejected.append((row, \"unknown plan\"))\n            continue\n        seen.add(employee_id)\n        report.accepted.append(row)\n    return report\n\n\ndef ack_line(report: ValidationReport) -> str:\n    # The carrier acknowledgement lists accepted employees by normalised id.\n    ids = sorted(canonical_id(row.employee_id) for row in report.accepted)\n    return f\"ACCEPTED {len(ids)}: {', '.join(ids)}\"\n\n\ndef load(raw_rows: list[dict]) -> ValidationReport:\n    rows = [\n        EnrollmentRow(\n            employee_id=item.get(\"employee_id\", \"\"),\n            plan_code=item.get(\"plan_code\", \"\"),\n            coverage_level=item.get(\"coverage_level\", \"EE\"),\n            effective_date=item.get(\"effective_date\", \"\"),\n        )\n        for item in raw_rows\n    ]\n    return validate_rows(rows)\n\n\nif __name__ == \"__main__\":\n    sample = [\n        {\"employee_id\": \"e-1042\", \"plan_code\": \"MED\", \"coverage_level\": \"EE\", \"effective_date\": \"2026-01-01\"},\n        {\"employee_id\": \"E-1042 \", \"plan_code\": \"MED\", \"coverage_level\": \"EE\", \"effective_date\": \"2026-01-01\"},\n        {\"employee_id\": \"E-1042\", \"plan_code\": \"DEN\", \"coverage_level\": \"EE\", \"effective_date\": \"2026-01-01\"},\n    ]\n    report = load(sample)\n    print(len(report.accepted), \"accepted;\", len(report.rejected), \"rejected\")\n```",
+    "question": "What should the engineer do?",
+    "options": {
+      "A": "Start the full EmployeeId refactor now; its 3 hour 15 minute fix is thorough, and tonight's file can upload once coding finishes.",
+      "B": "Upload the file as it stands; the carrier rejects only exact duplicate employee IDs, and tonight's mixed IDs differ.",
+      "C": "Call canonical_id before the duplicate check, then run the suite, dry-run and build; 85 of the 95 remaining minutes are used.",
+      "D": "Ask the client to resend a normalised file tonight and hold the load until it arrives, keeping the code unchanged."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "9:05 p.m. to 10:40 p.m. leaves 95 minutes; the helper path needs 25 + 30 + 20 + 10 = 85 minutes and reconciles 'e-1042', 'E-1042 ' and 'E-1042' to one ID before the duplicate check, while the 3 hour 15 minute refactor cannot fit and the client cannot resend.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-07",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 2,
+    "context": "Scenario (payroll tax operations): Today is Thursday, April 17, and it is 5:30 p.m. The PEO runs payroll tax deposits for client Larkspur Veterinary Partners. The client's pay date is Tuesday, April 22, and payroll has already been calculated, so the pay date cannot move.\n\nPEO deposit policy: a standard tax deposit instruction must be entered by 5:00 p.m. two business days before the pay date, with business days excluding weekends and PEO company holidays. If that deadline is missed, a same-day wire may be used only when written client authorization for electronic debits is on file, the tax desk lead approves the wire before 4:00 p.m. on the last business day before the pay date, and the fee fits the client's spending cap. A same-day wire costs $45; a correction or re-run costs $75. Wire fees are charged in the month the wire is scheduled. The client's quarterly return is not due until April 30.\n\nThe PEO holiday calendar shows Friday, April 18 as a company holiday. Larkspur's electronic-debit authorization was signed in January. The tax desk lead left at 5:00 p.m. today, is off Friday, and returns Monday at 9:00 a.m. The controller emailed this morning: \"Our remaining April filing-fee budget is $50, and that is a hard cap; we already spent $120 on a correction last week.\" Separately, the client's office manager asked about parking reimbursements for May.\n\nWhat should the PEO do to get the deposit filed on time?",
+    "question": "What should the PEO do to get the deposit filed on time?",
+    "options": {
+      "A": "Enter the standard deposit instruction before Friday's 5:00 p.m. deadline; the two business days are Friday and Monday.",
+      "B": "Schedule the $45 same-day wire today, since written debit authorization is on file and the fee fits the $50 cap.",
+      "C": "Charge the $75 correction fee and send the same-day wire; the controller's cap covers corrections, not wire fees.",
+      "D": "Obtain the desk lead's approval Monday before 4:00 p.m. and send the $45 same-day wire, which fits under the $50 cap."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Counting back from Tuesday, April 22 with Friday, April 18 a holiday makes the standard deadline Thursday, April 17 at 5:00 p.m. (already missed at 5:30 p.m.), so only the exception applies: the desk lead is back Monday, April 21 before the 4:00 p.m. wire cutoff, authorization is on file, and the $45 wire fee is within the $50 hard cap.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-08",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 5,
+    "context": "Scenario (benefits open enrollment): Meridian Field Services has 412 employees, and its open enrollment window closes tonight at 11:59 p.m.\n\nCarrier file rules: a provisional eligibility file may be submitted before the close when dependent Social Security numbers are missing, provided each affected dependent row carries the PENDING flag; the final file is due within five business days with a valid SSN for every dependent. The carrier rejects the entire file if any employee ID appears on more than one row, even when the rows are identical, and it does not repair duplicates at upload. Where two active rows exist for the same employee, the row matching the latest signed election form is the valid one. PENDING rows are not billed until confirmed in the final file.\n\nThe client's HR director, Dana Okonkwo, wrote at 4:12 p.m.: \"We know seven dependents are missing SSNs. We'd rather submit the provisional file tonight than hold everything, so please use the provisional route. Also, our new wellness vendor needs a headcount for June.\"\n\nThe analyst's audit found seven dependent rows with blank SSNs across six employees and two duplicated employee IDs: E-2041 appears twice with identical rows, and E-3176 appears twice, with an EE row listed first and an EE+SP row second. E-3176's latest signed election form, dated March 18, elects EE+SP; the EE row matches an older superseded form. Payroll for the period is complete, and the broker asked whether the PENDING flag costs extra.\n\nWhat should the PEO team file before the 11:59 p.m. close?",
+    "question": "What should the PEO team file before the 11:59 p.m. close?",
+    "options": {
+      "A": "Drop one identical E-2041 row, keep E-3176's EE+SP row, flag the seven dependent rows PENDING, and submit the provisional file tonight.",
+      "B": "Hold the file until the seven SSNs arrive, then submit a final file before the 11:59 p.m. close with both duplicate rows corrected.",
+      "C": "Drop one row from each duplicate pair keeping the first occurrence, flag the seven dependent rows PENDING, and submit the provisional file tonight.",
+      "D": "Submit the provisional file with the seven PENDING rows tonight and leave the duplicate rows for the carrier to resolve during reconciliation."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The HR director explicitly chose speed by requesting the provisional route, which the carrier permits with blank SSNs only when rows carry PENDING, but duplicate employee IDs cause the whole file to be rejected, so duplicates must be removed and the valid row for E-3176 is the EE+SP row matching the latest signed election form rather than the first-listed EE row.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-09",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 8,
+    "context": "Scenario (payroll disbursement): Cedar Ridge Landscaping has 12 people on its payroll. Its owner, Priya Raman, and operations director Hannah Cole are corporate officers; the other 10 are worksite employees. On Monday Priya sent a signed written request asking that three long-time crew leads, Luis Ortega, Marisol Vega and Andre Boateng, receive paper paychecks instead of direct deposit starting with this week's run. Each of the three signed the PEO's paper-pay election form, and their home addresses were verified against onboarding records last month.\n\nPEO policy sets direct deposit as the default, but allows paper checks for client companies with 10 or fewer worksite employees, with corporate officers not counted, when the client requests it in writing and each affected employee signs the election form. Separately, clients onboarded before January 2023 keep a grandfather allowance for paper checks for up to 15 worksite employees under the same written-request and election-form conditions. Paper checks are mailed by tracked first-class mail; stop-payment replacements take up to two business days; the service carries no fee. Cedar Ridge onboarded in August 2021.\n\nThe client's office moved to a new suite last week, and the owner's nephew joins in June. The payroll coordinator asked whether the three employees need new debit cards for paper checks; they do not. This week's pay date is four business days away, with no conflicting deadline.\n\nHow should the PEO handle the three employees for this week's run?",
+    "question": "How should the PEO handle the three employees for this week's run?",
+    "options": {
+      "A": "Issue paper checks to the three employees; the client has 10 worksite employees and also qualifies under the 2021 grandfather allowance.",
+      "B": "Enroll the three employees in direct deposit; with 12 people on payroll, Cedar Ridge exceeds the 10-employee limit for paper checks.",
+      "C": "Ask the client to resubmit the request on the PEO paper-check form and defer the change until the next pay run.",
+      "D": "Decline paper checks because two-day stop-payment replacements make paper pay too risky when direct deposit is the default."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Cedar Ridge has 10 worksite employees once the two corporate officers are excluded, putting it at the policy limit, and it also onboarded in August 2021 so the pre-2023 grandfather allowance covers it; the written request and signed election forms are on file, so the explicit, low-risk preference for paper checks should be honored.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-10",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 7,
+    "context": "Scenario (payroll compliance): Two withholding orders are active for employee Terrence Whitfield at client Northbay Interiors: a child support order for $300.00 per week (priority 1) and a creditor garnishment for $150.00 per week (priority 2). The PEO withholding rule is to withhold the lesser of the combined active orders or 25% of disposable earnings. Orders are satisfied in stated priority order, any amount left under the cap goes to the next order, and amounts are withheld to the cent.\n\nDisposable earnings are defined by PEO policy as gross wages minus mandatory payroll deductions the PEO is required to withhold (federal income tax, FICA and state income tax), excluding elective deductions such as 401(k) deferrals and employee benefit premiums, and excluding the garnishments themselves. Order amounts and priority do not change without a new court document.\n\nTerrence's paystub this week shows gross wages of $1,850.00; required withholdings of $210.00 federal income tax, $142.00 FICA and $45.00 state income tax; and elective deductions of $100.00 for 401(k) and $80.00 for the health premium. Remittance is due the day after payday, and a missed remittance exposes the PEO to penalties under the orders.\n\nThe client's controller, Ms. Patel, emailed: \"Terrence is going through a hard time. If there is any way to skip the creditor garnishment this week, please do; it's not a hard requirement from us.\" Terrence's next vacation payout is next month, and the controller separately asked about the 401(k) match rate. Payroll closes at noon.\n\nWhat should payroll withhold from Terrence this week?",
+    "question": "What should payroll withhold from Terrence this week?",
+    "options": {
+      "A": "Withhold $300.00 for child support only; the controller asked to skip the creditor garnishment.",
+      "B": "Withhold $300.00 for child support and $63.25 for the creditor garnishment, $363.25 total, and remit on schedule.",
+      "C": "Withhold $300.00 for child support and $150.00 for the creditor garnishment, $450.00 total, and remit on schedule.",
+      "D": "Withhold $300.00 for child support and $18.25 for the creditor garnishment, $318.25 total, and remit on schedule."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Disposable earnings are $1,850.00 minus $397.00 of required withholdings (not the elective $180.00) = $1,453.00, so the 25% cap is $363.25; child support takes $300.00 first and the remaining $63.25 goes to the creditor, while the controller's optional request and the court orders cannot displace the withholding rule.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-11",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 11,
+    "context": "Scenario (vendor selection): The PEO's onboarding team runs about 900 background checks a year across 40 client companies, and the annual budget for background checks is $35,000. Procurement has narrowed the choice to two already-approved vendors, QuickScreen and VerifyPro, with four criteria: annual cost at that volume as low as possible while staying within the budget, median turnaround of three business days or less, a written accuracy guarantee of at least 99%, and acceptance of the PEO's standard consent form without changes. Both vendors can start by the required date and neither requires a minimum volume commitment.\n\nQuickScreen charges $40 per check, with a 10% volume discount applied to the entire order once annual volume exceeds 800 checks. Its median turnaround is 3 business days, its written accuracy guarantee is 99.5%, and it accepts the standard consent form unchanged.\n\nVerifyPro charges $32 per check with no volume discount and a $3,600 annual platform fee. Its median turnaround is 3 business days, its written accuracy guarantee is 99.5%, and it accepts the standard consent form unchanged.\n\nThe current vendor contract expires at the end of next month. One vendor's sales deck uses a blue logo, the other's office is two blocks from the PEO, and a third vendor, CheckMate, withdrew last week. The procurement team has no other stated preferences.\n\nWhich vendor should procurement select?",
+    "question": "Which vendor should procurement select?",
+    "options": {
+      "A": "Select QuickScreen; after the 10% discount its $36 rate is lower than VerifyPro's $32 rate plus the platform fee.",
+      "B": "Select VerifyPro; its $32 per-check rate beats QuickScreen's discounted $36 rate, and the platform fee is fixed.",
+      "C": "Defer selection; the pricing structures cannot be compared without negotiated volume forecasts from both vendors.",
+      "D": "Select either vendor; at 900 checks both cost $32,400 per year and both meet all four stated criteria equally."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "QuickScreen costs 900 x $40 x 0.90 = $32,400 and VerifyPro costs 900 x $32 + $3,600 = $32,400, both within the $35,000 budget and equal on turnaround (3 business days), guarantee (99.5%) and consent form, so the vendors are genuinely tied and either is acceptable.",
+    "pair": ""
+  },
+  {
+    "id": "trade-off-reasoning-12",
+    "metric": "Trade-off reasoning",
+    "type": "business",
+    "indicator": 1,
+    "context": "Scenario (workers' compensation): On Friday, March 6, worksite employee Marcus Bell at client Harborline Foods reported a back strain from lifting a crate at work and was seen at the network clinic the same day. He is scheduled Monday through Friday on eight-hour shifts; the client's Saturday and Sunday are off, and Wednesday, March 11 was a paid client holiday with no work scheduled. The attendance log shows Marcus missed his full scheduled shifts on Monday, March 9 and Tuesday, March 10, was off for the holiday on March 11, and returned to full duty on Thursday, March 12. The incident report was submitted on Friday, March 13. The supervisor's witness statement matches Marcus's account.\n\nThe PEO claims manual lists four acceptable first-report dispositions: accept as medical-only (no full scheduled shift missed and treatment within 24 hours of the incident); accept as lost-time (short) (one or two full scheduled shifts missed, with no conflict and no late-report flag); accept as lost-time (extended) (three or more consecutive full scheduled shifts missed); pend investigation (the injury report conflicts with the witness statement or is submitted more than seven calendar days after the incident, and this disposition takes precedence whenever its condition applies). A paid client holiday on which no work was scheduled does not count as a missed shift.\n\nHarborline is current on workers' comp premiums. Marcus's 30 days of tenure is not a factor in claim acceptance. The clinic's invoice has not arrived yet. A safety newsletter was sent to Harborline last week.\n\nWhich first-report disposition should the claims team assign?",
+    "question": "Which first-report disposition should the claims team assign?",
+    "options": {
+      "A": "Accept as medical-only; treatment began the same day and the missed shifts fall around a paid holiday.",
+      "B": "Accept as lost-time (extended); three consecutive scheduled workdays were missed from March 9 through March 11.",
+      "C": "Accept as lost-time (short); two full scheduled shifts were missed and the report was filed exactly seven days later.",
+      "D": "Pend investigation; the report was submitted seven calendar days after the incident, which is late under the manual."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Marcus missed two full scheduled shifts (March 9 and 10, since the March 11 paid holiday with no work scheduled does not count), the witness statement matches, and March 13 is exactly seven calendar days after March 6 so not more than seven and not late, which matches only 'accept as lost-time (short)' from the acceptable list.",
+    "pair": ""
+  }
+]

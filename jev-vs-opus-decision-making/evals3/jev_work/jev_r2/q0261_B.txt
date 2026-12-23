@@ -1,0 +1,8 @@
+Situation:
+The PEO and Northgate Retail ran a three-year customer refund audit program. In each year both sides chose Share or Protect. The program desk rule: while at least one future scoring round remains and the counterparty's latest move is Share, choose Share. The final-settlement rule applies when the arrangement is one-shot, defined as no future scoring rounds and no repeat contracts available. Under the final-settlement rule, choose Protect to lock the current-period maximum before the counterparty acts; that rule overrides the ordinary Share rule. Payoffs to the PEO: Share/Share $40,000; Protect against counterparty Share $55,000; Share against Protect -$15,000; Protect/Protect $5,000.
+
+Northgate completed years 1-3 choosing Share each year; the PEO also chose Share each year. The master contract ended 31 January. A bridge extension option remains unexercised and expires 30 April; the desk's term sheet says an unexercised option does not create a future scoring round. Both parties signed a mutual release on 2 February stating no future contracts, renewals, or shared references for 24 months. The only remaining interaction is a single true-up decision due Thursday. The purchase-order system still shows the stale label "PO-2024-REPEAT". The account director emailed, "Three good years; share generously to protect the relationship." A town hall about office renovations is Friday, and the year-3 audit closed with no exceptions.
+
+Question: What action should the PEO take in the one-time true-up?
+
+Claim: The answer to the question "What action should the PEO take in the one-time true-up?" is: Protect, because the true-up is one-shot and the final-settlement rule applies.

@@ -1,0 +1,15 @@
+Situation:
+Alder & Finch Design's HR manager, Renee Castillo, emails the PEO service desk on Tuesday, June 10, 2025 at 2:14 p.m.: "Our new HR vendor needs the pay code on our payroll register to read 'Exempt Salary' instead of 'Salaried'. Can you change it before this Friday's run?"
+
+PEO rules for pay code labels:
+
+- A pay code's display label appears on the employee portal, payroll register headers and new payslips. Display labels can be changed per client by HR operations without changing any calculation.
+- Label changes are effective for the next pay run only when received by 5:00 p.m. on the Monday before a Friday pay run; later requests take effect on the following run.
+- Pay code IDs (for example SAL and HOU) are written to the client's general-ledger export and the tax filing interface. Changing an ID needs integration testing and 30 days' notice to the client's accounting vendor.
+- Payslips already issued keep the label that was active when they were issued.
+
+Alder & Finch runs payroll every other Friday: June 13, June 27 and July 11. Their general-ledger export picks up pay code ID SAL, and the client confirmed the HR vendor reads only the label text from the register, not the ID. Earlier this year the client changed its cost-center layout, and its benefits open enrollment begins in August.
+
+Question: What should HR operations do?
+
+Claim: The answer to the question "What should HR operations do?" is: Change the display label for the June 13 run and regenerate past payslips so they show the new label.

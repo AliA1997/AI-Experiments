@@ -1,0 +1,75 @@
+Situation:
+Task note — Ticket #5418: All times are UTC. The PEO published phishing notice PHISHING-2026-11 (notice_id 4102) to the employee portal at 08:00 on Nov 3. Under the display rule, an employee has seen the notice only if they opened it on the PORTAL channel at or after publication and stayed at least 10 seconds. The compliance dashboard runs the query below for client Larkspur Dental (client_id 12), whose three employees had these notice_views rows that morning:
+- Lena Petrov: PORTAL at 08:14 with dwell 42; EMAIL_PING at 08:16 with dwell 0.
+- Curtis Hale: EMAIL_PING at 08:25 with dwell 0; he never opened the portal.
+- Ravi Anand: PORTAL at 08:30 with dwell 4.
+
+```sql
+-- File: Compliance/notice_audit.sql
+-- Purpose: list employees who have not completed the portal phishing notice.
+-- Email preview pings are stored in the same table with channel = 'EMAIL_PING'.
+
+WITH notice AS (
+    SELECT notice_id, published_at_utc
+    FROM compliance.notices
+    WHERE notice_code = 'PHISHING-2026-11'
+),
+eligible AS (
+    SELECT
+        e.employee_id,
+        e.client_id,
+        e.display_name,
+        e.work_email,
+        e.hire_date,
+        e.employment_status
+    FROM hr.employees e
+    WHERE e.employment_status IN ('ACTIVE', 'LEAVE')
+      AND e.hire_date <= DATE '2026-11-03'
+      AND e.client_id = 12
+),
+ranked_views AS (
+    SELECT
+        v.employee_id,
+        v.notice_id,
+        v.view_id,
+        v.channel,
+        v.viewed_at_utc,
+        v.dwell_seconds,
+        ROW_NUMBER() OVER (
+            PARTITION BY v.employee_id, v.notice_id
+            ORDER BY v.viewed_at_utc DESC, v.view_id DESC
+        ) AS rn
+    FROM compliance.notice_views v
+    WHERE v.notice_id = 4102
+),
+qualified AS (
+    SELECT r.employee_id
+    FROM ranked_views r
+    CROSS JOIN notice n
+    WHERE r.rn = 1
+      AND r.channel = 'PORTAL'
+      AND r.viewed_at_utc >= n.published_at_utc
+      AND COALESCE(r.dwell_seconds, 0) >= 10
+)
+SELECT
+    el.employee_id,
+    el.display_name,
+    CASE
+        WHEN q.employee_id IS NOT NULL THEN 'SEEN'
+        ELSE 'NOT_NOTIFIED'
+    END AS notice_state
+FROM eligible el
+LEFT JOIN qualified q
+       ON q.employee_id = el.employee_id
+ORDER BY el.employee_id;
+
+-- Supporting detail used by the compliance dashboard:
+-- SELECT employee_id, channel, viewed_at_utc, dwell_seconds
+-- FROM compliance.notice_views
+-- WHERE notice_id = 4102
+-- ORDER BY employee_id, viewed_at_utc;
+```
+
+Question: Which statement correctly describes who actually saw the notice and what the dashboard query lists?
+
+Claim: The answer to the question "Which statement correctly describes who actually saw the notice and what the dashboard query lists?" is: Only Curtis is NOT_NOTIFIED: Lena is SEEN from her portal view and Ravi is SEEN because he opened the portal after publication.

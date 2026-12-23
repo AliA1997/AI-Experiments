@@ -1,0 +1,78 @@
+Situation:
+Task note: The client-strategy desk scored three proposals for the Pinehurst Foods wellness program. `fixed` has a $120,000 pool with 52% to the PEO and no costs. `prevention` expands the pool to $150,000 with 46% to the PEO and a $4,000 PEO pilot cost. `preventionPlus` expands the pool to $153,000 with 42% to the PEO and the same $4,000 PEO pilot cost. Which option and joint net value does `recommend` return?
+
+```typescript
+type OfferKind = "fixed" | "prevention" | "preventionPlus";
+
+interface Offer {
+  kind: OfferKind;
+  pool: number;
+  peoSharePct: number;
+  peoCost?: number;
+  clientCost?: number;
+}
+
+interface ScoredOffer extends Offer {
+  peoGross: number;
+  clientGross: number;
+  peoNet: number;
+  clientNet: number;
+  jointNet: number;
+}
+
+const FLOORS = {
+  peoNet: 61_000,
+  clientNet: 55_000,
+} as const;
+
+function roundDollars(amount: number): number {
+  return Math.round(amount);
+}
+
+export function scoreOffer(offer: Offer): ScoredOffer {
+  const peoGross = roundDollars(offer.pool * offer.peoSharePct);
+  const clientGross = offer.pool - peoGross;
+  const peoCost = offer.peoCost ?? 0;
+  const clientCost = offer.clientCost ?? 0;
+  const peoNet = peoGross - peoCost;
+  const clientNet = clientGross - clientCost;
+  return {
+    ...offer,
+    peoGross,
+    clientGross,
+    peoNet,
+    clientNet,
+    jointNet: peoNet + clientNet,
+  };
+}
+
+function clearsFloors(scored: ScoredOffer): boolean {
+  return scored.peoNet >= FLOORS.peoNet && scored.clientNet >= FLOORS.clientNet;
+}
+
+export function recommend(offers: readonly Offer[]): ScoredOffer | null {
+  const eligible = offers.map(scoreOffer).filter(clearsFloors);
+  if (eligible.length === 0) {
+    return null;
+  }
+
+  // The pilot template ranked by PEO gross share; this desk ranks by
+  // joint net value and uses PEO net only as a tiebreaker.
+  eligible.sort((a, b) => {
+    if (b.jointNet !== a.jointNet) {
+      return b.jointNet - a.jointNet;
+    }
+    return b.peoNet - a.peoNet;
+  });
+
+  return eligible[0];
+}
+
+export function describeChoice(choice: ScoredOffer): string {
+  return `${choice.kind}: PEO $${choice.peoNet}, client $${choice.clientNet}, joint $${choice.jointNet}`;
+}
+```
+
+Question: Which option and joint net value does `recommend` return for the three Pinehurst Foods proposals?
+
+Claim: The answer to the question "Which option and joint net value does `recommend` return for the three Pinehurst Foods proposals?" is: Fixed Split, with a joint net value of $120,000.

@@ -1,0 +1,12 @@
+Situation:
+You are a payroll compliance specialist at the PEO. Yesterday you sent Harborline Logistics a written start-date notice for a county support order on employee Andre Bell, scheduling withholding to begin on the Wednesday, March 20 pay date.
+
+The PEO's support-order rule works in this order. First, the receipt date is the date the intake desk logged the order, except that if the order is not logged within one business day after the date stamped on it by the intake desk, the stamped date becomes the receipt date. Second, the five-business-day processing window begins on the first PEO business day after the receipt date; only PEO business days count, and the PEO office is closed on its annual service day, Friday, March 8. Third, withholding begins on the first pay date that falls after the window closes. This year March 1 falls on a Friday. Harborline's weekly pay dates are Wednesdays: March 6, March 13, March 20 and March 27.
+
+The order was stamped as received on Friday, March 1, and the intake desk logged it on Tuesday, March 5. This morning, March 6, the payroll compliance supervisor sent you a note: "Your notice has the wrong start date. Intake logged this too late for the logged date to control, so the stamp date is the receipt date and withholding starts March 13." The employee has direct deposit to a credit union, Harborline's HR lead is on vacation, and the county remittance desk wants the notice corrected before the March 13 pay run. Your original notice was sent to Harborline's payroll mailbox and copied to the case file.
+
+Question: How should you respond to the supervisor's note?
+
+Question: How should you respond to the supervisor's note?
+
+Claim: The answer to the question "How should you respond to the supervisor's note?" is: Reply that March 20 stands because five PEO business days from the logged date, skipping the service day, end March 13.

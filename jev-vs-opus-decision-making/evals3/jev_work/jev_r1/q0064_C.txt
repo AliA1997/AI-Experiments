@@ -1,0 +1,13 @@
+Situation:
+Client Fairview Property Group reported on Wednesday, February 25, 2026, that its payroll specialist had mistakenly paid employee Simone Okafor for 12 extra hours in the February 13 paycheck. The overpayment was $432.00 gross and $310.00 net after taxes. On Monday, March 2, 2026, the PEO hand-delivered a written notice to Simone describing the overpayment and stating that recovery would begin from her next paycheck. The next pay date is Friday, March 6, 2026; the following pay date is Friday, March 20, 2026.
+
+Policy PAY-9:
+- An overpayment caused by PEO error is recovered by payroll deduction only after written notice is delivered at least five calendar days before a pay date; the delivery date and the pay date itself are not counted. The outstanding balance equals the net overpayment the employee received; withheld taxes are corrected separately.
+- The deduction from any paycheck is the smallest of: the outstanding balance, 10% of gross pay for that paycheck, or the amount that leaves net pay at or above the $1,200 protected floor.
+- The remainder is recovered from later paychecks under the same cap.
+
+Simone's March 6 paycheck is expected to show $2,400.00 gross pay and $1,100.00 in taxes and benefit deductions before any recovery; the March 20 check is expected to be the same. The client's controller says to take the full $432 from the March 6 check because Simone has already acknowledged the error and "rent is cheaper than honesty." Simone says she never noticed the extra pay and asks for time to repay.
+
+Question: What should the PEO do?
+
+Claim: The answer to the question "What should the PEO do?" is: Deduct the full $310 on March 6 as the controller directs.

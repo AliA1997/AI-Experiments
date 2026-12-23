@@ -1,0 +1,13 @@
+Situation:
+Task: process the COBRA election for former employee Renee Alvarez at client Sable Ridge Analytics and record whether she is enrolled for coverage continuing February 1, 2026.
+
+COBRA administration rules in the PEO's guide:
+- The 60-day election period starts on the later of the coverage end date or the date the election notice is mailed to the participant. The trigger day itself is not counted; counting starts the next calendar day, and the 60th day is the last day to elect.
+- If the 60th day is a Saturday, Sunday or PEO holiday, the deadline moves to the next business day.
+- An election is valid only if it is postmarked on or before the deadline. A late election cannot be accepted, and there is no late-election exception.
+
+Facts: Renee's coverage ended January 31, 2026. The election notice was mailed February 3, 2026. Her election form was postmarked April 7, 2026. A voicemail from Renee says she mailed it Monday and has a doctor's appointment next week. The carrier's billing team emailed to ask whether to set up her March installment, and the PEO holiday calendar shows no holidays after February 16.
+
+Question: What should the COBRA administrator record about the election?
+
+Claim: The answer to the question "What should the COBRA administrator record about the election?" is: Election invalid; the deadline was Monday, April 6, 2026 and the postmark was April 7, 2026.

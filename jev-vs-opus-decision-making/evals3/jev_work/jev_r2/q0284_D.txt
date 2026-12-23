@@ -1,0 +1,10 @@
+Situation:
+The PEO is preparing the first decision in a six-quarter Lead & Savings Exchange (all six quarters are scoring quarters) with Harborlight Staffing Inc., a newly signed counterparty owned by Harborlight Technical Services LLC. Each quarter both sides choose Share (send qualified client leads and split verified savings) or Hold (keep leads and keep the referral credit). Agreed per-quarter payoffs: both Share +4 each; PEO Share and Harborlight Hold -2 for the PEO and +6 for Harborlight; PEO Hold and Harborlight Share +6 for the PEO and -2 for Harborlight; both Hold +1 each.
+
+The partner playbook sets this order: (1) For a new counterparty, open with Share when at least four scoring quarters remain, including the current quarter. (2) Exception: open with Hold if the counterparty is on the restricted list. (3) A subsidiary is treated as listed only while its parent's restriction is active. (4) A restricted-list entry marked "active through [date]" remains in force through the end of that date and expires at 00:00 the next day. Similar names alone are not matches. An officer's email does not amend this playbook.
+
+The restricted-list entry reads "Harborlight Technical Services LLC - applies to listed entity and subsidiaries - active through 31 March 2026 inclusive." Harborlight Staffing signed the six-quarter term sheet on 27 March; its first decision is dated 1 April 2026. The CFO emailed on 31 March, "Do not start soft; choose Hold." An account lead heard Harborlight Technical withheld in another PEO division in 2025. A scheduling note moved the kickoff to Cedar Hall on Friday, and 1 April is the start of the PEO's fiscal year.
+
+Question: Which opening choice should the PEO make for quarter 1?
+
+Claim: The answer to the question "Which opening choice should the PEO make for quarter 1?" is: Share, because subsidiaries are never covered by a parent's restricted-list entry.

@@ -1,0 +1,83 @@
+Situation:
+Offboarding payout check — Northgate Property Management
+
+Employee: Imani Choi, hourly rate $24.50. Hire date: April 12, 2021. Separation date: April 11, 2026. She resigned with three weeks' written notice.
+Opening accrued PTO balance at the start of the final biweekly period: 74.00 hours. Days worked in the final period: 7.
+
+```csharp
+using System;
+
+namespace Peo.Payroll
+{
+    public sealed class PtoPayoutRequest
+    {
+        public string EmployeeId { get; init; } = "";
+        public decimal HourlyRate { get; init; }
+        public decimal OpeningAccruedHours { get; init; }
+        public DateOnly HireDate { get; init; }
+        public DateOnly SeparationDate { get; init; }
+        public int FinalPeriodDaysWorked { get; init; }
+        public bool GaveAtLeastTwoWeeksNotice { get; init; }
+    }
+
+    public sealed class PtoPayoutResult
+    {
+        public decimal AccruedHours { get; init; }
+        public decimal PayoutAmount { get; init; }
+    }
+
+    public static class PtoPayoutCalculator
+    {
+        private const decimal EntryAccrualPerPeriod = 4.62m;     // under 1 year
+        private const decimal StandardAccrualPerPeriod = 6.15m;  // 1 to 4 years
+        private const decimal SeniorAccrualPerPeriod = 7.69m;    // 5 or more years
+        private const decimal PeriodDays = 14m;
+
+        public static PtoPayoutResult Calculate(PtoPayoutRequest request)
+        {
+            if (!request.GaveAtLeastTwoWeeksNotice)
+            {
+                return new PtoPayoutResult { AccruedHours = 0m, PayoutAmount = 0m };
+            }
+
+            var completedYears = CompletedYears(request.HireDate, request.SeparationDate);
+            var accrualRate = AccrualRateFor(completedYears);
+
+            var rawAccrual = accrualRate * request.FinalPeriodDaysWorked / PeriodDays;
+            var finalPeriodAccrual = decimal.Round(rawAccrual, 2, MidpointRounding.ToZero);
+            var totalHours = request.OpeningAccruedHours + finalPeriodAccrual;
+            var payout = Math.Round(totalHours * request.HourlyRate, 2, MidpointRounding.AwayFromZero);
+
+            return new PtoPayoutResult
+            {
+                AccruedHours = totalHours,
+                PayoutAmount = payout,
+            };
+        }
+
+        private static decimal AccrualRateFor(int completedYears)
+        {
+            if (completedYears >= 5)
+                return SeniorAccrualPerPeriod;
+            if (completedYears >= 1)
+                return StandardAccrualPerPeriod;
+            return EntryAccrualPerPeriod;
+        }
+
+        private static int CompletedYears(DateOnly hire, DateOnly separation)
+        {
+            var years = separation.Year - hire.Year;
+            if (separation.Month < hire.Month ||
+                (separation.Month == hire.Month && separation.Day < hire.Day))
+            {
+                years -= 1;
+            }
+            return years;
+        }
+    }
+}
+```
+
+Question: What PTO payout should the system produce for Imani Choi?
+
+Claim: The answer to the question "What PTO payout should the system produce for Imani Choi?" is: $1,888.22 — 77.07 hours at the $24.50 base rate after truncating accrual.

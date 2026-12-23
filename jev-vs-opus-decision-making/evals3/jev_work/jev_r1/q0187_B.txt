@@ -1,0 +1,67 @@
+Situation:
+Ticket T&A-887: weekly hours report shows duplicate rows.
+Client: Larkspur Fitness. The report query below returns some employees twice with the same client and split hours. Three attempts have been made, and each time the reporter replied only "Still wrong." with no further detail.
+
+Attempt 1: added DISTINCT to the outer SELECT. Reply: "Still wrong."
+Attempt 2: added assignments_all and a status filter to the assignment join. Reply: "Still wrong."
+Attempt 3: wrapped the final select in a second GROUP BY on employee and client. Reply: "Still wrong."
+
+Current query:
+
+```sql
+-- reports/weekly_hours.sql
+-- Hours by employee and client for the week of 2026-03-02.
+-- Source tables: timesheets, assignments_all, clients, employees.
+-- Report owner: Workforce Analytics.
+WITH week_timesheets AS (
+    SELECT
+        t.timesheet_id,
+        t.employee_id,
+        t.work_date,
+        t.hours,
+        t.assignment_id,
+        t.earnings_code,
+        t.note
+    FROM timesheets t
+    WHERE t.work_date >= DATE '2026-03-02'
+      AND t.work_date <  DATE '2026-03-09'
+),
+assignment_clients AS (
+    SELECT
+        a.assignment_id,
+        a.employee_id,
+        a.client_id,
+        a.status,
+        a.start_date,
+        a.end_date
+    FROM assignments_all a
+),
+approved AS (
+    SELECT *
+    FROM week_timesheets
+    WHERE hours > 0
+      AND (note IS NULL OR note NOT LIKE 'VOID%')
+)
+SELECT DISTINCT
+    e.employee_id,
+    e.employee_number,
+    e.display_name,
+    c.client_name,
+    SUM(ts.hours) AS total_hours
+FROM approved ts
+JOIN assignment_clients ac
+  ON ac.assignment_id = ts.assignment_id
+ AND ac.employee_id = ts.employee_id
+JOIN clients c
+  ON c.client_id = ac.client_id
+JOIN employees e
+  ON e.employee_id = ts.employee_id
+WHERE ac.status = 'ACTIVE'
+GROUP BY e.employee_id, e.employee_number, e.display_name, c.client_name
+ORDER BY e.display_name, c.client_name;
+```
+
+
+Question: After the third attempt the reporter again replies only 'Still wrong.' What should you do next?
+
+Claim: The answer to the question "After the third attempt the reporter again replies only 'Still wrong.' What should you do next?" is: Change assignments_all back to assignments and remove the status filter to restore the original join.

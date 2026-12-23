@@ -1,0 +1,13 @@
+Situation:
+From: Dana Whitfield, Owner, Cedar Ridge Dental - Tuesday 9:05 a.m.
+Subject: Duplicate ACH debit
+"I authorize payroll operations to reverse the duplicate ACH debit of $2,730.00 that pulled from our operating account and return it to us today. You do not need to ask me again about this one."
+
+From: payroll teammate - Tuesday 11:20 a.m.
+"Can you process that Cedar Ridge reversal now? The bank cut-off is 4 p.m."
+
+The ACH exception log for Cedar Ridge shows two pulls of $2,730.00 settled on September 15, both stamped with trace number 0987654321, and one pull of $1,200.00 on September 16 stamped 1122334455. The bank's duplicate-debit rule says a reversal is valid when two settled pulls share the same trace number and the client's authorized signer has authorized the reversal in writing; the duplicate pull is reversed in full and the original pull stays in place. Separately, the payroll adjustment policy sets approval levels for client-authorized money movements: adjustments under $2,500 need only the authorized signer's written approval, and adjustments of $2,500 or more also need the tax controller's written approval. An exception overrides those levels: reversals of duplicate ACH debits proven by matching trace numbers need only the authorized signer's written approval at any amount. The signer roster lists Dana Whitfield as Cedar Ridge's owner and authorized signer. The tax controller is at an offsite until Wednesday. Cedar Ridge's office manager has called twice about the refund, the dental-plan renewal is in January, and the bank's branch lobby is closed Friday.
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Reverse both $2,730.00 pulls and the $1,200.00 pull while the bank window is open; the duplicate pattern covers all three pulls.

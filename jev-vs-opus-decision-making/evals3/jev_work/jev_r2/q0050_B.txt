@@ -1,0 +1,85 @@
+Situation:
+Open-enrollment sync: Atef Mansour is on plan GLD-2 (waitingDays 45, minWeeklyHours 25, graceDays 5). He was hired 2026-02-28, works 28 hours per week onsite, and is not a rehire. Current policy: defaultWaitingDays 30, standardMinHours 30, remoteAllowed false. On 2026-03-20 the team sets defaultWaitingDays to 0 for every plan and runs evaluate() for Atef.
+
+```typescript
+// benefits/eligibility.ts
+// Coverage eligibility check used by the open-enrollment sync job.
+
+export type CoverageStatus = "eligible" | "pending" | "ineligible";
+
+export interface Employee {
+  id: string;
+  hireDate: string;        // ISO date, YYYY-MM-DD
+  hoursPerWeek: number;
+  location: "onsite" | "remote";
+  rehire: boolean;
+}
+
+export interface Plan {
+  code: string;
+  waitingDays: number | null;   // null means fall back to the policy default
+  minWeeklyHours: number;
+  graceDays: number;
+}
+
+export interface Policy {
+  defaultWaitingDays: number;
+  standardMinHours: number;
+  remoteAllowed: boolean;
+}
+
+export interface EligibilityResult {
+  status: CoverageStatus;
+  reason: "hours" | "waiting" | "location" | "met";
+  daysLeft?: number;
+}
+
+const MS_PER_DAY = 86_400_000;
+
+export function daysBetween(fromIso: string, toIso: string): number {
+  const from = Date.parse(`${fromIso}T00:00:00Z`);
+  const to = Date.parse(`${toIso}T00:00:00Z`);
+  return Math.floor((to - from) / MS_PER_DAY);
+}
+
+export function resolveHoursFloor(plan: Plan, policy: Policy): number {
+  // The plan's own minimum is the hours floor for eligibility.
+  return Math.max(plan.minWeeklyHours, policy.standardMinHours);
+}
+
+export function evaluate(
+  employee: Employee,
+  plan: Plan,
+  policy: Policy,
+  asOf: string,
+): EligibilityResult {
+  const hourFloor = resolveHoursFloor(plan, policy);
+  if (employee.hoursPerWeek < hourFloor) {
+    return { status: "ineligible", reason: "hours" };
+  }
+
+  const waitDays = plan.waitingDays ?? policy.defaultWaitingDays;
+  const elapsed = daysBetween(employee.hireDate, asOf);
+  if (elapsed < waitDays) {
+    return { status: "pending", reason: "waiting", daysLeft: waitDays - elapsed };
+  }
+
+  if (employee.location === "remote" && !policy.remoteAllowed) {
+    return { status: "pending", reason: "location" };
+  }
+
+  return { status: "eligible", reason: "met" };
+}
+
+export function summarize(results: EligibilityResult[]): string {
+  const counts = { eligible: 0, pending: 0, ineligible: 0 };
+  for (const result of results) {
+    counts[result.status] += 1;
+  }
+  return `eligible=${counts.eligible} pending=${counts.pending} ineligible=${counts.ineligible}`;
+}
+```
+
+Question: After defaultWaitingDays is set to 0, what will evaluate() return for Atef?
+
+Claim: The answer to the question "After defaultWaitingDays is set to 0, what will evaluate() return for Atef?" is: Pending; 10 days remain in the waiting period.

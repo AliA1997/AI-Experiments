@@ -1,0 +1,13 @@
+Situation:
+Final pay for a terminated employee.
+Client: Lantern Bay Dental. Employee: Marcus Okafor, dental hygienist, terminated Thursday, April 2, 2026. His final pay includes 6.5 accrued vacation hours at $28.00 per hour, paid at the PEO's standard 1.0x payout rate.
+
+Policy PAY-17: final wages must be released within three business days of termination, not counting the termination day. PEO-observed holidays do not count as business days. If a direct deposit is returned, the PEO must not resubmit to the same account; it must obtain verified replacement banking details, or issue a manual check from the disbursement account after the employee confirms identity in writing.
+
+The PEO is closed Friday, April 3 for its annual spring holiday. On Monday, April 6, the payroll clerk resubmitted the net pay by ACH to the account on file. On Tuesday, April 7, the bank return notice arrived with the reason "account closed." Marcus has not provided new banking information. The client's office manager emailed asking whether the July dental premium rates were finalized, and another employee asked to swap Friday shifts. The disbursement account has a $25,000 daily limit.
+
+The payroll clerk asks what to do next about Marcus's final pay.
+
+Question: Given the returned ACH and PAY-17, what should the PEO do next?
+
+Claim: The answer to the question "Given the returned ACH and PAY-17, what should the PEO do next?" is: Hold the final pay until the April 17 regular run, since a returned ACH restarts the three-day clock.

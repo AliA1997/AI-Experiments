@@ -1,0 +1,19 @@
+Situation:
+Client: Larkin Precision, weekly payroll.
+From: Marta Villanueva, HR Manager, Larkin Precision
+To: PEO Payroll
+Subject: Final pay for Luis Ortega
+
+Luis Ortega (worksite employee, hired January 8 of this year) resigned on Wednesday, March 18. Please process his final pay. He worked these hours in the workweek of March 16-22: Monday 10, Tuesday 10, Wednesday 9. His hourly rate is $22.00. He also has $150 outstanding on a payroll advance; a signed payroll advance authorization is on file. Our HRIS shows 24 hours of unused vacation and 40 hours of unused sick leave for him. He is not on a garnishment. His manager, who is on vacation until March 30, has left his timesheet approved, and our quarterly safety audit is due April 2.
+
+PEO payroll policy:
+- Final wages cover hours worked through the termination date at the employee's regular rate, plus overtime at 1.5 times the regular rate for hours over 40 in the workweek.
+- Unused vacation is paid on final wages only for employees who have completed the 90-day introductory period. Employees do not accrue vacation during the introductory period; balances shown in HRIS for those employees are projected and not payable. Sick leave is never paid out.
+- Outstanding payroll advances may be deducted from final wages when a signed advance authorization is on file.
+- Final wages are paid on the next regular payday. Larkin Precision's next regular payday is Friday, March 27.
+
+What should payroll do next?
+
+Question: What should payroll do next?
+
+Claim: The answer to the question "What should payroll do next?" is: Pay $488.00 on March 27: 29 hours at $22.00, no vacation or sick payout, less the $150 advance.

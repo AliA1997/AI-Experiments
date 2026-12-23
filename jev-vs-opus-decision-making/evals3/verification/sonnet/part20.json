@@ -1,0 +1,14 @@
+{
+"q0241": {"answer": "C", "conf": 0.95, "why": "It is the minimal fix that leaves other behavior unchanged."},
+"q0242": {"answer": "C", "conf": 0.98, "why": "Driving roles are excluded from any waiver."},
+"q0243": {"answer": "A", "conf": 0.97, "why": "14 of 30 is below the gate and 24 of 40 reaches 60%."},
+"q0244": {"answer": "D", "conf": 0.97, "why": "The code already takes the maximum and the request must go to compliance."},
+"q0245": {"answer": "D", "conf": 0.95, "why": "It uses views, includes client_id and returns exactly four columns."},
+"q0246": {"answer": "C", "conf": 0.99, "why": "Retries after a timeout can pay twice irreversibly."},
+"q0247": {"answer": "C", "conf": 0.97, "why": "The conversion multiplies where it should divide."},
+"q0248": {"answer": "C", "conf": 0.98, "why": "The attached payroll calendar covers the pay date question."},
+"q0249": {"answer": "B", "conf": 0.98, "why": "Bank verification is VERIFIED before the cutoff."},
+"q0250": {"answer": "A", "conf": 0.7, "why": "The query returns one row per employee for the 400, costing $8."},
+"q0251": {"answer": "D", "conf": 0.98, "why": "No signed extension exists, so the item goes in the transition report."},
+"q0252": {"answer": "C", "conf": 0.9, "why": "The authorized signer approved these filings and the filter selects that client and quarter."}
+}

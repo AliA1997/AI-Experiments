@@ -1,0 +1,91 @@
+Situation:
+Task note — Ticket #5567: All system times are UTC on Oct 22. The benefits portal cached employee Rosa Delgado's 2026 FSA summary at 10:50 showing $600.00 available. Her 2026 ledger contains: election +$1,000.00 posted Jan 2; claim reimbursement -$400.00 posted Sep 12; manual adjustment -$300.00 posted Oct 22 at 11:05; scheduled correction +$200.00 with posted_at Oct 25 00:00. At 11:20 Rosa checks the portal tile and plans to buy prescription glasses for $300.00, then file a $300.00 claim through the plan.
+
+The service below serves both the portal tile and the claim pre-check.
+
+```python
+# benefits/fsa_balance.py
+# FSA balance display and claim pre-check for the employee portal.
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Callable, Iterable
+
+
+@dataclass(frozen=True)
+class LedgerEntry:
+    employee_id: str
+    plan_year: int
+    amount_cents: int  # positive = election or credit, negative = claim or debit
+    posted_at: datetime
+
+
+@dataclass(frozen=True)
+class CachedSummary:
+    employee_id: str
+    plan_year: int
+    available_cents: int
+    refreshed_at: datetime
+
+
+class SummaryCache:
+    def __init__(self) -> None:
+        self._rows: dict[tuple[str, int], CachedSummary] = {}
+
+    def put(self, summary: CachedSummary) -> None:
+        self._rows[(summary.employee_id, summary.plan_year)] = summary
+
+    def get(self, employee_id: str, plan_year: int) -> CachedSummary | None:
+        return self._rows.get((employee_id, plan_year))
+
+
+class FsaService:
+    CACHE_TTL = timedelta(hours=24)
+
+    def __init__(
+        self,
+        entries: Iterable[LedgerEntry],
+        cache: SummaryCache,
+        clock: Callable[[], datetime],
+    ) -> None:
+        self._entries = list(entries)
+        self._cache = cache
+        self._clock = clock
+
+    def live_available_cents(self, employee_id: str, plan_year: int) -> int:
+        now = self._clock()
+        return sum(
+            e.amount_cents
+            for e in self._entries
+            if e.employee_id == employee_id
+            and e.plan_year == plan_year
+            and e.posted_at <= now
+        )
+
+    def dashboard_summary(self, employee_id: str, plan_year: int) -> CachedSummary:
+        cached = self._cache.get(employee_id, plan_year)
+        now = self._clock()
+        if cached is not None and now - cached.refreshed_at < self.CACHE_TTL:
+            return cached
+
+        summary = CachedSummary(
+            employee_id=employee_id,
+            plan_year=plan_year,
+            available_cents=self.live_available_cents(employee_id, plan_year),
+            refreshed_at=now,
+        )
+        self._cache.put(summary)
+        return summary
+
+    def precheck_claim(
+        self, employee_id: str, plan_year: int, claim_cents: int
+    ) -> tuple[bool, int]:
+        available = self.live_available_cents(employee_id, plan_year)
+        return (claim_cents < available, available)
+
+    def approval_cap_cents(self, employee_id: str, plan_year: int) -> int:
+        return max(0, self.live_available_cents(employee_id, plan_year))
+```
+
+Question: Which outcome should the PEO expect when Rosa buys the glasses and files the $300 claim?
+
+Claim: The answer to the question "Which outcome should the PEO expect when Rosa buys the glasses and files the $300 claim?" is: Rosa sees $600 and files a $300 claim; precheck rejects it because the live sum is $300 and the test is claim_cents < available_cents.

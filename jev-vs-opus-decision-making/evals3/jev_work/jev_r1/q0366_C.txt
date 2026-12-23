@@ -1,0 +1,12 @@
+Situation:
+Client: Alder Ridge Manufacturing. Payroll is semi-monthly; this is the first of two December paychecks.
+Plan rules:
+- Only base pay is eligible compensation; bonuses and expense reimbursements are excluded.
+- The employer matches 100% of the employee's deferral up to 3% of eligible pay, plus 50% of the deferral between 3% and 5% of eligible pay. Deferrals above 5% receive no match.
+- Match is calculated and rounded to the nearest cent on each paycheck, and the annual employer match cap of $1,200 per employee is applied paycheck by paycheck.
+Employee: Priya Raman, elected a 6% deferral. Her December 15 paycheck shows base pay $3,250.00, a quarterly bonus of $1,500.00, and a $200.00 cell phone reimbursement. Employer match already deposited for her in 2026 through November 30 is $1,115.00. Priya's deferral is 6% of base pay only, and her year-to-date deferrals have not changed.
+A payroll clerk noted that Priya's bonus is paid on the same check as her base pay and suggested that the match should be calculated on the full check amount. The plan administrator confirmed the plan year ends December 31.
+
+Question: How much employer match is deposited for Priya Raman on the December 15 paycheck?
+
+Claim: The answer to the question "How much employer match is deposited for Priya Raman on the December 15 paycheck?" is: $190.00, because the bonus is eligible compensation even though the reimbursement is not.

@@ -1,0 +1,26 @@
+Situation:
+Maple Ridge Staffing runs payroll tax notice outreach for client worksites. Each four-send review block uses one channel only, and the team reviews the completed block against a rolling leaderboard that keeps the most recent completed block result for each channel regardless of age.
+
+The review rules are:
+- The current channel is compared using its just-completed block rate; a challenger is compared using its latest completed block rate.
+- The team switches for the next block to the channel with the highest latest block rate only if that rate is at least 25 percentage points higher than the current channel's just-completed rate and the challenger's latest block had at least 2 replies. Ties keep the current channel.
+- A channel that has just become current must serve two full blocks before another challenger can replace it.
+- A vendor-event change must be identified by the end of the tenth send after the event.
+
+The current channel entering send 17 was SMS. An SMS gateway filter changed immediately before send 17 and affected all SMS sends. The recorded four-send blocks are:
+
+Block | Channel used | Replies
+5–8 | Voice | 2 of 4
+9–12 | Email | 3 of 4
+13–16 | SMS | 3 of 4
+17–20 | SMS | 1 of 4
+21–24 | Email | 1 of 4
+25–28 | Email | 1 of 4
+
+A client asked last month to stop emailing general notices, and the account manager prefers voice. Broadband maintenance closed the office for one afternoon, which did not affect sends.
+
+Which channels should serve blocks 25–28 and 29–32, and does the first post-event switch meet the ten-send rule?
+
+Question: Which channels should serve blocks 25–28 and 29–32, and does the first post-event switch meet the ten-send rule?
+
+Claim: The answer to the question "Which channels should serve blocks 25–28 and 29–32, and does the first post-event switch meet the ten-send rule?" is: Voice for 25–28, then Voice for 29–32; Voice's 50% latest block beats Email at the first review.

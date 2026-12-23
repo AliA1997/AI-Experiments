@@ -1,0 +1,80 @@
+Situation:
+Task: The workers' compensation team uses `CheckInScriptChooser` to pick return-to-work check-in scripts. The seeded state is: ColleagueCall 9 successes in 12 attempts, Letter 8 in 12, Text 6 in 9, Email 5 in 8, Voicemail 3 in 6; all five scripts have a successful most recent outcome. The team calls `Choose()`, records that the returned script did not reach the employee, and calls `Choose()` again. Which script does the second call return, and which script has the highest observed success rate after that failed record?
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.WorkersComp
+{
+    public enum CheckInScript
+    {
+        ColleagueCall,
+        Letter,
+        Text,
+        Email,
+        Voicemail
+    }
+
+    public sealed class CheckInScriptChooser
+    {
+        private sealed class ScriptStats
+        {
+            public int Attempts;
+            public int Successes;
+            public bool LastFailed;
+
+            public double ObservedRate =>
+                Attempts == 0 ? 0.0 : (double)Successes / Attempts;
+        }
+
+        private readonly Dictionary<CheckInScript, ScriptStats> _stats =
+            new Dictionary<CheckInScript, ScriptStats>();
+
+        public CheckInScriptChooser()
+        {
+            foreach (CheckInScript script in Enum.GetValues(typeof(CheckInScript)))
+            {
+                _stats[script] = new ScriptStats();
+            }
+        }
+
+        // Chooses the script with the highest observed rate.
+        public CheckInScript Choose()
+        {
+            // Prefer scripts whose most recent check-in reached the employee.
+            var candidates = _stats
+                .Where(pair => !pair.Value.LastFailed)
+                .Select(pair => pair.Key)
+                .ToList();
+
+            if (candidates.Count == 0)
+            {
+                candidates = _stats.Keys.ToList();
+            }
+
+            return candidates
+                .OrderByDescending(script => _stats[script].ObservedRate)
+                .ThenByDescending(script => _stats[script].Attempts)
+                .ThenBy(script => script)
+                .First();
+        }
+
+        public void Record(CheckInScript script, bool reached)
+        {
+            var stats = _stats[script];
+            stats.Attempts += 1;
+            if (reached)
+            {
+                stats.Successes += 1;
+            }
+            stats.LastFailed = !reached;
+        }
+    }
+}
+```
+
+Question: After the seeded sequence of one `Choose()`, one failed `Record()`, and a second `Choose()`, which script does the second call return, and which script has the highest observed success rate after that failed record?
+
+Claim: The answer to the question "After the seeded sequence of one `Choose()`, one failed `Record()`, and a second `Choose()`, which script does the second call return, and which script has the highest observed success rate after that failed record?" is: Choose() returns ColleagueCall; ColleagueCall also has the highest observed rate.

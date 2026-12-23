@@ -1,0 +1,230 @@
+[
+  {
+    "id": "counterfactuals-01",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 5,
+    "context": "Northgate Dairy's payroll for the week of 2026-03-16 is being checked before it is submitted. Marcus Bell (standard schedule, $20.00 per hour) has these daily hours: Mon 2026-03-16 9.0, Tue 2026-03-17 8.0, Wed 2026-03-18 9.0, Thu 2026-03-19 9.0, Fri 2026-03-20 9.0, Sat 2026-03-21 7.0. The PEO observes 2026-03-17 as a company holiday for this client.\n\n```python\n# payroll/overtime.py\n\"\"\"Weekly gross pay for hourly worksite employees at Northgate Dairy.\n\nPolicy OT-7 (revised 2026-01-01):\n  * Daily overtime: hours over 8 in a day on a standard schedule, or over 10\n    in a day on a 4x10 schedule.\n  * Weekly overtime: after daily overtime is removed, straight-time hours\n    over 40 in the week.\n  * Company holidays (listed in COMPANY_HOLIDAYS) are paid at 1.5x the base\n    rate for hours worked. Holiday hours are excluded before daily splitting\n    and do not count toward the 40-hour weekly threshold.\n  * Daily, weekly and holiday premiums are not stacked on the same hour.\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import Iterable, List, Tuple\n\nCOMPANY_HOLIDAYS = frozenset({\"2026-01-01\", \"2026-03-17\", \"2026-07-03\"})\nDAILY_STANDARD = 8.0\nDAILY_4X10 = 10.0\nWEEKLY_LIMIT = 40.0\nOT_MULTIPLIER = 1.5\n\n\n@dataclass\nclass Employee:\n    employee_id: str\n    full_name: str\n    base_rate: float\n    schedule: str = \"standard\"\n\n\n@dataclass\nclass DayEntry:\n    work_date: str\n    hours: float\n\n\ndef daily_threshold(emp: Employee) -> float:\n    return DAILY_4X10 if emp.schedule == \"4x10\" else DAILY_STANDARD\n\n\ndef split_day(emp: Employee, day: DayEntry) -> Tuple[float, float, float]:\n    \"\"\"Return (straight, overtime, holiday) hours for one day.\"\"\"\n    if day.work_date in COMPANY_HOLIDAYS:\n        return 0.0, 0.0, day.hours\n    overtime = max(0.0, day.hours - daily_threshold(emp))\n    return day.hours - overtime, overtime, 0.0\n\n\ndef weekly_totals(emp: Employee, days: List[DayEntry]) -> Tuple[float, float, float]:\n    straight_total = 0.0\n    overtime_total = 0.0\n    holiday_total = 0.0\n    for day in days:\n        straight, overtime, holiday = split_day(emp, day)\n        straight_total += straight\n        overtime_total += overtime\n        holiday_total += holiday\n    if straight_total > WEEKLY_LIMIT:\n        weekly_ot = straight_total - WEEKLY_LIMIT\n        straight_total -= weekly_ot\n        overtime_total += weekly_ot\n    return straight_total, overtime_total, holiday_total\n\n\ndef gross_pay(emp: Employee, days: Iterable[DayEntry]) -> float:\n    straight, overtime, holiday = weekly_totals(emp, list(days))\n    pay = (straight * emp.base_rate\n           + (overtime + holiday) * emp.base_rate * OT_MULTIPLIER)\n    return round(pay, 2)\n```",
+    "question": "If 2026-03-17 had not been observed as a company holiday, what would Marcus Bell's gross pay for the week have been?",
+    "options": {
+      "A": "$1,060.00",
+      "B": "$1,130.00",
+      "C": "$1,140.00",
+      "D": "$1,170.00"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Without the holiday exception, daily overtime is 4 hours and the 47 straight-time hours leave 7 weekly overtime hours, so pay is 40*20 + 11*30 = $1,130.00.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-02",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 1,
+    "context": "The 2026-03-15 workers' comp audit run used the query below. On that run, policy_classes held P-2201 (class 0513, payroll $182,400, rate 1.42), P-2202 (class 8810, payroll $96,300, rate 0.85) and P-2203 (class 7380, payroll $141,900, rate 2.64), and excluded_classes held '0513' and '8810'. Class codes on policy_classes are always populated.\n\n```sql\n-- workers_comp_credit_report.sql\n-- Small-payroll credit check for the 2026-03-15 workers' comp audit run.\n--\n-- Policy WC-9:\n--   * A class qualifies for the small-payroll credit only when its annual\n--     payroll is strictly under $150,000 and its class code is not on the\n--     carrier's excluded-class list.\n--   * The credit is 8% of manual premium, where manual premium is annual\n--     payroll / 100 * rate per $100 of payroll.\n--   * Classes that do not qualify still appear on the report with a zero\n--     credit.\n--\n-- Output columns:\n--   manual_premium  annual payroll / 100 * rate per $100\n--   credit_amount   8% of manual_premium when the class qualifies, else 0.00\n--   net_premium     manual_premium less credit_amount\n\nWITH manual AS (\n    SELECT pc.policy_id,\n           pc.class_code,\n           pc.annual_payroll,\n           pc.rate_per_100,\n           ROUND(pc.annual_payroll / 100.0 * pc.rate_per_100, 2) AS manual_premium\n    FROM policy_classes pc\n    WHERE pc.annual_payroll > 0\n),\nexcluded AS (\n    SELECT DISTINCT ec.class_code\n    FROM excluded_classes ec\n),\ntagged AS (\n    SELECT m.policy_id,\n           m.class_code,\n           m.annual_payroll,\n           m.manual_premium,\n           CASE\n               WHEN m.annual_payroll < 150000\n                AND m.class_code NOT IN (SELECT class_code FROM excluded)\n                   THEN ROUND(m.manual_premium * 0.08, 2)\n               ELSE 0.00\n           END AS credit_amount\n    FROM manual m\n)\nSELECT t.policy_id,\n       t.class_code,\n       t.annual_payroll,\n       t.manual_premium,\n       t.credit_amount,\n       ROUND(t.manual_premium - t.credit_amount, 2) AS net_premium\nFROM tagged t\nORDER BY t.policy_id;\n```",
+    "question": "If excluded_classes had also contained a row with class_code NULL on that run, which statement about the report would be true?",
+    "options": {
+      "A": "Every row would remain on the report, but every credit_amount would be 0.00.",
+      "B": "Every row would be removed from the report because the exclusion check would not match.",
+      "C": "Only rows whose class code matches a listed exclusion would remain on the report.",
+      "D": "Rows with annual payroll under $150,000 would still receive the same 8% credit."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The CASE expression has no WHERE filter so all rows remain, and a class_code NOT IN a list containing NULL evaluates to UNKNOWN for every class, so every credit_amount falls to the ELSE 0.00.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-03",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 7,
+    "context": "Amara Lindqvist was hired on Friday 2026-04-17, and the enrollment service below returned 2026-06-01 as her coverage start date.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Benefits;\n\n/// <summary>\n/// Medical plan waiting period for new worksite employees.\n/// Policy BEN-4:\n///   * The waiting period is 30 business days (Monday to Friday, excluding\n///     the company holidays listed below).\n///   * A hire date that falls on a business day counts as day 1. If the hire\n///     date falls on a weekend or a company holiday, counting starts on the\n///     next business day.\n///   * Coverage starts on the first day of the month after the waiting\n///     period completes, even when that first day is a weekend.\n/// </summary>\npublic sealed record Employee(string EmployeeId, string FullName, DateOnly HireDate);\n\npublic sealed class EligibilityService\n{\n    public const int WaitingPeriodBusinessDays = 30;\n\n    private static readonly HashSet<DateOnly> CompanyHolidays = new()\n    {\n        new DateOnly(2026, 1, 1),\n        new DateOnly(2026, 5, 25),\n        new DateOnly(2026, 7, 3),\n        new DateOnly(2026, 11, 26),\n        new DateOnly(2026, 12, 25)\n    };\n\n    public DateOnly WaitingPeriodEnds(Employee employee)\n    {\n        var cursor = employee.HireDate;\n        var counted = 0;\n        while (counted < WaitingPeriodBusinessDays)\n        {\n            if (IsBusinessDay(cursor))\n            {\n                counted++;\n                if (counted == WaitingPeriodBusinessDays)\n                {\n                    return cursor;\n                }\n            }\n            cursor = cursor.AddDays(1);\n        }\n        return cursor;\n    }\n\n    public DateOnly CoverageStart(Employee employee)\n    {\n        var ends = WaitingPeriodEnds(employee);\n        return new DateOnly(ends.Year, ends.Month, 1).AddMonths(1);\n    }\n\n    private static bool IsBusinessDay(DateOnly date)\n    {\n        if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)\n        {\n            return false;\n        }\n        return !CompanyHolidays.Contains(date);\n    }\n}\n```",
+    "question": "Had Amara's hire date been Saturday 2026-04-18 instead of Friday 2026-04-17, would her waiting period have ended in May 2026?",
+    "options": {
+      "A": "Yes; it would end on 2026-05-29.",
+      "B": "No; it would end on 2026-06-01.",
+      "C": "No; it would end on 2026-06-02.",
+      "D": "No; it would end on 2026-07-01."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "A Saturday hire starts counting on Monday 2026-04-20, and 30 business days excluding the 2026-05-25 holiday ends on Monday 2026-06-01, not in May.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-04",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 6,
+    "context": "The March 20, 2026 run called `weeklyHours` for Nia Okafor with the Cedar Grove policy object `{ mealBreakMinutes: 0, roundEachShift: false }`. Nia has two approved shifts that week: Monday 08:00 to 13:50 and Tuesday 08:00 to 13:20.\n\n```typescript\n/**\n * Timekeeping rounding and meal breaks (Policy TA-4).\n *\n * Meal breaks:\n *   - Any shift whose raw punch length is strictly over 5 hours (300 minutes)\n *     includes one unpaid meal break.\n *   - The break length comes from the client's mealBreakMinutes setting.\n *     When that setting is missing or 0, the 30-minute default applies.\n * Paid time:\n *   - Raw minutes minus the meal break are rounded to the nearest quarter\n *     hour. Minutes exactly halfway between quarters round up.\n *   - roundEachShift = true rounds each shift on its own.\n *   - roundEachShift = false sums an employee's worked minutes for the week\n *     and rounds once. When not specified, each shift is rounded.\n */\n\nexport interface ClientPolicy {\n  mealBreakMinutes?: number;\n  roundEachShift?: boolean;\n}\n\nexport interface Punch {\n  employeeId: string;\n  workDate: string;\n  startMin: number;\n  endMin: number;\n}\n\nconst DEFAULT_MEAL_BREAK = 30;\nconst MEAL_BREAK_THRESHOLD_MIN = 300;\nconst QUARTER_MIN = 15;\n\ninterface ResolvedPolicy {\n  mealBreakMinutes: number;\n  roundEachShift: boolean;\n}\n\nexport function resolvePolicy(policy: ClientPolicy): ResolvedPolicy {\n  return {\n    mealBreakMinutes: policy.mealBreakMinutes || DEFAULT_MEAL_BREAK,\n    roundEachShift: policy.roundEachShift ?? true,\n  };\n}\n\nexport function workedMinutes(p: Punch, policy: ResolvedPolicy): number {\n  const raw = p.endMin - p.startMin;\n  const breakMinutes = raw > MEAL_BREAK_THRESHOLD_MIN ? policy.mealBreakMinutes : 0;\n  return Math.max(0, raw - breakMinutes);\n}\n\nexport function roundToQuarter(minutes: number): number {\n  return Math.round(minutes / QUARTER_MIN) * QUARTER_MIN;\n}\n\nexport function weeklyHours(punches: Punch[], policy: ClientPolicy): number {\n  const resolved = resolvePolicy(policy);\n  const employees = new Set(punches.map((p) => p.employeeId));\n  let totalPaid = 0;\n\n  for (const employeeId of employees) {\n    const own = punches.filter((p) => p.employeeId === employeeId);\n    if (resolved.roundEachShift) {\n      for (const p of own) {\n        totalPaid += roundToQuarter(workedMinutes(p, resolved));\n      }\n    } else {\n      const rawTotal = own.reduce((sum, p) => sum + workedMinutes(p, resolved), 0);\n      totalPaid += roundToQuarter(rawTotal);\n    }\n  }\n\n  return totalPaid / 60;\n}\n```",
+    "question": "If the policy object had omitted the `mealBreakMinutes` key instead of setting it to 0, would Nia Okafor's paid hours for the week have changed, and why?",
+    "options": {
+      "A": "No; they would stay at 10.25 hours, because both settings resolve to a 30-minute break.",
+      "B": "Yes; they would rise to 11.25 hours, because omitting the key removes the meal break.",
+      "C": "No; they would stay at 10.00 hours, because rounding is per shift in both settings.",
+      "D": "Yes; they would fall to 10.00 hours, because omitting the key switches to per-shift rounding."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "`0 || 30` and `undefined || 30` both resolve to a 30-minute break, so worked minutes stay 320 + 290 = 610 and weekly rounding still gives 10.25 hours.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-05",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 8,
+    "context": "The next paycheck for employee E-3127 shows gross pay of $2,400.00 and taxes of $600.00. Three active orders are on file: O-1, support, $500.00 per month, received 2026-02-20; O-2, creditor, $300.00 per month, received 2026-02-10; O-3, arrears_only, $200.00 per month, received 2026-01-15.\n\n```python\n# payroll/garnishment.py\n\"\"\"Per-paycheck garnishment allocation for worksite employees.\n\nPolicy CS-3:\n  * Orders are funded in priority order: 'support' first, then\n    'arrears_only', then 'creditor'. Within the same order type, the earlier\n    received_date goes first, then the lower order_id.\n  * The withholding cap for a paycheck is 50% of disposable earnings when\n    the employee has at least one active 'support' order, and 25% otherwise.\n    Disposable earnings are gross pay less taxes.\n  * The cap is applied across all orders together; each order is funded up\n    to its monthly_amount, and any unfunded remainder stays with the order\n    for the next paycheck.\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import Dict, Iterable, Tuple\n\nTYPE_PRIORITY = {\"support\": 0, \"arrears_only\": 1, \"creditor\": 2}\n\n\n@dataclass\nclass Order:\n    order_id: str\n    order_type: str\n    monthly_amount: float\n    received_date: str\n    active: bool = True\n\n\ndef priority_key(order: Order) -> Tuple[int, str, str]:\n    return (TYPE_PRIORITY[order.order_type], order.received_date, order.order_id)\n\n\ndef disposable_earnings(gross_pay: float, taxes: float) -> float:\n    return round(gross_pay - taxes, 2)\n\n\ndef cap_rate(active_orders: Iterable[Order]) -> float:\n    return 0.50 if any(o.order_type == \"support\" for o in active_orders) else 0.25\n\n\ndef allocate(orders: Iterable[Order], gross_pay: float, taxes: float) -> Tuple[float, Dict[str, float]]:\n    active = [o for o in orders if o.active]\n    disposable = disposable_earnings(gross_pay, taxes)\n    cap = round(disposable * cap_rate(active), 2)\n\n    remaining = cap\n    withheld: Dict[str, float] = {}\n    for order in sorted(active, key=priority_key):\n        amount = min(order.monthly_amount, remaining)\n        withheld[order.order_id] = round(amount, 2)\n        remaining -= amount\n    return cap, withheld\n```",
+    "question": "If order O-1 had been entered as a 'creditor' order instead of a 'support' order, what amounts would be withheld for O-2 and O-1 on this paycheck?",
+    "options": {
+      "A": "O-2 $300.00; O-1 $0.00.",
+      "B": "O-2 $0.00; O-1 $450.00.",
+      "C": "O-2 $250.00; O-1 $0.00.",
+      "D": "O-2 $200.00; O-1 $500.00."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "With no support order the cap drops to 25% of $1,800 = $450.00, O-3 takes $200.00 first as arrears_only, leaving $250.00 for O-2 (earlier received date) and $0.00 for O-1.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-06",
+    "metric": "Counterfactuals",
+    "type": "code",
+    "indicator": 5,
+    "context": "Policy P-77120 had effective date 2026-01-01, annual payroll of $420,000.00 and a class rate of $1.20 per $100. It was cancelled effective 2026-04-15, and the premium calculator below was used to bill the earned premium.\n\n```csharp\nusing System;\n\nnamespace Peo.WorkersComp;\n\n/// <summary>\n/// Short-rate earned premium for cancelled workers' compensation policies.\n/// Policy WC-3:\n///   * Annual manual premium = annual payroll / 100 * class rate per $100.\n///   * Completed months are the whole calendar months between the policy\n///     effective date and the cancellation effective date.\n///   * A partial month counts as a completed month only when at least\n///     15 days of that month fall before the cancellation effective date.\n///   * Short-rate factors by completed month (0 through 10+):\n///     0: 0.25, 1: 0.30, 2: 0.37, 3: 0.45, 4: 0.54, 5: 0.64,\n///     6: 0.75, 7: 0.86, 8: 0.94, 9: 0.98, 10 or more: 1.00.\n///   * Earned premium is never less than 25% of annual manual premium.\n///   * Currency values are rounded to cents, half away from zero.\n/// </summary>\npublic sealed record Policy(\n    string PolicyId,\n    DateOnly EffectiveDate,\n    DateOnly CancellationDate,\n    decimal AnnualPayroll,\n    decimal ClassRate);\n\npublic static class PremiumCalculator\n{\n    private static readonly decimal[] ShortRateFactors =\n    {\n        0.25m, 0.30m, 0.37m, 0.45m, 0.54m, 0.64m,\n        0.75m, 0.86m, 0.94m, 0.98m, 1.00m\n    };\n\n    private const decimal MinimumPremiumRate = 0.25m;\n\n    public static int CompletedMonths(Policy policy)\n    {\n        var months = (policy.CancellationDate.Year - policy.EffectiveDate.Year) * 12\n                     + (policy.CancellationDate.Month - policy.EffectiveDate.Month);\n        if (policy.CancellationDate.Day < policy.EffectiveDate.Day)\n        {\n            months--;\n        }\n        var partialDaysBeforeCancellation = policy.CancellationDate.Day - 1;\n        if (partialDaysBeforeCancellation >= 15)\n        {\n            months++;\n        }\n        return Math.Max(0, months);\n    }\n\n    public static decimal ShortRateFactor(int completedMonths)\n    {\n        var index = Math.Min(completedMonths, ShortRateFactors.Length - 1);\n        return ShortRateFactors[index];\n    }\n\n    public static decimal AnnualManualPremium(Policy policy)\n    {\n        return Math.Round(policy.AnnualPayroll / 100m * policy.ClassRate, 2, MidpointRounding.AwayFromZero);\n    }\n\n    public static decimal EarnedPremium(Policy policy)\n    {\n        var annual = AnnualManualPremium(policy);\n        var months = CompletedMonths(policy);\n        var shortRate = Math.Round(annual * ShortRateFactor(months), 2, MidpointRounding.AwayFromZero);\n        var minimum = Math.Round(annual * MinimumPremiumRate, 2, MidpointRounding.AwayFromZero);\n        return Math.Max(shortRate, minimum);\n    }\n}\n```",
+    "question": "If the policy had been cancelled effective 2026-04-16 instead of 2026-04-15, what earned premium would be due?",
+    "options": {
+      "A": "$2,268.00",
+      "B": "$1,680.00",
+      "C": "$1,260.00",
+      "D": "$2,721.60"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "April 16 gives 15 days before cancellation (counted as a fourth month), so the 0.54 factor applies to the $5,040.00 annual premium, giving $2,721.60, above the $1,260.00 minimum.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-07",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 2,
+    "context": "Tariq Hassan, a warehouse associate placed with Cedar Valley Provisions, injured his lower back at work on Monday, March 2, 2026, and was out of work through Sunday, March 22, 2026. The PEO's claims adjuster accepted the claim.\n\nUnder the PEO's temporary total disability (TTD) policy: the average weekly wage (AWW) is the average of the employee's base earnings in the 13 highest-paid consecutive weeks of the 26 weeks before the injury, excluding overtime, bonuses and paid time off; the weekly TTD rate is two-thirds of AWW, rounded to the nearest cent and capped at $600.00 per week; the first seven calendar days of disability are unpaid and TTD begins on the eighth calendar day; and any employer-paid sick leave reduces TTD dollar-for-dollar only for days on which both TTD and sick leave are payable.\n\nTariq's base rate is $19.00 per hour. His payroll log for the 26 weeks before the injury shows: weeks 1-13, 40 base hours and 6 overtime hours each; weeks 14-15, 32 base hours and 8 paid time off hours each; weeks 16-26, 40 base hours each. Cedar Valley also paid him three days of sick leave, March 4 through March 6, at his regular rate. The adjuster noted that the overtime was worked every week and that the clinic expects a full recovery.\n\nSuppose Tariq's base rate had been $24.00 per hour instead of $19.00 per hour. What total TTD benefit would be payable for the disability period of March 2 through March 22, 2026?",
+    "question": "Suppose Tariq's base rate had been $24.00 per hour instead of $19.00 per hour. What total TTD benefit would be payable for the disability period of March 2 through March 22, 2026?",
+    "options": {
+      "A": "$1,013.34",
+      "B": "$1,200.00",
+      "C": "$1,280.00",
+      "D": "$1,800.00"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "At $24.00/hr the 13-week AWW is $960.00, two-thirds is $640.00 which the $600.00 cap reduces to $600.00, and March 9 through March 22 is exactly two paid weeks with no sick-leave offset, giving $1,200.00.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-08",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 3,
+    "context": "Dana Whitfield, a worksite employee at Marlow & Pike Interiors, reported on April 2, 2026 that her April 1 paycheck reflected a $1.00-per-hour overpayment from a rate change that had been keyed late. The gross overpayment totals $420.00 across the affected pay periods.\n\nUnder the PEO's overpayment recovery policy: a signed written deduction authorization is required before any deduction is taken; the PEO applies a flat 20% payroll tax withholding to overpayments, so the recoverable balance is the gross overpayment less that withholding; recovery deductions cannot exceed 10% of the employee's gross pay in any pay period, with the remaining balance carried forward; and an authorization received on or before the 5th of a month starts recovery on that month's 15th paycheck, while an authorization received after the 5th starts on that month's last-day paycheck.\n\nDana has been with Marlow & Pike for three years. Her April 15 paycheck will show gross pay of $1,450.00, and her April 30 paycheck will show gross pay of $3,000.00. Her supervisor wrote that the company would like the matter closed quickly. In the file as it stands, no authorization has been signed.\n\nSuppose Dana had signed and returned the authorization on April 7, 2026 instead of never returning it. What deduction would the PEO take from her April 30 paycheck?",
+    "question": "Suppose Dana had signed and returned the authorization on April 7, 2026 instead of never returning it. What deduction would the PEO take from her April 30 paycheck?",
+    "options": {
+      "A": "$0.00, because the authorization was received after the April 5 cutoff.",
+      "B": "$336.00, because the recoverable balance is applied in full.",
+      "C": "$300.00, because the deduction is capped at 10% of gross pay.",
+      "D": "$420.00, because the gross overpayment is recovered in full."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "An April 7 authorization misses the 5th cutoff so recovery starts on the April 30 paycheck, where the balance is $420.00 * 0.80 = $336.00 and the 10% gross-pay cap limits the deduction to $300.00.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-09",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 9,
+    "context": "On Wednesday, March 4, 2026, the state unemployment agency mailed the PEO a notice of claim for Jonah Kim, a former employee of Sable & Finch Accounting who was discharged on February 6. The notice states that the PEO's response is due within 10 calendar days after the notice date; under agency rules, when the tenth day falls on a weekend or state holiday the deadline moves to the next business day. A response is timely only if it is postmarked on or before the deadline, and the agency does not accept late responses: it issues a default decision in the claimant's favor when no timely response is received. An extension is effective only if confirmed in writing by an examiner.\n\nThe PEO received the notice on March 6. On March 13 the account manager asked the agency for an extension and received an automated reply saying the request was under review; no examiner ever responded. Jonah Kim's last day worked was February 4. The PEO's complete response was postmarked on March 16. A separate January claim filed by another former Sable & Finch employee was denied and is unrelated.\n\nSuppose the PEO's response had been postmarked on March 17 instead of March 16. Which outcome is certain?",
+    "question": "Suppose the PEO's response had been postmarked on March 17 instead of March 16. Which outcome is certain?",
+    "options": {
+      "A": "The agency might still review the response under the pending extension request.",
+      "B": "The client would be billed a late-response fee by the PEO.",
+      "C": "The claim would be denied because the response was postmarked late.",
+      "D": "A default decision would be issued in the claimant's favor."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "March 4 plus 10 days is Saturday March 14, which moves the deadline to Monday March 16, so a March 17 postmark is late and the agency's stated rule produces a default decision in the claimant's favor.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-10",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 10,
+    "context": "Amara Osei, a new account coordinator at Hollis Freight, gave birth on February 14, 2026 and wants to add her newborn to the PEO's medical plan. Under the plan's qualifying life event rules, an employee who gains a dependent through birth may change elections only within 30 calendar days after the event, with the window ending at 11:59 p.m. Eastern Time on the 30th day. Deadlines are measured in Eastern Time using the benefits portal's timestamp. A timely election takes effect retroactively to the event date. A late election is not accepted, and the employee must wait for the next annual open enrollment, which runs November 1 through November 15, 2026.\n\nAmara works in Chicago, in Central Time, one hour behind Eastern Time. On March 12 she left a voicemail for the benefits team describing the birth. She submitted her dependent election through the portal at 11:52 p.m. Central Time on March 16. The portal logged the submission at 12:52 a.m. Eastern Time on March 17 and showed the election as late. Her manager also emailed on March 17 asking that the baby be covered.\n\nSuppose Amara had submitted her election at 10:52 p.m. Central Time on March 16 instead of 11:52 p.m. Central Time on March 16. What would the plan administrator have done?",
+    "question": "Suppose Amara had submitted her election at 10:52 p.m. Central Time on March 16 instead of 11:52 p.m. Central Time on March 16. What would the plan administrator have done?",
+    "options": {
+      "A": "Rejected the election, and she would wait for 2027 open enrollment.",
+      "B": "Accepted it, with coverage starting April 1, 2026.",
+      "C": "Accepted it, with coverage starting March 17, 2026.",
+      "D": "Accepted it, with coverage retroactive to February 14, 2026."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "10:52 p.m. Central Time is 11:52 p.m. Eastern Time on March 16, the 30th day after February 14, so the election is timely and takes effect retroactively to the birth date.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-11",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 11,
+    "context": "On Tuesday, March 3, 2026, Thorndale Security submitted an off-cycle correction for a guard who was shorted eight hours on the February 27 paycheck. The correction is for $2,760.00 and was submitted through the PEO's payroll portal at 11:40 a.m.\n\nUnder the PEO's off-cycle funding policy: requests received on or before noon on a Tuesday are funded on that week's Wednesday run, and requests received after noon on Tuesday are funded on that week's Friday run; requests submitted Wednesday or later are funded on the Friday of the following week. Any request over $2,500.00 requires controller approval, which adds one business day to the funding date. The PEO observes a company holiday on Friday, March 6, 2026; when a funding run day falls on a company holiday, that run moves to the next business day. The holiday shift is applied to the run day first, and controller approval then adds one business day to the resulting date. The guard's rent was due March 5, and the site supervisor approved the corrected timecard on March 2.\n\nSuppose the correction request had been submitted at 12:15 p.m. on Tuesday, March 3 instead of 11:40 a.m. On what date would the correction have been funded?",
+    "question": "Suppose the correction request had been submitted at 12:15 p.m. on Tuesday, March 3 instead of 11:40 a.m. On what date would the correction have been funded?",
+    "options": {
+      "A": "Tuesday, March 10, 2026.",
+      "B": "Monday, March 9, 2026.",
+      "C": "Friday, March 6, 2026.",
+      "D": "Thursday, March 5, 2026."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "A 12:15 p.m. Tuesday request goes to the Friday March 6 run, which moves to Monday March 9 for the holiday, and the $2,760.00 amount adds one approval business day for Tuesday March 10.",
+    "pair": ""
+  },
+  {
+    "id": "counterfactuals-12",
+    "metric": "Counterfactuals",
+    "type": "business",
+    "indicator": 12,
+    "context": "The PEO files a monthly state withholding return, form SW-1, for each client with worksite employees in the state. For the February 2026 period, the return was due on March 16 because March 15 fell on a Sunday. The PEO filed the return on March 16 and initiated the tax payment that same day. Under the state's rules, payments initiated on a business day settle two business days later, so the payment settled on March 18. The client, Rowan & Bell Orthodontics, had $18,420.00 in state withholding for the period.\n\nThe state applies two separate penalties. A late-filing penalty applies only when the return is filed more than five days after the due date. A late-payment penalty applies only when the tax is still unpaid more than five days after the due date; the five-day period is counted in calendar days after the due date. The PEO's filing confirmation shows batch number SW-20913. The client's bookkeeper asked on March 17 for a copy of the confirmation, and the tax manager noted that the state portal showed no errors.\n\nHad the PEO initiated the tax payment on Friday, March 20, 2026 instead of March 16, with the return still filed on March 16, would the client have owed a late-payment penalty?",
+    "question": "Had the PEO initiated the tax payment on Friday, March 20, 2026 instead of March 16, with the return still filed on March 16, would the client have owed a late-payment penalty?",
+    "options": {
+      "A": "No, because the return itself was filed on time and only late filing is penalized.",
+      "B": "No, because the payment would have settled within the five-day period.",
+      "C": "Yes, because payment would settle eight calendar days after the due date.",
+      "D": "Yes, because delaying the payment would also make the return late."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Initiating payment on Friday March 20 settles two business days later on Tuesday March 24, eight calendar days after the March 16 due date and beyond the five-day late-payment window.",
+    "pair": ""
+  }
+]

@@ -1,0 +1,10 @@
+Situation:
+Lakeshore Marine Supply has two full-time employees on the same schedule for the workweek ending Saturday, April 18, 2026: 40 regular hours and 6 overtime hours, all at a $20.00 base rate. Each worked 10 of those hours during the night shift and earned a $2.00/hour night differential. Friday, April 17 was a paid company holiday: each received 8 hours of holiday pay at $20.00/hour and did not work that day. Aisha Bello also earned a $120.00 non-discretionary weekly production bonus. Derek Okafor received a $50.00 discretionary spot award. Both had $40.00 expense reimbursements.
+
+PEO policy: overtime is paid at 1.5 times the regular rate. The regular rate is straight-time wages for all hours worked (including the base-rate pay for overtime hours) plus shift differential and non-discretionary bonuses, divided by total hours worked. Exclude discretionary bonuses, expense reimbursements, holiday pay, and paid leave from both the numerator and the denominator. The overtime premium is the additional 0.5 times the regular rate for overtime hours, paid on top of straight-time wages.
+
+The preview shows the same overtime premium, $61.30, for both employees. The client's dispatcher says both employees worked identical schedules; the HR manager forwarded a memo about a new parking lot.
+
+Question: Which explanation best accounts for the preview and the correct overtime premiums?
+
+Claim: The answer to the question "Which explanation best accounts for the preview and the correct overtime premiums?" is: The preview divided by 40 regular hours instead of 46 total hours worked for both employees; correcting the denominator raises Derek to $70.50 and Aisha to $79.50.

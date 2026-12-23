@@ -1,0 +1,70 @@
+Situation:
+Ticket BEN-311: A benefits administrator pastes a question from client Silverbrook Dental: "Can you change the June bonus run pay date? I want to confirm the new date before I tell the crew." The ticket has kind "payroll" and one attachment, a payroll_calendar file for Silverbrook, which is already in the assistant's context. Using the policy module below, what does `next_step(ticket)` return?
+
+```python
+"""Routing policy for the benefits and payroll support assistant."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Attachment:
+    kind: str
+    filename: str
+
+
+@dataclass
+class Ticket:
+    kind: str
+    question: str
+    attachments: list[Attachment] = field(default_factory=list)
+
+
+TOOL_ROUTES = {
+    "payroll": "pay_calendar_lookup",
+    "benefits": "plan_eligibility_lookup",
+    "tax": "filing_status_lookup",
+    "hr": "policy_document_lookup",
+}
+
+ATTACHMENT_SCOPES = {
+    "payroll_calendar": ("pay date", "payroll", "bonus run", "pay schedule"),
+    "benefits_guide": ("enrollment", "eligibility", "open enrollment", "deduction"),
+    "wage_notice": ("minimum wage", "poster", "notice"),
+}
+
+WRITE_WORDS = ("update", "change", "cancel", "enroll", "terminate", "correct")
+
+MIN_SCOPE_HITS = 2
+
+
+def scope_hits(ticket: Ticket) -> list[str]:
+    text = ticket.question.lower()
+    hits: list[str] = []
+    for attachment in ticket.attachments:
+        for term in ATTACHMENT_SCOPES.get(attachment.kind, ()):
+            if term in text and term not in hits:
+                hits.append(term)
+    return hits
+
+
+def attachment_covers(ticket: Ticket) -> bool:
+    return len(scope_hits(ticket)) >= MIN_SCOPE_HITS
+
+
+def next_step(ticket: Ticket) -> tuple[str, str]:
+    """Returns (action, detail); action is reply, call or escalate."""
+    if attachment_covers(ticket):
+        return ("reply", "attachment")
+    lowered = ticket.question.lower()
+    if any(word in lowered for word in WRITE_WORDS):
+        return ("escalate", "write_request")
+    tool = TOOL_ROUTES.get(ticket.kind)
+    if tool is None:
+        return ("escalate", "no_matching_tool")
+    return ("call", tool)
+```
+
+Question: What does `next_step(ticket)` return?
+
+Claim: The answer to the question "What does `next_step(ticket)` return?" is: Call `pay_calendar_lookup` for the June bonus run

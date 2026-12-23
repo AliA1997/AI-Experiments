@@ -1,0 +1,10 @@
+Situation:
+The PEO and Tidewater Logistics run a ten-quarter incident-data exchange. Each quarter both sides choose Contribute (send complete incident reports by the 5th) or Withhold (send summaries only). The per-quarter payoff table is: both Contribute +3 each; PEO Contribute and Tidewater Withhold -1 for the PEO and +5 for Tidewater; PEO Withhold and Tidewater Contribute +5 for the PEO and -1 for Tidewater; both Withhold +1 each.
+
+The exchange policy is the two-quarter trigger rule: if the counterparty has withheld in two consecutive completed quarters, the PEO must switch to Withhold starting with the next quarter and stay there until Compliance signs a written reset. For counting consecutive quarters, a quarter may be excused only if Compliance issues a written outage verification within 10 calendar days after that quarter closes; an excused quarter is treated as Contribute and breaks the streak. A late or unwritten claim is not an excuse. An account manager's request does not extend the trigger.
+
+Tidewater withheld in quarters 1 through 4, and the PEO contributed in all four because the desk treated an outage claim as pending. The claim covered quarter 2 only and was filed on 21 April; quarter 2 closed on 31 March. Compliance has issued no written verification, and the claim file shows only a received stamp. The account manager asked for "one more full quarter to save the relationship." The annual partner gala is next week, and a courier delivered a lunch order for the quarterly review.
+
+Question: What should the PEO choose for quarter 5, and what is the first quarter in which the rule required Withhold?
+
+Claim: The answer to the question "What should the PEO choose for quarter 5, and what is the first quarter in which the rule required Withhold?" is: Withhold; the rule first required it in quarter 4.

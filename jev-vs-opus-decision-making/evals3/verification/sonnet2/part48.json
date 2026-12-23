@@ -1,0 +1,1 @@
+{"q0295": {"answer": "A", "conf": 0.99, "why": "The blank-code row defaults to FL and overwrites it (AL, FL, GA), and the missing END trailer means the truncated file must not be used."}}

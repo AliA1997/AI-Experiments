@@ -1,0 +1,14 @@
+{
+"q0229": {"answer": "A", "conf": 0.85, "why": "The code scans and deletes only the flag prefix despite the FLUSHALL comment."},
+"q0230": {"answer": "D", "conf": 0.98, "why": "The client confirmed eligibility follows scheduled shift 3."},
+"q0231": {"answer": "B", "conf": 0.98, "why": "It uses the offer letter details within the length limit."},
+"q0232": {"answer": "D", "conf": 0.97, "why": "Termination date is authoritative and six sample employees qualify."},
+"q0233": {"answer": "B", "conf": 0.98, "why": "It meets the time target, passes and needs no migration."},
+"q0234": {"answer": "B", "conf": 0.98, "why": "Identity is verified and the client's date rule is not policy."},
+"q0235": {"answer": "A", "conf": 0.96, "why": "The overtime rules are loaded from a service not shown."},
+"q0236": {"answer": "A", "conf": 0.98, "why": "43 worked hours give 3 overtime, with 40 plus 8 holiday hours straight."},
+"q0237": {"answer": "B", "conf": 0.98, "why": "A missing effective date returns None."},
+"q0238": {"answer": "D", "conf": 0.97, "why": "Retention rules and missing authorization bar deletion."},
+"q0239": {"answer": "C", "conf": 0.99, "why": "It covers every required item without enrolling declined plans."},
+"q0240": {"answer": "A", "conf": 0.98, "why": "The ticket asks only to display the date."}
+}

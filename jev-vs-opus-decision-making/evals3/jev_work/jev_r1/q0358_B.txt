@@ -1,0 +1,18 @@
+Situation:
+Tax setup review — client Stonebridge Interiors (client ID STB-019)
+
+Payroll ops note: For state unemployment (SUTA) withholding, the rate printed on the state workforce agency notice covering the current calendar year is the system of record. A voluntary contribution credit is applied by the agency when it issues the following year's notice; the employer may not net a credit against the current notice. A client's CPA letter, owner email or internal tracker cannot change the rate. A prior-year notice is superseded on January 1.
+
+Sources on file (today is March 12, 2026):
+1. State workforce agency notice effective January 1, 2026: rate 2.7%, taxable wage base $7,000 per employee. A footnote mentions a 0.3% late-deposit interest assessment that applies only if a Q1 deposit is late.
+2. State workforce agency notice effective January 1, 2025: rate 1.9%.
+3. Stonebridge owner Carla Mendez email, March 10, forwarding a CPA letter: '2.7% less the 1.5% voluntary contribution credit = 1.2% net; please remit at 1.2%.'
+4. Shared spreadsheet 'STB tax', last edited by a former account manager: 1.2%, with the note 'per owner'.
+5. March payroll register: 14 employees and $61,400 in Q1 taxable wages.
+6. Stonebridge's workers' compensation policy renewed in February with a different carrier.
+
+Question: Which SUTA rate should be applied to Stonebridge's next payroll run?
+
+Question: Which SUTA rate should be applied to Stonebridge's next payroll run?
+
+Claim: The answer to the question "Which SUTA rate should be applied to Stonebridge's next payroll run?" is: 1.9%, the last rate finalized by the agency for this account.

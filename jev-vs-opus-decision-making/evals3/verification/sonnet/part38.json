@@ -1,0 +1,4 @@
+{
+  "q0274": {"answer": "D", "conf": 0.99, "why": "Protected leave interrupts the sequence and the late arrival is not an absence, so there are never three consecutive missed shifts."},
+  "q0294": {"answer": "A", "conf": 0.98, "why": "The blank code defaults to FL and the dictionary assignment overwrites the real FL row, while the checklist requires rejecting it and holding the run."}
+}

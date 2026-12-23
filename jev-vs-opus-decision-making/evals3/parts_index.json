@@ -1,0 +1,314 @@
+[
+ {
+  "part": "part01",
+  "kind": "short",
+  "n": 12,
+  "words": 3931
+ },
+ {
+  "part": "part02",
+  "kind": "short",
+  "n": 12,
+  "words": 4493
+ },
+ {
+  "part": "part03",
+  "kind": "short",
+  "n": 12,
+  "words": 4326
+ },
+ {
+  "part": "part04",
+  "kind": "short",
+  "n": 12,
+  "words": 3850
+ },
+ {
+  "part": "part05",
+  "kind": "short",
+  "n": 12,
+  "words": 3653
+ },
+ {
+  "part": "part06",
+  "kind": "short",
+  "n": 12,
+  "words": 4182
+ },
+ {
+  "part": "part07",
+  "kind": "short",
+  "n": 12,
+  "words": 3653
+ },
+ {
+  "part": "part08",
+  "kind": "short",
+  "n": 12,
+  "words": 3816
+ },
+ {
+  "part": "part09",
+  "kind": "short",
+  "n": 12,
+  "words": 4122
+ },
+ {
+  "part": "part10",
+  "kind": "short",
+  "n": 12,
+  "words": 4011
+ },
+ {
+  "part": "part11",
+  "kind": "short",
+  "n": 12,
+  "words": 3568
+ },
+ {
+  "part": "part12",
+  "kind": "short",
+  "n": 12,
+  "words": 4437
+ },
+ {
+  "part": "part13",
+  "kind": "short",
+  "n": 12,
+  "words": 4164
+ },
+ {
+  "part": "part14",
+  "kind": "short",
+  "n": 12,
+  "words": 3752
+ },
+ {
+  "part": "part15",
+  "kind": "short",
+  "n": 12,
+  "words": 3997
+ },
+ {
+  "part": "part16",
+  "kind": "short",
+  "n": 12,
+  "words": 3568
+ },
+ {
+  "part": "part17",
+  "kind": "short",
+  "n": 12,
+  "words": 4111
+ },
+ {
+  "part": "part18",
+  "kind": "short",
+  "n": 12,
+  "words": 3931
+ },
+ {
+  "part": "part19",
+  "kind": "short",
+  "n": 12,
+  "words": 4131
+ },
+ {
+  "part": "part20",
+  "kind": "short",
+  "n": 12,
+  "words": 4182
+ },
+ {
+  "part": "part21",
+  "kind": "short",
+  "n": 12,
+  "words": 3880
+ },
+ {
+  "part": "part22",
+  "kind": "short",
+  "n": 12,
+  "words": 4040
+ },
+ {
+  "part": "part23",
+  "kind": "short",
+  "n": 12,
+  "words": 3885
+ },
+ {
+  "part": "part24",
+  "kind": "short",
+  "n": 12,
+  "words": 3992
+ },
+ {
+  "part": "part25",
+  "kind": "short",
+  "n": 12,
+  "words": 4053
+ },
+ {
+  "part": "part26",
+  "kind": "short",
+  "n": 12,
+  "words": 3815
+ },
+ {
+  "part": "part27",
+  "kind": "short",
+  "n": 12,
+  "words": 3724
+ },
+ {
+  "part": "part28",
+  "kind": "short",
+  "n": 12,
+  "words": 3856
+ },
+ {
+  "part": "part29",
+  "kind": "short",
+  "n": 12,
+  "words": 4391
+ },
+ {
+  "part": "part30",
+  "kind": "short",
+  "n": 12,
+  "words": 3913
+ },
+ {
+  "part": "part31",
+  "kind": "short",
+  "n": 12,
+  "words": 4136
+ },
+ {
+  "part": "part32",
+  "kind": "short",
+  "n": 12,
+  "words": 4381
+ },
+ {
+  "part": "part33",
+  "kind": "short",
+  "n": 12,
+  "words": 3888
+ },
+ {
+  "part": "part34",
+  "kind": "short",
+  "n": 12,
+  "words": 3850
+ },
+ {
+  "part": "part35",
+  "kind": "mid",
+  "n": 2,
+  "words": 8644
+ },
+ {
+  "part": "part36",
+  "kind": "mid",
+  "n": 2,
+  "words": 8635
+ },
+ {
+  "part": "part37",
+  "kind": "mid",
+  "n": 2,
+  "words": 8624
+ },
+ {
+  "part": "part38",
+  "kind": "mid",
+  "n": 2,
+  "words": 8712
+ },
+ {
+  "part": "part39",
+  "kind": "mid",
+  "n": 2,
+  "words": 8556
+ },
+ {
+  "part": "part40",
+  "kind": "mid",
+  "n": 2,
+  "words": 8861
+ },
+ {
+  "part": "part41",
+  "kind": "long",
+  "n": 1,
+  "words": 12305
+ },
+ {
+  "part": "part42",
+  "kind": "long",
+  "n": 1,
+  "words": 12337
+ },
+ {
+  "part": "part43",
+  "kind": "long",
+  "n": 1,
+  "words": 12322
+ },
+ {
+  "part": "part44",
+  "kind": "long",
+  "n": 1,
+  "words": 12300
+ },
+ {
+  "part": "part45",
+  "kind": "long",
+  "n": 1,
+  "words": 12267
+ },
+ {
+  "part": "part46",
+  "kind": "long",
+  "n": 1,
+  "words": 12340
+ },
+ {
+  "part": "part47",
+  "kind": "long",
+  "n": 1,
+  "words": 12267
+ },
+ {
+  "part": "part48",
+  "kind": "long",
+  "n": 1,
+  "words": 12447
+ },
+ {
+  "part": "part49",
+  "kind": "long",
+  "n": 1,
+  "words": 12253
+ },
+ {
+  "part": "part50",
+  "kind": "long",
+  "n": 1,
+  "words": 12295
+ },
+ {
+  "part": "part51",
+  "kind": "long",
+  "n": 1,
+  "words": 12435
+ },
+ {
+  "part": "part52",
+  "kind": "long",
+  "n": 1,
+  "words": 12430
+ }
+]

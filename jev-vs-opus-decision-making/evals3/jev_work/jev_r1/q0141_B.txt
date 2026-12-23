@@ -1,0 +1,79 @@
+Situation:
+Benefits billing manual: for a mid-month plan change, bill the old plan for (change day - 1) days and the new plan for the remaining days of a 30-day billing month, so new-plan days = 30 - (change day - 1) and the change date belongs to the new plan. Each plan segment is computed as monthly premium x days / 30 and rounded once to cents using round-half-up; the billed total is the sum of the two rounded segments. Actual calendar month lengths are not used.
+
+
+
+```python
+"""benefits/billing.py"""
+from __future__ import annotations
+
+import calendar
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+
+CENTS = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class PlanChange:
+    employee_id: str
+    old_monthly: Decimal
+    new_monthly: Decimal
+    change_day: int          # day of month the new plan takes effect
+    year: int
+    month: int
+
+
+def parse_money(value: str) -> Decimal:
+    return Decimal(value.strip().replace("$", "").replace(",", ""))
+
+
+def quantize_money(value: Decimal) -> Decimal:
+    return value.quantize(CENTS, rounding=ROUND_HALF_UP)
+
+
+def days_in_month(year: int, month: int) -> int:
+    return calendar.monthrange(year, month)[1]
+
+
+def raw_segment(monthly: Decimal, days: int, denominator: int) -> Decimal:
+    if days <= 0:
+        return Decimal("0.00")
+    return monthly * Decimal(days) / Decimal(denominator)
+
+
+def bill_plan_change(change: PlanChange) -> Decimal:
+    month_days = days_in_month(change.year, change.month)
+    old_days = change.change_day - 1
+    new_days = month_days - old_days
+
+    old_raw = raw_segment(change.old_monthly, old_days, month_days)
+    new_raw = raw_segment(change.new_monthly, new_days, month_days)
+
+    total = old_raw + new_raw
+    return quantize_money(total)
+
+
+def describe(change: PlanChange) -> str:
+    amount = bill_plan_change(change)
+    return (
+        f"{change.employee_id} {change.year:04d}-{change.month:02d}: "
+        f"${amount:,.2f}"
+    )
+
+
+if __name__ == "__main__":
+    change = PlanChange(
+        employee_id="E-3310",
+        old_monthly=parse_money("215.00"),
+        new_monthly=parse_money("340.00"),
+        change_day=11,
+        year=2026,
+        month=2,
+    )
+    print(describe(change))
+```
+
+Question: For employee E-3310, what total does bill_plan_change return for the change on February 11, 2026 (old premium $215.00, new premium $340.00), and what total does the manual require?
+
+Claim: The answer to the question "For employee E-3310, what total does bill_plan_change return for the change on February 11, 2026 (old premium $215.00, new premium $340.00), and what total does the manual require?" is: It returns $298.34; the manual requires $295.36 because February's 28 days are used as the denominator for both plans.

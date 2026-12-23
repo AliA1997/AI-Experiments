@@ -1,0 +1,99 @@
+Situation:
+Task note: The biweekly close for the 2026-11-13 cycle is at the state and time shown in the snapshot below.
+
+```python
+"""Next-action resolver for the biweekly payroll close.
+
+The console prints the first action in ACTIONS whose check passes for the
+current state.
+"""
+
+from datetime import datetime
+
+PERIOD_END = "2026-11-13"
+NOW = datetime.strptime("2026-11-13 17:00", "%Y-%m-%d %H:%M")
+
+ADJUSTMENTS = [
+    {"id": "A-91", "period_end": "2026-11-13", "status": "open",
+     "returns_at": "2026-11-13 17:00", "cents": 4200},
+    {"id": "A-92", "period_end": "2026-11-13", "status": "open",
+     "returns_at": "2026-11-12 23:59", "cents": -1500},
+    {"id": "A-93", "period_end": "2026-11-13", "status": "applied",
+     "returns_at": "2026-11-20 17:00", "cents": 800},
+    {"id": "A-94", "period_end": "2026-11-27", "status": "open",
+     "returns_at": "2026-11-27 17:00", "cents": 6200},
+]
+
+STATE = {
+    "period_end": PERIOD_END,
+    "timesheets_locked": True,
+    "payrun_approved": False,
+    "tax_file_submitted": False,
+    "tax_file_accepted": False,
+    "waiver_on_file": True,
+    "deposits_released": False,
+}
+
+
+def parse_local(value):
+    return datetime.strptime(value, "%Y-%m-%d %H:%M")
+
+
+def open_adjustments(state):
+    """Adjustments that must be imported before this payrun can be approved."""
+    return [
+        row for row in ADJUSTMENTS
+        if row["period_end"] == state["period_end"]
+        and row["status"] == "open"
+        and NOW <= parse_local(row["returns_at"])
+    ]
+
+
+def can_lock(state):
+    return (not state["timesheets_locked"]
+            and NOW >= parse_local("2026-11-13 17:00"))
+
+
+def can_import(state):
+    return state["timesheets_locked"] and len(open_adjustments(state)) > 0
+
+
+def can_approve(state):
+    return (state["timesheets_locked"]
+            and len(open_adjustments(state)) == 0
+            and not state["payrun_approved"])
+
+
+def can_submit_tax(state):
+    return state["payrun_approved"] and not state["tax_file_submitted"]
+
+
+def can_release(state):
+    return (state["tax_file_submitted"]
+            and (state["tax_file_accepted"] or state["waiver_on_file"])
+            and not state["deposits_released"])
+
+
+ACTIONS = [
+    ("lock_timesheets", can_lock),
+    ("import_adjustments", can_import),
+    ("approve_payrun", can_approve),
+    ("submit_tax_file", can_submit_tax),
+    ("release_deposits", can_release),
+]
+
+
+def next_action(state):
+    for name, check in ACTIONS:
+        if check(state):
+            return name
+    return None
+
+
+if __name__ == "__main__":
+    print(next_action(STATE))
+```
+
+Question: Which action does next_action(STATE) return?
+
+Claim: The answer to the question "Which action does next_action(STATE) return?" is: Lock the timesheets, then import the adjustment that is still open.

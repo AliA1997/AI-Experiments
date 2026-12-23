@@ -1,0 +1,90 @@
+Situation:
+Task note (PR #4180, payroll): the ticket states that regular and reported overtime hours for the week are combined before splitting, so that hours over 40 in the workweek are overtime at 1.5x. Overtime is paid at 1.5x the blended rate, where the blended rate is baseRate plus the shift differential actually paid that week. A shiftDifferential of 0.00 is a valid value for a week with no differential; defaultDifferential applies only when the field is null or missing. Review overtime.ts and determine the payment for employee Dana Whitfield for the week starting 2026-03-16: regularHours 37.5, overtimeHours 5, shiftDifferential 0.00, default settings.
+
+
+
+```ts
+// payroll/overtime.ts
+export interface WeekEntry {
+  employeeId: string;
+  weekStart: string;
+  regularHours: number;
+  overtimeHours: number;
+  shiftDifferential: number | null;
+}
+
+export interface PayConfig {
+  baseRate: number;
+  defaultDifferential: number;
+  overtimeMultiplier: number;
+  weeklyCap: number;
+}
+
+export const DEFAULT_CONFIG: PayConfig = {
+  baseRate: 20,
+  defaultDifferential: 1.5,
+  overtimeMultiplier: 1.5,
+  weeklyCap: 40,
+};
+
+export function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function nonNegative(value: number): number {
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+export function splitWeek(
+  regularHours: number,
+  overtimeHours: number,
+  cap: number
+): { straight: number; overtime: number } {
+  const total = nonNegative(regularHours) + nonNegative(overtimeHours);
+  const straight = Math.min(total, cap);
+  return { straight, overtime: total - straight };
+}
+
+export function resolveDifferential(
+  entry: WeekEntry,
+  config: PayConfig
+): number {
+  return entry.shiftDifferential || config.defaultDifferential;
+}
+
+export function grossForWeek(
+  entry: WeekEntry,
+  config: PayConfig = DEFAULT_CONFIG
+): number {
+  const differential = resolveDifferential(entry, config);
+  const blendedRate = config.baseRate + differential;
+  const { straight, overtime } = splitWeek(
+    entry.regularHours,
+    entry.overtimeHours,
+    config.weeklyCap
+  );
+  const straightPay = round2(straight * blendedRate);
+  const overtimePay = round2(overtime * blendedRate * config.overtimeMultiplier);
+  return round2(straightPay + overtimePay);
+}
+
+export function validateEntry(entry: WeekEntry): string[] {
+  const errors: string[] = [];
+  if (!entry.employeeId) errors.push("employeeId is required");
+  if (!entry.weekStart) errors.push("weekStart is required");
+  if (!Number.isFinite(entry.regularHours) || entry.regularHours < 0) {
+    errors.push("regularHours invalid");
+  }
+  if (!Number.isFinite(entry.overtimeHours) || entry.overtimeHours < 0) {
+    errors.push("overtimeHours invalid");
+  }
+  if (entry.shiftDifferential !== null && entry.shiftDifferential < 0) {
+    errors.push("shiftDifferential invalid");
+  }
+  return errors;
+}
+```
+
+Question: Which statement correctly describes the amount this code returns for Dana's week and the amount the ticket requires?
+
+Claim: The answer to the question "Which statement correctly describes the amount this code returns for Dana's week and the amount the ticket requires?" is: It returns $900.00; the ticket requires $875.00 because the zero differential sets the blended rate at $20.00 before the overtime split.

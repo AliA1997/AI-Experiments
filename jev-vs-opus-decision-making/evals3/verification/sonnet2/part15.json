@@ -1,0 +1,14 @@
+{
+"q0179": {"answer": "D", "conf": 0.98, "why": "The license expired and the receipt window ended March 12."},
+"q0180": {"answer": "D", "conf": 0.99, "why": "A NULL in the NOT IN list suppresses every row."},
+"q0181": {"answer": "D", "conf": 0.95, "why": "The standard deadline passed and a Monday-approved wire meets the rules."},
+"q0182": {"answer": "B", "conf": 0.97, "why": "Both reference windows exceed the 64.5-hour balance."},
+"q0183": {"answer": "C", "conf": 0.95, "why": "A missing block row makes b.blocked NULL and excludes it, leaving paystub_status."},
+"q0184": {"answer": "B", "conf": 0.98, "why": "The not-equal join deletes every live row."},
+"q0185": {"answer": "C", "conf": 0.97, "why": "Devon's day is 7.75 hours, giving 76.25 with no greeting."},
+"q0186": {"answer": "A", "conf": 0.98, "why": "QA routing only applies below 50 recipients."},
+"q0187": {"answer": "D", "conf": 0.97, "why": "An affected example is needed to diagnose the duplicates."},
+"q0188": {"answer": "D", "conf": 0.98, "why": "The invoice is only 38 days past its April 10 due date."},
+"q0189": {"answer": "A", "conf": 0.97, "why": "Half a month at each salary totals 4,750.00."},
+"q0190": {"answer": "A", "conf": 0.98, "why": "E103 has a completed 2025 record."}
+}

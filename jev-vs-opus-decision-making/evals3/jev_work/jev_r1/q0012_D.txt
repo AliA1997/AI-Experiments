@@ -1,0 +1,18 @@
+Situation:
+Claim WC-88214: Northgate Auto Glass, technician Ruben Alvarez.
+
+PEO workers' compensation reporting policy:
+- The client must report a worksite injury to the claims team within 3 business days after first knowledge. The day of first knowledge is day 0. If first knowledge occurs on a Saturday, Sunday or PEO-recognized holiday, day 0 is the next business day.
+- Business days exclude Saturdays, Sundays and PEO-recognized holidays.
+- First knowledge means the earliest time any client supervisor or manager knew of the injury.
+- If a report is late, the claims team still accepts the claim and pays medical benefits, but adds a $250 late-reporting fee to the client invoice unless the delay prevented the PEO from investigating, for example because surveillance footage or witnesses were lost.
+
+Ruben told his shift supervisor about a back strain on Saturday, May 16, 2026 at 4:20 p.m. The client's HR manager heard about it on Tuesday, May 19 at 9:00 a.m. Monday, May 18 was a PEO-recognized holiday. The client submitted the incident report to the PEO claims team on Monday, May 25 at 9:15 a.m. Ruben visited a clinic on Sunday, May 17. The claims team confirmed on June 2 that warehouse camera footage had been preserved, and the client's safety committee met on May 27.
+
+The claim was screened twice from these same facts, on May 26 and on June 2, and the two screenings reached different conclusions. The client's safety director has called twice asking for a final answer.
+
+Which determination should the file record?
+
+Question: Which determination should the file record?
+
+Claim: The answer to the question "Which determination should the file record?" is: Accept the claim and add the $250 late fee: Monday May 25 was the fourth business day after first knowledge.

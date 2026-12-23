@@ -1,0 +1,14 @@
+{
+"q0265": {"answer": "B", "conf": 0.98, "why": "March 13 is past the March 12 deadline, which triggers a default."},
+"q0266": {"answer": "B", "conf": 0.97, "why": "Only E-101 and E-103 have active OR registrations in qualifying periods."},
+"q0267": {"answer": "C", "conf": 0.98, "why": "Both traces meet the same completion facts."},
+"q0268": {"answer": "B", "conf": 0.97, "why": "SubmitChange reads the stale session snapshot despite its comment."},
+"q0269": {"answer": "D", "conf": 0.97, "why": "420 minutes at 0.04 with the 0.5 multiplier gives 0.14."},
+"q0270": {"answer": "A", "conf": 0.97, "why": "Final rows show three consecutive Joint rounds, so Joint pays 9 and 9."},
+"q0271": {"answer": "C", "conf": 0.98, "why": "The manager's current hold overrides auto-processing."},
+"q0272": {"answer": "B", "conf": 0.98, "why": "It fixes the assigned bug within scope."},
+"q0273": {"answer": "D", "conf": 0.98, "why": "Protected leave breaks the sequence of missed shifts."},
+"q0276": {"answer": "C", "conf": 0.98, "why": "Duplicates must be removed and PENDING rows are allowed."},
+"q0277": {"answer": "B", "conf": 0.98, "why": "Export sets status exported, so apply_retro fails."},
+"q0278": {"answer": "A", "conf": 0.98, "why": "The code counts holiday hours toward overtime and pays PTO straight."}
+}

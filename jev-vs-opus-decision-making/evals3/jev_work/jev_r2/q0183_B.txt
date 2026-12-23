@@ -1,0 +1,86 @@
+Situation:
+The support chat assistant runs against the `chat` role. Both chat and ops use `ops.fn_pick_tool` to choose one tool per request. A chat request arrives with kind `paystub_not_received` from an employee at client Northgate Fabrication who says the stub for the last pay date never arrived. Which tool does `ops.fn_pick_tool('chat', 'paystub_not_received')` return?
+
+```sql
+/* ops.fn_pick_tool
+   Picks the tool the support assistant should call for a role and request kind.
+   Rows absent from ops.tool_blocks are treated as not blocked. */
+
+CREATE TABLE ops.tool_catalog (
+    tool_name VARCHAR(40) PRIMARY KEY,
+    is_write  BIT NOT NULL,
+    enabled   BIT NOT NULL
+);
+
+CREATE TABLE ops.role_rules (
+    role           VARCHAR(20) NOT NULL,
+    request_kind   VARCHAR(40) NOT NULL,
+    priority       INT NOT NULL,
+    tool_name      VARCHAR(40) NOT NULL REFERENCES ops.tool_catalog(tool_name),
+    effective_from DATE NOT NULL,
+    effective_to   DATE NULL
+);
+
+CREATE TABLE ops.tool_blocks (
+    role      VARCHAR(20) NOT NULL,
+    tool_name VARCHAR(40) NOT NULL REFERENCES ops.tool_catalog(tool_name),
+    blocked   BIT NOT NULL
+);
+
+INSERT INTO ops.tool_catalog (tool_name, is_write, enabled) VALUES
+('paystub_void',         1, 1),
+('paystub_email_copy',   1, 1),
+('paystub_preview',      0, 1),
+('paystub_send_copy',    1, 1),
+('paystub_status',       0, 1),
+('direct_deposit_trace', 0, 1),
+('garnishment_summary',  0, 1);
+
+INSERT INTO ops.role_rules (role, request_kind, priority, tool_name, effective_from, effective_to) VALUES
+('chat', 'paystub_not_received', 1, 'paystub_void',         '2024-01-01', NULL),
+('chat', 'paystub_not_received', 2, 'paystub_email_copy',   '2024-01-01', '2025-12-31'),
+('chat', 'paystub_not_received', 2, 'paystub_preview',      '2024-01-01', NULL),
+('chat', 'paystub_not_received', 3, 'paystub_send_copy',    '2024-01-01', NULL),
+('chat', 'paystub_not_received', 3, 'paystub_status',       '2024-01-01', NULL),
+('chat', 'paystub_not_received', 4, 'direct_deposit_trace', '2023-06-01', NULL),
+('chat', 'direct_deposit_missing', 1, 'direct_deposit_trace', '2023-06-01', NULL),
+('ops',  'paystub_not_received', 1, 'paystub_void',         '2024-01-01', NULL);
+
+INSERT INTO ops.tool_blocks (role, tool_name, blocked) VALUES
+('chat', 'paystub_void',         1),
+('chat', 'paystub_email_copy',   1),
+('chat', 'paystub_preview',      1),
+('chat', 'paystub_status',       0),
+('chat', 'direct_deposit_trace', 0),
+('ops',  'paystub_void',         0);
+GO
+
+CREATE OR ALTER FUNCTION ops.fn_pick_tool
+(
+    @role         VARCHAR(20),
+    @request_kind VARCHAR(40)
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TOP (1)
+           r.tool_name
+    FROM ops.role_rules AS r
+    JOIN ops.tool_catalog AS c
+      ON c.tool_name = r.tool_name
+     AND c.enabled = 1
+    LEFT JOIN ops.tool_blocks AS b
+      ON b.role = @role
+     AND b.tool_name = r.tool_name
+    WHERE r.role = @role
+      AND r.request_kind = @request_kind
+      AND r.effective_to IS NULL
+      AND b.blocked = 0
+    ORDER BY r.priority ASC, r.tool_name ASC
+);
+```
+
+Question: Which tool does `ops.fn_pick_tool('chat', 'paystub_not_received')` return?
+
+Claim: The answer to the question "Which tool does `ops.fn_pick_tool('chat', 'paystub_not_received')` return?" is: Call `paystub_void`

@@ -1,0 +1,12 @@
+Situation:
+Onboarding procedure for client Bayside Cold Storage: if a background check returns a reportable conviction, the PEO sends a pre-adverse-action notice and waits five business days before taking final adverse action. The waiting period starts on the business day after the notice is sent; if the fifth business day is a PEO holiday, the period ends on the next business day. Weekends are not business days. If the candidate submits corrected or additional information during the waiting period, adjudication is paused and the file goes to an associate for review; no final action may be taken until that review closes. For roles marked safety-sensitive on the client's signed schedule (including forklift operator), the notice must also be copied to the client's safety officer.
+
+The review concerns candidate Owen Park for a forklift operator role at Bayside Cold Storage. The background check returned a reportable conviction, and the client's signed schedule marks forklift operator as safety-sensitive. The pre-adverse-action notice was sent on Monday, March 23, 2026, and copied to the client's safety officer as required. The hiring manager has asked whether the start date can be confirmed this week. No PEO holidays fall in the period.
+
+
+
+Candidate file excerpt: on Monday, March 30, 2026 at 10:00 am, Owen Park emailed the PEO a corrected court record showing the conviction was vacated in 2024 and asked for reconsideration.
+
+Question: What should the PEO do next with Owen Park's file?
+
+Claim: The answer to the question "What should the PEO do next with Owen Park's file?" is: Pause adjudication and refer the file for associate review because the candidate responded during the waiting period.

@@ -1,0 +1,15 @@
+Situation:
+Payroll tax filing note, client Aldercrest Manufacturing. The e-file automation is submitting the Q1 941 batch under submission id 941-2025Q1-ALDER. It has already made two attempts with identical parameters:
+Attempt 1 at 02:01: HTTP 503, body {"code":"GATEWAY_MAINTENANCE","window":"02:00-02:20"}
+Attempt 2 at 02:04: HTTP 503, same body.
+Current time is 02:07.
+
+Gateway documentation: during the scheduled maintenance window every submission returns 503 and nothing is recorded; after the window closes, resubmit once with the same submission id. If that attempt also fails, open a ticket with gateway support and notify tax operations. Changing the submission id is not permitted for the same batch.
+
+PEO procedure: a submission may be attempted at most twice with identical parameters. After two failures, do not repeat the call; confirm the gateway window status and wait for a documented maintenance window to close before the single resubmission.
+
+Facts: the gateway status page shows the maintenance window is on schedule to close at 02:20. The federal filing deadline is 06:00 today. A separate read-only status endpoint reports the window state. A colleague suggests rapid resubmission because deadlines sometimes make gateways prioritize new traffic. The batch covers 48 employees and its amount was verified by tax ops yesterday.
+
+Question: What should the automation do next?
+
+Claim: The answer to the question "What should the automation do next?" is: Wait for the 02:20 window to close, submit once with the same id, and escalate if it fails again.

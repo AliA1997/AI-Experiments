@@ -1,0 +1,71 @@
+Situation:
+Task: The benefits enrollment team is auditing a new reminder-template allocator after the first week of a campaign. Five approved templates exist. A campaign starts with fresh state, calls `choose()` before each send, and calls `record(chosen, enrolled)` afterwards. The team ran seven sends with these enrollment outcomes, in order: no, yes, no, yes, yes, no, yes. Which audit line correctly reports the templates sent?
+
+```python
+from typing import Dict
+
+TEMPLATES = [
+    "short",
+    "benefits",
+    "deadline",
+    "mobile",
+    "manager_note",
+]
+
+
+class NudgeAllocator:
+    """Chooses which benefits enrollment reminder template to send next."""
+
+    def __init__(self, min_trials: int = 3, rotate_every: int = 4) -> None:
+        self.counts: Dict[str, int] = {t: 0 for t in TEMPLATES}
+        self.enrollments: Dict[str, int] = {t: 0 for t in TEMPLATES}
+        self.sent = 0
+        self.min_trials = min_trials
+        self.rotate_every = rotate_every
+
+    def _smoothed_rate(self, template: str) -> float:
+        # Laplace-smoothed enrollment rate, used to avoid zero-probability templates.
+        return (self.enrollments[template] + 1) / (self.counts[template] + 2)
+
+    def choose(self) -> str:
+        self.sent += 1
+
+        # Rotate through every approved template during the first week.
+        if self.sent % self.rotate_every == 0:
+            untried = [t for t in TEMPLATES if self.counts[t] == 0]
+            if untried:
+                return untried[-1]
+
+        eligible = [t for t in TEMPLATES if self.counts[t] >= self.min_trials]
+        if not eligible:
+            # Prefer the least-tried template while evidence is thin.
+            eligible = list(TEMPLATES)
+
+        return max(
+            eligible,
+            key=lambda t: (
+                self._smoothed_rate(t),
+                -self.counts[t],
+                -TEMPLATES.index(t),
+            ),
+        )
+
+    def record(self, template: str, enrolled: bool) -> None:
+        self.counts[template] += 1
+        if enrolled:
+            self.enrollments[template] += 1
+
+
+def run_week() -> list[str]:
+    allocator = NudgeAllocator()
+    picks: list[str] = []
+    for outcome in [False, True, False, True, True, False, True]:
+        chosen = allocator.choose()
+        picks.append(chosen)
+        allocator.record(chosen, enrolled=outcome)
+    return picks
+```
+
+Question: Given the seven enrollment outcomes in order (no, yes, no, yes, yes, no, yes), which audit line is correct?
+
+Claim: The answer to the question "Given the seven enrollment outcomes in order (no, yes, no, yes, yes, no, yes), which audit line is correct?" is: short: 1; benefits: 2; deadline: 0; mobile: 0; manager_note: 4

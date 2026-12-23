@@ -1,0 +1,88 @@
+Situation:
+Task note: The joint-dispatch desk runs this policy every Monday for the Cresthaven Home Health exchange. The import retains voided and superseded rows; the rows below arrived out of order and feed the round-5 plan:
+
+| round_no | seq | partner_move | our_move | status |
+|---|---|---|---|---|
+| 1 | 10 | C | C | final |
+| 3 | 30 | C | C | final |
+| 4 | 41 | D | C | final |
+| 2 | 20 | C | C | final |
+| 4 | 42 | C | C | superseded |
+| 3 | 31 | D | C | void |
+
+```python
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable
+
+SHARE = "C"
+HOLD = "D"
+
+
+@dataclass(frozen=True)
+class DispatchRecord:
+    round_no: int
+    seq: int
+    partner_move: str
+    our_move: str
+    status: str = "final"
+
+
+class DispatchPolicy:
+    """Chooses the PEO move in the 8-round joint dispatch exchange."""
+
+    def __init__(self, opening: str = SHARE, reset_after: int = 2) -> None:
+        self.opening = opening
+        self.reset_after = reset_after
+
+    @staticmethod
+    def _clean_history(records: Iterable[DispatchRecord]) -> list[DispatchRecord]:
+        latest: dict[int, DispatchRecord] = {}
+        for rec in records:
+            if rec.status.strip().lower() != "final":
+                continue
+            prior = latest.get(rec.round_no)
+            if prior is None or rec.seq > prior.seq:
+                latest[rec.round_no] = rec
+        return [latest[k] for k in sorted(latest)]
+
+    @staticmethod
+    def _next_round(records: list[DispatchRecord]) -> int:
+        return 1 if not records else records[-1].round_no + 1
+
+    @staticmethod
+    def _tail_c_streak(records: list[DispatchRecord]) -> int:
+        streak = 0
+        for rec in reversed(records):
+            if rec.partner_move.upper() != SHARE:
+                break
+            streak += 1
+        return streak
+
+    def next_move(self, raw_history: Iterable[DispatchRecord]) -> str:
+        history = self._clean_history(raw_history)
+        if not history:
+            return self.opening
+
+        last = history[-1]
+        partner_last = last.partner_move.upper()
+        if partner_last == SHARE:
+            if last.our_move.upper() == HOLD and self._tail_c_streak(history) < self.reset_after:
+                return HOLD
+            return SHARE
+
+        # A single defect is forgiven when the partner has at least
+        # `reset_after` C rounds anywhere in the record.
+        if self._tail_c_streak(history) >= self.reset_after:
+            return SHARE
+        return HOLD
+
+    def plan(self, raw_history: Iterable[DispatchRecord]) -> tuple[int, str]:
+        history = self._clean_history(raw_history)
+        return self._next_round(history), self.next_move(raw_history)
+```
+
+Question: What does `DispatchPolicy().plan(history)` return?
+
+Claim: The answer to the question "What does `DispatchPolicy().plan(history)` return?" is: (5, 'C') — the superseded round-4 revision replaces the confirmed defect.

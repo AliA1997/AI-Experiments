@@ -1,0 +1,14 @@
+{
+"q0345": {"answer": "A", "conf": 0.98, "why": "Gross 1,477.05 less the capped 73.85 deduction is 1,403.20."},
+"q0346": {"answer": "A", "conf": 0.99, "why": "Date.UTC overflows Feb 31 to March 3, and renewal is one day later."},
+"q0347": {"answer": "A", "conf": 0.99, "why": "Dividing the fractional cap by 100 again gives 1.92, matched at 50%."},
+"q0348": {"answer": "C", "conf": 0.98, "why": "Two shifts were missed and seven days is not more than seven."},
+"q0349": {"answer": "B", "conf": 0.98, "why": "The preview ran before Saturday's approval."},
+"q0350": {"answer": "C", "conf": 0.93, "why": "Validation raises on negative net pay before the size check."},
+"q0351": {"answer": "A", "conf": 0.98, "why": "Funds arrived between 10 and 3 on the prior business day."},
+"q0352": {"answer": "B", "conf": 0.99, "why": "Y was randomized, reduced errors by 3.0 and costs under 5,000."},
+"q0353": {"answer": "B", "conf": 0.93, "why": "Background clears June 23, orientation June 24, first shift June 25."},
+"q0354": {"answer": "B", "conf": 0.98, "why": "Section 14.7 is not in the manual, and the written request is handled under section 14."},
+"q0355": {"answer": "C", "conf": 0.97, "why": "The outage moves the deadline to the second business day after May 11, which is May 13."},
+"q0356": {"answer": "B", "conf": 0.98, "why": "She saw the 11:55 snapshot and the cancellation missed the noon cutoff."}
+}

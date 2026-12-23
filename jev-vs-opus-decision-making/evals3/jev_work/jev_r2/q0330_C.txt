@@ -1,0 +1,10 @@
+Situation:
+Amara Osei, a new account coordinator at Hollis Freight, gave birth on February 14, 2026 and wants to add her newborn to the PEO's medical plan. Under the plan's qualifying life event rules, an employee who gains a dependent through birth may change elections only within 30 calendar days after the event, with the window ending at 11:59 p.m. Eastern Time on the 30th day. Deadlines are measured in Eastern Time using the benefits portal's timestamp. A timely election takes effect retroactively to the event date. A late election is not accepted, and the employee must wait for the next annual open enrollment, which runs November 1 through November 15, 2026.
+
+Amara works in Chicago, in Central Time, one hour behind Eastern Time. On March 12 she left a voicemail for the benefits team describing the birth. She submitted her dependent election through the portal at 11:52 p.m. Central Time on March 16. The portal logged the submission at 12:52 a.m. Eastern Time on March 17 and showed the election as late. Her manager also emailed on March 17 asking that the baby be covered.
+
+Suppose Amara had submitted her election at 10:52 p.m. Central Time on March 16 instead of 11:52 p.m. Central Time on March 16. What would the plan administrator have done?
+
+Question: Suppose Amara had submitted her election at 10:52 p.m. Central Time on March 16 instead of 11:52 p.m. Central Time on March 16. What would the plan administrator have done?
+
+Claim: The answer to the question "Suppose Amara had submitted her election at 10:52 p.m. Central Time on March 16 instead of 11:52 p.m. Central Time on March 16. What would the plan administrator have done?" is: Accepted it, with coverage starting March 17, 2026.

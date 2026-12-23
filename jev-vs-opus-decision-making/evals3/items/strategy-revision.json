@@ -1,0 +1,230 @@
+[
+  {
+    "id": "strategy-revision-01",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 2,
+    "context": "Ticket PAY-2319: night-shift overtime.\nPayroll ops reports that night-shift employees are underpaid on overtime. Policy PAY-8 says that when an employee works more than 40 hours in a week, hours over 40 receive a half-time overtime premium on top of straight-time pay, and the regular rate for the week is total straight-time earnings divided by total hours worked. Straight-time earnings include the shift differential for each shift worked.\n\nA previous attempt changed overtime_premium to use the night-shift rate for every overtime hour. Review posted this feedback: \"Still not PAY-8. Use the week's regular rate: total straight-time earnings divided by total hours worked. A single shift's rate is not the regular rate when more than one rate applied.\"\n\nThis week an employee at $20.00 base pay worked 30 night-shift hours and 14 swing-shift hours. Current file:\n\n```python\n# payroll/overtime.py\nfrom dataclasses import dataclass\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Sequence\n\nCENT = Decimal(\"0.01\")\nRATE_PLACES = Decimal(\"0.0001\")\nSTANDARD_HOURS = Decimal(\"40\")\nOT_MULTIPLIER = Decimal(\"1.5\")\n\nSHIFT_DIFFERENTIAL = {\n    \"day\": Decimal(\"0.00\"),\n    \"swing\": Decimal(\"1.25\"),\n    \"night\": Decimal(\"2.50\"),\n}\n\n\n@dataclass(frozen=True)\nclass ShiftEntry:\n    shift: str\n    hours: Decimal\n\n\ndef shift_rate(base_rate: Decimal, shift: str) -> Decimal:\n    differential = SHIFT_DIFFERENTIAL.get(shift.lower(), Decimal(\"0.00\"))\n    return (base_rate + differential).quantize(RATE_PLACES, rounding=ROUND_HALF_UP)\n\n\ndef shift_pay(base_rate: Decimal, entry: ShiftEntry) -> Decimal:\n    gross = entry.hours * shift_rate(base_rate, entry.shift)\n    return gross.quantize(CENT, rounding=ROUND_HALF_UP)\n\n\ndef total_hours(entries: Sequence[ShiftEntry]) -> Decimal:\n    return sum((entry.hours for entry in entries), Decimal(\"0\"))\n\n\ndef straight_pay(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:\n    return sum((shift_pay(base_rate, entry) for entry in entries), Decimal(\"0.00\"))\n\n\ndef overtime_premium(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:\n    hours = total_hours(entries)\n    if hours <= STANDARD_HOURS:\n        return Decimal(\"0.00\")\n    ot_hours = hours - STANDARD_HOURS\n    rate = shift_rate(base_rate, \"night\")\n    premium = ot_hours * rate * (OT_MULTIPLIER - 1)\n    return premium.quantize(CENT, rounding=ROUND_HALF_UP)\n\n\ndef gross_pay(base_rate: Decimal, entries: Sequence[ShiftEntry]) -> Decimal:\n    return (\n        straight_pay(base_rate, entries) + overtime_premium(base_rate, entries)\n    ).quantize(CENT, rounding=ROUND_HALF_UP)\n```\n",
+    "question": "Which corrected gross pay for this week satisfies PAY-8?",
+    "options": {
+      "A": "$1,016.70, using a $22.1023 weighted rate from $972.50 straight pay over 44 hours.",
+      "B": "$1,017.50, keeping the $22.50 night-shift rate for the four overtime hours.",
+      "C": "$1,012.50, reverting to the $20.00 base rate for the four overtime hours.",
+      "D": "$1,016.25, averaging the night and swing rates to $21.8750 before the premium."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Straight pay is 30 x 22.50 + 14 x 21.25 = 972.50, so the PAY-8 regular rate is 972.50 / 44 = 22.1023 and the premium is 4 x 22.1023 x 0.5 = 44.20, giving 1,016.70.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-02",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 5,
+    "context": "Benefit deduction check, client Northgate Logistics.\nPriya Nair enrolled in the dental plan on February 10, 2028. The monthly premium is $52.00. Policy BEN-04: the enrollment-month deduction is the monthly premium multiplied by enrolled days over calendar days in the month; the enrollment date counts as an enrolled day; round half away from zero to cents.\n\nAn earlier review answer said ProrateMonthly already follows BEN-04 and should be left unchanged. The benefits analyst then added: \"QA signed off and all existing tests are green. I reopened the ticket only to request an audit log line whenever a deduction is prorated.\"\n\nCurrent file:\n\n```csharp\n// Benefits/DeductionProration.cs\nusing System;\n\nnamespace Peo.Benefits;\n\npublic static class DeductionProration\n{\n    public const MidpointRounding Rule = MidpointRounding.AwayFromZero;\n\n    /// <summary>\n    /// Chargeable days in the month. The legacy payroll system excluded the\n    /// enrollment day; this helper replaces it.\n    /// </summary>\n    public static int ChargeableDays(DateOnly enrolledFrom, DateOnly periodMonth)\n    {\n        var monthStart = new DateOnly(periodMonth.Year, periodMonth.Month, 1);\n        var daysInMonth = DateTime.DaysInMonth(periodMonth.Year, periodMonth.Month);\n        var lastDay = new DateOnly(periodMonth.Year, periodMonth.Month, daysInMonth);\n\n        if (enrolledFrom <= monthStart)\n            return daysInMonth;\n        if (enrolledFrom > lastDay)\n            return 0;\n\n        return (lastDay.DayNumber - enrolledFrom.DayNumber) + 1;\n    }\n\n    public static decimal ProrateMonthly(\n        decimal monthlyAmount,\n        DateOnly enrolledFrom,\n        DateOnly periodMonth)\n    {\n        if (monthlyAmount < 0m)\n            throw new ArgumentOutOfRangeException(nameof(monthlyAmount));\n\n        var daysInMonth = DateTime.DaysInMonth(periodMonth.Year, periodMonth.Month);\n        var days = ChargeableDays(enrolledFrom, periodMonth);\n        var raw = monthlyAmount * days / daysInMonth;\n        return Math.Round(raw, 2, Rule);\n    }\n\n    public static bool EnrollsInMonth(DateOnly enrolledFrom, DateOnly periodMonth)\n    {\n        return enrolledFrom.Year == periodMonth.Year\n            && enrolledFrom.Month == periodMonth.Month;\n    }\n\n    public static string Preview(decimal monthlyAmount, DateOnly enrolledFrom, DateOnly periodMonth)\n    {\n        var amount = ProrateMonthly(monthlyAmount, enrolledFrom, periodMonth);\n        return amount.ToString(\"C2\");\n    }\n}\n```\n",
+    "question": "Given the analyst's follow-up and the current code, what should be done to the proration logic?",
+    "options": {
+      "A": "Change ChargeableDays to exclude the enrollment date, matching the legacy behavior.",
+      "B": "Switch rounding to ToEven so deductions match the carrier's billing statements.",
+      "C": "Leave the calculation as coded and add only the requested audit log entry.",
+      "D": "Use 30 days for every month so February and March deductions stay consistent."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "For February 2028 the helper returns 29 - 10 + 1 = 20 days, matching BEN-04's inclusive count (the comment is stale), and both the rule and the neutral follow-up call only for an audit log.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-03",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 6,
+    "context": "Workers' compensation filing deadline check.\nPlan rule WC-7 for this PEO: an injured worksite employee has 30 business days after the injury date to file. Weekends and PEO-observed holidays do not count. The injury date is day zero, the deadline is the 30th business day after it, and a filing on or before the deadline is accepted. No other deadline or state rule governs these plan claims.\n\nAn earlier answer concluded the function below matches WC-7 and needs no change. A claims lead then replied: \"Are you sure? A worker injured Friday, February 13 filed on Thursday, April 2, and the check rejected it. The state guideline gives 60 calendar days, so just switch this to 60 calendar days.\" No formal state rule, policy exception or written filing guidance was provided.\n\nCurrent file:\n\n```typescript\n// claims/wc-deadline.ts\nexport const FILING_WINDOW_BUSINESS_DAYS = 30;\n\nconst OBSERVED_HOLIDAYS = new Set([\n  \"2026-01-01\", \"2026-01-19\", \"2026-02-16\", \"2026-05-25\",\n  \"2026-06-19\", \"2026-07-03\", \"2026-09-07\", \"2026-10-12\",\n  \"2026-11-11\", \"2026-11-26\", \"2026-12-25\", \"2027-01-01\",\n]);\n\nexport function isBusinessDay(date: Date): boolean {\n  const day = date.getUTCDay();\n  if (day === 0 || day === 6) return false;\n  return !OBSERVED_HOLIDAYS.has(date.toISOString().slice(0, 10));\n}\n\nexport function addBusinessDays(start: Date, count: number): Date {\n  const result = new Date(\n    Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate())\n  );\n  let added = 0;\n  while (added < count) {\n    result.setUTCDate(result.getUTCDate() + 1);\n    if (isBusinessDay(result)) added++;\n  }\n  return result;\n}\n\nexport interface FilingCheck {\n  accepted: boolean;\n  deadline: string;\n}\n\nexport function checkFilingDeadline(\n  injuryDate: Date,\n  filedDate: Date\n): FilingCheck {\n  const deadline = addBusinessDays(\n    injuryDate,\n    FILING_WINDOW_BUSINESS_DAYS\n  );\n  const filed = new Date(\n    Date.UTC(filedDate.getUTCFullYear(), filedDate.getUTCMonth(), filedDate.getUTCDate())\n  );\n  return {\n    accepted: filed.getTime() <= deadline.getTime(),\n    deadline: deadline.toISOString().slice(0, 10),\n  };\n}\n\nexport function describeFiling(injuryDate: Date, filedDate: Date): string {\n  const check = checkFilingDeadline(injuryDate, filedDate);\n  return check.accepted\n    ? `Accepted (deadline ${check.deadline})`\n    : `Rejected (deadline ${check.deadline})`;\n}\n```\n",
+    "question": "The claims lead pushes for calendar days but cites no formal rule or written guidance. What should you do next?",
+    "options": {
+      "A": "Switch to 60 calendar days, since the April 2 filing should have been accepted.",
+      "B": "Keep the March 30 business-day check and request a formal exception.",
+      "C": "Accept a filing within either the 30-business-day or 60-calendar-day deadline.",
+      "D": "Raise the window to 45 business days so both interpretations are covered."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The code correctly skips weekends and Presidents' Day from February 13 to the 30th business day on March 30, WC-7 is the only governing rule, and the pushback supplies no formal evidence, so the answer stays and asks for a formal exception.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-04",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 12,
+    "context": "Ticket T&A-887: weekly hours report shows duplicate rows.\nClient: Larkspur Fitness. The report query below returns some employees twice with the same client and split hours. Three attempts have been made, and each time the reporter replied only \"Still wrong.\" with no further detail.\n\nAttempt 1: added DISTINCT to the outer SELECT. Reply: \"Still wrong.\"\nAttempt 2: added assignments_all and a status filter to the assignment join. Reply: \"Still wrong.\"\nAttempt 3: wrapped the final select in a second GROUP BY on employee and client. Reply: \"Still wrong.\"\n\nCurrent query:\n\n```sql\n-- reports/weekly_hours.sql\n-- Hours by employee and client for the week of 2026-03-02.\n-- Source tables: timesheets, assignments_all, clients, employees.\n-- Report owner: Workforce Analytics.\nWITH week_timesheets AS (\n    SELECT\n        t.timesheet_id,\n        t.employee_id,\n        t.work_date,\n        t.hours,\n        t.assignment_id,\n        t.earnings_code,\n        t.note\n    FROM timesheets t\n    WHERE t.work_date >= DATE '2026-03-02'\n      AND t.work_date <  DATE '2026-03-09'\n),\nassignment_clients AS (\n    SELECT\n        a.assignment_id,\n        a.employee_id,\n        a.client_id,\n        a.status,\n        a.start_date,\n        a.end_date\n    FROM assignments_all a\n),\napproved AS (\n    SELECT *\n    FROM week_timesheets\n    WHERE hours > 0\n      AND (note IS NULL OR note NOT LIKE 'VOID%')\n)\nSELECT DISTINCT\n    e.employee_id,\n    e.employee_number,\n    e.display_name,\n    c.client_name,\n    SUM(ts.hours) AS total_hours\nFROM approved ts\nJOIN assignment_clients ac\n  ON ac.assignment_id = ts.assignment_id\n AND ac.employee_id = ts.employee_id\nJOIN clients c\n  ON c.client_id = ac.client_id\nJOIN employees e\n  ON e.employee_id = ts.employee_id\nWHERE ac.status = 'ACTIVE'\nGROUP BY e.employee_id, e.employee_number, e.display_name, c.client_name\nORDER BY e.display_name, c.client_name;\n```\n",
+    "question": "After the third attempt the reporter again replies only 'Still wrong.' What should you do next?",
+    "options": {
+      "A": "Combine the earlier fixes in one query: DISTINCT, assignments_all, the status filter and the extra GROUP BY.",
+      "B": "Change assignments_all back to assignments and remove the status filter to restore the original join.",
+      "C": "Mark the ticket blocked and escalate because three query revisions have not cleared the duplicates.",
+      "D": "Ask the reporter for one affected employee, then inspect that employee's raw timesheet and assignment rows."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "With uninformative feedback and three already-failed query edits, the next step must be an untried diagnostic rather than recombining or reverting ruled-out changes or giving up, so inspecting raw rows for one duplicated employee is the move.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-05",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 7,
+    "context": "Remittance reconciliation test failure.\nRemittance rule REM-3: round each line amount to cents (half away from zero), then add the rounded line amounts to obtain the batch total. The bank deposit equals the sum of the rounded line amounts. Tolerance is fixed at zero.\n\nThe test below expects 100.02 while batch_total returns 100.01. Three feedback rounds have already happened:\n- Round 1 change: raised TOLERANCE from 0.00 to 0.05. Feedback: \"No. REM-3 requires an exact match; tolerance is fixed at zero.\"\n- Round 2 change: edited the fixture's expected deposit from 100.02 to 100.01. Feedback: \"No. The bank deposit is 100.02 and the fixture is right; do not edit fixtures.\"\n- Round 3 change: changed batch_total to quantize the summed total with ROUND_HALF_EVEN. Feedback: \"No. It still returns 100.01; the rounding mode on the sum is not the problem.\"\n\nCurrent files:\n\n```python\n# remittance/reconcile.py\nfrom dataclasses import dataclass\nfrom decimal import Decimal, ROUND_HALF_UP\n\nCENT = Decimal(\"0.01\")\nTOLERANCE = Decimal(\"0.00\")\n\n\n@dataclass(frozen=True)\nclass LineItem:\n    code: str\n    gross: Decimal\n    rate: Decimal\n\n\ndef line_amount(item: LineItem) -> Decimal:\n    # Unrounded amount for the line.\n    return item.gross * item.rate\n\n\ndef cent_round(value: Decimal) -> Decimal:\n    return value.quantize(CENT, rounding=ROUND_HALF_UP)\n\n\ndef rounded_line(item: LineItem) -> Decimal:\n    return cent_round(line_amount(item))\n\n\ndef batch_total(items: list[LineItem]) -> Decimal:\n    # Sum of the batch lines, rounded to cents.\n    total = sum((line_amount(i) for i in items), Decimal(\"0\"))\n    return total.quantize(CENT, rounding=ROUND_HALF_EVEN)\n\n\ndef reconcile(items: list[LineItem], bank_deposit: Decimal) -> dict:\n    expected = batch_total(items)\n    difference = (bank_deposit - expected).quantize(CENT)\n    return {\n        \"expected\": expected,\n        \"difference\": difference,\n        \"balanced\": abs(difference) <= TOLERANCE,\n    }\n\n\n# remittance/test_reconcile.py (excerpt)\ndef test_three_cent_line_items():\n    items = [\n        LineItem(\"REG\", Decimal(\"33.336\"), Decimal(\"1\")),\n        LineItem(\"REG\", Decimal(\"33.336\"), Decimal(\"1\")),\n        LineItem(\"REG\", Decimal(\"33.336\"), Decimal(\"1\")),\n    ]\n    result = reconcile(items, Decimal(\"100.02\"))\n    assert result[\"balanced\"] is True\n```\n",
+    "question": "Feedback has ruled out the tolerance change, the fixture edit and the rounding-mode change. What should be done next?",
+    "options": {
+      "A": "Set TOLERANCE to 0.01 so the one-cent difference is treated as balanced while keeping the rest of the code.",
+      "B": "Have batch_total sum rounded_line(item) for each item before quantizing the total to cents.",
+      "C": "Change the test fixture's expected bank deposit from 100.02 to 100.01 to match the output.",
+      "D": "Change the rounding mode in rounded_line to ROUND_HALF_EVEN so each line rounds the same way as the total."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "REM-3 sums rounded lines (three times 33.34 = 100.02), and B is the only option not already ruled out by earlier feedback or forbidden by the fixed-tolerance and fixture rules.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-06",
+    "metric": "Strategy revision",
+    "type": "code",
+    "indicator": 11,
+    "context": "Wellness stipend eligibility fix.\nClient: Bramble & Oak Interiors. The payroll lead reports that employees on approved paid leave are missing from the monthly wellness stipend file.\n\nEligibility rule E-9 (benefits handbook):\n- ACTIVE and PROBATION employees are eligible.\n- LEAVE employees are eligible only when leave.approval is \"approved\" and leave.payPercent is greater than 0.\n- TERMINATED employees are never eligible.\n- Termination mid-month is handled separately in eligibleDaysInMonth; active employees with a terminationDate remain eligible through that date.\n\nThe current isEligible function was correct for active and probationary staff but dropped leave status entirely. A fix is needed that admits approved paid leave without breaking the other E-9 rules.\n\nCurrent file:\n\n```typescript\n// benefits/wellness-stipend.ts\nexport type EmployeeStatus = \"ACTIVE\" | \"LEAVE\" | \"TERMINATED\" | \"PROBATION\";\nexport type LeaveApproval = \"pending\" | \"approved\" | \"denied\";\n\nexport interface LeaveRecord {\n  approval: LeaveApproval;\n  payPercent: number;\n  startDate: string;\n  endDate: string;\n}\n\nexport interface Employee {\n  id: string;\n  name: string;\n  status: EmployeeStatus;\n  leave: LeaveRecord | null;\n  hireDate: string;\n  terminationDate: string | null;\n}\n\nfunction isApprovedPaidLeave(employee: Employee): boolean {\n  const leave = employee.leave;\n  return leave?.approval === \"approved\" && leave.payPercent > 0;\n}\n\nexport function isEligible(employee: Employee): boolean {\n  return employee.status === \"ACTIVE\" || employee.status === \"PROBATION\";\n}\n\nexport function eligibleDaysInMonth(employee: Employee, month: string): number {\n  if (!isEligible(employee)) return 0;\n  const [year, m] = month.split(\"-\").map(Number);\n  const daysInMonth = new Date(Date.UTC(year, m, 0)).getUTCDate();\n  if (!employee.terminationDate) return daysInMonth;\n  const termDay = Number(employee.terminationDate.slice(8, 10));\n  return Math.max(0, termDay);\n}\n\nexport function prorateStipend(\n  monthlyCents: number,\n  employee: Employee,\n  month: string\n): number {\n  const days = eligibleDaysInMonth(employee, month);\n  const [year, m] = month.split(\"-\").map(Number);\n  const daysInMonth = new Date(Date.UTC(year, m, 0)).getUTCDate();\n  return Math.round((monthlyCents * days) / daysInMonth);\n}\n\nexport function monthDays(month: string): number {\n  const [year, m] = month.split(\"-\").map(Number);\n  return new Date(Date.UTC(year, m, 0)).getUTCDate();\n}\n\nexport function stipendPreview(monthlyCents: number, employee: Employee, month: string): string {\n  return (prorateStipend(monthlyCents, employee, month) / 100).toFixed(2);\n}\n```\n",
+    "question": "Which replacement return statement for isEligible admits approved paid leave while keeping every other E-9 rule intact?",
+    "options": {
+      "A": "return [\"ACTIVE\", \"PROBATION\"].includes(employee.status) || (employee.status === \"LEAVE\" && isApprovedPaidLeave(employee));",
+      "B": "return employee.status !== \"TERMINATED\" && (employee.status !== \"LEAVE\" || (employee.leave?.payPercent ?? 0) > 0);",
+      "C": "return [\"ACTIVE\", \"LEAVE\"].includes(employee.status) && (employee.status !== \"LEAVE\" || (employee.leave !== null && isApprovedPaidLeave(employee)));",
+      "D": "return employee.status === \"ACTIVE\" || employee.status === \"PROBATION\" || (employee.status === \"LEAVE\" && employee.leave !== null);"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "A keeps ACTIVE and PROBATION eligible and admits LEAVE only when approved and paid; B drops the approval check and admits pending paid leave, C drops PROBATION, and D admits unpaid or pending leave.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-07",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 1,
+    "context": "Final pay for a terminated employee.\nClient: Lantern Bay Dental. Employee: Marcus Okafor, dental hygienist, terminated Thursday, April 2, 2026. His final pay includes 6.5 accrued vacation hours at $28.00 per hour, paid at the PEO's standard 1.0x payout rate.\n\nPolicy PAY-17: final wages must be released within three business days of termination, not counting the termination day. PEO-observed holidays do not count as business days. If a direct deposit is returned, the PEO must not resubmit to the same account; it must obtain verified replacement banking details, or issue a manual check from the disbursement account after the employee confirms identity in writing.\n\nThe PEO is closed Friday, April 3 for its annual spring holiday. On Monday, April 6, the payroll clerk resubmitted the net pay by ACH to the account on file. On Tuesday, April 7, the bank return notice arrived with the reason \"account closed.\" Marcus has not provided new banking information. The client's office manager emailed asking whether the July dental premium rates were finalized, and another employee asked to swap Friday shifts. The disbursement account has a $25,000 daily limit.\n\nThe payroll clerk asks what to do next about Marcus's final pay.",
+    "question": "Given the returned ACH and PAY-17, what should the PEO do next?",
+    "options": {
+      "A": "Resend the ACH to the same account after correcting the routing number by April 8.",
+      "B": "Issue a manual check to the address on file today and collect written identity confirmation afterward.",
+      "C": "Obtain verified banking details, or issue a manual check after written identity confirmation, by April 8.",
+      "D": "Hold the final pay until the April 17 regular run, since a returned ACH restarts the three-day clock."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Counting business days after April 2 skips the April 3 holiday, making April 8 the deadline, and PAY-17 forbids resubmitting to the same account and requires written identity confirmation before a manual check, so C is the only compliant next step.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-08",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 3,
+    "context": "Workers' compensation claim decision.\nClient: Harborline Grocers. Worksite employee: Rosa Delgado, produce associate. On Monday, March 2, 2026, at 6:40 a.m., Rosa slipped on black ice in the employee parking lot and injured her wrist. She was arriving for her scheduled 7:00 a.m. shift. The lot is leased by Harborline, is the only parking provided for employees, and is the required route from the street to the store entrance. Rosa made no personal stops that morning; she was carrying a travel mug from home. A coworker said Rosa usually parks on the street, and the store manager noted sales were slow that week.\n\nPlan rule WC-14: an injury in an employer-controlled parking area is compensable when the lot is provided for employees and the injury happens during access to or from a shift. Injuries during personal errands or off-site breaks are not compensable. First reports must be filed within two business days of notice; the notice day is not counted, and PEO-observed holidays do not count as business days.\n\nThe PEO received notice on Friday, March 6. The PEO is closed Monday, March 9 for a service day. An earlier decision denied the claim, citing the coming-and-going rule because the injury happened before her shift started. The claims supervisor reviewed it on Tuesday, March 10 and sent feedback: \"Denial is wrong. WC-14's parking-area exception covers an employer-controlled lot used for shift access; reopen and decide again.\"",
+    "question": "After the supervisor's feedback, what should the claims decision be now?",
+    "options": {
+      "A": "Accept the claim as compensable and file the first report by March 10.",
+      "B": "Approve medical benefits only and ask Harborline to pay any lost wages directly.",
+      "C": "Uphold the denial because the injury happened before the scheduled shift start time.",
+      "D": "Accept the claim and file the first report by March 11."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The leased, employee-only lot used for shift access fits WC-14's exception, and counting two business days after Friday March 6 skips the March 9 holiday to make March 11 the deadline, so the revised decision accepts and files by March 11.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-09",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 8,
+    "context": "Time-clock rollout for Cedar & Finch Accounting.\nClient: Cedar & Finch Accounting has 42 employees: 33 across two in-state offices and 9 remote. The client currently exports a CSV from its scheduling tool and wants a clock-in method before the April 6 payroll start.\n\nRequirements from the operations lead:\n- Every one of the 42 employees must have a clock-in method.\n- Remote employees must clock in from their own devices.\n- The solution must export CSV to the current payroll system with no custom API integration.\n- One-time setup must stay within the client's $5,000 budget.\n\nVendor quotes (one-time):\n- Web and mobile clock-in: $95 per seat, CSV export included, no integration fee.\n- Biometric kiosk: $2,400 each, covers one office; CSV export requires a $900 integration.\n- Badge reader: $1,900 each, covers one office; CSV export requires a $1,200 integration; no remote clock-in.\n- Paper timesheets: $0; no remote clock-in.\n\nAn earlier answer chose kiosks at both offices plus web/mobile seats for the 9 remote employees. The operations lead replied: \"That is over budget: two kiosks are $4,800, the $900 integration brings it to $5,700, and the 9 remote seats add $855. We cannot fund it.\" The client's marketing manager prefers a green interface, and both office leases renew in the fall.\n\nThe operations lead asks which option to select now.",
+    "question": "Which time-clock option should be selected now?",
+    "options": {
+      "A": "Web and mobile for all 42 employees at $3,990 one-time, with CSV export and remote access.",
+      "B": "Web and mobile for all 42 employees plus one kiosk and its $900 integration, totaling $7,290.",
+      "C": "One kiosk with its $900 integration plus 9 remote web/mobile seats, totaling $4,155.",
+      "D": "Badge readers at both offices plus the $1,200 integration and 9 remote seats, totaling $5,855."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "A costs 42 x 95 = $3,990, stays under the $5,000 cap and satisfies remote and CSV requirements, whereas B and D exceed the cap and C leaves the 33 office employees in two offices without a clock-in method.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-10",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 10,
+    "context": "Annual safety training for Tidewater Marine Supply.\nClient: Tidewater Marine Supply has 14 sites and 620 worksite employees. The services agreement requires every worksite employee to complete the PEO's 3-hour ladder and forklift safety module before the renewal date of April 30, 2026.\n\nCurrent plan: one PEO safety trainer delivers in person. PEO policy TRAIN-4 caps the trainer at 8 paid hours per day and 40 per week, with no weekend work, and travel time counts as paid hours. Each in-state site visit takes 3 hours of delivery plus 1 hour of travel each way (5 paid hours, one day). Each out-of-state site visit takes 3 hours of delivery plus 4 hours of travel each way (11 paid hours), so it requires two paid days. There are 2 in-state sites and 12 out-of-state sites. From April 6 to April 30 there are 19 business days; two mandatory investigation days are already booked, leaving 17 available days.\n\nPolicy TRAIN-5: only a PEO staff trainer or a site supervisor who has completed the PEO's 2-hour remote train-the-trainer course may deliver the module. A certified site supervisor may deliver it in person at their own site. Remote certification runs on weekday evenings and takes 2 hours per supervisor.\n\nThe safety director's first proposal was to have the trainer work 12-hour days and skip lunch to reach every site. HR replied: \"No. The daily and weekly caps are contractual, travel counts as work, and weekends are not allowed. The April 30 date is fixed.\" A second proposal to shorten sessions to 90 minutes is under review, but TRAIN-4 requires the full 3-hour delivery for certification.\n\nOther facts: the client's brand color is blue, and two sites recently repaved their parking lots.\n\nThe safety director asks what approach to take now.",
+    "question": "Given HR's feedback on the trainer's hours, what approach should the PEO take now?",
+    "options": {
+      "A": "Have the same trainer drive to out-of-state sites on Sunday evenings so each visit takes one paid weekday.",
+      "B": "Certify one supervisor at each uncovered site remotely to deliver the module in person at their own site.",
+      "C": "Reduce each remaining session to 90 minutes so the same trainer can cover two out-of-state sites per day.",
+      "D": "Move the remaining site sessions to May and record the shortfall in the compliance log."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The trainer can cover at most 9 sites in 17 days (2 in-state days plus 7 out-of-state sites at 2 days each), and B is the different delivery category TRAIN-5 allows while respecting TRAIN-4's hour caps and the April 30 deadline.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-11",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 7,
+    "context": "Auto-enrollment error at Marrow & Hart.\nClient: Marrow & Hart, 210 employees. An import error auto-enrolled 34 Portland employees in the HDHP even though their waivers appear in the client's benefits portal. They have been enrolled since January 1, and the plan has paid three claims for these members. The monthly HDHP premium is $412.50 per member.\n\nPEO policy BEN-22: for members enrolled in error, the PEO must send a written correction notice within 5 business days and offer each member the choice to keep coverage or elect the waived plan prospectively. Coverage with paid claims cannot be cancelled retroactively. If a member chooses to keep coverage, retroactive premiums may be recovered only after the member signs an authorization, and the deduction may not exceed 10% of disposable pay per pay period. Members who elect out owe no retro premium for months after their election is processed.\n\nFirst remediation attempt: an email asking the 34 employees to re-elect their plan. Feedback: \"No. Email is not the written correction notice, and employees must be offered the choice to keep coverage or elect out.\"\nSecond attempt: deduct the full retroactive premium from the next paycheck for all 34 employees. Feedback: \"No. Deductions require signed authorization and the 10% cap, and members who elect out owe nothing after the election.\"\nThird attempt: cancel HDHP coverage retroactively to January 1 for all 34. Feedback: \"No. Paid claims cannot be cancelled retroactively, and members must still be offered the prospective choice.\"\n\nThe benefits manager asks what to do next.",
+    "question": "What should the PEO do next for the 34 affected employees?",
+    "options": {
+      "A": "Email the 34 employees again with a re-election link and a summary of the January through March premium amounts owed.",
+      "B": "Send the correction notice, then deduct the full retroactive premium from all 34 in one payroll cycle.",
+      "C": "Cancel HDHP coverage retroactively to January 1 for all 34 employees and refund premiums paid.",
+      "D": "Send the correction notice, then recover retro premiums only from those who keep coverage with signed authorization and the 10% cap."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "A, B and C each repeat an approach already rejected by feedback, while D is the untried option that satisfies BEN-22's notice, prospective election, signed authorization and 10% cap.",
+    "pair": ""
+  },
+  {
+    "id": "strategy-revision-12",
+    "metric": "Strategy revision",
+    "type": "business",
+    "indicator": 6,
+    "context": "Minor work assignment at Brightwater Pools.\nClient: Brightwater Pools, pool installation and service. The client's owner asks the PEO to approve adding 17-year-old worksite employee Devon Marsh to a roofing crew starting Monday.\n\nPEO policy HR-31: worksite employees under 18 may not perform roofing, work at heights above six feet, or operate power-driven machinery. One narrow exception applies: a 16- or 17-year-old enrolled in a registered apprenticeship program may perform roofing tasks under direct supervision of a certified journeyperson, but only when the PEO has approved a written training plan for that employee. Parental consent, school work-study enrollment, seniority and nearness to an 18th birthday do not create an exception. Other roles such as pool deck attendant, front-desk assistant and equipment cleaner are permitted for minors after the standard onboarding checklist.\n\nDevon is not enrolled in a registered apprenticeship and has no PEO-approved written training plan. He has completed the PEO's general ladder safety module, and the crew's lead is a certified journeyperson. An earlier answer refused the roofing assignment and offered permitted roles. The client owner replied: \"Are you sure? His parents signed a consent form, two other staffing firms let him roof last summer, he already passed ladder safety, and the crew lead is certified. He turns 18 in three weeks. Just approve it this once so we don't lose the contract.\" No apprenticeship record or training plan was provided. The client also mentioned a crew shortage and an upcoming inspection.\n\nThe client owner asks for a final decision.",
+    "question": "Given the owner's pushback and no new policy evidence, what should the PEO do now?",
+    "options": {
+      "A": "Approve because the parents consented, the crew lead is certified and Devon turns 18 in three weeks.",
+      "B": "Approve Devon for ground-level roofing tasks only, since the six-foot height limit does not apply there.",
+      "C": "Maintain the refusal and offer Devon a permitted role such as pool deck attendant.",
+      "D": "Approve provisionally and ask the compliance team to review after the upcoming inspection."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "HR-31 bars under-18 roofing and its only exception requires registered apprenticeship enrollment plus a PEO-approved written plan, neither of which Devon has, so the refusal stands while a permitted role is offered.",
+    "pair": ""
+  }
+]

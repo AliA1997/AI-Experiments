@@ -1,0 +1,67 @@
+Situation:
+You need last week's overtime audit per employee, and the request explicitly says to include terminated employees whose final pay fell in the week. You ran the warehouse query as role peo_readonly:
+
+$ psql "$WAREHOUSE_URL" -f queries/overtime_audit.sql
+psql:queries/overtime_audit.sql:29: ERROR:  permission denied for view analytics.payroll_ledger
+LINE 10:     FROM analytics.payroll_ledger l
+            ^
+
+Source file queries/overtime_audit.sql:
+```sql
+-- Overtime audit for the 2025-04-07 to 2025-04-13 pay week.
+-- Must include terminated employees whose final pay fell in that week.
+-- Run as role peo_readonly on the payroll warehouse.
+--
+-- Warehouse access map (IAM, current as of 2026-01-05):
+--   analytics.payroll_ledger       granted to peo_etl only
+--   analytics.payroll_ledger_v2    granted to peo_etl only
+--   staging.payroll_import_raw     granted to peo_etl only
+--   reporter.v_payroll_ledger      granted to peo_readonly;
+--                                  filters to employment_status = 'ACTIVE'
+--   reporter.v_payroll_ledger_all  granted to peo_readonly;
+--                                  all ledger rows, including terminated
+--   reporter.client_directory      granted to peo_readonly
+--
+-- The ledger keeps final-pay rows for terminated employees for 18 months.
+-- Overtime is paid at 1.5x base pay; rows with a NULL pay rate are excluded.
+-- The report covers Monday through Sunday; the date filter is half-open.
+-- Do not query analytics.* directly as peo_readonly; use the reporter schema.
+
+WITH ledger AS (
+    SELECT
+        l.client_id,
+        l.employee_id,
+        l.work_date,
+        l.employment_status,
+        l.regular_hours,
+        l.overtime_hours,
+        l.pay_rate
+    FROM analytics.payroll_ledger l
+    WHERE l.work_date >= DATE '2025-04-07'
+      AND l.work_date < DATE '2025-04-14'
+      AND l.pay_rate IS NOT NULL
+),
+overtime AS (
+    SELECT
+        client_id,
+        employee_id,
+        SUM(overtime_hours) AS overtime_hours,
+        SUM(overtime_hours * pay_rate * 1.5) AS overtime_pay
+    FROM ledger
+    GROUP BY client_id, employee_id
+    HAVING SUM(overtime_hours) > 0
+)
+SELECT
+    c.client_name,
+    o.employee_id,
+    ROUND(o.overtime_hours, 2) AS overtime_hours,
+    ROUND(o.overtime_pay, 2) AS overtime_pay
+FROM overtime o
+JOIN reporter.client_directory c
+  ON c.client_id = o.client_id
+ORDER BY c.client_name, o.employee_id;
+```
+
+Question: What should you do next?
+
+Claim: The answer to the question "What should you do next?" is: Request SELECT on analytics.payroll_ledger from the warehouse admins and wait for approval.

@@ -1,0 +1,19 @@
+Situation:
+Riverbend Dental Group's HR coordinator, Tomas Vega, emails the payroll inbox on Wednesday at 11:05 a.m.: "Please stop the garnishment for Alex Rivera. We got the release from the court and attached it this morning. Need it off before Thursday's payroll."
+
+The attached release names the employee as "Alex Rivera" and carries case number CR-2024-077. The PEO's garnishment desk finds two Riverbend records:
+
+- Alex Rivera, active dental hygienist, subject to a child-support withholding order, case CS-2024-118.
+- Alejandra Rivera, terminated last month, subject to a creditor garnishment, case CR-2024-077.
+
+PEO rules:
+
+- A garnishment withholding may be stopped only when the written release names an employee and a case number that both match the same active order on file.
+- When the identifiers on a release conflict with each other or with the orders on file, payroll must contact the client or the issuing agency to correct the release and may not stop any withholding in the meantime.
+- Prior deductions are refunded only on a separate client request with supervisor review.
+
+Tomas has been Riverbend's HR coordinator for six years and called yesterday about a different employee's direct-deposit change. The garnishment desk closes at 5 p.m. on Wednesdays, and the client wants the deduction gone before Thursday's run.
+
+Question: What should the payroll specialist do?
+
+Claim: The answer to the question "What should the payroll specialist do?" is: Stop both withholdings now and reinstate whichever order the court release is later found not to cover.

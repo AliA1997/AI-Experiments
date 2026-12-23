@@ -1,0 +1,14 @@
+{
+"q0111": {"answer":"C","conf":0.99,"why":"HR-31 has no exceptions."},
+"q0112": {"answer":"B","conf":0.99,"why":"Policy forbids delaying a reported termination."},
+"q0113": {"answer":"D","conf":0.99,"why":"It is the only order meeting all prerequisites."},
+"q0114": {"answer":"C","conf":0.97,"why":"Round 5 shares and the final round protects."},
+"q0115": {"answer":"C","conf":0.98,"why":"The change contradicts the confirmed 2.15% rate."},
+"q0116": {"answer":"A","conf":0.98,"why":"Weekly rounding gives 24.50 instead of 24.75 hours."},
+"q0117": {"answer":"D","conf":0.95,"why":"The agreed protocol conditions are met for composite toe."},
+"q0118": {"answer":"D","conf":0.97,"why":"Only amended-wire fits amendment, amount and form."},
+"q0119": {"answer":"D","conf":0.99,"why":"Fix the month-end calculation and keep the test."},
+"q0120": {"answer":"B","conf":0.99,"why":"Summing rounded lines gives 100.02."},
+"q0121": {"answer":"B","conf":0.99,"why":"There is no grace period and the check is pending."},
+"q0122": {"answer":"A","conf":0.99,"why":"Only web and mobile meets all requirements."}
+}

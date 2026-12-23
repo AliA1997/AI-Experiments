@@ -1,0 +1,10 @@
+Situation:
+The PEO's underwriting committee is reviewing the 2026 safety-training requirement. Under current policy, any client whose experience modification factor (e-mod) exceeded 1.10 for a policy year must complete at least 12 supervisor safety-training hours in the following year; clients at or below 1.10 may complete zero. A client's e-mod for a policy year is calculated solely from claims incurred in the three policy years before that year; training hours do not enter the formula. New clients receive an initial e-mod of 1.00 and a 4-hour orientation, not the 12-hour course. Clients pay for the training through their PEO service fee.
+
+A regional sales director sent the committee a table showing that the 22 clients who completed the 12-hour training in 2025 had an average 2025 e-mod of 1.24, while the 78 clients who completed none averaged 0.91. He recommended ending the mandatory 12-hour requirement and offering it as an optional benefit, estimating it would lower the book's average e-mod by 0.15; the book's 2025 average is (22 x 1.24 + 78 x 0.91) / 100 = 0.98.
+
+The committee's data note adds that the 22 clients who trained in 2025 averaged 1.26 in 2024, that all clients with a 2024 e-mod above 1.10 trained in 2025 and clients at or below 1.10 did not, and that the trained clients' 2025 e-mod was 1.24 after those 12 hours. The carrier's loss-control unit supports keeping the requirement. A survey found 74% of trained supervisors found the sessions useful, and a trade association asked the PEO to publish its curriculum.
+
+Question: What should the underwriting committee decide about the sales director's proposal?
+
+Claim: The answer to the question "What should the underwriting committee decide about the sales director's proposal?" is: Keep the requirement; clients train because their prior e-mod exceeded 1.10, so training is an effect of high e-mods.

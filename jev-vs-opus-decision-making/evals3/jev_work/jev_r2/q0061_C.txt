@@ -1,0 +1,15 @@
+Situation:
+Ironwood Fabrication's controller emails on Thursday, June 12, 2025 at 3:40 p.m.: "Please correct Jordan Pike's 401(k) deferral to 6% effective the next pay period. Our signed election form is attached." The attached form, signed by Jordan Pike (employee ID 3318) on June 9, 2025, elects a 6% deferral.
+
+PEO payroll rules:
+
+- Deferral percentage changes take effect on the first day of a pay period when the form is received by 5 p.m. on the Wednesday before that pay period starts; otherwise they take effect one pay period later.
+- Ironwood's pay periods run the 1st through the 15th and the 16th through the end of the month.
+- Payroll changes on a client ticket apply only to employees named in the client's written request.
+- If a specialist notices another employee's deferral or deduction that looks inconsistent with the records, the specialist must note it in the ticket for the account manager and must not change it without a client request.
+
+Ironwood's setup shows Jordan Pike at a 4% deferral and Patricia Osei (employee ID 3341) at a 0% deferral even though Patricia's signed March 2025 election form on file says 3%. Ironwood's match is 50% of the first 6% deferred. Jordan's year-to-date deferral is below the annual limit, and the next pay period starts June 16.
+
+Question: What should the payroll specialist do?
+
+Claim: The answer to the question "What should the payroll specialist do?" is: Update Jordan's deferral to 6% effective July 1 and correct Patricia's deferral to 3% at the same time.

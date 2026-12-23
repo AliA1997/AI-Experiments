@@ -1,0 +1,75 @@
+Situation:
+Task note: HR compliance is running this audit on 2026-04-10 for new hires starting in April. Review the query and the two source tables, then decide what the query returns for hire H-2041, Samuel Okafor, age 58, start date 2026-04-06.
+
+```sql
+-- onboarding_document_review.sql
+-- Policy HR-114
+--   1. The current document for a hire and doc type is the row with the
+--      latest uploaded_at for that hire and doc type.
+--   2. A current document is OK when expiry_date is on or after
+--      start_date + 30 days.
+--   3. Exception: when renewal_receipt_on_file = 1 and the
+--      receipt_received_date is on or before start_date, the current
+--      document is OK even when it expires inside the 30-day window.
+--   4. When renewal_receipt_on_file IS NULL the document is PENDING.
+--   5. Every other current document is REVIEW.
+--   6. A hire is CLEARED when all current documents are OK, HOLD when
+--      at least one is PENDING, otherwise REVIEW.
+--
+-- new_hires:
+--   hire_id | full_name     | start_date
+--   H-2041  | Samuel Okafor | 2026-04-06
+--
+-- documents:
+--   doc_id | hire_id | doc_type    | expiry_date | uploaded_at | renewal_receipt_on_file | receipt_received_date
+--   D-901  | H-2041  | PASSPORT    | 2025-12-31  | 2026-03-02  | 1                       | 2026-04-02
+--   D-934  | H-2041  | PASSPORT    | 2026-04-28  | 2026-03-28  | NULL                    | NULL
+--   D-918  | H-2041  | WORK_PERMIT | 2026-06-01  | 2026-03-25  | 0                       | NULL
+
+WITH current_docs AS (
+  SELECT d.*
+  FROM documents d
+  WHERE d.uploaded_at = (
+    SELECT MAX(d2.uploaded_at)
+    FROM documents d2
+    WHERE d2.hire_id = d.hire_id
+      AND d2.doc_type = d.doc_type
+  )
+),
+evaluated AS (
+  SELECT
+    h.hire_id,
+    h.full_name,
+    c.doc_type,
+    c.expiry_date,
+    date(h.start_date, '+30 days') AS required_through,
+    CASE
+      WHEN c.expiry_date >= date(h.start_date, '+30 days') THEN 'OK'
+      WHEN c.renewal_receipt_on_file = 1
+           AND c.receipt_received_date <= h.start_date THEN 'OK'
+      WHEN c.renewal_receipt_on_file IS NULL THEN 'PENDING'
+      ELSE 'REVIEW'
+    END AS status
+  FROM new_hires h
+  JOIN current_docs c ON c.hire_id = h.hire_id
+  WHERE h.start_date >= '2026-04-01'
+    AND h.start_date < '2026-05-01'
+)
+SELECT
+  hire_id,
+  full_name,
+  COUNT(*) AS docs,
+  SUM(CASE WHEN status = 'OK' THEN 1 ELSE 0 END) AS ok_docs,
+  CASE
+    WHEN SUM(CASE WHEN status <> 'OK' THEN 1 ELSE 0 END) = 0 THEN 'CLEARED'
+    WHEN SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) > 0 THEN 'HOLD'
+    ELSE 'REVIEW'
+  END AS hire_status
+FROM evaluated
+GROUP BY hire_id, full_name
+ORDER BY hire_id;
+```
+
+Question: What does the query return for hire H-2041?
+
+Claim: The answer to the question "What does the query return for hire H-2041?" is: A single row showing docs = 2, ok_docs = 1, and hire_status = 'HOLD'.

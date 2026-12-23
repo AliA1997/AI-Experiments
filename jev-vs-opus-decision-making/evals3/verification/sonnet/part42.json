@@ -1,0 +1,1 @@
+{"q0134": {"answer": "C", "conf": 0.99, "why": "The code requires both high days and high paid, so it returns Standard, while WC-04 requires manual review for more than 14 days lost."}}

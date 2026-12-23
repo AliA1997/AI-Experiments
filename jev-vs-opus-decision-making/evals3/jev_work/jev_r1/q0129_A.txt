@@ -1,0 +1,104 @@
+Situation:
+Task: The workers' compensation team is reviewing `CallbackWindowPicker`, which selects the next callback window for new claim intake. A run has already used every window. Current totals are: Morning 5 connected of 8 attempts, Midday 6 of 7, Evening 2 of 3, Saturday 0 of 2. Which window does `Pick()` return on the next call?
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.WorkersComp
+{
+    public enum CallbackWindow
+    {
+        Morning,
+        Midday,
+        Evening,
+        Saturday
+    }
+
+    public sealed class CallbackWindowPicker
+    {
+        private sealed class WindowStats
+        {
+            public int Attempts;
+            public int Connected;
+        }
+
+        private const double PriorWeight = 4.0;
+        private const double PriorRate = 0.5;
+        private const double ConfidenceWeight = 2.0;
+
+        private readonly Dictionary<CallbackWindow, WindowStats> _stats;
+        private readonly List<CallbackWindow> _order = new List<CallbackWindow>
+        {
+            CallbackWindow.Morning,
+            CallbackWindow.Midday,
+            CallbackWindow.Evening,
+            CallbackWindow.Saturday
+        };
+
+        public CallbackWindowPicker()
+        {
+            _stats = _order.ToDictionary(w => w, _ => new WindowStats());
+        }
+
+        // Chooses the window with the highest upper confidence bound.
+        // Untried windows are returned in rotation order first.
+        public CallbackWindow Pick()
+        {
+            foreach (var window in _order)
+            {
+                if (_stats[window].Attempts == 0)
+                {
+                    return window;
+                }
+            }
+
+            int totalAttempts = _stats.Values.Sum(s => s.Attempts);
+            double logTotal = Math.Log(totalAttempts);
+
+            CallbackWindow best = _order[0];
+            double bestScore = Score(best, logTotal);
+
+            foreach (var window in _order.Skip(1))
+            {
+                double score = Score(window, logTotal);
+                if (score > bestScore)
+                {
+                    best = window;
+                    bestScore = score;
+                }
+            }
+
+            return best;
+        }
+
+        private double Score(CallbackWindow window, double logTotal)
+        {
+            var stats = _stats[window];
+
+            // Older note: smoothing only matters when two windows share the same mean.
+            double shrunkMean =
+                (stats.Connected + PriorRate * PriorWeight) /
+                (stats.Attempts + PriorWeight);
+            double bonus =
+                Math.Sqrt(ConfidenceWeight * logTotal / stats.Attempts);
+            return shrunkMean + bonus;
+        }
+
+        public void Record(CallbackWindow window, bool connected)
+        {
+            var stats = _stats[window];
+            stats.Attempts += 1;
+            if (connected)
+            {
+                stats.Connected += 1;
+            }
+        }
+    }
+}
+```
+
+Question: Which window does `Pick()` return on the next call?
+
+Claim: The answer to the question "Which window does `Pick()` return on the next call?" is: Morning

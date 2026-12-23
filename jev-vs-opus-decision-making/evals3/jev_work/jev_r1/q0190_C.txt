@@ -1,0 +1,65 @@
+Situation:
+Ticket HR-COMP-118: annual harassment-prevention training outstanding report for client Copperline Dental Group.
+
+A compliance analyst ran the query below and posted: "Result: E101, E103 and E104; E103 needs to be chased for the 2025 course."
+
+```sql
+-- compliance/outstanding_training.sql
+-- Lists active Copperline Dental Group worksite employees who still owe the
+-- 2025 annual harassment-prevention training (course HAR-100).
+-- Active = status 'ACTIVE'. A completion satisfies the requirement only when
+-- status = 'COMPLETED' and completed_on >= DATE '2025-01-01'.
+-- Copperline Dental Group client_id = 'CL-0417'.
+
+WITH employees(employee_id, client_id, full_name, status) AS (
+    VALUES
+        ('E101', 'CL-0417', 'Amara Osei',      'ACTIVE'),
+        ('E102', 'CL-0417', 'Brett Lindqvist', 'ACTIVE'),
+        ('E103', 'CL-0417', 'Camille Dubois',  'ACTIVE'),
+        ('E104', 'CL-0417', 'Dev Patel',       'ACTIVE'),
+        ('E105', 'CL-0417', 'Elena Rossi',     'ACTIVE'),
+        ('E106', 'CL-0417', 'Farouk Haddad',   'INACTIVE'),
+        ('E107', 'CL-0902', 'Greta Novak',     'ACTIVE')
+),
+assignments(assignment_id, employee_id, course_code, assigned_on) AS (
+    VALUES
+        ('A1', 'E101', 'HAR-100', DATE '2024-11-04'),
+        ('A2', 'E102', 'HAR-100', DATE '2024-11-04'),
+        ('A3', 'E103', 'HAR-100', DATE '2024-11-04'),
+        ('A4', 'E104', 'HAR-100', DATE '2024-11-04'),
+        ('A5', 'E105', 'HAR-100', DATE '2024-12-02'),
+        ('A6', 'E106', 'HAR-100', DATE '2024-11-04'),
+        ('A7', 'E107', 'HAR-100', DATE '2024-11-04'),
+        ('A8', 'E105', 'HAR-100', DATE '2025-02-10')
+),
+completions(completion_id, employee_id, course_code, completed_on, status) AS (
+    VALUES
+        ('C1', 'E101', 'HAR-100', DATE '2024-11-20', 'COMPLETED'),
+        ('C2', 'E102', 'HAR-100', DATE '2025-01-15', 'COMPLETED'),
+        ('C3', 'E103', 'HAR-100', DATE '2024-12-01', 'COMPLETED'),
+        ('C4', 'E103', 'HAR-100', DATE '2025-01-22', 'COMPLETED'),
+        ('C5', 'E104', 'HAR-100', DATE '2025-02-03', 'EXPIRED'),
+        ('C6', 'E105', 'HAR-100', DATE '2025-02-18', 'COMPLETED')
+)
+SELECT DISTINCT e.employee_id,
+       e.full_name
+FROM employees e
+JOIN assignments a
+  ON a.employee_id = e.employee_id
+ AND a.course_code = 'HAR-100'
+LEFT JOIN completions c
+  ON c.employee_id = e.employee_id
+ AND c.course_code = 'HAR-100'
+WHERE e.client_id = 'CL-0417'
+  AND e.status = 'ACTIVE'
+  AND (c.completed_on IS NULL
+       OR c.completed_on < DATE '2025-01-01'
+       OR c.status <> 'COMPLETED')
+ORDER BY e.employee_id;
+```
+
+Which verdict on the analyst's post is correct?
+
+Question: Which verdict on the analyst's post is correct?
+
+Claim: The answer to the question "Which verdict on the analyst's post is correct?" is: Incorrect: E105 is also overdue because the course was assigned twice in the records.

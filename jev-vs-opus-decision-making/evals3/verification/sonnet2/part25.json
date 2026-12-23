@@ -1,0 +1,14 @@
+{
+"q0305": {"answer": "A", "conf": 0.65, "why": "The weekend test misses Saturday, and the ticket limits the change to fixing the calculation."},
+"q0306": {"answer": "C", "conf": 0.98, "why": "Active points are 1.0 (Jan tardies), 0.5, 1.0 and 0.25, totaling 2.75; Dec 31 is 181 days old."},
+"q0307": {"answer": "C", "conf": 0.97, "why": "It keeps the approved v3 schedule, the 62 hourly scope, the exception rule and the deadline."},
+"q0308": {"answer": "D", "conf": 0.98, "why": "The only addendum covers a different site and state."},
+"q0309": {"answer": "B", "conf": 0.98, "why": "Final wages cannot be processed without a separation classification."},
+"q0310": {"answer": "B", "conf": 0.98, "why": "5,200 x 37.3% = 1,939.60, above the 1,500 threshold."},
+"q0311": {"answer": "C", "conf": 0.98, "why": "The latest passport row has a NULL receipt flag so is PENDING, and the permit is OK."},
+"q0312": {"answer": "B", "conf": 0.95, "why": "The key match is case-sensitive and the 3/12 line falls outside the one-day grace window."},
+"q0313": {"answer": "C", "conf": 0.7, "why": "The cache is keyed only by thread, so Harper gets Tomas's cached result."},
+"q0314": {"answer": "B", "conf": 0.98, "why": "OPEN_ENROLLMENT reads coverage_effective_date, which is None."},
+"q0315": {"answer": "D", "conf": 0.95, "why": "Only three occurrences fall in the window and the excerpt has no section numbers."},
+"q0316": {"answer": "A", "conf": 0.99, "why": "65% of 1,684 is 1,094.60, below the floor cap."}
+}

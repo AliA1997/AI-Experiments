@@ -1,0 +1,70 @@
+Situation:
+Review comment on PR #418 (payroll/rounding.py): "round_cents(Decimal('2.675')) returns 2.67, not 2.68, because 2.675 is stored as 2.674999... in binary and ROUND_HALF_UP cannot fix that; switch to ROUND_HALF_EVEN." Decide how to respond to the reviewer.
+
+```python
+# payroll/rounding.py
+"""Cent rounding helpers for deduction schedules.
+
+All monetary inputs arrive as strings from the payroll import and are
+parsed with Decimal so totals reconcile to the penny.
+"""
+from __future__ import annotations
+
+import csv
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+
+
+def round_cents(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def parse_money(text: str) -> Decimal:
+    cleaned = text.strip().replace("$", "").replace(",", "")
+    return Decimal(cleaned)
+
+
+def load_schedule(path: str) -> list[dict[str, Decimal | str]]:
+    rows: list[dict[str, Decimal | str]] = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for record in csv.DictReader(fh):
+            hourly = parse_money(record["hourly_rate"])
+            hours = Decimal(record["hours"])
+            gross = round_cents(hourly * hours)
+            rows.append(
+                {
+                    "employee_id": record["employee_id"],
+                    "hourly_rate": hourly,
+                    "hours": hours,
+                    "gross": gross,
+                }
+            )
+    return rows
+
+
+def deduction_amount(gross: Decimal, rate: Decimal) -> Decimal:
+    return round_cents(gross * rate)
+
+
+def net_pay(rows: list[dict[str, Decimal | str]], rate: Decimal) -> Decimal:
+    total = Decimal("0")
+    for row in rows:
+        gross = row["gross"]
+        assert isinstance(gross, Decimal)
+        total += gross - deduction_amount(gross, rate)
+    return round_cents(total)
+
+
+def split_cents(total: Decimal, parts: int) -> list[Decimal]:
+    if parts <= 0:
+        raise ValueError("parts must be positive")
+    base = round_cents(total / parts)
+    shares = [base] * parts
+    shares[-1] = round_cents(total - base * (parts - 1))
+    return shares
+```
+
+Question: Which response to the review comment is correct?
+
+Claim: The answer to the question "Which response to the review comment is correct?" is: Agree: 2.675 is stored just below the midpoint in binary, so round_cents returns 2.67.

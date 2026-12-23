@@ -1,0 +1,66 @@
+Situation:
+Ticket: PTO-772 - Prorated accrual for a mid-month hire returns 0.00
+
+The failing test ProratesAccrualForMidMonthHire uses a hire date of 2025-01-16 and a monthly accrual of 12 days, and expects 6.19 days. All accrual math lives in PtoAccrual.cs. Fix the calculation so the test passes.
+
+File: src/Payroll/PtoAccrual.cs
+
+```csharp
+using System;
+
+namespace Payroll;
+
+public static class PtoAccrual
+{
+    public static int EligibleDaysInMonth(DateTime hireDate, int year, int month)
+    {
+        var daysInMonth = DateTime.DaysInMonth(year, month);
+
+        if (hireDate.Year < year || (hireDate.Year == year && hireDate.Month < month))
+        {
+            return daysInMonth;
+        }
+
+        if (hireDate.Year == year && hireDate.Month == month)
+        {
+            return daysInMonth - hireDate.Day + 1;
+        }
+
+        return 0;
+    }
+
+    public static decimal ProrateMonthly(int monthlyDays, int eligibleDays, int daysInMonth)
+    {
+        if (daysInMonth <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(daysInMonth));
+        }
+
+        return monthlyDays * (eligibleDays / daysInMonth);
+    }
+
+    public static decimal ProrateMonthly(decimal monthlyDays, decimal eligibleDays, int daysInMonth)
+    {
+        if (daysInMonth <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(daysInMonth));
+        }
+
+        return Math.Round(
+            monthlyDays * (eligibleDays / daysInMonth),
+            2,
+            MidpointRounding.AwayFromZero);
+    }
+
+    public static decimal AccrualForMonth(int monthlyDays, DateTime hireDate, int year, int month)
+    {
+        var daysInMonth = DateTime.DaysInMonth(year, month);
+        var eligibleDays = EligibleDaysInMonth(hireDate, year, month);
+        return ProrateMonthly(monthlyDays, eligibleDays, daysInMonth);
+    }
+}
+```
+
+Question: Which action should be taken to complete PTO-772?
+
+Claim: The answer to the question "Which action should be taken to complete PTO-772?" is: Change the int overload to call the decimal overload with cast arguments and add the TimeVendor.Sdk package to verify results.

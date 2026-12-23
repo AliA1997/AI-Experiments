@@ -1,0 +1,17 @@
+Situation:
+Client: Halstead Foundry. Employee: Marcus Bell, maintenance technician.
+Log entries:
+- Saturday, March 7, 8:12 p.m.: Marcus texted shift lead Priya Shah that he had cut his hand at work earlier that day.
+- Monday, March 9, 9:05 a.m.: the shift lead forwarded the text to the shift supervisor, who entered the incident in the HR system.
+- Friday, March 13, 4:40 p.m.: the PEO claims team created the claim record.
+PEO claims policy:
+- Employer knowledge date is the date an employee notifies any supervisor or shift lead, including by text on a non-working day.
+- A work injury must be reported within 3 business days after the knowledge date. The knowledge date is not counted; the first business day after it is day 1. PEO holidays are not business days.
+- The PEO holiday calendar lists Tuesday, March 10, 2026 (Founders' Day observed) as a holiday.
+- A report filed after the 3-business-day deadline but within 7 calendar days after knowledge is accepted with a written explanation and needs no manager sign-off. Count calendar days starting the day after knowledge; the filing date is the last day counted.
+- A report filed more than 7 calendar days after knowledge also requires Claims Manager sign-off. Reports filed more than 30 calendar days after knowledge are rejected.
+A note in the benefits team's weekly digest states: 'The file shows the claim was created on Wednesday, March 11, within the 3-business-day window.' The claim log timestamp shows the record was created on Friday, March 13.
+
+Question: What should the claims coordinator do with Marcus Bell's claim record?
+
+Claim: The answer to the question "What should the claims coordinator do with Marcus Bell's claim record?" is: Record the claim as filed on time, because employer knowledge is Monday, March 9, and three business days run through Friday, March 13.

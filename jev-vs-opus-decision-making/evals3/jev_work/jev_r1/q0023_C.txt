@@ -1,0 +1,68 @@
+Situation:
+Task note (Benefits Enrollment): Client Harbor Ridge Manufacturing. New-hire enrollment case: Aisha Bello, start date February 24, 2028, averaging 32 scheduled hours per week. Policy B-101 is implemented in the module below. The HRIS enrollment screen currently shows May 1, 2028 because the screen holds only the February 24 start date.
+
+Update from the HRIS administrator, with scanned records attached: Aisha worked at Harbor Ridge from December 31, 2027 through February 2, 2028 and was rehired February 24, 2028; the separation gap is confirmed at 22 days. The enrollment clerk replied: "I don't think the old record should count. The screen shows May 1, so leave it at May 1, 2028."
+
+```python
+# benefits/eligibility.py
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+# Policy B-101 (Harbor Ridge Manufacturing):
+# - Full-time (30+ scheduled hours/week): waiting period is 60 calendar days.
+# - Part-time (under 30 scheduled hours/week): waiting period is 90 calendar days.
+# - Count calendar days from the hire date; eligibility starts on the first day
+#   of the month after the date that is 60 or 90 days after hire.
+# - Rehires separated by 30 days or fewer keep the original hire date.
+#   Rehires separated by more than 30 days start a new waiting period.
+
+@dataclass(frozen=True)
+class RehireInfo:
+    original_hire: date
+    termination_date: date
+
+
+def add_days(start: date, days: int) -> date:
+    return start + timedelta(days=days)
+
+
+def first_of_next_month(d: date) -> date:
+    if d.month == 12:
+        return date(d.year + 1, 1, 1)
+    return date(d.year, d.month + 1, 1)
+
+
+def waiting_days(weekly_hours: float) -> int:
+    return 60 if weekly_hours >= 30 else 90
+
+
+def effective_hire_date(hire_date: date, rehire: RehireInfo | None) -> date:
+    if rehire is None:
+        return hire_date
+    gap_days = (hire_date - rehire.termination_date).days
+    if gap_days <= 30:
+        return rehire.original_hire
+    return hire_date
+
+
+def eligibility_date(
+    hire_date: date,
+    weekly_hours: float,
+    rehire: RehireInfo | None = None,
+) -> date:
+    base_hire = effective_hire_date(hire_date, rehire)
+    threshold = add_days(base_hire, waiting_days(weekly_hours))
+    return first_of_next_month(threshold)
+
+
+if __name__ == "__main__":
+    print(eligibility_date(
+        date(2028, 2, 24),
+        32,
+        RehireInfo(date(2027, 12, 31), date(2028, 2, 2)),
+    ))
+```
+
+Question: What benefits eligibility date should be recorded for Aisha Bello?
+
+Claim: The answer to the question "What benefits eligibility date should be recorded for Aisha Bello?" is: April 1, 2028, counting February as only 28 days.

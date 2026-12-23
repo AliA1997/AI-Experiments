@@ -1,0 +1,70 @@
+Situation:
+Task note (benefits billing review): plan rule says to prorate using the inclusive number of covered calendar days divided by the inclusive number of calendar days in the period, rounding the premium to cents with half away from zero. For the February 2027 period (February 1 through February 28), an employee whose coverage starts February 22 has a $402.26 monthly premium. The pull request contains only the calculator below and no test changes. The calculated result shown by the branch is $89.39.
+
+```csharp
+// ProrationCalculator.cs
+// Prorates monthly benefit premiums for coverage that starts mid-period.
+using System;
+
+namespace Peo.Benefits
+{
+    public class ProrationRequest
+    {
+        public DateTime PeriodStart { get; set; }
+        public DateTime PeriodEnd { get; set; }
+        public DateTime CoverageStart { get; set; }
+        public decimal MonthlyPremium { get; set; }
+    }
+
+    public static class ProrationCalculator
+    {
+        public static bool IsValid(ProrationRequest request)
+        {
+            return request.PeriodEnd > request.PeriodStart
+                && request.CoverageStart <= request.PeriodEnd
+                && request.MonthlyPremium >= 0m;
+        }
+
+        public static int CoveredDays(ProrationRequest request)
+        {
+            DateTime start = request.CoverageStart > request.PeriodStart
+                ? request.CoverageStart
+                : request.PeriodStart;
+            return (request.PeriodEnd - start).Days;
+        }
+
+        public static int PeriodDays(ProrationRequest request)
+        {
+            return (request.PeriodEnd - request.PeriodStart).Days;
+        }
+
+        public static decimal Prorate(ProrationRequest request)
+        {
+            if (!IsValid(request))
+            {
+                throw new ArgumentException("Invalid proration request.");
+            }
+
+            int activeDays = CoveredDays(request);
+            int periodDays = PeriodDays(request);
+
+            if (activeDays <= 0)
+            {
+                return 0m;
+            }
+
+            if (activeDays >= periodDays)
+            {
+                return request.MonthlyPremium;
+            }
+
+            decimal raw = request.MonthlyPremium * activeDays / periodDays;
+            return Math.Round(raw, 2, MidpointRounding.ToEven);
+        }
+    }
+}
+```
+
+Question: Which review comment is correct?
+
+Claim: The answer to the question "Which review comment is correct?" is: Approve: a 30/360 day-count convention is standard for monthly premium billing, so 6/27 is the expected fraction.

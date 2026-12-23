@@ -1,0 +1,15 @@
+Situation:
+Auto-enrollment error at Marrow & Hart.
+Client: Marrow & Hart, 210 employees. An import error auto-enrolled 34 Portland employees in the HDHP even though their waivers appear in the client's benefits portal. They have been enrolled since January 1, and the plan has paid three claims for these members. The monthly HDHP premium is $412.50 per member.
+
+PEO policy BEN-22: for members enrolled in error, the PEO must send a written correction notice within 5 business days and offer each member the choice to keep coverage or elect the waived plan prospectively. Coverage with paid claims cannot be cancelled retroactively. If a member chooses to keep coverage, retroactive premiums may be recovered only after the member signs an authorization, and the deduction may not exceed 10% of disposable pay per pay period. Members who elect out owe no retro premium for months after their election is processed.
+
+First remediation attempt: an email asking the 34 employees to re-elect their plan. Feedback: "No. Email is not the written correction notice, and employees must be offered the choice to keep coverage or elect out."
+Second attempt: deduct the full retroactive premium from the next paycheck for all 34 employees. Feedback: "No. Deductions require signed authorization and the 10% cap, and members who elect out owe nothing after the election."
+Third attempt: cancel HDHP coverage retroactively to January 1 for all 34. Feedback: "No. Paid claims cannot be cancelled retroactively, and members must still be offered the prospective choice."
+
+The benefits manager asks what to do next.
+
+Question: What should the PEO do next for the 34 affected employees?
+
+Claim: The answer to the question "What should the PEO do next for the 34 affected employees?" is: Send the correction notice, then recover retro premiums only from those who keep coverage with signed authorization and the 10% cap.

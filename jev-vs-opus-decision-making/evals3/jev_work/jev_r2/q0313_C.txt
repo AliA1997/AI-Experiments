@@ -1,0 +1,83 @@
+Situation:
+Task note — Ticket #5488: Claim WC-8841's thread has three messages, all with visibility ALL:
+- m1, 09:50, adjuster: "Light duty approved; no lifting over 10 lbs."
+- m2, 10:05, nurse: "Seated duty only through Oct 30."
+- m3, 10:15, client HR: "Modified-duty schedule starts Monday."
+Tomas Elgin (client HR) has been a thread member since 09:00. At 10:16 Tomas opened the thread for the first time and the service cached what it returned for him. At 10:15 Harper Lind had been added to the thread as an ADJUSTER through addMember; she has no leave time. At 10:30 Harper opens the same thread for the first time and the code below serves her screen.
+
+```typescript
+// claims/caseThreadVisibility.ts
+// Case thread access rules for workers' compensation claims.
+
+export interface ThreadMember {
+  threadId: string;
+  userId: string;
+  role: "ADJUSTER" | "NURSE" | "CLIENT_HR" | "EMPLOYEE";
+  joinedAtIso: string;
+  leftAtIso?: string;
+}
+
+export interface ThreadMessage {
+  id: string;
+  threadId: string;
+  authorId: string;
+  postedAtIso: string;
+  visibility: "ALL" | "INTERNAL";
+  body: string;
+}
+
+export interface Viewer {
+  userId: string;
+  role: ThreadMember["role"];
+}
+
+export class CaseThreadVisibility {
+  private readonly viewCache = new Map<string, ThreadMessage[]>();
+
+  constructor(
+    private readonly members: ThreadMember[],
+    private readonly messages: ThreadMessage[],
+  ) {}
+
+  addMember(member: ThreadMember): void {
+    this.members.push(member);
+  }
+
+  visibleMessages(threadId: string, viewer: Viewer): ThreadMessage[] {
+    if (this.viewCache.has(threadId)) {
+      return this.viewCache.get(threadId)!;
+    }
+
+    const membership = this.members.find(
+      (m) => m.threadId === threadId && m.userId === viewer.userId,
+    );
+
+    if (!membership) {
+      this.viewCache.set(threadId, []);
+      return [];
+    }
+
+    const joinedAt = Date.parse(membership.joinedAtIso);
+    const leftAt = membership.leftAtIso ? Date.parse(membership.leftAtIso) : Infinity;
+
+    const visible = this.messages
+      .filter((message) => message.threadId === threadId)
+      .filter((message) => {
+        const postedAt = Date.parse(message.postedAtIso);
+        return postedAt >= joinedAt && postedAt <= leftAt;
+      })
+      .filter((message) => message.visibility === "ALL" || viewer.role === "ADJUSTER");
+
+    this.viewCache.set(threadId, visible);
+    return visible;
+  }
+
+  hasSeenMessage(threadId: string, viewer: Viewer, messageId: string): boolean {
+    return this.visibleMessages(threadId, viewer).some((m) => m.id === messageId);
+  }
+}
+```
+
+Question: Which messages does Harper actually receive when she opens the thread at 10:30?
+
+Claim: The answer to the question "Which messages does Harper actually receive when she opens the thread at 10:30?" is: All three messages, because the threadId-only cache still holds Tomas's 10:16 result.

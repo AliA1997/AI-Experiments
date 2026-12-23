@@ -1,0 +1,14 @@
+{
+"q0087": {"answer":"C","conf":0.97,"why":"Policy keeps ColleagueCall but the code skips it and picks Text."},
+"q0088": {"answer":"B","conf":0.98,"why":"Tax filing corrections rank first."},
+"q0089": {"answer":"C","conf":0.95,"why":"Default is Live and hard delete skips legal hold and sign-off."},
+"q0090": {"answer":"B","conf":0.99,"why":"Facts are missing so a statement and time records are needed."},
+"q0091": {"answer":"D","conf":0.99,"why":"A tentative nonconfirmation is checked via case lookup."},
+"q0092": {"answer":"A","conf":0.99,"why":"Retroactive removal with payroll must be referred."},
+"q0093": {"answer":"C","conf":0.99,"why":"Correct number, March 17 and exact phrase."},
+"q0094": {"answer":"B","conf":0.98,"why":"30 days after June 12 is July 12 with no coverage confirmation."},
+"q0095": {"answer":"A","conf":0.97,"why":"Dividing 1825 days by 365 gives 5 although only 4 years are complete."},
+"q0096": {"answer":"B","conf":0.97,"why":"The punches confirm the gap and no note or approval is needed."},
+"q0097": {"answer":"B","conf":0.99,"why":"Two manager approvals are required even in emergencies."},
+"q0098": {"answer":"D","conf":0.97,"why":"The three-step instant-bind plan is valid and shortest."}
+}

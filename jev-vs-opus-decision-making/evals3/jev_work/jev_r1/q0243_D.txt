@@ -1,0 +1,14 @@
+Situation:
+Riverbend Care Homes uses the PEO's time-and-attendance module. For the open-shift alert pilot, the team sent 30 alerts in March; an audit later found that one Text send was actually an App push send because of a channel-code typo, and one App push send was a system retry of an earlier App push send in the same round. The raw log shows App push 13 sends, Text 9, Email 6 and Automated call 2. The alerts produced 19 accepted shifts.
+
+The pilot quality gate uses only contestable sends. A system retry of an earlier send in the same round is not contestable and is removed from both the numerator and the denominator; a miscoded send is reassigned to its true channel. The true best channel was later confirmed as App push, with a 64% pickup rate in full rollout, ahead of Text at 47%, Email at 39% and Automated call at 31%.
+
+The gate requires App push to account for at least 60% of contestable pilot sends. If the share is below 60%, the team must run a corrective block of 10 contestable sends using only App push. The case is signed off only if the combined share across contestable pilot sends and corrective sends is at least 60%; otherwise the account manager escalates to the vendor.
+
+An employee survey said staff prefer texts, and the scheduling supervisor noted that older phones sometimes delay app notifications. The vendor contract renews next month.
+
+What should the team record and do?
+
+Question: What should the team record and do after the corrective block?
+
+Claim: The answer to the question "What should the team record and do after the corrective block?" is: Record 13/29 (44.8%); after the block 23/29 (79.3%) is reached, so sign off without escalation.

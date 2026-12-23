@@ -1,0 +1,17 @@
+Situation:
+Attendance review for employee Andre Whitfield at client Pinecrest Auto Group, rolling 90-day window ending March 31, 2026 (counting March 31 and the 89 calendar days before it). Attendance points: unexcused absence = 2.0; late arrival of 1 to 15 minutes = 0.5; late arrival of 16 minutes or more = 1.0; no-call-no-show on a scheduled shift = 3.0, replacing the absence points for that shift; approved protected leave = 0.0; each event is counted once at its highest applicable value. Six or more points require a written warning; eight or more points require a termination review, and a written warning is not issued when a termination review is required. Evaluate the log below and state the required action.
+
+
+
+Attendance log for Andre Whitfield:
+- 2025-12-15: late arrival, 40 minutes late
+- 2026-01-12: late arrival, 22 minutes late
+- 2026-02-03: unexcused absence
+- 2026-03-09: no-call-no-show on a scheduled shift
+- 2026-03-25: late arrival, 12 minutes late
+- 2026-03-27: absent, approved protected leave
+The shift supervisor noted that Andre "has been hard to reach all quarter" and asked that the March 27 protected-leave day be treated as an unexcused absence because he did not call the supervisor directly.
+
+Question: What action does the attendance policy require for Andre Whitfield?
+
+Claim: The answer to the question "What action does the attendance policy require for Andre Whitfield?" is: Issue a written warning; the 90-day total is 6.0 points because the March 25 late arrival adds no points.

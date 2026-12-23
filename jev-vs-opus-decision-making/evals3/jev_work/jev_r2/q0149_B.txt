@@ -1,0 +1,13 @@
+Situation:
+Copperline Roofing's workers' compensation policy with the PEO is audited for policy year 2026. PEO rating rules: clerical class 8810 is rated at $1.20 per $100 of chargeable payroll; roofing class 5551 is rated at $8.50 per $100. Chargeable payroll includes regular wages, shift differential, the base-rate portion of overtime pay, and non-discretionary bonuses; it excludes the overtime premium and expense reimbursements. A managing owner's payroll is capped at $60,000.00 per policy year before class rating. The experience modifier (0.9600) is applied to the total class premium, then rounded half up to cents.
+
+Payroll registers:
+- Roofing: regular wages $20,000.00; 100 overtime hours paid $3,000.00 total (the base-rate portion is $2,000.00); shift differential $500.00; non-discretionary production bonus $1,000.00; expense reimbursement $300.00.
+- Clerical: managing owner gross pay $70,000.00 and one administrative employee paid $30,000.00; no other pay items.
+- A separate equipment lease invoice for $4,200.00 was misfiled with the audit papers.
+
+The audit worksheet shows roofing chargeable payroll of $24,800.00 and a total audited premium of $3,060.48. The client expected $2,954.40. The client's broker blamed the experience modifier and asked for the exact cause of the $106.08 difference.
+
+Question: Which explanation accounts for the $106.08 difference?
+
+Claim: The answer to the question "Which explanation accounts for the $106.08 difference?" is: The audit used total overtime pay ($3,000) instead of the $2,000 base-rate portion and included the $300 expense reimbursement, raising roofing payroll from $23,500 to $24,800.

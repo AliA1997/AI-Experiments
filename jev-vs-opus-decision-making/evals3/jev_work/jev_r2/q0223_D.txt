@@ -1,0 +1,84 @@
+Situation:
+Change record CHG-889 is up for closure. The payroll vendor retries any webhook that does not receive a 2xx response, for up to 24 hours. The record contains one checkbox: "Verified: duplicate deliveries are ignored." You have the handler below and no verification report or sign-off is attached.
+
+```ts
+// src/webhooks/payrollEvents.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export interface PayrollEvent {
+  id: string;
+  type: "payrun.completed" | "payrun.failed" | "employee.updated";
+  clientId: string;
+  occurredAt: string;
+}
+
+type Handler = (event: PayrollEvent) => Promise<void>;
+
+const handlers: Record<string, Handler> = {
+  "payrun.completed": async (event) => {
+    await notifyClient(event.clientId, `Payroll run completed at ${event.occurredAt}`);
+  },
+  "payrun.failed": async (event) => {
+    await notifyClient(event.clientId, `Payroll run failed at ${event.occurredAt}`);
+  },
+  "employee.updated": async (event) => {
+    await syncDirectory(event.clientId, event.id);
+  },
+};
+
+function signatureMatches(rawBody: string, signature: string, secret: string): boolean {
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const provided = Buffer.from(signature);
+  const computed = Buffer.from(expected);
+  if (provided.length !== computed.length) {
+    return false;
+  }
+  return timingSafeEqual(provided, computed);
+}
+
+export async function handleWebhook(
+  rawBody: string,
+  signature: string,
+  secret: string,
+): Promise<number> {
+  if (!signatureMatches(rawBody, signature, secret)) {
+    return 401;
+  }
+
+  const event = JSON.parse(rawBody) as PayrollEvent;
+  const processedIds = new Set<string>();
+
+  if (processedIds.has(event.id)) {
+    return 200;
+  }
+  processedIds.add(event.id);
+
+  const handler = handlers[event.type];
+  if (!handler) {
+    return 202;
+  }
+
+  await handler(event);
+  return 200;
+}
+
+async function notifyClient(clientId: string, message: string): Promise<void> {
+  await fetch(`https://hooks.internal.peo.example/clients/${clientId}/notify`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+}
+
+async function syncDirectory(clientId: string, eventId: string): Promise<void> {
+  await fetch(`https://directory.internal.peo.example/${clientId}/sync`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ trigger: eventId }),
+  });
+}
+```
+
+Question: Which note about the checkbox belongs in the change record?
+
+Claim: The answer to the question "Which note about the checkbox belongs in the change record?" is: Leave it unticked: the handler returns 202 for a repeated event.id before any dispatch occurs.

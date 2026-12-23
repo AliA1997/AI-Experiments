@@ -1,0 +1,80 @@
+Situation:
+Ticket PAY-2307: weekly hours report for the pay period Monday 2026-03-16 through Sunday 2026-03-22. Per the attendance policy, an entry counts when its status is APPROVED, and an entry with a missing (NULL) status also counts as APPROVED because migrated entries omit status. Adjustment rows change an entry's hours by delta_minutes / 60; only adjustments with adj_status APPROVED apply, every approved adjustment for an entry applies in addition to the base hours, and PENDING adjustments are ignored. Review weekly_hours.sql against the sample rows for E-1042.
+
+
+
+```sql
+-- weekly_hours.sql
+-- Weekly hours review, pay period 2026-03-16 through 2026-03-22.
+--
+-- time_entries columns:
+--   entry_id     surrogate key
+--   employee_id  employee number
+--   work_date    calendar date of the shift
+--   hours        reported hours for the shift
+--   status       APPROVED | SUBMITTED | REJECTED | NULL for migrated rows
+--
+-- time_adjustments columns:
+--   adj_id         surrogate key
+--   entry_id       FK to time_entries.entry_id
+--   delta_minutes  signed adjustment in minutes
+--   adj_status     APPROVED | PENDING
+--
+-- The report is run daily during the pay period and reviewed by the
+-- timekeeping lead before overtime is released to payroll.
+
+WITH period_entries AS (
+    SELECT
+        entry_id,
+        employee_id,
+        work_date,
+        hours,
+        status
+    FROM time_entries
+    WHERE work_date >= '2026-03-16'
+      AND work_date < '2026-03-23'
+),
+joined AS (
+    SELECT
+        e.entry_id,
+        e.employee_id,
+        e.hours,
+        e.status,
+        a.adj_id,
+        a.delta_minutes,
+        a.adj_status
+    FROM period_entries e
+    LEFT JOIN time_adjustments a
+           ON a.entry_id = e.entry_id
+    WHERE e.status = 'APPROVED'
+)
+SELECT
+    employee_id,
+    SUM(hours + COALESCE(delta_minutes, 0) / 60.0) AS total_hours
+FROM joined
+GROUP BY employee_id
+ORDER BY employee_id;
+
+-- time_entries rows for E-1042 (all within the pay period):
+-- entry_id | work_date  | hours | status
+-- 101      | 2026-03-16 | 8.0   | APPROVED
+-- 102      | 2026-03-17 | 8.0   | NULL
+-- 103      | 2026-03-18 | 8.0   | APPROVED
+--
+-- time_adjustments rows for those entries:
+-- adj_id | entry_id | delta_minutes | adj_status
+-- A1     | 101      | 60            | APPROVED
+-- A2     | 101      | -30           | PENDING
+-- A3     | 103      | 30            | APPROVED
+--
+-- Other employees in the report:
+-- E-1088 | 2026-03-16 | 8.0   | APPROVED
+-- E-1088 | 2026-03-17 | 8.0   | SUBMITTED
+-- E-1088 | 2026-03-18 | 8.0   | APPROVED
+-- E-1120 | 2026-03-16 | 6.0   | APPROVED
+```
+
+
+Question: What total_hours does this query return for E-1042, and which fix would make it match the policy?
+
+Claim: The answer to the question "What total_hours does this query return for E-1042, and which fix would make it match the policy?" is: It returns 25.5 hours; fixing the NULL status handling alone produces the policy total.

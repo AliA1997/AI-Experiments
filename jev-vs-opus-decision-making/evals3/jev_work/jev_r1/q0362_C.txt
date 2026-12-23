@@ -1,0 +1,10 @@
+Situation:
+Harborview Dental Group notified the PEO that Marcus Bell, a sterilization technician, will leave at the end of the pay period. Harborview's authorized signer and the PEO signed a five-step offboarding checklist: (1) confirm the last day and final-pay components with the client; (2) issue the final paycheck with accrued PTO included in that paycheck; (3) revoke system access within 24 hours of the last day; (4) terminate medical and dental coverage at month end and send the COBRA notice within 14 days; (5) collect the company laptop.
+
+The PEO's signed-checklist policy says only a written instruction from the client's authorized signer can change a signed checklist; verbal requests do not change it. Two PEO payroll and security policies sit above that rule: accrued PTO must be paid in the final paycheck and cannot be deferred at the client's request, written or verbal; and system access must be revoked within 24 hours of the last day, a security step that no client instruction can waive or delay.
+
+Yesterday Harborview's authorized signer emailed: "Marcus is traveling, so please keep his system access active until he returns the laptop next week." Separately, the office manager called the payroll specialist and said next month is fine for the $1,840 PTO payout. The payroll specialist's draft moved the PTO payout to next month and delayed system access revocation until the laptop is returned. The laptop was picked up Tuesday, the office is closed for renovation next week, and a dental assistant received a parking pass update.
+
+Question: Which action should the PEO take?
+
+Claim: The answer to the question "Which action should the PEO take?" is: Reject only the access delay; move the PTO payout to next month as the client requested.

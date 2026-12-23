@@ -1,0 +1,10 @@
+Situation:
+Client Tidewater Community Clinics had four tickets in the April 2025 payroll change freeze: T-423 for an employee profile photo edit, T-422 for a direct deposit split update, T-421 for a deduction code change, and T-420 for a tax filing correction.
+
+Under PEO change-control policy, pairwise queue rules rank tax filing corrections ahead of deduction code changes, deduction code changes ahead of direct deposit updates, and direct deposit updates ahead of profile edits. Tickets in the same category are ordered by earliest submission. A client-approved ticket moves ahead of all categories except pay-lock fixes, but only the client's authorized signer can grant that approval; approval from any other client employee does not change the ticket's rank. A pay-lock fix requires confirmation from the PEO payroll tax manager before the freeze starts, and a client's unconfirmed pay-lock request carries no priority.
+
+T-423 was submitted at 07:30, T-422 at 08:05, T-421 at 09:10, and T-420 at 09:40. The clinic's authorized signer, Dana Whitfield, signed T-422's approval. T-420's approval note instead came from front-desk lead Marco Silva. T-423's client pay-lock request was never confirmed by the payroll tax manager. T-421 has no flags. An account manager asked to move T-420 up because a filing is coming.
+
+Question: Under the policy, which ticket among these four should be processed first?
+
+Claim: The answer to the question "Under the policy, which ticket among these four should be processed first?" is: T-421, the deduction code change

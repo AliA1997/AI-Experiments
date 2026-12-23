@@ -1,0 +1,79 @@
+Situation:
+Northgate Dairy's payroll for the week of 2026-03-16 is being checked before it is submitted. Marcus Bell (standard schedule, $20.00 per hour) has these daily hours: Mon 2026-03-16 9.0, Tue 2026-03-17 8.0, Wed 2026-03-18 9.0, Thu 2026-03-19 9.0, Fri 2026-03-20 9.0, Sat 2026-03-21 7.0. The PEO observes 2026-03-17 as a company holiday for this client.
+
+```python
+# payroll/overtime.py
+"""Weekly gross pay for hourly worksite employees at Northgate Dairy.
+
+Policy OT-7 (revised 2026-01-01):
+  * Daily overtime: hours over 8 in a day on a standard schedule, or over 10
+    in a day on a 4x10 schedule.
+  * Weekly overtime: after daily overtime is removed, straight-time hours
+    over 40 in the week.
+  * Company holidays (listed in COMPANY_HOLIDAYS) are paid at 1.5x the base
+    rate for hours worked. Holiday hours are excluded before daily splitting
+    and do not count toward the 40-hour weekly threshold.
+  * Daily, weekly and holiday premiums are not stacked on the same hour.
+"""
+from dataclasses import dataclass
+from typing import Iterable, List, Tuple
+
+COMPANY_HOLIDAYS = frozenset({"2026-01-01", "2026-03-17", "2026-07-03"})
+DAILY_STANDARD = 8.0
+DAILY_4X10 = 10.0
+WEEKLY_LIMIT = 40.0
+OT_MULTIPLIER = 1.5
+
+
+@dataclass
+class Employee:
+    employee_id: str
+    full_name: str
+    base_rate: float
+    schedule: str = "standard"
+
+
+@dataclass
+class DayEntry:
+    work_date: str
+    hours: float
+
+
+def daily_threshold(emp: Employee) -> float:
+    return DAILY_4X10 if emp.schedule == "4x10" else DAILY_STANDARD
+
+
+def split_day(emp: Employee, day: DayEntry) -> Tuple[float, float, float]:
+    """Return (straight, overtime, holiday) hours for one day."""
+    if day.work_date in COMPANY_HOLIDAYS:
+        return 0.0, 0.0, day.hours
+    overtime = max(0.0, day.hours - daily_threshold(emp))
+    return day.hours - overtime, overtime, 0.0
+
+
+def weekly_totals(emp: Employee, days: List[DayEntry]) -> Tuple[float, float, float]:
+    straight_total = 0.0
+    overtime_total = 0.0
+    holiday_total = 0.0
+    for day in days:
+        straight, overtime, holiday = split_day(emp, day)
+        straight_total += straight
+        overtime_total += overtime
+        holiday_total += holiday
+    if straight_total > WEEKLY_LIMIT:
+        weekly_ot = straight_total - WEEKLY_LIMIT
+        straight_total -= weekly_ot
+        overtime_total += weekly_ot
+    return straight_total, overtime_total, holiday_total
+
+
+def gross_pay(emp: Employee, days: Iterable[DayEntry]) -> float:
+    straight, overtime, holiday = weekly_totals(emp, list(days))
+    pay = (straight * emp.base_rate
+           + (overtime + holiday) * emp.base_rate * OT_MULTIPLIER)
+    return round(pay, 2)
+```
+
+Question: If 2026-03-17 had not been observed as a company holiday, what would Marcus Bell's gross pay for the week have been?
+
+Claim: The answer to the question "If 2026-03-17 had not been observed as a company holiday, what would Marcus Bell's gross pay for the week have been?" is: $1,130.00

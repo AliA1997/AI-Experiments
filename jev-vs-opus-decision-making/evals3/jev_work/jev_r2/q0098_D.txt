@@ -1,0 +1,15 @@
+Situation:
+Pinehurst Catering wants workers' compensation coverage bound and a certificate of insurance issued for a weekend event at a new venue. The PEO's workers' comp rules give these actions and preconditions:
+- Confirm class codes and payroll: allowed once the client's service agreement is signed; it completes the underwriting data.
+- Submit to the carrier: requires underwriting data complete; it returns a standard quote without binding coverage.
+- Bind coverage: requires a standard quote received and the client's deposit authorization on file; it binds coverage.
+- Instant bind: requires underwriting data complete, the carrier's instant-bind program enabled for the client's class codes, an experience modification rate (EMR) of 1.05 or lower, and no lost-time claims in the last 36 months; it binds coverage in one step without a standard quote. The EMR test uses the payroll-weighted average of the worksite's class-code EMRs.
+- Issue certificate of insurance: requires coverage bound.
+
+Pinehurst's service agreement is signed, the deposit authorization is on file, both of Pinehurst's class codes are enabled for instant bind, and underwriting data is not yet complete. The worksite payroll is $60,000 in class 7223 (catering, EMR 0.95) and $5,000 in class 8810 (clerical, EMR 1.30). Pinehurst's claims history shows one lost-time claim closed 40 months ago and one medical-only claim closed 20 months ago. The PEO had a system outage last Tuesday, and a separate client's renewal is due next week.
+
+The account manager wants a valid plan, and the PEO accepts a plan only if its length is at most 1.25 times the length of the shortest valid plan.
+
+Question: Which plan is valid and within that length limit?
+
+Claim: The answer to the question "Which plan is valid and within that length limit?" is: Confirm class codes and payroll → Instant bind → Issue COI

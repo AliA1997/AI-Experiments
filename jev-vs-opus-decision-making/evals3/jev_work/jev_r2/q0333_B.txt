@@ -1,0 +1,14 @@
+Situation:
+Scenario (payroll compliance): Two withholding orders are active for employee Terrence Whitfield at client Northbay Interiors: a child support order for $300.00 per week (priority 1) and a creditor garnishment for $150.00 per week (priority 2). The PEO withholding rule is to withhold the lesser of the combined active orders or 25% of disposable earnings. Orders are satisfied in stated priority order, any amount left under the cap goes to the next order, and amounts are withheld to the cent.
+
+Disposable earnings are defined by PEO policy as gross wages minus mandatory payroll deductions the PEO is required to withhold (federal income tax, FICA and state income tax), excluding elective deductions such as 401(k) deferrals and employee benefit premiums, and excluding the garnishments themselves. Order amounts and priority do not change without a new court document.
+
+Terrence's paystub this week shows gross wages of $1,850.00; required withholdings of $210.00 federal income tax, $142.00 FICA and $45.00 state income tax; and elective deductions of $100.00 for 401(k) and $80.00 for the health premium. Remittance is due the day after payday, and a missed remittance exposes the PEO to penalties under the orders.
+
+The client's controller, Ms. Patel, emailed: "Terrence is going through a hard time. If there is any way to skip the creditor garnishment this week, please do; it's not a hard requirement from us." Terrence's next vacation payout is next month, and the controller separately asked about the 401(k) match rate. Payroll closes at noon.
+
+What should payroll withhold from Terrence this week?
+
+Question: What should payroll withhold from Terrence this week?
+
+Claim: The answer to the question "What should payroll withhold from Terrence this week?" is: Withhold $300.00 for child support and $63.25 for the creditor garnishment, $363.25 total, and remit on schedule.

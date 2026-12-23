@@ -1,0 +1,4 @@
+{
+  "q0142": {"answer": "D", "conf": 0.99, "why": "The code prorates over 28 days to get 295.36, while the manual's 30-day basis with each segment rounded gives 71.67 + 226.67 = 298.34."},
+  "q0165": {"answer": "D", "conf": 0.99, "why": "The corrected record arrived on March 30, the fifth business day, so adjudication pauses for associate review."}
+}

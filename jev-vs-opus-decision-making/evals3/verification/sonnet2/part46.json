@@ -1,0 +1,1 @@
+{"q0228": {"answer": "B", "conf": 0.99, "why": "The code floors 369 to 366 and deducts the meal (5h36m), while policy rounds up to 372 with no meal deduction (6h12m)."}}

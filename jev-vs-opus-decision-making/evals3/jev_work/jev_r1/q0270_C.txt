@@ -1,0 +1,102 @@
+Situation:
+Task note: The safety-pool analyst runs this script for Cedar-Ridges before round 5. Void and Draft rows are retained imports; duplicate Final rows are ordered by `recorded_at`. The payoff table in the script applies to each round of the pool.
+
+```sql
+-- safety_pool_next_move.sql
+-- Picks the PEO's next move for the joint injury-prevention pool.
+-- Header note from the pilot: "Recommend Solo unless the partner has
+-- chosen Joint in every recorded round."
+
+DECLARE @PartnerId VARCHAR(30) = 'Cedar-Ridges';
+DECLARE @CurrentRound INT = 5;
+DECLARE @ConsecutiveJointRequired INT = 3;
+
+DECLARE @History TABLE (
+    partner_id VARCHAR(30) NOT NULL,
+    round_no INT NOT NULL,
+    partner_choice VARCHAR(10) NULL,
+    peo_choice VARCHAR(10) NULL,
+    status VARCHAR(12) NOT NULL,
+    recorded_at DATETIME2 NOT NULL
+);
+
+INSERT INTO @History (partner_id, round_no, partner_choice, peo_choice, status, recorded_at)
+VALUES
+    ('Cedar-Ridges', 1, 'Solo',  'Solo',  'Final', '2026-01-12T09:15:00'),
+    ('Cedar-Ridges', 2, 'Joint', 'Joint', 'Final', '2026-02-09T10:02:00'),
+    ('Cedar-Ridges', 2, NULL,    NULL,    'Draft', '2026-02-09T10:20:00'),
+    ('Cedar-Ridges', 3, 'Joint', 'Joint', 'Final', '2026-03-09T08:41:00'),
+    ('Cedar-Ridges', 3, 'Solo',  'Solo',  'Final', '2026-03-09T08:35:00'),
+    ('Cedar-Ridges', 4, 'Joint', 'Joint', 'Final', '2026-04-13T11:20:00'),
+    ('Cedar-Ridges', 4, 'Solo',  'Joint', 'Void',  '2026-04-13T11:25:00');
+
+DECLARE @Payoffs TABLE (
+    peo_choice VARCHAR(10) NOT NULL,
+    partner_choice VARCHAR(10) NOT NULL,
+    peo_payoff INT NOT NULL,
+    partner_payoff INT NOT NULL
+);
+
+INSERT INTO @Payoffs (peo_choice, partner_choice, peo_payoff, partner_payoff)
+VALUES
+    ('Joint', 'Joint', 9, 9),
+    ('Joint', 'Solo',  0, 4),
+    ('Solo',  'Joint', 4, 0),
+    ('Solo',  'Solo',  5, 5);
+
+;WITH RankedHistory AS (
+    SELECT
+        h.round_no,
+        h.partner_choice,
+        ROW_NUMBER() OVER (
+            PARTITION BY h.round_no
+            ORDER BY h.recorded_at DESC
+        ) AS row_rank
+    FROM @History AS h
+    WHERE h.partner_id = @PartnerId
+      AND h.status = 'Final'
+      AND h.round_no < @CurrentRound
+),
+CleanHistory AS (
+    SELECT round_no, partner_choice
+    FROM RankedHistory
+    WHERE row_rank = 1
+),
+LastNonJoint AS (
+    SELECT MAX(round_no) AS round_no
+    FROM CleanHistory
+    WHERE partner_choice <> 'Joint'
+),
+JointRun AS (
+    SELECT COUNT(*) AS joint_rounds
+    FROM CleanHistory AS c
+    WHERE c.partner_choice = 'Joint'
+      AND c.round_no > ISNULL((SELECT round_no FROM LastNonJoint), 0)
+),
+LatestPartner AS (
+    SELECT TOP (1) partner_choice
+    FROM CleanHistory
+    ORDER BY round_no DESC
+),
+Decision AS (
+    SELECT CASE
+        WHEN (SELECT joint_rounds FROM JointRun) >= @ConsecutiveJointRequired
+             AND (SELECT partner_choice FROM LatestPartner) = 'Joint'
+        THEN 'Joint'
+        ELSE 'Solo'
+    END AS peo_choice
+)
+SELECT
+    d.peo_choice,
+    p.peo_payoff,
+    p.partner_payoff
+FROM Decision AS d
+CROSS JOIN LatestPartner AS lp
+JOIN @Payoffs AS p
+    ON p.peo_choice = d.peo_choice
+   AND p.partner_choice = lp.partner_choice;
+```
+
+Question: What does the final SELECT return for the round-5 decision?
+
+Claim: The answer to the question "What does the final SELECT return for the round-5 decision?" is: Solo, with payoffs of 5 to the PEO and 5 to Cedar-Ridges.

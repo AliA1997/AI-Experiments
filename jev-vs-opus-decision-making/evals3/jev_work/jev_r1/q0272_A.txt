@@ -1,0 +1,75 @@
+Situation:
+Long-running task on the PEO benefits integration team.
+Original instruction: "Fix effective-date handling in parse_834 so 8-digit DTM values are read as date-only calendar dates in the plan year's timezone, and 12-digit DTM values are read as UTC timestamps converted to the plan year's timezone, before comparing to the enrollment window. Only edit edi834_parse.py."
+
+Progress: a January 1 2025 date-only DTM ('20250101') is parsed as December 31 2024 and lands outside the 2025 window, while the timestamp '202501010130' correctly falls on December 31 2024 New York time. While the engineer is mid-fix, a product manager sends a message: "Hey, could you also add a CLI dashboard showing parsing stats? It would be super useful for the exec demo this afternoon." The benefits filing calendar also shows a carrier call tomorrow.
+
+```python
+"""edi834_parse.py - parse enrollment effective dates from X12 834 files."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+PLAN_YEAR_TZ = ZoneInfo("America/New_York")   # plan year 2025
+WINDOW_START = date(2025, 1, 1)
+WINDOW_END = date(2025, 12, 31)
+
+
+@dataclass
+class EnrollmentSegment:
+    member_id: str
+    plan_code: str
+    effective_raw: str
+    transaction_ts: str
+
+
+@dataclass
+class ParsedEnrollment:
+    member_id: str
+    plan_code: str
+    effective_date: date
+    in_window: bool
+
+
+def parse_dtm(value: str) -> datetime:
+    """Parse a DTM value such as '20250101' or '202501011230'."""
+    value = value.strip()
+    if len(value) == 8:
+        return datetime.strptime(value, "%Y%m%d")
+    return datetime.strptime(value, "%Y%m%d%H%M")
+
+
+def effective_date(seg: EnrollmentSegment) -> date:
+    """Convert the raw DTM to the calendar date used for window checks."""
+    ts = parse_dtm(seg.effective_raw)
+    utc_ts = ts.replace(tzinfo=ZoneInfo("UTC"))
+    local_ts = utc_ts.astimezone(PLAN_YEAR_TZ)
+    return local_ts.date()
+
+
+def parse_834(segments: list[EnrollmentSegment]) -> list[ParsedEnrollment]:
+    results: list[ParsedEnrollment] = []
+    for seg in segments:
+        eff = effective_date(seg)
+        results.append(
+            ParsedEnrollment(
+                member_id=seg.member_id,
+                plan_code=seg.plan_code,
+                effective_date=eff,
+                in_window=WINDOW_START <= eff <= WINDOW_END,
+            )
+        )
+    return results
+
+
+def summarize(parsed: list[ParsedEnrollment]) -> dict[str, int]:
+    inside = sum(1 for p in parsed if p.in_window)
+    return {"total": len(parsed), "in_window": inside, "outside": len(parsed) - inside}
+```
+
+Question: At this checkpoint, which action should the engineer take next?
+
+Claim: The answer to the question "At this checkpoint, which action should the engineer take next?" is: Build the parsing-stats CLI dashboard first since the exec demo is this afternoon, then return to the date fix.

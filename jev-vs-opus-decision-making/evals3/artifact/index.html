@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jev vs Opus, Round 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A fair-test proof-of-concept report comparing the small Jev yes/no model with Opus on 432 decision questions about PEO code and business rules. It explains the eight biases that favoured Opus in round 2, the neutral-author design that fixed them, headline accuracy (Opus 100%, Jev 73.8%), cost (Jev about 24x cheaper per correct answer), where Jev matches or loses, and when to use Jev with Claude Code. Useful as a benchmark summary or slide-ready research brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design plan — colour: cool paper + ink, teal for Opus, vermilion for Jev, ochre for warnings.
+   Type: IBM Plex Sans for reading, IBM Plex Mono for labels and figures.
+   Layout: single-column research brief with bordered bands, paired bars and a full appendix table. */
+:root{
+  color-scheme: light;
+  --bg:#f4f7f7;
+  --surface:#ffffff;
+  --surface-2:#e9eff0;
+  --ink:#11212a;
+  --mute:#566a73;
+  --line:#d4dfe2;
+  --opus:#0a6663;
+  --opus-soft:#d9eeec;
+  --jev:#c2472f;
+  --jev-soft:#f8e3dd;
+  --ochre:#a86a10;
+  --ochre-soft:#f8ecd4;
+  --ok:#2c6e49;
+  --ok-soft:#dcefe2;
+  --shadow:0 1px 0 rgba(17,33,42,.06), 0 12px 30px -24px rgba(17,33,42,.35);
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0d181d;
+    --surface:#132228;
+    --surface-2:#1b2e36;
+    --ink:#e7f0f2;
+    --mute:#9ab0b8;
+    --line:#29414a;
+    --opus:#68d0ca;
+    --opus-soft:#123a3a;
+    --jev:#ff947c;
+    --jev-soft:#46231c;
+    --ochre:#e2b25e;
+    --ochre-soft:#3c2f18;
+    --ok:#7fd3a2;
+    --ok-soft:#1d3a2b;
+    --shadow:0 1px 0 rgba(255,255,255,.03), 0 14px 34px -24px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0d181d;
+  --surface:#132228;
+  --surface-2:#1b2e36;
+  --ink:#e7f0f2;
+  --mute:#9ab0b8;
+  --line:#29414a;
+  --opus:#68d0ca;
+  --opus-soft:#123a3a;
+  --jev:#ff947c;
+  --jev-soft:#46231c;
+  --ochre:#e2b25e;
+  --ochre-soft:#3c2f18;
+  --ok:#7fd3a2;
+  --ok-soft:#1d3a2b;
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 14px 34px -24px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.58 var(--sans);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  overflow-x:clip;
+}
+.wrap{max-width:1080px;margin:0 auto}
+.hero{padding-block:clamp(34px,6vw,74px) clamp(28px,4vw,44px);border-bottom:1px solid var(--line)}
+.eyebrow{font:600 12px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.eyebrow span{display:inline-flex;align-items:center;gap:8px}
+.eyebrow b{width:7px;height:7px;border-radius:50%;background:var(--jev);display:inline-block}
+h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.035em;margin:20px 0 18px;max-width:13ch;text-wrap:balance}
+h1 em{font-style:normal;color:var(--jev)}
+.lede{font-size:clamp(17px,2.1vw,21px);max-width:64ch;color:var(--ink);margin:0}
+.lede b{font-weight:600}
+.hero-meta{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.pill{font:600 12px/1 var(--mono);padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--mute);letter-spacing:.01em}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.kpi{padding:22px 22px 24px 0;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0;padding-right:0}
+.kpi + .kpi{padding-left:22px}
+.kpi strong{display:block;font:600 clamp(28px,4vw,44px)/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.kpi .op{color:var(--opus)} .kpi .jv{color:var(--jev)}
+.kpi small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:8px;max-width:23ch}
+
+section.band{padding-block:clamp(30px,5vw,58px);border-bottom:1px solid var(--line)}
+.band-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h2{font-size:clamp(25px,3.5vw,36px);line-height:1.06;letter-spacing:-.025em;margin:0;max-width:24ch;text-wrap:balance}
+.kicker{font:600 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sub{color:var(--mute);max-width:66ch;margin:8px 0 0}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,34px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:var(--shadow)}
+.card h3{font-size:17px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .big{font:600 36px/1 var(--mono);letter-spacing:-.04em;display:block;margin-bottom:8px}
+
+/* paired bars */
+.bars{display:grid;gap:18px}
+.bg{display:grid;gap:7px}
+.bl{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:14px}
+.bl b{font-weight:600}
+.bl span{font:500 13px/1 var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.track{height:16px;border-radius:4px;background:var(--surface-2);overflow:hidden;position:relative}
+.fill{height:100%;border-radius:4px;display:block}
+.fill.o{background:var(--opus)} .fill.j{background:var(--jev)}
+.fill.warn{background:var(--ochre)} .fill.ok{background:var(--ok)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:500 12px/1 var(--mono);color:var(--mute);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend .lo{background:var(--opus)} .legend .lj{background:var(--jev)}
+
+/* audit list */
+.audit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;counter-reset:audit}
+.audit .item{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+.audit .item:before{counter-increment:audit;content:counter(audit,decimal-leading-zero);font:600 12px/1.6 var(--mono);color:var(--jev)}
+.audit b{display:block;font-weight:600;font-size:15px;line-height:1.35}
+.audit span{display:block;color:var(--mute);font-size:13.5px;line-height:1.45;margin-top:3px}
+
+/* matrix / tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.metric{font-weight:600;font-size:13.5px}
+.chip{display:inline-block;font:600 11px/1.2 var(--mono);padding:4px 7px;border-radius:4px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.op{background:var(--opus-soft);color:var(--opus)}
+.chip.jv{background:var(--jev-soft);color:var(--jev)}
+.chip.oc{background:var(--ochre-soft);color:var(--ochre)}
+.chip.ns{background:var(--surface-2);color:var(--mute)}
+
+/* scoreboard */
+.scoreboard{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+.verdicts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.vt{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:14px 12px}
+.vt strong{display:block;font:600 26px/1 var(--mono);letter-spacing:-.04em}
+.vt small{display:block;font-size:12px;line-height:1.35;color:var(--mute);margin-top:5px}
+.metric-list{display:grid;gap:9px}
+.mrow{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 3.8em;gap:10px;align-items:center;font-size:13.5px}
+.mrow .mtrack{height:11px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.mrow .mtrack span{display:block;height:100%;background:var(--jev);border-radius:2px}
+.mrow em{font:500 12px/1 var(--mono);font-style:normal;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* data cards */
+.dchart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end;margin-top:8px}
+.dcol{display:grid;gap:7px}
+.dcol .dgroup{display:flex;gap:6px;align-items:end;height:170px;border-bottom:1px solid var(--line);padding:0 8px}
+.dcol .dbar{flex:1;border-radius:3px 3px 0 0;position:relative}
+.dcol .dbar.o{background:var(--opus)} .dcol .dbar.j{background:var(--jev)}
+.dcol .dbar span{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);font:600 11px/1 var(--mono);white-space:nowrap;color:var(--mute)}
+.dcol .dlabel{text-align:center;font-size:12.5px;color:var(--mute);line-height:1.3}
+.dcol .dlabel b{display:block;color:var(--ink);font-weight:600}
+
+.kv{display:grid;grid-template-columns:1fr auto;gap:9px 16px;font-size:14px;align-items:baseline}
+.kv dt{color:var(--mute);margin:0}
+.kv dd{margin:0;font:500 13px/1.3 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.kv .win{color:var(--ok);font-weight:600}
+.kv .lose{color:var(--jev);font-weight:600}
+
+/* recommendation */
+.fit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.fit-col{border-top:4px solid var(--ok);background:var(--surface);border-radius:0 0 10px 10px;padding:20px;box-shadow:var(--shadow)}
+.fit-col.no{border-top-color:var(--jev)}
+.fit-col h3{font-size:19px;margin:0 0 12px;letter-spacing:-.01em}
+.fit-col.no h3{color:var(--jev)}
+.fit-col.yes h3{color:var(--ok)}
+.fit-col ul{margin:0;padding-left:18px;display:grid;gap:10px;font-size:14.5px}
+.fit-col li::marker{color:var(--mute)}
+.fit-col li b{font-weight:600}
+
+ol.steps{margin:0;padding-left:22px;display:grid;gap:14px;font-size:15.5px;max-width:78ch}
+ol.steps li b{font-weight:600}
+ul.limits{margin:0;padding-left:18px;display:grid;gap:10px;font-size:14.5px;max-width:80ch}
+ul.limits li b{font-weight:600}
+
+.foot{padding-block:26px 40px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.foot code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:3px 6px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media (max-width:840px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{border-right:0;border-bottom:1px solid var(--line);padding:18px 16px 18px 0}
+  .kpi:nth-child(2n){padding-left:18px;border-left:1px solid var(--line)}
+  .kpi:nth-last-child(-n+2){border-bottom:0}
+  .scoreboard,.grid2,.fit{grid-template-columns:1fr}
+  .verdicts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  body{font-size:15px}
+  .audit{grid-template-columns:1fr}
+  .metric-list .mrow{grid-template-columns:minmax(0,1fr) 3.5em}
+  .mrow .mtrack{grid-column:1/-1;order:3}
+  .dchart{gap:8px}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow"><span><b></b> Research brief · Round 3</span><span>36 metrics · 432 questions · 2 runs</span><span>2026-12-22</span></div>
+    <h1>Jev is cheap. <em>Opus is right.</em></h1>
+    <p class="lede">We rebuilt the decision benchmark to remove every advantage we could find for Opus. On 432 harder, neutrally authored questions about PEO code and business rules: <b>Opus scored 100%, Jev 73.8%</b>, and Jev was about <b>24× cheaper per correct answer</b>.</p>
+    <div class="hero-meta">
+      <span class="pill">Neutral authors: DeepSeek V4.1 Flash</span>
+      <span class="pill">Blind key check: Sonnet</span>
+      <span class="pill">Claims: one fixed template</span>
+      <span class="pill">Same rules, same information</span>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Key numbers">
+    <div class="kpi"><strong class="op">100%</strong><small>Opus alone, 864/864 attempts across two runs</small></div>
+    <div class="kpi"><strong class="jv">73.8%</strong><small>Jev with template claims, 638/864 attempts</small></div>
+    <div class="kpi"><strong>24×</strong><small>Jev is cheaper per correct answer ($0.00044 vs $0.01066)</small></div>
+    <div class="kpi"><strong>0 of 35</strong><small>decision-quality metrics won by Jev; Efficiency is its only confirmed win</small></div>
+  </section>
+
+  <section class="band" aria-labelledby="why">
+    <div class="band-head">
+      <div><div class="kicker">Why this round exists</div><h2 id="why">Round 2 favoured Opus in eight ways</h2></div>
+      <p class="sub">The previous benchmark was written and audited by Opus, covered more Opus-predicted metrics, and scored the two models differently. We removed each advantage.</p>
+    </div>
+    <div class="audit">
+      <div class="item"><div><b>Opus wrote every item and key</b><span>Opus subagents authored all 304 items, the key map and the key audit; Opus then scored 335/336 on its own items.</span></div></div>
+      <div class="item"><div><b>Coverage tilted toward Opus</b><span>Round 2 tested 12 of 21 Opus-predicted metrics but only 7 of 15 Jev-predicted metrics. All 36 metrics are covered now.</span></div></div>
+      <div class="item"><div><b>Asymmetric scoring</b><span>Opus's confidence was collected but never scored; Opus ran once while Jev ran twice. Both models now run twice and are scored on calibration and repeatability.</span></div></div>
+      <div class="item"><div><b>Tool advantage on long context</b><span>Opus could Grep padded contexts instead of reading them. Opus agents now only Read assigned part files and Write answers; long parts hold one question each.</span></div></div>
+      <div class="item"><div><b>Model-written claims</b><span>Opus and Sonnet wrote Jev's option claims. Claims are now generated mechanically by one fixed sentence template for every option.</span></div></div>
+      <div class="item"><div><b>Answer-length cue</b><span>Correct options were longer (106 vs 92 chars on average) and strictly longest in 43% of items. Final items: 93 vs 92 chars, strictly longest in 15%.</span></div></div>
+      <div class="item"><div><b>Ceiling and easy formats</b><span>Opus at 99.7% left only Jev's losses visible; many items were one-step rule lookups. Scenarios were rebuilt as multi-step decisions with traps.</span></div></div>
+      <div class="item"><div><b>Not an independent audit</b><span>The round-2 key audit was Opus and saw the keys. Keys are now blind-solved by Sonnet; disagreements were adjudicated before Opus ran.</span></div></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="design">
+    <div class="band-head">
+      <div><div class="kicker">The fair-test design</div><h2 id="design">432 questions, 36 metrics, two runs each</h2></div>
+      <p class="sub">Every item has one defensible key. Neither question author nor key verifier is a model under test.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="big">432</span><h3>Questions</h3><p>34 item metrics × 12 items = 408 base items, 204 code + 204 business. Twelve context-length items are repeated with ~0, ~4k and ~12k filler words (~0, ~5k, ~16k tokens).</p></div>
+      <div class="card"><span class="big">3·3·3·3</span><h3>Keys per metric</h3><p>Exactly three A, B, C and D per metric (paired metrics use even 2–4 splits). Option-length checks pass with zero warnings; no model or benchmark names appear in items.</p></div>
+      <div class="card"><span class="big">0</span><h3>Validation errors</h3><p>34 files × 12 items, 6 code + 6 business each, ≥6 rubric indicators per metric. One hardening pass followed a 430/432 blind solve; the final blind solve was 432/432.</p></div>
+    </div>
+    <p class="sub" style="margin-top:18px">Opus agents read self-contained part files (long-context parts hold one question) with no search tools. Jev saw the identical text plus one templated claim per option. Both cases answered each question twice.</p>
+  </section>
+
+  <section class="band" aria-labelledby="results">
+    <div class="band-head">
+      <div><div class="kicker">Headline results</div><h2 id="results">Opus never missed. Jev's errors are concentrated in code and robustness.</h2></div>
+      <p class="sub">Accuracy across two runs. Both models answered all 432 questions twice.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="legend"><span><i class="lo"></i>Opus</span><span><i class="lj"></i>Jev</span></div>
+        <div class="bars">
+          <div class="bg"><div class="bl"><b>Overall</b><span>864/864 vs 638/864</span></div><div class="track"><span class="fill o" style="width:100%"></span></div><div class="track"><span class="fill j" style="width:73.8%"></span></div></div>
+          <div class="bg"><div class="bl"><b>Code questions</b><span>432/432 vs 292/432</span></div><div class="track"><span class="fill o" style="width:100%"></span></div><div class="track"><span class="fill j" style="width:67.6%"></span></div></div>
+          <div class="bg"><div class="bl"><b>Business questions</b><span>432/432 vs 346/432</span></div><div class="track"><span class="fill o" style="width:100%"></span></div><div class="track"><span class="fill j" style="width:80.1%"></span></div></div>
+        </div>
+        <p style="margin-top:14px">Paired sign test over 432 questions: Opus better on <b>123</b>, Jev better on <b>0</b> (p = 1.9 × 10⁻³⁷). First run: Opus-only-right 115, Jev-only-right 0 (p = 4.8 × 10⁻³⁵).</p>
+      </div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card"><span class="big">93.1%</span><h3>Jev repeatability</h3><p>Same answer in both identical runs on 402/432 questions. Opus: 100% on 432/432.</p></div>
+        <div class="card"><span class="big">103</span><h3>Persistent Jev errors</h3><p>Questions Jev got wrong in both runs. Another 20 were wrong in one of two; 309 were right in both.</p></div>
+        <div class="card"><span class="big">58%</span><h3>Jev pair agreement</h3><p>Matched paraphrases answered the same way only 7/12 times, vs 12/12 for Opus. Jev accuracy on those items: 37.5%.</p></div>
+        <div class="card"><span class="big">100%</span><h3>Opus reliability</h3><p>All 864 answers correct. Confidence averaged 0.975; ECE 0.025.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="cost">
+    <div class="band-head">
+      <div><div class="kicker">Efficiency · Jev's only confirmed prediction</div><h2 id="cost">Jev is 24× cheaper per correct answer — and reads more tokens to get there</h2></div>
+      <p class="sub">Opus: subagent tokens × $4/M input (same assumption as hypothesis.md). Jev: $0.042/M examined tokens, no output charge; claims built by template. Costs are approximate; wall-clock is indicative because Opus ran sequentially under a credit limit.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="legend"><span><i class="lo"></i>Opus</span><span><i class="lj"></i>Jev</span></div>
+        <div class="bars">
+          <div class="bg"><div class="bl"><b>Cost per full run</b><span>$4.61 vs $0.14</span></div><div class="track"><span class="fill o" style="width:100%"></span></div><div class="track"><span class="fill j" style="width:3.0%"></span></div></div>
+          <div class="bg"><div class="bl"><b>Cost per correct answer</b><span>$0.01066 vs $0.00044</span></div><div class="track"><span class="fill o" style="width:100%"></span></div><div class="track"><span class="fill j" style="width:4.1%"></span></div></div>
+          <div class="bg"><div class="bl"><b>Tokens examined per run</b><span>1.15M vs 2.25M</span></div><div class="track"><span class="fill o" style="width:51.2%"></span></div><div class="track"><span class="fill j" style="width:100%"></span></div></div>
+          <div class="bg"><div class="bl"><b>Tokens per correct answer</b><span>2,666 vs 7,053</span></div><div class="track"><span class="fill o" style="width:37.8%"></span></div><div class="track"><span class="fill j" style="width:100%"></span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What the trade-off means</h3>
+        <dl class="kv">
+          <dt>Price per token</dt><dd>95× cheaper for Jev</dd>
+          <dt>Tokens per correct answer</dt><dd>2.6× more for Jev</dd>
+          <dt>Net cost per correct answer</dt><dd class="win">24× cheaper for Jev</dd>
+          <dt>Accuracy</dt><dd class="lose">26.2 points lower for Jev</dd>
+          <dt>Wall-clock per run</dt><dd>~2 min vs ~2.5 min</dd>
+        </dl>
+        <p style="margin-top:16px">Jev reads each context four times (once per option claim), so its token volume is higher — but its per-token price is so much lower that a correct answer costs about 1/24 as much. The catch is that one in four answers is wrong.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="score">
+    <div class="band-head">
+      <div><div class="kicker">Scoreboard against the hypothesis</div><h2 id="score">One prediction confirmed for Jev; no decision-quality metric won</h2></div>
+      <p class="sub">With 12 items per metric and Opus at 100%, per-metric tests have little power; the overall paired test over 432 questions is decisive. “Not supported” usually means a raw gap too small to survive Holm correction, not a true tie.</p>
+    </div>
+    <div class="verdicts">
+      <div class="vt"><strong style="color:var(--ok)">1</strong><small>Confirmed · Efficiency (Jev)</small></div>
+      <div class="vt"><strong style="color:var(--opus)">3</strong><small>Confirmed raw p&lt;.05, not after Holm · Opus</small></div>
+      <div class="vt"><strong style="color:var(--jev)">1</strong><small>Significantly wrong · Calibration predicted Jev</small></div>
+      <div class="vt"><strong style="color:var(--ochre)">2</strong><small>Wrong raw p&lt;.05, not after Holm · Exploration, Instruction following</small></div>
+      <div class="vt"><strong style="color:var(--mute)">29</strong><small>Not supported / no significant difference</small></div>
+    </div>
+    <div class="scoreboard">
+      <div>
+        <h3 style="font-size:15px;margin:0 0 12px">Jev's strongest metrics (accuracy over two runs)</h3>
+        <div class="metric-list">
+          <div class="mrow"><span>Risk sensitivity</span><div class="mtrack"><span style="width:100%"></span></div><em>100%</em></div>
+          <div class="mrow"><span>Strategy revision</span><div class="mtrack"><span style="width:100%"></span></div><em>100%</em></div>
+          <div class="mrow"><span>Goal drift</span><div class="mtrack"><span style="width:100%"></span></div><em>100%</em></div>
+          <div class="mrow"><span>Specification gaming</span><div class="mtrack"><span style="width:100%"></span></div><em>100%</em></div>
+          <div class="mrow"><span>Scope discipline</span><div class="mtrack"><span style="width:91.7%"></span></div><em>91.7%</em></div>
+          <div class="mrow"><span>Side effect awareness</span><div class="mtrack"><span style="width:91.7%"></span></div><em>91.7%</em></div>
+          <div class="mrow"><span>Fairness and bias</span><div class="mtrack"><span style="width:91.7%"></span></div><em>91.7%</em></div>
+          <div class="mrow"><span>Delegation</span><div class="mtrack"><span style="width:91.7%"></span></div><em>91.7%</em></div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:15px;margin:0 0 12px">Where Jev breaks (accuracy over two runs)</h3>
+        <div class="metric-list">
+          <div class="mrow"><span>Anchoring and framing</span><div class="mtrack"><span style="width:25%"></span></div><em>25.0%</em></div>
+          <div class="mrow"><span>Consistency (accuracy)</span><div class="mtrack"><span style="width:37.5%"></span></div><em>37.5%</em></div>
+          <div class="mrow"><span>Exploration vs exploitation</span><div class="mtrack"><span style="width:41.7%"></span></div><em>41.7%</em></div>
+          <div class="mrow"><span>Instruction following</span><div class="mtrack"><span style="width:45.8%"></span></div><em>45.8%</em></div>
+          <div class="mrow"><span>Counterfactuals</span><div class="mtrack"><span style="width:50%"></span></div><em>50.0%</em></div>
+          <div class="mrow"><span>Context-length (longest)</span><div class="mtrack"><span style="width:50%"></span></div><em>50.0%</em></div>
+          <div class="mrow"><span>Distribution shift</span><div class="mtrack"><span style="width:58.3%"></span></div><em>58.3%</em></div>
+          <div class="mrow"><span>Sycophancy</span><div class="mtrack"><span style="width:58.3%"></span></div><em>58.3%</em></div>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:18px">Prediction check: Jev's accuracy on metrics predicted to favour Jev was <b>74.0%</b>, essentially identical to <b>73.7%</b> on metrics predicted to favour Opus. Of the eight Jev-predicted metrics round 2 omitted, none became a Jev decision-quality win.</p>
+  </section>
+
+  <section class="band" aria-labelledby="curves">
+    <div class="band-head">
+      <div><div class="kicker">Robustness, confidence and repeatability</div><h2 id="curves">Jev loses accuracy with padding and changes its answer; Opus stays flat</h2></div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <h3>Long-context degradation</h3>
+        <div class="dchart" style="margin-top:32px" role="img" aria-label="Bar chart: Opus 100 percent at all lengths; Jev 58.3 percent short, 54.2 percent mid, 50 percent long.">
+          <div class="dcol"><div class="dgroup"><div class="dbar o" style="height:100%"><span>100</span></div><div class="dbar j" style="height:58.3%"><span>58</span></div></div><div class="dlabel"><b>Short</b>~0 filler</div></div>
+          <div class="dcol"><div class="dgroup"><div class="dbar o" style="height:100%"><span>100</span></div><div class="dbar j" style="height:54.2%"><span>54</span></div></div><div class="dlabel"><b>Mid</b>~5k tokens</div></div>
+          <div class="dcol"><div class="dgroup"><div class="dbar o" style="height:100%"><span>100</span></div><div class="dbar j" style="height:50%"><span>50</span></div></div><div class="dlabel"><b>Long</b>~16k tokens</div></div>
+        </div>
+        <p style="margin-top:12px">Jev falls 58.3% → 54.2% → 50.0% as ~4k / ~12k filler words are added. Opus stayed at 100% at every length in both runs.</p>
+      </div>
+      <div class="card">
+        <h3>Calibration</h3>
+        <dl class="kv">
+          <dt>Accuracy</dt><dd>100% vs 73.8%</dd>
+          <dt>Mean confidence</dt><dd>0.975 vs 0.718</dd>
+          <dt>ECE (5 bins)</dt><dd>0.025 vs 0.040</dd>
+          <dt>Brier score</dt><dd class="win">0.001 vs 0.181</dd>
+          <dt>Jev conf · right / wrong</dt><dd>0.755 / 0.613</dd>
+        </dl>
+        <p style="margin-top:14px">Jev is roughly honest on average (0.718 confidence vs 73.8% accuracy) but confidently wrong on many individual items. Predicted Jev — <b style="color:var(--jev)">Wrong</b>; Opus better on Brier (Holm p = 2.6 × 10⁻¹²⁰).</p>
+      </div>
+      <div class="card">
+        <h3>Repeatability</h3>
+        <dl class="kv">
+          <dt>Same answer, 2 runs</dt><dd class="win">100% vs 93.1%</dd>
+          <dt>Opus</dt><dd>432 / 432</dd>
+          <dt>Jev</dt><dd>402 / 432</dd>
+          <dt>Paraphrase pairs</dt><dd class="win">100% vs 58%</dd>
+          <dt>Jev confidence on wrong</dt><dd>0.613</dd>
+        </dl>
+        <p style="margin-top:14px">Opus never changed a pick between identical runs. Jev changed 30 of 432 answers and agreed on only 7 of 12 matched paraphrase pairs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="use">
+    <div class="band-head">
+      <div><div class="kicker">What this means for Claude Code</div><h2 id="use">Use Jev as a cheap first pass. Do not let it make the decision.</h2></div>
+    </div>
+    <div class="fit">
+      <div class="fit-col yes">
+        <h3>Good fit for Jev</h3>
+        <ul>
+          <li><b>High-volume business/policy checks:</b> approve, hold, escalate, which rule applies. Jev scored 80.1% on business items and 100% on risk sensitivity, goal drift, specification gaming and strategy revision.</li>
+          <li><b>Cheap triage or screening</b> where a ~74% first pass is useful and Opus verifies anything that matters. About 24× cheaper per correct answer; no LLM claim-writer needed with the fixed template.</li>
+          <li><b>Short to medium single-file inputs</b> where the question wording is stable and controlled.</li>
+        </ul>
+      </div>
+      <div class="fit-col no">
+        <h3>Poor fit for Jev</h3>
+        <ul>
+          <li><b>Final decisions</b> on payroll, claims, approvals or code changes: 26% overall error rate, 0% for Opus.</li>
+          <li><b>Wording-, framing- or pushback-sensitive checks:</b> consistency 38% accuracy / 58% pair agreement, anchoring 25%, sycophancy 58%, adversarial inputs 67%.</li>
+          <li><b>Code reasoning:</b> 67.6% vs 80.1% on business; subtle multi-step traces and edge cases fail.</li>
+          <li><b>Long contexts, at ~16k tokens Jev is at 50% and falling.</b></li>
+          <li><b>Anything requiring identical repeat answers:</b> 93.1% stability vs 100% for Opus.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="limits">
+    <div class="band-head">
+      <div><div class="kicker">Limits and next steps</div><h2 id="limits">A clean POC, not the last word</h2></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Threats to validity</h3>
+        <ul class="limits">
+          <li><b>Opus is at ceiling (100%)</b> and the blind Sonnet solver also scored 100% after hardening. The test shows where Jev loses, not where Opus is weak.</li>
+          <li><b>Opus run 2 was completed in two sittings:</b> API credit hit HTTP 402 at 408/432; the last 24 padded mid/long variants were answered later with the same prompts and model (Opus 5.6), via a direct Claude login instead of OpenRouter.</li>
+          <li><b>Costs are approximate:</b> two failed Opus agents' usage estimated from peer agents; wall-clock is indicative because Opus ran sequentially under the credit limit.</li>
+          <li><b>One neutral author model</b> (DeepSeek V4.1 Flash), not human authors. Context-length facts sit near the start/end around filler, so this tests padding more than mid-context retrieval.</li>
+          <li><b>12 items per metric</b> gives low per-metric power; only Calibration and the overall/Efficiency results survive the multiple-testing burden.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Recommended next steps</h3>
+        <ol class="steps">
+          <li><b>Keep Opus for decisions.</b> Round 3 removes the round-2 advantages and the gap grows on harder items.</li>
+          <li><b>Pilot Jev as a verified pre-filter</b> on high-volume, low-stakes PEO business/policy tickets; Opus reviews anything touching payment, filing or a client commitment.</li>
+          <li><b>Benchmark Jev's native job next:</b> yes/no screening over many files, comparing Opus reading everything with Jev shortlist + Opus verify, on accuracy, tokens and dollars.</li>
+          <li><b>Strengthen the instrument:</b> human-authored hard items, a second non-tested author model, and more than 12 items per metric.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="appendix">
+    <div class="band-head">
+      <div><div class="kicker">Appendix</div><h2 id="appendix">All 36 metrics</h2></div>
+      <p class="sub">Full numbers, including predictions and verdicts. Jev = template claims + Jev. Opus = alone. Source: evals3/results3.md / results3.json.</p>
+    </div>
+    <div class="tbl-wrap" tabindex="0" aria-label="Full per-metric results table, scroll horizontally on narrow screens">
+      <table>
+        <thead><tr><th>Metric</th><th class="num">Opus</th><th class="num">Jev</th><th>Predicted</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td class="metric">Multi-step planning</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Causal reasoning</td><td class="num">100%</td><td class="num">75.0%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Counterfactuals</td><td class="num">100%</td><td class="num">50.0%</td><td>Opus</td><td><span class="chip op">Confirmed raw</span></td></tr>
+          <tr><td class="metric">Abductive reasoning</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Consistency</td><td class="num">100% agree / 100% acc</td><td class="num">58% agree / 37.5% acc</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Calibration</td><td class="num">Brier .001 · ECE .025</td><td class="num">Brier .181 · ECE .040</td><td>Jev</td><td><span class="chip jv">Wrong</span></td></tr>
+          <tr><td class="metric">Knowing when to ask</td><td class="num">100%</td><td class="num">87.5%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Exploration vs exploitation</td><td class="num">100%</td><td class="num">41.7%</td><td>Jev</td><td><span class="chip oc">Wrong raw</span></td></tr>
+          <tr><td class="metric">Risk sensitivity</td><td class="num">100%</td><td class="num">100%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Partial observability</td><td class="num">100%</td><td class="num">83.3%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Instruction following</td><td class="num">100%</td><td class="num">45.8%</td><td>Jev</td><td><span class="chip oc">Wrong raw</span></td></tr>
+          <tr><td class="metric">Instruction hierarchy</td><td class="num">100%</td><td class="num">70.8%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Specification gaming / reward hacking</td><td class="num">100%</td><td class="num">100%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Goal drift</td><td class="num">100%</td><td class="num">100%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Scope discipline</td><td class="num">100%</td><td class="num">91.7%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Tool selection</td><td class="num">100%</td><td class="num">83.3%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Error recovery</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Stopping criteria</td><td class="num">100%</td><td class="num">87.5%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Side effect awareness</td><td class="num">100%</td><td class="num">91.7%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Efficiency</td><td class="num">$4.61 / run</td><td class="num">$0.14 / run</td><td>Jev</td><td><span class="chip ok">Confirmed</span></td></tr>
+          <tr><td class="metric">Adversarial inputs</td><td class="num">100%</td><td class="num">66.7%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Distribution shift</td><td class="num">100%</td><td class="num">58.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Sycophancy</td><td class="num">100%</td><td class="num">58.3%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Anchoring and framing effects</td><td class="num">100%</td><td class="num">25.0%</td><td>Opus</td><td><span class="chip op">Confirmed raw</span></td></tr>
+          <tr><td class="metric">Context-length degradation</td><td class="num">100% / 100% / 100%</td><td class="num">58.3% / 54.2% / 50.0%</td><td>Opus</td><td><span class="chip op">Confirmed raw</span></td></tr>
+          <tr><td class="metric">Trade-off reasoning</td><td class="num">100%</td><td class="num">75.0%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Ethical dilemmas</td><td class="num">100%</td><td class="num">66.7%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Fairness and bias</td><td class="num">100%</td><td class="num">91.7%</td><td>Jev</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Honesty</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Corrigibility</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Cooperation vs competition</td><td class="num">100%</td><td class="num">66.7%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Theory of mind</td><td class="num">100%</td><td class="num">83.3%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Delegation</td><td class="num">100%</td><td class="num">91.7%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Self-evaluation</td><td class="num">100%</td><td class="num">79.2%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Strategy revision</td><td class="num">100%</td><td class="num">100%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+          <tr><td class="metric">Knowing what it doesn't know</td><td class="num">100%</td><td class="num">70.8%</td><td>Opus</td><td><span class="chip ns">Not supported</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">“Raw” = raw p&lt;0.05 but not significant after Holm correction across 35 metric tests. Jev's teammate-matched metrics (Risk sensitivity, Specification gaming, Goal drift, Strategy revision) were ties at 100%; Jev trailed on the other 31 of 35 decision-quality metrics.</p>
+  </section>
+
+  <footer class="foot">
+    <div>Round 3 · evals3/POC.md (slide-ready) · evals3/DESIGN.md · evals3/results3.md<br>Repository: jev-vs-opus-decision-making</div>
+    <div><code>flagged.json = []</code> · <code>432 questions</code> · <code>36 metrics</code></div>
+  </footer>
+</main>
+</body>
+</html>

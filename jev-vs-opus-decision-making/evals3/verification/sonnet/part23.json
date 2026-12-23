@@ -1,0 +1,14 @@
+{
+"q0279": {"answer": "A", "conf": 0.97, "why": "1,826 service days gives the tenured rate and 80-hour cap."},
+"q0280": {"answer": "D", "conf": 0.6, "why": "45 worked hours if the listed Sunday is in this workweek, though the stated dates conflict with that."},
+"q0281": {"answer": "C", "conf": 0.98, "why": "$880 regular plus $132 overtime plus $132 PTO is $1,144."},
+"q0282": {"answer": "D", "conf": 0.98, "why": "The shared credential works and the fault is the carrier folder permission."},
+"q0283": {"answer": "B", "conf": 0.98, "why": "After noon Tuesday moves funding to Friday."},
+"q0284": {"answer": "A", "conf": 0.98, "why": "The exact legal name is not restricted and six quarters remain."},
+"q0285": {"answer": "B", "conf": 0.97, "why": "The full amount posted before the 3 pm cutoff."},
+"q0286": {"answer": "B", "conf": 0.98, "why": "The join repeats the adjustment on each of three tax lines."},
+"q0287": {"answer": "C", "conf": 0.97, "why": "1.60 exceeds the approved limit and the folder cannot be edited."},
+"q0288": {"answer": "A", "conf": 0.98, "why": "192 plus 288 plus 105 is $585."},
+"q0289": {"answer": "A", "conf": 0.55, "why": "The 21-24 block triggers email for 25-28, though the log makes the first non-SMS send ambiguous."},
+"q0290": {"answer": "A", "conf": 0.98, "why": "The flag is set before and independently of fee posting."}
+}

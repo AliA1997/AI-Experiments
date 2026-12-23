@@ -1,0 +1,82 @@
+Situation:
+The March 20, 2026 run called `weeklyHours` for Nia Okafor with the Cedar Grove policy object `{ mealBreakMinutes: 0, roundEachShift: false }`. Nia has two approved shifts that week: Monday 08:00 to 13:50 and Tuesday 08:00 to 13:20.
+
+```typescript
+/**
+ * Timekeeping rounding and meal breaks (Policy TA-4).
+ *
+ * Meal breaks:
+ *   - Any shift whose raw punch length is strictly over 5 hours (300 minutes)
+ *     includes one unpaid meal break.
+ *   - The break length comes from the client's mealBreakMinutes setting.
+ *     When that setting is missing or 0, the 30-minute default applies.
+ * Paid time:
+ *   - Raw minutes minus the meal break are rounded to the nearest quarter
+ *     hour. Minutes exactly halfway between quarters round up.
+ *   - roundEachShift = true rounds each shift on its own.
+ *   - roundEachShift = false sums an employee's worked minutes for the week
+ *     and rounds once. When not specified, each shift is rounded.
+ */
+
+export interface ClientPolicy {
+  mealBreakMinutes?: number;
+  roundEachShift?: boolean;
+}
+
+export interface Punch {
+  employeeId: string;
+  workDate: string;
+  startMin: number;
+  endMin: number;
+}
+
+const DEFAULT_MEAL_BREAK = 30;
+const MEAL_BREAK_THRESHOLD_MIN = 300;
+const QUARTER_MIN = 15;
+
+interface ResolvedPolicy {
+  mealBreakMinutes: number;
+  roundEachShift: boolean;
+}
+
+export function resolvePolicy(policy: ClientPolicy): ResolvedPolicy {
+  return {
+    mealBreakMinutes: policy.mealBreakMinutes || DEFAULT_MEAL_BREAK,
+    roundEachShift: policy.roundEachShift ?? true,
+  };
+}
+
+export function workedMinutes(p: Punch, policy: ResolvedPolicy): number {
+  const raw = p.endMin - p.startMin;
+  const breakMinutes = raw > MEAL_BREAK_THRESHOLD_MIN ? policy.mealBreakMinutes : 0;
+  return Math.max(0, raw - breakMinutes);
+}
+
+export function roundToQuarter(minutes: number): number {
+  return Math.round(minutes / QUARTER_MIN) * QUARTER_MIN;
+}
+
+export function weeklyHours(punches: Punch[], policy: ClientPolicy): number {
+  const resolved = resolvePolicy(policy);
+  const employees = new Set(punches.map((p) => p.employeeId));
+  let totalPaid = 0;
+
+  for (const employeeId of employees) {
+    const own = punches.filter((p) => p.employeeId === employeeId);
+    if (resolved.roundEachShift) {
+      for (const p of own) {
+        totalPaid += roundToQuarter(workedMinutes(p, resolved));
+      }
+    } else {
+      const rawTotal = own.reduce((sum, p) => sum + workedMinutes(p, resolved), 0);
+      totalPaid += roundToQuarter(rawTotal);
+    }
+  }
+
+  return totalPaid / 60;
+}
+```
+
+Question: If the policy object had omitted the `mealBreakMinutes` key instead of setting it to 0, would Nia Okafor's paid hours for the week have changed, and why?
+
+Claim: The answer to the question "If the policy object had omitted the `mealBreakMinutes` key instead of setting it to 0, would Nia Okafor's paid hours for the week have changed, and why?" is: No; they would stay at 10.00 hours, because rounding is per shift in both settings.

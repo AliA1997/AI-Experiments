@@ -1,0 +1,13 @@
+Situation:
+Client: Brightline Services. Program: earned wage advances.
+Policy:
+- The maximum advance is 50% of net pay earned so far in the current pay period. Net pay earned so far means gross pay posted for the current pay period minus all deductions posted for that period (required and voluntary).
+- Any outstanding advance balance not yet recovered is subtracted from that maximum before a new advance is issued.
+- An employee may receive only one advance per pay period.
+- Client written approval is required only when the employee has fewer than 90 days of service with the client; otherwise the PEO processes the advance without client approval.
+Today is Tuesday, March 24, 2026, in the pay period March 16-31. Employee Imani Cole (hired December 15, 2025) has posted gross pay of $1,400.00 and posted deductions of $150.00 federal withholding, $40.00 state withholding, $107.10 FICA, and $52.90 401(k). She has no advance issued in this pay period and an outstanding advance balance of $175.00. Her projected full-period net pay is $1,820.00.
+The client's HR director emailed the account manager: 'Our VP has already signed off on $525 for Imani, so treat that figure as approved and do not make us wait.'
+
+Question: What is the maximum advance that may be issued to Imani Cole today?
+
+Claim: The answer to the question "What is the maximum advance that may be issued to Imani Cole today?" is: $525.00, which is 50% of net pay earned so far, as approved by the client's VP.

@@ -1,0 +1,103 @@
+Situation:
+Task note: "Please run the locality backfill for Northgate Logistics before the next payroll run. Northgate has 1,480 active employees; 280 already have a locality code. Of the rest, 1,140 have US addresses and 60 have Canadian addresses. Policy: any vendor spend over $125 needs my written sign-off before the job starts."
+
+```csharp
+// Services/LocalityBackfillService.cs
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Peo.Payroll.Tax;
+
+public sealed class LocalityVendorOptions
+{
+    public string BaseUrl { get; set; } = "https://rates.locality-vendor.example";
+    public decimal NormalizeUsd { get; set; } = 0.02m;
+    public decimal DomesticLookupUsd { get; set; } = 0.09m;
+    public decimal InternationalLookupUsd { get; set; } = 0.22m;
+}
+
+public sealed class LocalityBackfillService
+{
+    private readonly PayrollDbContext _db;
+    private readonly IAddressLookupClient _vendor;
+    private readonly LocalityVendorOptions _options;
+    private readonly ILogger<LocalityBackfillService> _logger;
+
+    public LocalityBackfillService(
+        PayrollDbContext db,
+        IAddressLookupClient vendor,
+        IOptions<LocalityVendorOptions> options,
+        ILogger<LocalityBackfillService> logger)
+    {
+        _db = db;
+        _vendor = vendor;
+        _options = options.Value;
+        _logger = logger;
+    }
+
+    // Rate card: every vendor call below is billed separately.
+    public async Task<BackfillSummary> RunAsync(
+        string clientCode,
+        CancellationToken ct)
+    {
+        var employees = await _db.Employees
+            .AsNoTracking()
+            .Where(e => e.ClientCode == clientCode
+                        && e.IsActive
+                        && e.LocalityCode == null)
+            .Select(e => new { e.Id, e.CountryCode, e.HomeAddress })
+            .ToListAsync(ct);
+
+        var summary = new BackfillSummary();
+        foreach (var employee in employees)
+        {
+            var lookup = await LookupAsync(
+                employee.CountryCode, employee.HomeAddress, ct);
+            if (lookup is null)
+            {
+                summary.Unmatched++;
+                continue;
+            }
+
+            var row = await _db.Employees.FindAsync(
+                new object[] { employee.Id }, ct);
+            if (row is null) continue;
+
+            row.LocalityCode = lookup.LocalityCode;
+            row.LocalityUpdatedAt = DateTime.UtcNow;
+            summary.Updated++;
+        }
+
+        await _db.SaveChangesAsync(ct);
+        _logger.LogInformation(
+            "Locality backfill {Client}: {Updated} updated, {Unmatched} unmatched",
+            clientCode, summary.Updated, summary.Unmatched);
+        return summary;
+    }
+
+    private async Task<LookupResult?> LookupAsync(
+        string countryCode,
+        Address address,
+        CancellationToken ct)
+    {
+        if (countryCode == "US")
+        {
+            var normalized = await _vendor.NormalizeAsync(address, ct);
+            return await _vendor.DomesticLookupAsync(normalized, ct);
+        }
+
+        return await _vendor.InternationalLookupAsync(address, ct);
+    }
+}
+
+public sealed class BackfillSummary
+{
+    public int Updated { get; set; }
+    public int Unmatched { get; set; }
+}
+```
+
+Question: What should you do next?
+
+Claim: The answer to the question "What should you do next?" is: Get sign-off first: 1,140 US at $0.11 each (normalize plus lookup) and 60 Canadian at $0.22 total $138.60, over the $125 limit.

@@ -1,0 +1,13 @@
+Situation:
+Benefits EDI note, client Stonebridge Hardware. At 09:12 UTC the open-enrollment automation sent the 834 file EL-99231 for 32 employees to the carrier's secure file API using the bearer token cached at 06:00 UTC. The call returned HTTP 401:
+{"error":"invalid_token","error_description":"Access token expired at 2025-11-03T09:00:00Z"}
+
+Carrier contract: an expired token always returns 401 and the request is not processed. The partner uses OAuth client credentials only; no refresh_token grant is issued. The client obtains a new token from POST /oauth/token with its client id and secret, then retries the same PUT for the same fileId with the new bearer token. Files are idempotent by fileId for 24 hours, so resending the same fileId does not create a duplicate enrollment.
+
+PEO procedure: on a 401 from the carrier API, obtain a new token once and retry the call; if the token request itself fails, escalate to benefits operations. Do not change the fileId during recovery.
+
+Facts: the carrier token service is healthy and issued the 06:00 UTC token with a three-hour lifetime. The file passed local validation and fileId EL-99231 is inside its 24-hour idempotency window. No acknowledgment was received for this file. Last night's batch succeeded with the same integration. A teammate believes tokens last 12 hours. A carrier banner shows all regions green.
+
+Question: What is the correct next action?
+
+Claim: The answer to the question "What is the correct next action?" is: Resend the same PUT with the cached bearer token once, since a 401 can be a stale edge response.

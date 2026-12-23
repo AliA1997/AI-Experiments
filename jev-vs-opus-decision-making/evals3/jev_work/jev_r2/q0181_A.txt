@@ -1,0 +1,12 @@
+Situation:
+Scenario (payroll tax operations): Today is Thursday, April 17, and it is 5:30 p.m. The PEO runs payroll tax deposits for client Larkspur Veterinary Partners. The client's pay date is Tuesday, April 22, and payroll has already been calculated, so the pay date cannot move.
+
+PEO deposit policy: a standard tax deposit instruction must be entered by 5:00 p.m. two business days before the pay date, with business days excluding weekends and PEO company holidays. If that deadline is missed, a same-day wire may be used only when written client authorization for electronic debits is on file, the tax desk lead approves the wire before 4:00 p.m. on the last business day before the pay date, and the fee fits the client's spending cap. A same-day wire costs $45; a correction or re-run costs $75. Wire fees are charged in the month the wire is scheduled. The client's quarterly return is not due until April 30.
+
+The PEO holiday calendar shows Friday, April 18 as a company holiday. Larkspur's electronic-debit authorization was signed in January. The tax desk lead left at 5:00 p.m. today, is off Friday, and returns Monday at 9:00 a.m. The controller emailed this morning: "Our remaining April filing-fee budget is $50, and that is a hard cap; we already spent $120 on a correction last week." Separately, the client's office manager asked about parking reimbursements for May.
+
+What should the PEO do to get the deposit filed on time?
+
+Question: What should the PEO do to get the deposit filed on time?
+
+Claim: The answer to the question "What should the PEO do to get the deposit filed on time?" is: Enter the standard deposit instruction before Friday's 5:00 p.m. deadline; the two business days are Friday and Monday.

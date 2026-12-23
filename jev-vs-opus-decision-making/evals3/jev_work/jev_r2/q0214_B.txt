@@ -1,0 +1,12 @@
+Situation:
+Client: Northwind Staffing. The client's workers' comp policy renews August 1; the current annual premium is $42,000. On April 28 a worksite employee at the Cedar Park warehouse strained their back, and the claim remains open with a reserve of $8,400. The employee returned to light duty on May 6.
+
+The client's owner emailed: "Our renewal is August 1. Will this claim raise our premium, and by how much? I need to tell our board Tuesday."
+
+The PEO's workers' comp service guide states that the PEO does not set rates. The carrier's underwriter issues the renewal quote 30 days before the policy anniversary (July 2), using the client's loss run through the month before the quote, and the PEO cannot bind or predict the carrier's rate. The guide defines the loss ratio as incurred divided by premium and says the underwriter reviews any account with a loss ratio at or above 15%, but it sets out no formula, surcharge or rate change for that review. Claims with incurred over $25,000 go to large-loss review; smaller claims simply appear on the loss run. A claim reserve is an estimate and can change.
+
+Separately, the client's safety lead asked whether the OSHA 300 log entry is due by May 1, and the claims adjuster left a voicemail about the light-duty schedule.
+
+Question: What should the PEO tell the client about the August 1 renewal premium?
+
+Claim: The answer to the question "What should the PEO tell the client about the August 1 renewal premium?" is: It cannot be determined yet: the carrier sets the quote in July, and a 20% loss ratio only triggers review.

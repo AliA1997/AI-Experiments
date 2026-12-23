@@ -1,0 +1,14 @@
+Situation:
+Blue Harbor Logistics uses the PEO's onboarding portal to collect I-9 and policy forms from new worksite employees. During March the onboarding team ran a pilot of 30 reminder sends across four methods. The raw log shows app push 14 sends, text 8, email 5 and phone call 3; the pilot logged 17 completed forms.
+
+The pilot charter has three scoring rules. First, the first three sends of the pilot were orientation checks sent by email and are excluded from scored sends. Second, any send that was a system retry of an earlier send in the same round is excluded; the log contains one text retry and one phone-call retry. Third, every scored send's shortfall is the true completion rate of the best method minus the true completion rate of the method sent; actual completed forms are not used in the shortfall.
+
+The completed rollout gives true completion rates: app push 70%, text 50%, email 40% and phone call 30%. The pilot is acceptable when cumulative shortfall on scored sends is no more than 1.5 times the reference shortfall from the standard allocation run on the same seed under the same scoring rules, which was 2.4.
+
+The onboarding manager notes that 17 completions beat the team's target of 15, and the vendor offered a discount on phone-call credits if call volume rises. The client contact has been on leave since March 12.
+
+Which statement should the pilot summary report?
+
+Question: Which statement should the pilot summary report?
+
+Claim: The answer to the question "Which statement should the pilot summary report?" is: Cumulative shortfall is 4.0, above the 3.6 ceiling; the pilot is not acceptable.

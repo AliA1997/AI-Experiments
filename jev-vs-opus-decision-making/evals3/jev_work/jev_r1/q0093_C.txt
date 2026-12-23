@@ -1,0 +1,12 @@
+Situation:
+Larkspur Foods reported a workplace injury for Rosa Delgado on Saturday, March 7, 2026. The claim number is WC-2026-0417. A claims acknowledgment notice is due to Rosa.
+
+Claims policy: the notice must state the claim number and the date the first benefit payment is due, and it must contain the exact phrase "Right to Review" with that capitalization and spacing. The first payment due date is 14 calendar days after the injury date, counting the injury date as day 0. Exception: if the injury date falls on a Saturday, Sunday, or company holiday, day 0 becomes the next business day. If the calculated due date falls on a Saturday, Sunday, or company holiday, the payment is due on the previous business day.
+
+Case notes: the company observes a holiday on Monday, March 9, 2026. Rosa’s usual shift is 6:00 a.m. to 2:30 p.m. The night-shift lead opened the claim on March 10 and is on vacation this week. A supervisor’s voicemail says the fax machine was down on March 4. The claims adjuster is at training March 18 to 20.
+
+The claims manager asks you to select the acknowledgment paragraph that follows policy.
+
+Question: Which paragraph should be sent?
+
+Claim: The answer to the question "Which paragraph should be sent?" is: Claim WC-2026-0417: your first benefit payment is due on March 24, 2026. You have the Right to Review any decision made on this claim.

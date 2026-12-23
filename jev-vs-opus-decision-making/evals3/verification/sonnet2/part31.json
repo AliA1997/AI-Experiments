@@ -1,0 +1,14 @@
+{
+"q0381": {"answer": "B", "conf": 0.97, "why": "The query gives 25.0 and the policy-correct total is 25.5."},
+"q0384": {"answer": "A", "conf": 0.98, "why": "A grouped POSTED-only subquery gives one row per invoice."},
+"q0385": {"answer": "B", "conf": 0.98, "why": "Hours total 1,238, below 1,250."},
+"q0386": {"answer": "D", "conf": 0.97, "why": "The amendment cancels equipment and makes orientation wait for the manager intro."},
+"q0387": {"answer": "A", "conf": 0.98, "why": "The code ignores the 00:00-06:00 portion of early shifts."},
+"q0388": {"answer": "A", "conf": 0.98, "why": "A zero daily threshold falls back to 8 through ||."},
+"q0389": {"answer": "C", "conf": 0.98, "why": "Date-only strings parse as UTC midnight, and Denver local date is the prior day."},
+"q0390": {"answer": "B", "conf": 0.98, "why": "Rounding only in the display keeps pay on exact minutes."},
+"q0391": {"answer": "C", "conf": 0.75, "why": "A blank leave type read as NULL makes NOT IN drop all leave, leaving only E103."},
+"q0392": {"answer": "B", "conf": 0.99, "why": "Temporary light duty without release or MMI does not end benefits."},
+"q0393": {"answer": "B", "conf": 0.98, "why": "Area confounds the totals and trained rates are lower within each area."},
+"q0394": {"answer": "C", "conf": 0.98, "why": "Only the 10-minute break is explicitly unpaid, giving 515, 480 and 35."}
+}

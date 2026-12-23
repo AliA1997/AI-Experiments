@@ -1,0 +1,87 @@
+Situation:
+Bug ticket WC-2388 (client Brightwater Foundry, class code 8810)
+
+A payroll analyst reviewed a sample record (44 regular hours, 6 overtime hours at $30.00/hour, class code 8810) and says the resulting premium looks too high. The analyst points to the XML comment on LegacyPremiumBasis, which says overtime is excluded, and asks that the calculation be changed to exclude overtime. The production job calls BuildRow for each record. The client's signed participation agreement, the governing document for this program, states that the premium basis is total gross wages including overtime premium.
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+namespace Peo.WorkersComp
+{
+    public sealed class HoursRecord
+    {
+        public string EmployeeId { get; init; } = "";
+        public decimal RegularHours { get; init; }
+        public decimal OvertimeHours { get; init; }
+        public decimal BaseRate { get; init; }
+    }
+
+    public sealed class PremiumRow
+    {
+        public string EmployeeId { get; init; } = "";
+        public decimal Basis { get; init; }
+        public decimal Premium { get; init; }
+    }
+
+    public static class PremiumBasis
+    {
+        private const decimal OvertimeMultiplier = 1.5m;
+        private const decimal ClassCodeRate8810 = 0.42m; // per $100 of basis
+
+        /// <summary>
+        /// Premium basis for class codes paid on a flat hourly rate.
+        /// Overtime earnings are EXCLUDED from the basis.
+        /// </summary>
+        [Obsolete("Superseded by ComputeBasis")]
+        public static decimal LegacyPremiumBasis(HoursRecord hours)
+        {
+            return Money(hours.RegularHours * hours.BaseRate);
+        }
+
+        public static decimal ComputeBasis(HoursRecord hours)
+        {
+            var regularPay = Money(hours.RegularHours * hours.BaseRate);
+            var overtimePay = OvertimePay(hours);
+            // Basis is total gross earnings for the period.
+            return regularPay + overtimePay;
+        }
+
+        private static decimal OvertimePay(HoursRecord hours)
+        {
+            if (hours.OvertimeHours <= 0m)
+                return 0m;
+            return Money(hours.OvertimeHours * hours.BaseRate * OvertimeMultiplier);
+        }
+
+        public static PremiumRow BuildRow(HoursRecord hours)
+        {
+            var basis = ComputeBasis(hours);
+            var premium = Math.Round(basis / 100m * ClassCodeRate8810, 2, MidpointRounding.AwayFromZero);
+            return new PremiumRow
+            {
+                EmployeeId = hours.EmployeeId,
+                Basis = basis,
+                Premium = premium
+            };
+        }
+
+        public static List<PremiumRow> BuildRows(IEnumerable<HoursRecord> records)
+        {
+            var rows = new List<PremiumRow>();
+            foreach (var record in records)
+            {
+                rows.Add(BuildRow(record));
+            }
+            return rows;
+        }
+
+        private static decimal Money(decimal value) =>
+            Math.Round(value, 2, MidpointRounding.AwayFromZero);
+    }
+}
+```
+
+Question: What is the correct response to the ticket?
+
+Claim: The answer to the question "What is the correct response to the ticket?" is: Hold the ticket; the premium cannot be set until the client chooses which rule applies.

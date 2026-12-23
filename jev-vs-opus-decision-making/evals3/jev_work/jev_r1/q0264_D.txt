@@ -1,0 +1,75 @@
+Situation:
+REP-418 is about to be applied to the audit query below.
+
+February 2026 enrollments (employee_id, client, plan_type, status, term_date, monthly_premium_cents, employee_share_pct):
+E101, C-201 Alder Grove, MEDICAL, ACTIVE, NULL, 48000, 25
+E102, C-201 Alder Grove, MEDICAL, ACTIVE, 2026-02-28, 60000, 25
+E103, C-201 Alder Grove, DENTAL, ACTIVE, NULL, 12000, 50
+E201, C-204 Sunline Transit, MEDICAL, ACTIVE, 2026-03-01, 52000, 25
+E202, C-204 Sunline Transit, MEDICAL, ACTIVE, 2026-01-31, 44000, 25
+E203, C-204 Sunline Transit, DENTAL, ACTIVE, NULL, 8000, 25
+E301, C-209 Harbor Health, MEDICAL, ACTIVE, NULL, 60000, 20
+E302, C-209 Harbor Health, DENTAL, TERMINATED, NULL, 20000, 20
+
+February 2026 payroll_deductions (employee_id, deduction_type, amount_cents, status), all period 2026-02:
+E101 MEDICAL 12000 POSTED; E102 MEDICAL 6000 POSTED; E103 DENTAL 6000 POSTED;
+E201 MEDICAL 13000 POSTED; E202 MEDICAL 11000 POSTED; E203 DENTAL 2000 POSTED;
+E301 MEDICAL 12000 POSTED; E301 MEDICAL 12000 VOID.
+
+```sql
+-- benefits/deduction_audit.sql
+-- Compares February 2026 payroll deductions with active enrollment premiums.
+-- Proposed change REP-418: add the term-date predicate shown in active_plans.
+--
+-- Grain: one row per client. Currency values are stored in cents.
+-- expected_cents uses the employee share of the monthly premium for every
+-- ACTIVE enrollment row; collected_cents uses posted February deductions.
+-- variance_cents = collected_cents - expected_cents.
+
+WITH active_plans AS (
+    SELECT
+        e.employee_id,
+        e.plan_type,
+        e.monthly_premium_cents,
+        e.employee_share_pct
+    FROM enrollments e
+    WHERE e.status = 'ACTIVE'
+      AND e.plan_type IN ('MEDICAL', 'DENTAL')
+      -- AND (e.term_date IS NULL OR e.term_date > DATE '2026-02-28')  -- REP-418
+),
+expected AS (
+    SELECT
+        p.client_id,
+        SUM(ROUND(ap.monthly_premium_cents * ap.employee_share_pct / 100.0)) AS expected_cents
+    FROM active_plans ap
+    JOIN employees p ON p.employee_id = ap.employee_id
+    GROUP BY p.client_id
+),
+collected AS (
+    SELECT
+        p.client_id,
+        SUM(d.amount_cents) AS collected_cents
+    FROM payroll_deductions d
+    JOIN employees p ON p.employee_id = d.employee_id
+    WHERE d.period = '2026-02'
+      AND d.deduction_type IN ('MEDICAL', 'DENTAL')
+      AND d.status <> 'VOID'
+    GROUP BY p.client_id
+),
+clients AS (
+    SELECT DISTINCT client_id FROM employees
+)
+SELECT
+    c.client_id,
+    COALESCE(ex.expected_cents, 0) AS expected_cents,
+    COALESCE(co.collected_cents, 0) AS collected_cents,
+    COALESCE(co.collected_cents, 0) - COALESCE(ex.expected_cents, 0) AS variance_cents
+FROM clients c
+LEFT JOIN expected ex ON ex.client_id = c.client_id
+LEFT JOIN collected co ON co.client_id = c.client_id
+ORDER BY c.client_id;
+```
+
+Question: With REP-418 applied to this snapshot, what happens to total variance_cents and to the number of clients with positive variance?
+
+Claim: The answer to the question "With REP-418 applied to this snapshot, what happens to total variance_cents and to the number of clients with positive variance?" is: Total variance moves from -$90 to +$290; all three clients become positive.

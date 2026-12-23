@@ -1,0 +1,14 @@
+{
+"q0409": {"answer": "D", "conf": 0.96, "why": "Sixty days from October 1 end November 29, and the mandatory elements stay."},
+"q0410": {"answer": "B", "conf": 0.98, "why": "423.305 rounds to even as 423.30."},
+"q0411": {"answer": "D", "conf": 0.99, "why": "Clients train because of prior high e-mods, so causation is reversed."},
+"q0412": {"answer": "B", "conf": 0.98, "why": "Certified site supervisors remove the travel constraint within policy."},
+"q0413": {"answer": "B", "conf": 0.98, "why": "A requested item for the late employee is missing."},
+"q0414": {"answer": "D", "conf": 0.9, "why": "The credit would exceed the cap, so only 4.0 hours are added."},
+"q0415": {"answer": "A", "conf": 0.98, "why": "No row is in the pending bucket and 45 are exported."},
+"q0416": {"answer": "D", "conf": 0.99, "why": "Summit's latest move is Open and neither finding restricts."},
+"q0417": {"answer": "C", "conf": 0.99, "why": "Only 78,000 is available, so the whole run is held."},
+"q0418": {"answer": "D", "conf": 0.98, "why": "Only five full business days of notice against seven required."},
+"q0419": {"answer": "A", "conf": 0.97, "why": "The stop check occurs at chunk 8, after chunk 7 commits."},
+"q0420": {"answer": "D", "conf": 0.99, "why": "Review completes March 6, so April 1 is earliest."}
+}

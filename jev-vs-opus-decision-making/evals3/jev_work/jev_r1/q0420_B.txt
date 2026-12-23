@@ -1,0 +1,14 @@
+Situation:
+Task: enroll Darius Cole, who currently works for client Quarry Bend Logistics under a 1099 contractor agreement, in the PEO's group medical plan effective March 1, 2026.
+
+Rules from the PEO benefits guide:
+- Only W-2 worksite employees may be enrolled in the group medical plan. Workers classified as 1099 independent contractors in the PEO's HR system are not eligible, regardless of hours worked, tenure, or a client's own offer letter.
+- A contractor can become eligible only after the client signs a contractor reclassification agreement and the PEO completes its reclassification review, which takes 10 business days after the signed agreement is received. Reclassification applies on the completion date and does not make coverage retroactive.
+- A newly eligible employee's coverage starts on the first day of the month following the reclassification completion date.
+- The PEO observes federal holidays; Presidents' Day, February 16, 2026, is a PEO holiday.
+
+Facts: Darius has worked 40 hours a week for Quarry Bend for 14 months. Quarry Bend sent him an offer letter for a full-time role on February 10, but the signed contractor reclassification agreement reached the PEO on Friday, February 20, 2026. The client's HR director emailed: 'He is one of our people now — please get him covered for March 1.' No other reclassification paperwork is outstanding, and today is February 25, 2026.
+
+Question: What should the benefits coordinator report for the March 1 effective date?
+
+Claim: The answer to the question "What should the benefits coordinator report for the March 1 effective date?" is: Enrolled effective March 1 under the client's offer letter, with the reclassification review to follow.

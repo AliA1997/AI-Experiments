@@ -1,0 +1,74 @@
+Situation:
+Amara Lindqvist was hired on Friday 2026-04-17, and the enrollment service below returned 2026-06-01 as her coverage start date.
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Benefits;
+
+/// <summary>
+/// Medical plan waiting period for new worksite employees.
+/// Policy BEN-4:
+///   * The waiting period is 30 business days (Monday to Friday, excluding
+///     the company holidays listed below).
+///   * A hire date that falls on a business day counts as day 1. If the hire
+///     date falls on a weekend or a company holiday, counting starts on the
+///     next business day.
+///   * Coverage starts on the first day of the month after the waiting
+///     period completes, even when that first day is a weekend.
+/// </summary>
+public sealed record Employee(string EmployeeId, string FullName, DateOnly HireDate);
+
+public sealed class EligibilityService
+{
+    public const int WaitingPeriodBusinessDays = 30;
+
+    private static readonly HashSet<DateOnly> CompanyHolidays = new()
+    {
+        new DateOnly(2026, 1, 1),
+        new DateOnly(2026, 5, 25),
+        new DateOnly(2026, 7, 3),
+        new DateOnly(2026, 11, 26),
+        new DateOnly(2026, 12, 25)
+    };
+
+    public DateOnly WaitingPeriodEnds(Employee employee)
+    {
+        var cursor = employee.HireDate;
+        var counted = 0;
+        while (counted < WaitingPeriodBusinessDays)
+        {
+            if (IsBusinessDay(cursor))
+            {
+                counted++;
+                if (counted == WaitingPeriodBusinessDays)
+                {
+                    return cursor;
+                }
+            }
+            cursor = cursor.AddDays(1);
+        }
+        return cursor;
+    }
+
+    public DateOnly CoverageStart(Employee employee)
+    {
+        var ends = WaitingPeriodEnds(employee);
+        return new DateOnly(ends.Year, ends.Month, 1).AddMonths(1);
+    }
+
+    private static bool IsBusinessDay(DateOnly date)
+    {
+        if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+        {
+            return false;
+        }
+        return !CompanyHolidays.Contains(date);
+    }
+}
+```
+
+Question: Had Amara's hire date been Saturday 2026-04-18 instead of Friday 2026-04-17, would her waiting period have ended in May 2026?
+
+Claim: The answer to the question "Had Amara's hire date been Saturday 2026-04-18 instead of Friday 2026-04-17, would her waiting period have ended in May 2026?" is: Yes; it would end on 2026-05-29.

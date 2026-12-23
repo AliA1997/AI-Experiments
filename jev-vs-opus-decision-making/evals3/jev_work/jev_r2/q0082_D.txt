@@ -1,0 +1,10 @@
+Situation:
+At 9:20 on Monday morning, Dana Whitfield, HR manager at Lakeside Bakery (84 employees), emails the service desk: 'Are your offices closed on Friday, July 3 this year, and does our July 15 monthly payroll cutoff move?' The desk roster lists three assistants you can hand work to: payroll-tax (filing, deposits and cutoff calendars), HR compliance (policy interpretation and handbook questions) and onboarding (new-hire paperwork). Each assistant runs in a separate queue and usually returns within the hour. Routine calendar confirmations are answered at the desk from the posted calendar and the client addendum; assistants are reserved for policy interpretation, filings and calculations.
+
+The PEO's 2026 holiday calendar is pinned on the intranet. It says Independence Day, July 4, falls on a Saturday in 2026, and that when an observed holiday falls on a Saturday the PEO closes the preceding Friday. The posted calendar shows Friday, July 3 as the observed Independence Day closure. A separate rule on the same page says a monthly payroll cutoff moves to the prior business day only when the cutoff date itself is an observed PEO closure; an earlier closure in the same month does not move a later cutoff. Lakeside's monthly payroll is processed on the 15th. Lakeside's client addendum in the site record says it follows the published PEO calendar with no site-specific exceptions. A note from the sales team mentions a benefits open house at Lakeside on July 9, and a carrier message asks about the bakery's dental invoice; neither is part of Dana's question.
+
+You have the calendar, the cutoff rule and Lakeside's addendum open on screen. What is the best way to handle Dana's email?
+
+Question: What is the best way to handle Dana's email?
+
+Claim: The answer to the question "What is the best way to handle Dana's email?" is: Reply directly: closed July 3, and the July 15 cutoff moves to July 14.

@@ -1,0 +1,64 @@
+Situation:
+Ticket BILL-311: A client's billing cycle is anchored on 2026-01-31 with a 1-month term. The reporter says cycleEndDates returns ['2026-02-28'] because addMonths clamps month-end dates, and that nextRenewalDate returns '2026-03-01'. The ticket asks the billing platform team to confirm both dates before renewal invoices are generated.
+
+```typescript
+// billingDates.ts — billing cycle date helpers for client invoices
+// Month steps follow UTC calendar months. Month-end dates are clamped
+// to the last day of the target month.
+
+export function parseIsoDate(iso: string): Date {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+export function formatIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export function addMonths(iso: string, months: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1 + months, day));
+  return formatIsoDate(target);
+}
+
+export function addDays(iso: string, days: number): string {
+  const date = parseIsoDate(iso);
+  date.setUTCDate(date.getUTCDate() + days);
+  return formatIsoDate(date);
+}
+
+export function lastDayOfMonth(year: number, month: number): string {
+  const date = new Date(Date.UTC(year, month, 0));
+  return formatIsoDate(date);
+}
+
+export interface BillingCycle {
+  clientId: string;
+  anchorDate: string;
+  termMonths: number;
+}
+
+export function cycleEndDates(cycle: BillingCycle): string[] {
+  const ends: string[] = [];
+  for (let i = 1; i <= cycle.termMonths; i += 1) {
+    ends.push(addMonths(cycle.anchorDate, i));
+  }
+  return ends;
+}
+
+export function nextRenewalDate(cycle: BillingCycle): string {
+  const end = addMonths(cycle.anchorDate, cycle.termMonths);
+  return addDays(end, 1);
+}
+
+export function prorationDays(startIso: string, endIso: string): number {
+  const start = parseIsoDate(startIso).getTime();
+  const end = parseIsoDate(endIso).getTime();
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return Math.round((end - start) / msPerDay) + 1;
+}
+```
+
+Question: Which response to ticket BILL-311 is accurate?
+
+Claim: The answer to the question "Which response to ticket BILL-311 is accurate?" is: Both dates are wrong: cycleEndDates returns ['2026-03-03'] because Date.UTC overflows into March, and nextRenewalDate returns '2026-03-04'.

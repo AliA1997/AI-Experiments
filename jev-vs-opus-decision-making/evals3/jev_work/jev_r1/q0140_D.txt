@@ -1,0 +1,69 @@
+Situation:
+Ticket BEN-3715: special enrollment deadline for worksite employee Maya Lindholm at client Kestrel Home Health.
+
+The intake record shows: event_type "birth" (lowercase in the export), event_date Friday, May 1, 2026; the PEO holiday set for the period contains Monday, May 25, 2026; hospital_discharge Friday, May 22, 2026.
+
+A support analyst answered the ticket: "The submission deadline returned for this case is Monday, June 1, 2026."
+
+```python
+# benefits/life_event_window.py
+"""Submission deadline for a benefits qualifying life event.
+
+Rules:
+  * The window closes 30 calendar days after the event.
+  * A birth or adoption closes 60 calendar days after the event.
+  * If the closing date is a weekend or PEO holiday, it rolls forward to the
+    next business day.
+  * If the employee was hospitalized, the deadline is the later of the rolled
+    closing date and 5 business days after discharge.
+"""
+
+from datetime import date, timedelta
+
+__all__ = [
+    "add_business_days",
+    "roll_forward_to_business_day",
+    "submission_deadline",
+]
+
+CALENDAR_DAYS_DEFAULT = 30
+CALENDAR_DAYS_BIRTH = 60
+HOSPITAL_EXTRA_BUSINESS_DAYS = 5
+BIRTH_EVENTS = {"BIRTH", "ADOPTION"}
+
+
+def add_business_days(start: date, count: int, holidays: set[date]) -> date:
+    current = start
+    remaining = count
+    while remaining > 0:
+        current += timedelta(days=1)
+        if current.weekday() < 5 and current not in holidays:
+            remaining -= 1
+    return current
+
+
+def roll_forward_to_business_day(day: date, holidays: set[date]) -> date:
+    current = day
+    while current.weekday() >= 5 or current in holidays:
+        current += timedelta(days=1)
+    return current
+
+
+def submission_deadline(event_type: str, event_date: date,
+                        holidays: set[date],
+                        hospital_discharge: date | None = None) -> date:
+    window = CALENDAR_DAYS_BIRTH if event_type in BIRTH_EVENTS else CALENDAR_DAYS_DEFAULT
+    base = roll_forward_to_business_day(event_date + timedelta(days=window), holidays)
+    if hospital_discharge is not None:
+        medical = add_business_days(
+            hospital_discharge, HOSPITAL_EXTRA_BUSINESS_DAYS, holidays
+        )
+        return max(base, medical)
+    return base
+```
+
+Which verdict on the analyst's answer is correct?
+
+Question: Which verdict on the analyst's answer is correct?
+
+Claim: The answer to the question "Which verdict on the analyst's answer is correct?" is: Correct: 'birth' misses BIRTH_EVENTS, so the window ends Sunday May 31 and rolls to Monday June 1.

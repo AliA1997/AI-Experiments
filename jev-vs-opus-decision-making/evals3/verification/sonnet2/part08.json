@@ -1,0 +1,14 @@
+{
+"q0087":{"answer":"B","conf":0.98,"why":"ColleagueCall is excluded after failing but still has the highest rate at 0.692."},
+"q0088":{"answer":"A","conf":0.99,"why":"Only T-422 has an authorized approval."},
+"q0089":{"answer":"B","conf":0.93,"why":"It fixes the legal-hold precedence bug and protects employees who have not separated."},
+"q0090":{"answer":"A","conf":0.96,"why":"The desk must confirm admission status with the hospital before choosing a deadline."},
+"q0091":{"answer":"C","conf":0.98,"why":"The two-business-day window closed March 18."},
+"q0092":{"answer":"D","conf":0.99,"why":"A payroll report exists and the 30-day window has passed."},
+"q0093":{"answer":"C","conf":0.99,"why":"Day 0 is March 10, so payment is due March 24 and the phrase must be exact."},
+"q0094":{"answer":"B","conf":0.99,"why":"Day 60 rolls to May 26 and birth coverage is retroactive."},
+"q0095":{"answer":"A","conf":0.97,"why":"Eligibility starts March 1, giving ten months at 83.33."},
+"q0096":{"answer":"B","conf":0.93,"why":"The 0.5-hour correction needs no note and the run is open."},
+"q0097":{"answer":"B","conf":0.99,"why":"The same-day total of $51,100 needs two managers and the Treasury Director."},
+"q0098":{"answer":"D","conf":0.97,"why":"Instant bind qualifies and the three-step plan is shortest."}
+}

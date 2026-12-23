@@ -1,0 +1,93 @@
+Situation:
+Payroll ops asks: "The March 2025 overtime slide says 4 employees crossed 40 hours. All I have is the report script below - can you confirm the slide number from it?"
+
+```python
+# timekeeping/overtime_report.py
+"""Weekly overtime report for time-and-attendance imports.
+
+Reads a client's punch CSV and lists employees whose weekly hours exceed
+the 40-hour threshold. Hours are rounded to the nearest quarter hour per
+row before weekly totals are formed (policy TA-4).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+
+WEEKLY_THRESHOLD = Decimal("40.00")
+
+DEMO_ROWS = [
+    ("E-101", date(2025, 3, 3), Decimal("43.5")),
+    ("E-102", date(2025, 3, 3), Decimal("40.0")),
+    ("E-103", date(2025, 3, 4), Decimal("46.25")),
+    ("E-104", date(2025, 3, 4), Decimal("39.75")),
+    ("E-105", date(2025, 3, 5), Decimal("41.0")),
+    ("E-106", date(2025, 3, 5), Decimal("40.5")),
+]
+
+
+def round_quarter(hours: Decimal) -> Decimal:
+    return (hours * 4).quantize(Decimal("1"), rounding=ROUND_HALF_UP) / 4
+
+
+def load_rows(path: str) -> list[tuple[str, date, Decimal]]:
+    rows = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for record in csv.DictReader(fh):
+            rows.append(
+                (
+                    record["employee_id"],
+                    date.fromisoformat(record["worked_on"]),
+                    round_quarter(Decimal(record["hours"])),
+                )
+            )
+    return rows
+
+
+def weekly_totals(rows: list[tuple[str, date, Decimal]]) -> dict[str, Decimal]:
+    totals: dict[str, Decimal] = {}
+    for employee_id, worked_on, hours in rows:
+        iso = worked_on.isocalendar()
+        key = f"{employee_id}:{iso.year}-W{iso.week}"
+        totals[key] = totals.get(key, Decimal("0")) + hours
+    return totals
+
+
+def over_threshold(rows: list[tuple[str, date, Decimal]]) -> list[str]:
+    totals = weekly_totals(rows)
+    flagged = {
+        key.split(":")[0]
+        for key, total in totals.items()
+        if total > WEEKLY_THRESHOLD
+    }
+    return sorted(flagged)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv_path", nargs="?")
+    parser.add_argument("--demo", action="store_true")
+    args = parser.parse_args()
+
+    if args.demo:
+        rows = DEMO_ROWS
+    elif args.csv_path:
+        rows = load_rows(args.csv_path)
+    else:
+        parser.error("provide a csv path or --demo")
+
+    flagged = over_threshold(rows)
+    print(f"flagged={len(flagged)}")
+    for employee_id in flagged:
+        print(employee_id)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Question: Which reply to payroll ops is correct?
+
+Claim: The answer to the question "Which reply to payroll ops is correct?" is: Confirmed: five employees meet the threshold if the 40.0-hour row is counted as over the limit.

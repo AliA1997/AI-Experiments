@@ -1,0 +1,1 @@
+{"q0383": {"answer": "B", "conf": 0.98, "why": "The query drops the NULL-status entry and counts the pending adjustment, giving 25.0 instead of the policy total of 25.5."}}

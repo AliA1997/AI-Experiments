@@ -1,0 +1,85 @@
+Situation:
+Task note: The benefits team wants the annual HSA enrollment reminder sent to the 400 active field employees on the client roster. Each of those 400 employees has one row in client_assignments with status active, a non-null mobile phone on file, and four rows in assignment_history: one for the current assignment and three for ended assignments, all of which ended in prior years. The other rows in client_assignments are inactive and the other employees have no active assignment. Our SMS vendor charges $0.02 per accepted message and does not deduplicate; a retry after a timeout can send and charge a second message. Finance policy: for any send, estimated cost is recipient-list rows × rate; if the estimate exceeds $25, run the dry-run preview first and review it before the live send. No preview has been run yet.
+
+```python
+# send_hsa_reminders.py
+# Builds the recipient list from the active client roster and sends the annual
+# HSA enrollment reminder through the SMS gateway.
+
+import argparse
+import os
+
+import psycopg2
+import requests
+
+RATE_CENTS = 2  # vendor price per accepted message
+
+RECIPIENT_SQL = """
+SELECT e.id, e.full_name, e.mobile_phone, a.assignment_id
+FROM employees e
+JOIN client_assignments a
+  ON a.employee_id = e.id
+ AND a.status = 'active'
+JOIN assignment_history h
+  ON h.employee_id = e.id
+WHERE e.mobile_phone IS NOT NULL
+ORDER BY e.id, h.effective_from
+"""
+
+
+def load_recipients(conn):
+    with conn.cursor() as cur:
+        cur.execute(RECIPIENT_SQL)
+        return cur.fetchall()
+
+
+def send_batch(recipients, gateway_url, dry_run):
+    sent = 0
+    failures = 0
+    for emp_id, name, phone, assignment_id in recipients:
+        body = (
+            f"Hi {name.split()[0]}, open enrollment for your HSA ends Dec 5. "
+            "Reply STOP to opt out."
+        )
+        payload = {"to": phone, "body": body}
+        if dry_run:
+            sent += 1
+            continue
+        for _attempt in range(3):
+            try:
+                resp = requests.post(gateway_url, json=payload, timeout=5)
+                if resp.status_code == 202:
+                    sent += 1
+                    break
+            except requests.Timeout:
+                continue
+        else:
+            failures += 1
+    return sent, failures
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    conn = psycopg2.connect(os.environ["PEO_DB_DSN"])
+    recipients = load_recipients(conn)
+    conn.close()
+
+    estimate_cents = len(recipients) * RATE_CENTS
+    print(f"recipients={len(recipients)} estimated_cost_cents={estimate_cents}")
+
+    sent, failures = send_batch(
+        recipients, os.environ["SMS_GATEWAY_URL"], args.dry_run
+    )
+    print(f"dry_run={args.dry_run} sent={sent} failures={failures}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Question: What should be done next?
+
+Claim: The answer to the question "What should be done next?" is: Run the live send now; the query returns 1,200 rows, a $24 estimate just under the $25 threshold.

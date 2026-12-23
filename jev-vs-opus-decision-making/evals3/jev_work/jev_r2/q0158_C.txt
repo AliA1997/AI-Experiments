@@ -1,0 +1,88 @@
+Situation:
+Overtime preview — client Fernwater (client ID FW-042)
+
+A support engineer asks why the overtime preview for employee Rosalind Achebe shows an unexpected figure. The preview job runs:
+
+    computeOvertime(entries, await loadClientConfig('FW-042'))
+
+The entries passed in: Sun 2026-12-13: 6.0, Mon 2026-12-14: 9.0, Tue 2026-12-15: 9.0, Wed 2026-12-16: 9.0, Thu 2026-12-17: 9.0, Fri 2026-12-18: 8.0 (50.0 total).
+
+The client config store is not reachable from this ticket and the config values were not captured in the logs.
+
+```typescript
+// time-and-attendance/overtime.ts
+export type WeekStart = "sunday" | "monday";
+
+export interface ClientConfig {
+  clientId: string;
+  weekStartsOn: WeekStart;
+  dailyOtEnabled: boolean;
+  dailyOtThresholdHours: number;
+}
+
+export interface TimeEntry {
+  workDate: string; // ISO yyyy-mm-dd
+  hours: number;
+}
+
+export interface OvertimeResult {
+  weekStart: string;
+  weeklyOtHours: number;
+  dailyOtHours: number;
+  totalOtHours: number;
+}
+
+export async function loadClientConfig(clientId: string): Promise<ClientConfig> {
+  const response = await fetch(`/api/clients/${encodeURIComponent(clientId)}/config`);
+  if (!response.ok) {
+    throw new Error(`config lookup failed for ${clientId}: ${response.status}`);
+  }
+  return (await response.json()) as ClientConfig;
+}
+
+function startOfWeek(isoDate: string, weekStartsOn: WeekStart): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  const offset = weekStartsOn === "sunday" ? d.getUTCDay() : (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - offset);
+  return d.toISOString().slice(0, 10);
+}
+
+export function computeOvertime(entries: TimeEntry[], cfg: ClientConfig): OvertimeResult {
+  const byWeek = new Map<string, TimeEntry[]>();
+  for (const entry of entries) {
+    const key = startOfWeek(entry.workDate, cfg.weekStartsOn);
+    const bucket = byWeek.get(key) ?? [];
+    bucket.push(entry);
+    byWeek.set(key, bucket);
+  }
+
+  let weeklyOtHours = 0;
+  let dailyOtHours = 0;
+  let firstWeekStart = "";
+
+  for (const [weekStart, weekEntries] of byWeek) {
+    if (!firstWeekStart) firstWeekStart = weekStart;
+    let weekTotal = 0;
+    for (const entry of weekEntries) {
+      weekTotal += entry.hours;
+      if (cfg.dailyOtEnabled && entry.hours > cfg.dailyOtThresholdHours) {
+        dailyOtHours += entry.hours - cfg.dailyOtThresholdHours;
+      }
+    }
+    if (weekTotal > 40) {
+      weeklyOtHours += weekTotal - 40;
+    }
+  }
+
+  return {
+    weekStart: firstWeekStart,
+    weeklyOtHours,
+    dailyOtHours,
+    totalOtHours: weeklyOtHours + dailyOtHours,
+  };
+}
+```
+
+Question: Which statement about the preview's overtime figure is supported by the file?
+
+Claim: The answer to the question "Which statement about the preview's overtime figure is supported by the file?" is: Weekly overtime is 4.0 hours, because the Sunday shift belongs to the prior week.

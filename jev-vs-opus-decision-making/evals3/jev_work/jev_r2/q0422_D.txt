@@ -1,0 +1,85 @@
+Situation:
+Manager's note on ticket TAX-771: "A client reports that child-support garnishments come out too low for employees who buy the PEO health plan. I'm sure the defect is in the child-support cap percentage in the lookup table - confirm before I reply to them."
+
+Policy PR-9 (excerpt): disposable earnings are gross wages less mandatory payroll taxes (federal, state, Social Security, Medicare); voluntary benefit deductions, including health insurance, are not subtracted. Caps are 25% of disposable earnings for child support and 15% for creditor orders.
+
+```csharp
+// Payroll/GarnishmentCalculator.cs
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Payroll;
+
+public enum OrderType { ChildSupport, Creditor }
+
+public sealed record GarnishmentOrder(OrderType Type, decimal RequestedAmount);
+
+public sealed class GarnishmentCalculator
+{
+    private static readonly Dictionary<OrderType, decimal> CapPercentByType = new()
+    {
+        [OrderType.ChildSupport] = 0.25m,
+        [OrderType.Creditor] = 0.15m,
+    };
+
+    public decimal Calculate(Paycheck paycheck, GarnishmentOrder order)
+    {
+        var disposable = DisposableEarnings(paycheck);
+        var cap = decimal.Round(
+            disposable * CapPercentByType[order.Type],
+            2,
+            MidpointRounding.AwayFromZero);
+        var allowed = Math.Min(order.RequestedAmount, cap);
+        return decimal.Round(allowed, 2, MidpointRounding.AwayFromZero);
+    }
+
+    // Disposable earnings follow policy PR-9: gross wages less mandatory
+    // payroll taxes. Voluntary benefit deductions are not subtracted.
+    private static decimal DisposableEarnings(Paycheck paycheck)
+    {
+        return paycheck.GrossWages
+            - paycheck.FederalTax
+            - paycheck.StateTax
+            - paycheck.SocialSecurity
+            - paycheck.Medicare
+            - paycheck.HealthInsurance;
+    }
+}
+
+public sealed record Paycheck(
+    decimal GrossWages,
+    decimal FederalTax,
+    decimal StateTax,
+    decimal SocialSecurity,
+    decimal Medicare,
+    decimal HealthInsurance);
+
+// Payroll/GarnishmentBatch.cs
+public sealed class GarnishmentBatch
+{
+    private readonly GarnishmentCalculator _calculator;
+
+    public GarnishmentBatch(GarnishmentCalculator calculator)
+    {
+        _calculator = calculator;
+    }
+
+    public IReadOnlyDictionary<int, decimal> Run(
+        IEnumerable<Paycheck> paychecks,
+        GarnishmentOrder order)
+    {
+        var results = new Dictionary<int, decimal>();
+        var index = 0;
+        foreach (var paycheck in paychecks)
+        {
+            results[index] = _calculator.Calculate(paycheck, order);
+            index++;
+        }
+        return results;
+    }
+}
+```
+
+Question: Which reply to the manager is correct?
+
+Claim: The answer to the question "Which reply to the manager is correct?" is: No defect can be confirmed from the code alone; the affected employees' paychecks are needed first.

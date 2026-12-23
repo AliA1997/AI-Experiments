@@ -1,0 +1,10 @@
+Situation:
+Client: Northgate Property Management. The client's signed screening package requires the vendor to search every county in which the candidate resided during the past seven years; the package states that it controls over the vendor's standard five-year product. PEO onboarding policy: background adjudication may not begin while any search required by the client's package is still open, and a vendor status of "Complete" does not override an open required search. When a required search is pending, the recruiter must hold the file and request the missing result from the vendor; the file may not be closed or restarted, and the candidate may not be moved forward on the strength of the searches already returned.
+
+
+
+Candidate file for Renata Cruz, property administrator: authorization signed 2026-03-02; the vendor report is stamped "Complete" and shows two county searches returned clear and one county (where the candidate lived from 2021 to 2023) marked "search pending - court clerk backlog." The vendor's standard package covers five years but the client's signed package requires seven. All three counties of residence for the past seven years are listed on the candidate's disclosure form. The hiring manager wants to confirm a Monday, March 30 start date. An unrelated note in the file records that the candidate's reference checks were returned as positive.
+
+Question: What should the recruiter do next with Renata Cruz's file?
+
+Claim: The answer to the question "What should the recruiter do next with Renata Cruz's file?" is: Move the candidate forward because the vendor marked the report Complete and two of three searches were clear.

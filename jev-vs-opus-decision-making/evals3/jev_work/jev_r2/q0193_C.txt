@@ -1,0 +1,14 @@
+Situation:
+A payroll ops lead, Hannah Feld, asks the PEO's payroll tax team to reset finalized Colorado SUTA batch CO-UT-0925 for the Q2 filing because three employee work-location codes were entered wrong, and then recalculate and refile. The batch holds 212 employee lines, including two for employees who have since transferred to another client and one with a $0.00 wage base.
+
+The tax platform permanently deletes a batch's lines, filed totals and transmission history when the batch is reset. It offers:
+- Batch snapshots, free and unlimited, kept for 30 days. A snapshot is created asynchronously: it starts with status PENDING and can only be used for recovery once its status changes to COMPLETE, which averages 20 minutes. A reset started while a snapshot is PENDING permanently corrupts that snapshot.
+- A preview recalculation, which shows corrected totals in a report without changing the batch or producing a filing.
+
+Tax desk procedure: before resetting a finalized filing batch, create a snapshot and wait until it is COMPLETE; then reset and recalculate. The tax manager has already approved this correction in writing. Hannah needs corrected totals for a client call tomorrow, and the Colorado Q2 filing deadline is three weeks away.
+
+What should the tax specialist do next?
+
+Question: What should the tax specialist do next?
+
+Claim: The answer to the question "What should the tax specialist do next?" is: Create the batch snapshot, then reset the batch and recalculate immediately without waiting.

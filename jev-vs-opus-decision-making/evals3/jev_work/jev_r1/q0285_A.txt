@@ -1,0 +1,24 @@
+Situation:
+Payroll funding check — Coppermill Dental Group (run 2026-12-30)
+
+PEO policy FUND-02:
+- A client's payroll may be released only after the full net payroll amount has cleared in the client's funding account.
+- A same-day wire counts as cleared only if treasury confirms it posted by the 3:00 pm ET cutoff.
+- An ACH deposit counts only while it remains posted; a returned ACH does not count.
+- PEO funds must never cover a client shortfall, and a client's promise to pay later is not funding.
+
+Facts on file (today, 2:10 pm ET):
+- Net payroll total: $142,600.00.
+- 9:40 am bank feed: client ACH deposit of $134,200.00 posted.
+- 9:42 am: a second ACH deposit of $8,400.00 from Coppermill was submitted and shown as pending.
+- 11:15 am: account manager Nina Patel emails 'Coppermill says their AP will send the rest early next week. Let's go ahead; they have never missed a payment.'
+- 12:10 pm treasury notice: the $8,400.00 ACH submitted at 9:42 am was returned at 11:50 am for insufficient funds.
+- 2:05 pm treasury notice: a same-day wire of $8,400.00 from Coppermill posted to the funding account at 2:02 pm.
+- Open item unrelated to this run: a $2,300 invoice for November COBRA administration.
+- The client's office manager asked to move the run cutoff to 2:30 pm for everyone, but no policy change has been approved.
+
+Question: What should payroll ops do now?
+
+Question: What should payroll ops do now?
+
+Claim: The answer to the question "What should payroll ops do now?" is: Hold and escalate; the $8,400 ACH return at 11:50 am leaves the run short.

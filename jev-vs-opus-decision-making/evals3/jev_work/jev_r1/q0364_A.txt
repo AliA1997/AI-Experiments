@@ -1,0 +1,13 @@
+Situation:
+Sable Ridge Cabinetry is a PEO payroll client on a semiweekly deposit schedule. PEO rule: each payroll tax deposit is due the next banking day after the pay date. Banking days exclude weekends and closures on the PEO's published bank calendar; May 25, 2026 is listed as a bank closure. A deposit is timely only when it settles, not when it is initiated. The penalty is 2% of the deposit for 1-5 calendar days late, 5% for 6-15 days, and 10% for 16 or more days; days late are counted from the day after the due date through and including the settlement date. The first late deposit in a calendar year is not automatically waived; the PEO must request abatement with client authorization, and no authorization is in the file.
+
+Q2 activity:
+- April 24 pay date: $10,000.00 deposit settled Monday, April 27.
+- May 22 pay date: $8,000.00 ACH initiated Tuesday, May 26 and settled Friday, May 29.
+- June 19 pay date: $12,000.00 ACH initiated Monday, June 22 and settled Wednesday, July 1.
+
+The tax authority issued a failure-to-deposit notice for $760.00 for Q2. The client's controller disputes the $160.00 portion, arguing the May deposit was initiated on its due date and should be timely. The client's sales director mentioned a June trade show; a benefits invoice was also scanned into the file by mistake.
+
+Question: Which explanation of the $760.00 notice is supported by the file, and how should the PEO answer the dispute?
+
+Claim: The answer to the question "Which explanation of the $760.00 notice is supported by the file, and how should the PEO answer the dispute?" is: May was timely because initiation on its delayed due date counts; only June was late, and 7 business days at 2% gives $240.00, so the notice overcharged $520.00.

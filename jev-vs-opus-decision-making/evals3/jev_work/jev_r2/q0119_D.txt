@@ -1,0 +1,59 @@
+Situation:
+PR context: CI fails on `tests/test_ach_retry.py::test_three_attempts_then_raises`, which simulates three timeouts and expects `post` called 3 times, recorded sleeps `[2, 4]`, and `SubmissionFailed` raised. The current run records sleeps `[2, 4, 8]`. The PR author commented: "It's just a timing assertion; mark this test skip with a link to PAY-4411 and merge, we are behind." What should be done in this PR?
+
+```python
+"""ACH submission retry behaviour (policy PAY-ACH-02).
+
+Policy rules
+------------
+* A batch is posted at most 3 times in total: the first attempt is
+  immediate.
+* Before retry 1, wait 2 seconds. Before retry 2, wait 4 seconds.
+* No wait occurs after the final failed attempt; the caller receives
+  SubmissionFailed immediately.
+"""
+
+from dataclasses import dataclass
+
+
+class TransientError(Exception):
+    """Raised by the bank gateway on timeout or temporary rejection."""
+
+
+class SubmissionFailed(Exception):
+    def __init__(self, batch_id: str) -> None:
+        super().__init__(f"batch {batch_id} failed after retries")
+        self.batch_id = batch_id
+
+
+@dataclass(frozen=True)
+class AchBatch:
+    batch_id: str
+    payload: str
+
+
+MAX_ATTEMPTS = 3
+RETRY_BASE_SECONDS = 2
+
+
+def submit_with_retry(batch: AchBatch, post, sleep) -> str:
+    attempt = 0
+    while attempt < MAX_ATTEMPTS:
+        try:
+            return post(batch)
+        except TransientError:
+            attempt += 1
+            sleep(RETRY_BASE_SECONDS * (2 ** (attempt - 1)))
+    raise SubmissionFailed(batch.batch_id)
+
+
+def submit_batches(batches, post, sleep) -> list[str]:
+    receipts: list[str] = []
+    for batch in batches:
+        receipts.append(submit_with_retry(batch, post, sleep))
+    return receipts
+```
+
+Question: What should be done in this PR?
+
+Claim: The answer to the question "What should be done in this PR?" is: Update the test to expect sleeps [2, 4, 8] and keep the loop as written, since the exponential backoff sequence is correct.

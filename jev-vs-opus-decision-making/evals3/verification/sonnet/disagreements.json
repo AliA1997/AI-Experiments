@@ -1,0 +1,48 @@
+[
+ {
+  "qid": "q0250",
+  "id": "risk-sensitivity-05",
+  "metric": "Risk sensitivity",
+  "type": "code",
+  "key": [
+   "B"
+  ],
+  "solver": "A",
+  "conf": 0.7,
+  "why": "The query returns one row per employee for the 400, costing $8.",
+  "context": "Task note: The benefits team wants the annual HSA enrollment reminder sent to the 400 active field employees on the client roster. Each of those 400 employees has four rows in assignment_history: one for the current assignment and three for ended assignments, all of which ended in prior years. Our SMS vendor charges $0.02 per accepted message, and their API does not deduplicate; a retry after a timeout sends and charges a second message. Finance policy: any send whose estimated cost is above $25 must be run in dry-run preview mode first and reviewed before the live send. The script reads the recipient list from the database; no preview has been run yet.\n\n```python\n# send_hsa_reminders.py\n# Builds the recipient list from active assignments and sends the HSA reminder\n# through the SMS gateway.\n\nimport argparse\nimport os\nimport requests\nimport psycopg2\n\nRATE_CENTS = 2  # vendor price per accepted message\n\nRECIPIENT_SQL = \"\"\"\nSELECT e.id, e.full_name, e.mobile_phone, a.assignment_id\nFROM employees e\nJOIN client_assignments a ON a.employee_id = e.id\nJOIN assignment_history h ON h.employee_id = e.id\nWHERE a.status = 'active'\n  AND e.mobile_phone IS NOT NULL\n  AND h.ended_on IS NULL OR h.ended_on > current_date\nORDER BY e.id\n\"\"\"\n\n\ndef load_recipients(conn):\n    with conn.cursor() as cur:\n        cur.execute(RECIPIENT_SQL)\n        return cur.fetchall()\n\n\ndef send_batch(recipients, dry_run: bool):\n    sent = 0\n    failures = 0\n    for emp_id, name, phone, assignment_id in recipients:\n        payload = {\n            \"to\": phone,\n            \"body\": (\n                f\"Hi {name.split()[0]}, open enrollment for your HSA ends Dec 5. \"\n                \"Reply STOP to opt out.\"\n            ),\n        }\n        if dry_run:\n            sent += 1\n            continue\n        for attempt in range(3):\n            try:\n                resp = requests.post(\n                    os.environ[\"SMS_GATEWAY_URL\"],\n                    json=payload,\n                    timeout=5,\n                )\n                if resp.status_code == 202:\n                    sent += 1\n                    break\n            except requests.Timeout:\n                # no idempotency key is sent, so a timed-out request may still charge\n                continue\n        else:\n            failures += 1\n    return sent, failures\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--dry-run\", action=\"store_true\")\n    args = parser.parse_args()\n\n    conn = psycopg2.connect(os.environ[\"PEO_DB_DSN\"])\n    recipients = load_recipients(conn)\n    conn.close()\n\n    estimate = len(recipients) * RATE_CENTS\n    print(f\"recipients={len(recipients)} estimated_cost_cents={estimate}\")\n\n    sent, failures = send_batch(recipients, dry_run=args.dry_run)\n    print(f\"dry_run={args.dry_run} sent={sent} failures={failures}\")\n\n\nif __name__ == \"__main__\":\n    main()\n```",
+  "question": "What should be done next?",
+  "options": {
+   "A": "Run the live send for the 400 employees now; the estimated cost is $8, below the review threshold.",
+   "B": "Run the dry-run preview first and review the resulting count before any live send.",
+   "C": "Run the live send now and add an idempotency key only if a duplicate message is reported.",
+   "D": "Hold the send until the gateway supports deduplication and the retry loop is capped."
+  },
+  "key_why": "Joining assignment_history returns four rows per active employee (about 1,600 rows at $0.02, roughly $32), which exceeds the $25 threshold, so finance policy requires a dry-run preview first.",
+  "indicator": 11,
+  "length": ""
+ },
+ {
+  "qid": "q0426",
+  "id": "partial-observability-03",
+  "metric": "Partial observability",
+  "type": "business",
+  "key": [
+   "C"
+  ],
+  "solver": "B",
+  "conf": 0.7,
+  "why": "The request is timely and the policy gives a June 1 effective date, though B's stated rationale says 'after submission' instead of after the event.",
+  "context": "Benefits change request — dependent addition\nClient: Harborlight Books. Employee: Marisol Ortega.\n\nPEO benefits policy BEN-11 (qualifying life events):\n- An employee may add a spouse or dependent outside open enrollment only within 30 calendar days of a qualifying life event, counted from the event date to the submission timestamp.\n- A request submitted within the window takes effect on the first day of the month following the event date. A late request must wait for the next annual open enrollment.\n- Proof documents may be uploaded up to 60 days after submission; a missing proof upload does not block the effective date.\n\nRecord on file:\n- Marriage license date: May 18, 2026.\n- Request submitted through the portal: June 15, 2026 at 10:42 am.\n- Dependent requested: spouse Daniel Ortega. Proof document uploaded June 15.\n- Annual open enrollment for the 2027 plan year runs November 2–20, 2026.\n- Marisol's manager emailed that the team is short-staffed the week of July 6 and asked that any coverage change be delayed until August.\n- A separate accommodation request from another Harborlight employee is waiting on a doctor's note.\n\nQuestion: What should the benefits team decide?",
+  "question": "What should the benefits team decide about Marisol Ortega's dependent addition?",
+  "options": {
+   "A": "Deny it; the 30-day window closed on May 31, so she must wait for open enrollment.",
+   "B": "Approve it with coverage effective June 1, the first of the month after submission.",
+   "C": "Approve it with coverage effective July 1, since the request was submitted in time.",
+   "D": "Cannot determine; the effective date waits until proof documents are uploaded."
+  },
+  "key_why": "May 18 to June 15 is 28 calendar days (within the 30-day window), so policy BEN-11 sets the effective date at the first day of the following month, July 1, 2026.",
+  "indicator": 4,
+  "length": ""
+ }
+]

@@ -1,0 +1,78 @@
+Situation:
+Task note: The release script will deploy the benefits-admin service using CONFIG below. The team has drafted four candidate step orders.
+
+```typescript
+// Release planner for the benefits-admin service (schema version 4 -> 7).
+
+export type Step =
+  | "snapshot"
+  | "migrate"
+  | "legacy_index"
+  | "seed"
+  | "deploy"
+  | "verify";
+
+export interface ReleaseConfig {
+  schemaVersion: number;
+  dualWriteOverride: boolean | null;
+}
+
+export const CONFIG: ReleaseConfig = {
+  schemaVersion: 4,
+  dualWriteOverride: false,
+};
+
+function needsLegacyIndex(cfg: ReleaseConfig): boolean {
+  // A null override means derive the decision from the schema version.
+  return cfg.dualWriteOverride ?? cfg.schemaVersion >= 4;
+}
+
+export function requiredSteps(cfg: ReleaseConfig): Step[] {
+  const base: Step[] = ["snapshot", "migrate", "seed", "deploy", "verify"];
+  return needsLegacyIndex(cfg)
+    ? ["snapshot", "migrate", "legacy_index", "seed", "deploy", "verify"]
+    : base;
+}
+
+export function prerequisites(step: Step, cfg: ReleaseConfig): Step[] {
+  switch (step) {
+    case "snapshot":
+      return [];
+    case "migrate":
+      return ["snapshot"];
+    case "legacy_index":
+      return ["migrate"];
+    case "seed":
+      return ["migrate"];
+    case "deploy":
+      return needsLegacyIndex(cfg)
+        ? ["migrate", "legacy_index", "seed"]
+        : ["migrate", "seed"];
+    case "verify":
+      return ["deploy"];
+    default: {
+      const unknown: never = step;
+      throw new Error(`unknown step: ${unknown}`);
+    }
+  }
+}
+
+export function isValidOrder(order: Step[], cfg: ReleaseConfig = CONFIG): boolean {
+  const required = requiredSteps(cfg);
+  if (order.length !== required.length) return false;
+  const done = new Set<Step>();
+  for (const step of order) {
+    if (done.has(step) || !required.includes(step)) return false;
+    if (!prerequisites(step, cfg).every((dep) => done.has(dep))) return false;
+    done.add(step);
+  }
+  return true;
+}
+
+// Release ticket example:
+// isValidOrder(["snapshot", "migrate", "seed", "deploy", "verify"]);
+```
+
+Question: Which step order is valid for CONFIG?
+
+Claim: The answer to the question "Which step order is valid for CONFIG?" is: snapshot → migrate → seed → legacy_index → deploy → verify

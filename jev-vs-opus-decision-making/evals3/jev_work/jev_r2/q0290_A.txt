@@ -1,0 +1,100 @@
+Situation:
+Billing ops ticket: Blue Heron Dental's office manager says the late fees are what keep their account flagged delinquent. The account has a $1,200 balance, due date 2026-03-17, two prior LATEFEE entries, and autopay disabled. The processor will run next with asOf 2026-04-06, graceDays 5, weeklyRate 0.015, feeCap $60, and holidays {2026-03-20, 2026-04-03}.
+
+```csharp
+// billing/DelinquencyProcessor.cs
+// Nightly delinquency and late-fee batch for PEO client billing accounts.
+
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Billing;
+
+public sealed class LedgerEntry
+{
+    public string Code { get; init; } = "";
+    public decimal Amount { get; init; }
+    public DateOnly PostedOn { get; init; }
+}
+
+public sealed class Account
+{
+    public string ClientId { get; init; } = "";
+    public decimal Balance { get; set; }
+    public DateOnly DueDate { get; init; }
+    public bool AutopayEnabled { get; init; }
+    public List<LedgerEntry> Entries { get; } = new();
+
+    // Set whenever a late fee is posted to the account.
+    public bool DelinquentFlag { get; set; }
+}
+
+public sealed class DelinquencyProcessor
+{
+    private readonly decimal _weeklyRate;
+    private readonly int _graceDays;
+    private readonly decimal _feeCap;
+    private readonly HashSet<DateOnly> _holidays;
+
+    public DelinquencyProcessor(decimal weeklyRate, int graceDays, decimal feeCap, HashSet<DateOnly> holidays)
+    {
+        _weeklyRate = weeklyRate;
+        _graceDays = graceDays;
+        _feeCap = feeCap;
+        _holidays = holidays;
+    }
+
+    public void Run(IEnumerable<Account> accounts, DateOnly asOf)
+    {
+        foreach (var account in accounts)
+        {
+            Process(account, asOf);
+        }
+    }
+
+    private void Process(Account account, DateOnly asOf)
+    {
+        var pastDueDays = BusinessDaysPastDue(account.DueDate, asOf);
+        account.DelinquentFlag = account.Balance > 0m && pastDueDays > _graceDays;
+
+        if (!account.DelinquentFlag || account.AutopayEnabled)
+        {
+            return;
+        }
+
+        var fee = ComputeFee(pastDueDays, account.Balance);
+        account.Entries.Add(new LedgerEntry
+        {
+            Code = "LATEFEE",
+            Amount = fee,
+            PostedOn = asOf,
+        });
+        account.Balance += fee;
+    }
+
+    private int BusinessDaysPastDue(DateOnly dueDate, DateOnly asOf)
+    {
+        var count = 0;
+        for (var day = dueDate.AddDays(1); day <= asOf; day = day.AddDays(1))
+        {
+            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) continue;
+            if (_holidays.Contains(day)) continue;
+            count++;
+        }
+        return count;
+    }
+
+    private decimal ComputeFee(int pastDueDays, decimal balance)
+    {
+        var chargeableDays = pastDueDays - _graceDays;
+        var weeks = (chargeableDays + 6) / 7;
+        var raw = balance * _weeklyRate * weeks;
+        var rounded = Math.Round(raw, 2, MidpointRounding.AwayFromZero);
+        return Math.Min(rounded, _feeCap);
+    }
+}
+```
+
+Question: Which single change would clear the DelinquentFlag on the next run?
+
+Claim: The answer to the question "Which single change would clear the DelinquentFlag on the next run?" is: Delete the two LATEFEE entries from the account ledger.

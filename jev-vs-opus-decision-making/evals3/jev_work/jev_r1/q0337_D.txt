@@ -1,0 +1,82 @@
+Situation:
+Incoming chat message for the tax support assistant: "Hello, which local tax code applies to ZIP 77002 for the March 20 pay date?" The assistant runs read-only and selects its tool by calling `route(question, read_only=True)` in support_router.py below. Which tool does `route` return for this message?
+
+```python
+"""Tax support desk: choose one registered tool for a client question."""
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    writes: bool = False
+    enabled: bool = True
+
+
+CATALOG: tuple[Tool, ...] = (
+    Tool(
+        "rates_current_get",
+        "Returns state and local withholding rates and tax codes for a ZIP code and pay date.",
+    ),
+    Tool(
+        "rates_by_zip_lookup",
+        "Returns state and local withholding rates for a ZIP code without effective dates.",
+    ),
+    Tool(
+        "filing_schedule_list",
+        "Returns scheduled and filed tax returns for a client company and filing quarter.",
+    ),
+    Tool(
+        "nexus_registration_get",
+        "Returns whether a local jurisdiction has an active withholding registration for the PEO.",
+    ),
+    Tool(
+        "tax_case_lookup",
+        "Returns the logged tax case for an existing case ID, with assigned analyst and status.",
+    ),
+    Tool(
+        "tax_profile_update",
+        "Updates a client company's registered tax accounts for a state and filing frequency.",
+        writes=True,
+    ),
+    Tool(
+        "bridge_file_export",
+        "Exports the quarter-to-date tax bridge file for a client and quarter.",
+        enabled=False,
+    ),
+)
+
+# Legacy endpoint name from the v2 gateway. It is not registered in CATALOG.
+LEGACY_V2_NAME = "lookup_tax_rates"
+
+ROUTES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"amend|corrected|prior quarter"), "rates_current_get"),
+    (re.compile(r"(local|state) tax (code|rate)"), "rates_current_get"),
+    (re.compile(r"filed|filing|quarter"), "filing_schedule_list"),
+    (re.compile(r"withholding account|registration"), "nexus_registration_get"),
+)
+
+DEFAULT_TOOL = "tax_case_lookup"
+
+
+def visible_tools(read_only: bool = True) -> list[Tool]:
+    return [
+        tool for tool in CATALOG
+        if tool.enabled and not (read_only and tool.writes)
+    ]
+
+
+def route(question: str, read_only: bool = True) -> str:
+    """Return the name of the registered tool to call for a tax question."""
+    text = question.strip().lower()
+    for pattern, tool_name in ROUTES:
+        if pattern.match(text):
+            return tool_name
+    return DEFAULT_TOOL
+```
+
+Question: Which tool does `route` return for the message?
+
+Claim: The answer to the question "Which tool does `route` return for the message?" is: Call `lookup_tax_rates`

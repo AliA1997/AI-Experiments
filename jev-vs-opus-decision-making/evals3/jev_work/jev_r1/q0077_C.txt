@@ -1,0 +1,17 @@
+Situation:
+From: Camille Duarte, Benefits Lead, Northwind Catering
+To: PEO HR Services
+Subject: Make Nadia full-time
+
+Please change Nadia Kowalczyk to full-time status starting next month so she can get on the medical plan and the holiday pay list. She works four 8-hour shifts a week on the banquet team. Her average over the last 12-month measurement period was 32.4 hours per week. She has been with us for two years, has no attendance issues, and currently has employee-only dental coverage. Our busy season starts in May, and the kitchen budget was just re-approved.
+
+PEO status rules:
+- "Benefits-eligible full-time" means an average of at least 30 hours per week over the lookback measurement period. It makes the employee eligible to enroll in medical and dental coverage.
+- "Schedule full-time" means a regular schedule of 40 or more hours per week. It controls holiday pay and paid time off accrual at the full-time rate; it does not by itself change benefits eligibility.
+- The two statuses are set by separate flags in the HR system, and a status change applies from the first day of the pay period after the client's written request is received.
+
+What should the HR services team do next?
+
+Question: What should the HR services team do next?
+
+Claim: The answer to the question "What should the HR services team do next?" is: Decline the request because she averages 32.4 hours, below the 40-hour full-time schedule.

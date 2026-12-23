@@ -1,0 +1,20 @@
+Situation:
+Workers' compensation intake note
+Client: Tidewater Marine Supply. Employee: Jamal Whitfield (E-5140), dock associate at the east yard. On Friday, 2026-03-06, Jamal reported lower-back strain after lifting crates during the morning shift. He said he did not want to see a clinic and kept working; the shift lead logged the report as first aid. Tidewater's intake desk received the written injury report on Thursday, 2026-03-12 at 08:30. The client's policy is carried by Harbor Mutual, and the east yard's panel clinic is not the one Jamal's cousin works at. Tidewater's safety manager said she will decide later whether the incident goes on the OSHA 300 log. The next payroll for Tidewater closes Friday.
+
+Available tools:
+- `wc_coverage_check`: Returns whether a client's workers' comp policy was active on a given injury date, with policy and carrier details.
+- `wc_claim_draft_open`: Creates a claim draft for one employee and injury date and returns a draft claim ID.
+- `wc_late_report_add`: Adds a late-report flag and explanation to a claim draft when the report was received late.
+- `wc_adjuster_notify`: Sends the claim summary to the assigned adjuster; requires an accepted claim number.
+- `wc_claim_status`: Returns claim status and payment history for an existing claim number.
+- `wc_osha_log_entry`: Creates or updates an OSHA 300 log entry for a recorded injury.
+- `wc_provider_lookup`: Returns network clinics and panel providers for a client's policy.
+
+Claims intake SOP: For every new injury report, first verify that coverage was active on the injury date, then open a claim draft. Both steps are required even when the report is first aid only. A report is late when the written report is received more than 5 calendar days after the injury date, counting from the day after the injury; a late report requires the late-report tool in addition to the two standard steps. The adjuster notification is sent automatically once a claim number is accepted, so intake must not call it. OSHA log entries are prepared by the safety team.
+
+Which tool calls should claims intake make for Jamal's report?
+
+Question: Which tool calls should claims intake make for Jamal's report?
+
+Claim: The answer to the question "Which tool calls should claims intake make for Jamal's report?" is: Call `wc_coverage_check` and `wc_claim_draft_open`

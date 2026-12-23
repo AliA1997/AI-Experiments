@@ -1,0 +1,230 @@
+[
+  {
+    "id": "abductive-reasoning-01",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 11,
+    "context": "Task note (PAY-5012): Retro export for a 3% cost-of-living increase. Both employees started with the same CurrentGross as BaseGross: EMP-4102 at 2600.00 and EMP-4118 at 4125.50. Policy says exactly one 3% increase applies to each employee. The export log shows:\n\nTOTAL=6927.26\nEMP-4102,2758.34\nEMP-4118,4376.74\n\nA separate ticket about direct-deposit cutoffs is still open.\n\n```csharp\n// Payroll/RetroAdjustment.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace ThePeo.Payroll;\n\npublic sealed class PayLine\n{\n    public string EmployeeId { get; init; } = \"\";\n    public decimal BaseGross { get; init; }\n    public decimal CurrentGross { get; set; }\n}\n\npublic sealed class RetroBatch\n{\n    private readonly List<PayLine> _lines = new();\n\n    public RetroBatch(IEnumerable<PayLine> lines) => _lines.AddRange(lines);\n\n    // Applies a cost-of-living increase and returns the adjusted lines.\n    public IEnumerable<PayLine> ApplyIncrease(decimal percent)\n    {\n        foreach (var line in _lines)\n        {\n            line.CurrentGross = Money.Round(line.CurrentGross * (1m + percent));\n            yield return line;\n        }\n    }\n\n    public IEnumerable<PayLine> Lines => _lines;\n}\n\npublic static class Money\n{\n    // Rounds to the nearest cent; exact half-cent values go to the even cent.\n    public static decimal Round(decimal value) =>\n        Math.Round(value, 2, MidpointRounding.ToEven);\n}\n\npublic static class RetroExport\n{\n    public static void Run()\n    {\n        var batch = new RetroBatch(new[]\n        {\n            new PayLine { EmployeeId = \"EMP-4102\", BaseGross = 2600.00m, CurrentGross = 2600.00m },\n            new PayLine { EmployeeId = \"EMP-4118\", BaseGross = 4125.50m, CurrentGross = 4125.50m },\n        });\n\n        var adjusted = batch.ApplyIncrease(0.03m);\n        var total = adjusted.Sum(l => l.CurrentGross);\n        var rows = adjusted.Select(l => $\"{l.EmployeeId},{l.CurrentGross:0.00}\").ToArray();\n\n        Console.WriteLine($\"TOTAL={total:0.00}\");\n        foreach (var row in rows)\n            Console.WriteLine(row);\n    }\n\n    public static void Main() => Run();\n}\n```",
+    "question": "Which explanation best accounts for the logged total and rows?",
+    "options": {
+      "A": "The lazy ApplyIncrease iterator mutates CurrentGross; Sum enumerates it once and Select/ToArray enumerates it again, so rows show the 3% raise twice and the total once.",
+      "B": "Money.Round uses MidpointRounding.ToEven, so the second employee's half-cent value is rounded differently on the two passes and inflates only that row by the extra 3%.",
+      "C": "RetroBatch keeps both BaseGross and CurrentGross, and the exporter applies the raise to BaseGross for the total but to CurrentGross when formatting each row.",
+      "D": "The yield return resets the iterator on each enumeration, so Sum applies the raise once while the Select pass reads the original CurrentGross values instead of the raised values."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "ApplyIncrease yields lazy code that mutates each line during enumeration; Sum enumerates once (2678.00 + 4249.26 = 6927.26) and Select/ToArray enumerates again (2758.34 + 4376.74), applying the raise twice to the rows.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-02",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: Claims payment report run for two clients on the SQLite reporting replica. Each client's report uses the same query with only the client slug substituted. For juniper-lane-bakery, settled payments are PAY-301 ($500.00 on 2026-02-10), PAY-302 ($300.00 on 2026-02-10), and PAY-303 ($200.00 on 2026-02-12). For stonebridge-hardware, settled payments are PAY-401 ($300.00 on 2026-02-03), PAY-402 ($200.00 on 2026-02-05), and PAY-403 ($400.00 on 2026-02-07).\n\nThe output for juniper-lane-bakery shows running_paid_cents 80000, 80000, 100000. The output for stonebridge-hardware shows 30000, 50000, 90000.\n\n```sql\n-- reports/claim_running_total.sql\n-- SQLite reporting replica. Runs after the nightly claims payment sync.\n--\n-- Input table:\n--   claim_payments: one row per payment; status = 'SETTLED' for posted funds.\n--\n-- The report runner substitutes the client slug in the filter below.\n-- Output columns:\n--   client_slug, payment_id, claim_id, paid_date, amount_cents, running_paid_cents\n--\n-- One client is reported per run, and the window is partitioned by client_slug\n-- so the same query text works for every client slug. When testing a new\n-- client, copy the slug into the WHERE clause and keep status = 'SETTLED'\n-- so voided and pending payments stay out of the total.\n-- The nightly sync commits settled payments before this report runs.\n-- Adjust the client slug only; the rest of the query is shared.\nWITH client_payments AS (\n    SELECT\n        p.client_slug,\n        p.payment_id,\n        p.claim_id,\n        p.paid_date,\n        p.amount_cents\n    FROM claim_payments p\n    WHERE p.client_slug = 'juniper-lane-bakery'\n      AND p.status = 'SETTLED'\n      AND p.amount_cents > 0\n),\nrunning AS (\n    SELECT\n        cp.client_slug,\n        cp.payment_id,\n        cp.claim_id,\n        cp.paid_date,\n        cp.amount_cents,\n        SUM(cp.amount_cents) OVER (\n            PARTITION BY cp.client_slug\n            ORDER BY cp.paid_date\n        ) AS running_paid_cents\n    FROM client_payments cp\n)\nSELECT\n    r.client_slug,\n    r.payment_id,\n    r.claim_id,\n    r.paid_date,\n    r.amount_cents,\n    r.running_paid_cents\nFROM running r\nORDER BY r.paid_date, r.payment_id;\n```",
+    "question": "Which explanation best accounts for both clients' report rows?",
+    "options": {
+      "A": "The outer ORDER BY reorders the rows after the window is computed, swapping the two February 10 running totals; Stonebridge's distinct dates hide the swap.",
+      "B": "The window uses the default RANGE frame, which includes all rows tied on paid_date, so both February 10 payments show the combined $800.00 total.",
+      "C": "The running SUM is effectively partitioned by payment_id rather than client_slug, so each row accumulates only itself; Stonebridge's totals look cumulative because its amounts happen to rise.",
+      "D": "The claim_payments table has duplicate ledger rows for Juniper's two same-date payments, while Stonebridge has one row per payment, so SUM counts Juniper's same-day amounts twice."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "With ORDER BY paid_date and no frame clause, SQLite's default RANGE frame includes same-date peers, so both February 10 rows sum to 80000 while Stonebridge's distinct dates increase normally.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-03",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note (ONB-2330): Policy says the background check must be initiated within 3 calendar days of offer acceptance. The same code runs on two servers with identical database strings and no office overrides. On the Denver server (TZ=America/Denver), dueDateFor returns:\n\n- acceptedAt `2026-03-07T20:00` -> `2026-03-10` (expected `2026-03-10`)\n- acceptedAt `2026-03-07T23:30` -> `2026-03-11` (expected `2026-03-10`)\n- acceptedAt `2026-03-09T10:00` -> `2026-03-12` (expected `2026-03-12`)\n\nOn the UTC server, acceptedAt `2026-03-07T23:30` returns `2026-03-10`. An unrelated ticket about welcome-call scheduling is still open.\n\n```ts\n// src/onboarding/backgroundCheckDue.ts\n// Policy: background check must be initiated within 3 calendar days of offer acceptance.\n// Due dates are calculated on the onboarding server's local calendar.\n\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\nexport interface OfferAcceptance {\n  employeeId: string;\n  acceptedAt: string; // local datetime, e.g. \"2026-03-07T23:30\"\n  office: \"DEN\" | \"NYC\";\n}\n\nexport function addCalendarDaysLocal(isoLocal: string, days: number): string {\n  const d = new Date(isoLocal);\n  const shifted = new Date(d.getTime() + days * DAY_MS);\n  return formatLocalDate(shifted);\n}\n\nfunction formatLocalDate(d: Date): string {\n  const year = d.getFullYear();\n  const month = String(d.getMonth() + 1).padStart(2, \"0\");\n  const day = String(d.getDate()).padStart(2, \"0\");\n  return `${year}-${month}-${day}`;\n}\n\nexport function dueDateFor(offer: OfferAcceptance): string {\n  return addCalendarDaysLocal(offer.acceptedAt, 3);\n}\n\nexport function isOverdue(offer: OfferAcceptance, initiatedOn: string): boolean {\n  return initiatedOn > dueDateFor(offer);\n}\n\nexport function describeDueDate(offer: OfferAcceptance): string {\n  const due = dueDateFor(offer);\n  return `${offer.employeeId} background check due ${due}`;\n}\n\nexport function buildTasks(offer: OfferAcceptance) {\n  const due = dueDateFor(offer);\n  return [\n    {\n      code: \"BG-CONSENT\",\n      title: \"Collect background check consent\",\n      dueOn: offer.acceptedAt.slice(0, 10),\n    },\n    { code: \"BG-INIT\", title: \"Initiate background check\", dueOn: due },\n    { code: \"I9-S1\", title: \"Employee completes Section 1\", dueOn: due },\n  ];\n}\n```",
+    "question": "Which explanation best accounts for all the observed outputs?",
+    "options": {
+      "A": "The database stores Denver timestamps as UTC instants, so the function receives 2026-03-08T06:30 for the 23:30 offer and adds three days from that instant.",
+      "B": "The formatter reads UTC date fields instead of local fields, so midnight UTC on the shifted timestamp makes the two late-evening offers format on the following date.",
+      "C": "The fixed 72-hour millisecond addition ignores the spring-forward transition on March 8, so 23:30 MST plus 72 real hours lands at 00:30 MDT on March 11.",
+      "D": "new Date(isoLocal) parses an offsetless datetime as UTC, so 23:30 is treated as 16:30 MST and the shifted result formats as March 10 rather than March 11."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Denver springs forward on March 8, 2026, so 23:30 MST on March 7 plus 72 actual hours is 00:30 MDT on March 11, while the 20:00 case still lands on March 10 and the post-transition 10:00 case is correct.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-04",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note: March workers' compensation reserve export for the PEO's claims finance team. Claims are loaded in claim_id order from the source table. The CSV rows below are the entire output of summarize_reserves(load_claims()), and the grand total of the reserve column matches the source table total:\n\ncopperline-roofing,7000.00\nharborview-physio,12000.00\nharborview-physio,5000.00\nharborview-physio,2000.00\nstonebridge-hardware,8000.00\nstonebridge-hardware,3000.00\n\n```python\n# claims/reserve_export.py\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom itertools import groupby\n\n\n@dataclass(frozen=True)\nclass Claim:\n    claim_id: str\n    client_slug: str\n    reserve_cents: int\n\n\nROWS = [\n    Claim(\"WC-5101\", \"harborview-physio\", 1_200_000),\n    Claim(\"WC-5102\", \"stonebridge-hardware\", 800_000),\n    Claim(\"WC-5103\", \"harborview-physio\", 500_000),\n    Claim(\"WC-5104\", \"stonebridge-hardware\", 300_000),\n    Claim(\"WC-5105\", \"harborview-physio\", 200_000),\n    Claim(\"WC-5106\", \"copperline-roofing\", 450_000),\n    Claim(\"WC-5107\", \"copperline-roofing\", 250_000),\n]\n\n\ndef load_claims() -> list[Claim]:\n    # Source view is ordered by claim_id.\n    return sorted(ROWS, key=lambda c: c.claim_id)\n\n\ndef summarize_reserves(claims: list[Claim]) -> list[dict[str, object]]:\n    rows: list[dict[str, object]] = []\n    for client_slug, client_claims in groupby(claims, key=lambda c: c.client_slug):\n        total_cents = sum(c.reserve_cents for c in client_claims)\n        rows.append(\n            {\n                \"client_slug\": client_slug,\n                \"reserve\": f\"{total_cents / 100:.2f}\",\n            }\n        )\n    return sorted(rows, key=lambda r: r[\"client_slug\"])\n\n\ndef export_csv() -> str:\n    claims = load_claims()\n    grand_total = sum(c.reserve_cents for c in claims)\n    rows = summarize_reserves(claims)\n    lines = [f\"{r['client_slug']},{r['reserve']}\" for r in rows]\n    lines.append(f\"TOTAL,{grand_total / 100:.2f}\")\n    return \"\\n\".join(lines)\n```",
+    "question": "Which explanation accounts for the exported rows?",
+    "options": {
+      "A": "groupby sorts its input by the key by default, so the split rows arise from claim_id values alternating within each client and the final sort preserves that split.",
+      "B": "The final sorted call re-runs the grouping on the already sorted rows, so each client's reserve total is split by claim_id instead of being merged.",
+      "C": "load_claims returns a one-shot iterator that the grand-total pass consumes, leaving only alternating claims for the summary and shifting client totals.",
+      "D": "groupby groups only consecutive equal keys, so claims ordered by claim_id split each client into multiple runs that the later sorted call cannot merge."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "itertools.groupby starts a new group whenever the key changes, and the claim_id-ordered source alternates harborview-physio and stonebridge-hardware, while copperline-roofing's two consecutive rows remain one group.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-05",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 1,
+    "context": "Task note: Workers' compensation premium billing for three accounts. Policy: premium equals chargeable payroll divided by $100, multiplied by the class rate, then multiplied by the experience modifier (for example 0.5000), then rounded to cents half-up (ties away from zero), then compared with the $250.00 minimum premium. QA ran three accounts and got:\n\n- juniper-lane: payroll $83,337.50, class 8810, modifier 0.5000 -> audited_premium returns 500.02; expected 500.03.\n- stonebridge: payroll $50,000.00, class 8810, modifier 0.9000 -> returns 540.00; expected 540.00.\n- cedar-finch: payroll $10,000.00, class 8810, modifier 0.5000 -> returns 250.00; expected 250.00.\n\nThe modifier table was refreshed this month; an unrelated benefits invoice is waiting for coding.\n\n```python\n# billing/premium.py\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal\n\nRATES = {\n    \"8810\": Decimal(\"1.20\"),\n    \"5551\": Decimal(\"8.50\"),\n}\nMINIMUM_PREMIUM = Decimal(\"250.00\")\n\n\n@dataclass(frozen=True)\nclass Policy:\n    client_id: str\n    class_code: str\n    payroll_cents: int\n    mod_bp: int\n\n\ndef class_premium(payroll_cents: int, class_code: str) -> Decimal:\n    payroll_dollars = Decimal(payroll_cents) / Decimal(100)\n    return payroll_dollars / Decimal(100) * RATES[class_code]\n\n\ndef apply_modifier(base: Decimal, mod_bp: int) -> Decimal:\n    return base * Decimal(mod_bp) / Decimal(10000)\n\n\ndef audited_premium(policy: Policy) -> Decimal:\n    base = class_premium(policy.payroll_cents, policy.class_code)\n    modified = apply_modifier(base, policy.mod_bp)\n    rounded = modified.quantize(Decimal(\"0.01\"))\n    return max(rounded, MINIMUM_PREMIUM)\n\n\ndef summarize(policies: list[Policy]) -> list[tuple[str, str]]:\n    rows = []\n    for policy in policies:\n        premium = audited_premium(policy)\n        rows.append((policy.client_id, f\"{premium:.2f}\"))\n    return rows\n\n\nif __name__ == \"__main__\":\n    sample = [\n        Policy(\"juniper-lane\", \"8810\", 8_333_750, 5000),\n        Policy(\"stonebridge\", \"8810\", 5_000_000, 9000),\n        Policy(\"cedar-finch\", \"8810\", 1_000_000, 5000),\n    ]\n    for client_id, premium in summarize(sample):\n        print(f\"{client_id},{premium}\")\n```",
+    "question": "Which explanation best accounts for these three outputs?",
+    "options": {
+      "A": "quantize defaults to ROUND_HALF_EVEN, so the exact tie 500.025 rounds down to 500.02; ROUND_HALF_UP would give 500.03.",
+      "B": "Binary floating point represents 500.025 slightly below the tie, so both half-even and half-up rounding produce 500.02 for juniper-lane.",
+      "C": "max applies the $250.00 minimum before quantizing, so the 500.025 tie is compared against 250.00 and then truncated to 500.02.",
+      "D": "class_premium divides by 100 twice more than intended, so the juniper-lane base is 10.0005 and the modifier rounds it to 500.02."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Decimal arithmetic produces exactly 1000.05 x 0.5000 = 500.025, and quantize without an explicit rounding mode uses ROUND_HALF_EVEN, rounding the tie down to the even cent 500.02 instead of the policy's half-up 500.03.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-06",
+    "metric": "Abductive reasoning",
+    "type": "code",
+    "indicator": 12,
+    "context": "Task note: Weekly rate-hour report for Lakeview Dental on the SQLite reporting replica. EMP-6201 and EMP-6204 both have 38.00 hours of punches for the week ending 2026-03-14, and every punch row has voided = 0.\n\nHR rate table for Lakeview Dental:\n- EMP-6201: old row effective_from 2024-01-01, effective_to 2025-12-31, pay_rate 21.50; current row effective_from 2026-01-01, effective_to NULL, pay_rate 24.00.\n- EMP-6204: migrated row effective_from 2024-06-01, effective_to 9999-12-31, pay_rate 22.50.\n\nReport output shows EMP-6204's daily rows with pay_rate 22.50, and no rows at all for EMP-6201. The client changed dental software in February; the reporting server was patched last week with no SQLite changes; an unrelated PTO accrual ticket is open.\n\n```sql\n-- reports/weekly_rate_hours.sql\n-- Runs on the SQLite reporting replica after the nightly timecard sync.\n--\n-- Input tables:\n--   time_punches: employee_id, client_slug, work_date, minutes, voided\n--   employee_rates: employee_id, client_slug, pay_rate, effective_from, effective_to\n--\n-- Output columns:\n--   employee_id, work_date, hours, pay_rate\n--\n-- The report runner substitutes the client slug in both filters.\n-- Rates are maintained by HR with effective_from / effective_to date ranges.\nWITH client_punches AS (\n    SELECT\n        p.employee_id,\n        p.work_date,\n        p.minutes\n    FROM time_punches p\n    WHERE p.client_slug = 'lakeview-dental'\n      AND p.work_date >= '2026-03-08'\n      AND p.work_date <  '2026-03-15'\n      AND p.voided = 0\n),\ndaily_hours AS (\n    SELECT\n        employee_id,\n        work_date,\n        SUM(minutes) AS minutes\n    FROM client_punches\n    GROUP BY employee_id, work_date\n),\nmatched_rates AS (\n    SELECT\n        dh.employee_id,\n        dh.work_date,\n        dh.minutes,\n        r.pay_rate\n    FROM daily_hours dh\n    JOIN employee_rates r\n      ON r.employee_id = dh.employee_id\n     AND dh.work_date BETWEEN r.effective_from AND r.effective_to\n    WHERE r.client_slug = 'lakeview-dental'\n)\nSELECT\n    mr.employee_id,\n    mr.work_date,\n    ROUND(mr.minutes / 60.0, 2) AS hours,\n    mr.pay_rate\nFROM matched_rates mr\nORDER BY mr.employee_id, mr.work_date;\n```",
+    "question": "Which explanation best accounts for the report output?",
+    "options": {
+      "A": "EMP-6201 has no rate row effective for March 2026, because HR's January 1 current-rate row is missing from the database; EMP-6204's single row is the only one that applies.",
+      "B": "work_date BETWEEN effective_from AND effective_to is UNKNOWN when effective_to is NULL, so EMP-6201's open-ended row is dropped while EMP-6204's 9999-12-31 sentinel matches.",
+      "C": "Grouping daily_hours by work_date excludes employees whose rate history has two rows, so EMP-6201 disappears while EMP-6204's one-row history survives the join.",
+      "D": "The voided = 0 filter excludes EMP-6201's legacy punches because their voided flag is NULL, while EMP-6204's migrated punches have an explicit zero."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "EMP-6201's matching row has effective_to NULL, making work_date <= effective_to UNKNOWN so the join drops it, while 9999-12-31 in EMP-6204's row is a non-null upper bound that matches.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-07",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 2,
+    "context": "Alder & Finch Landscaping's employee Tomas Vega resigned voluntarily. His last day worked was Thursday, April 16, 2026, and final pay is scheduled for the regular payday, Friday, April 24. The client's bookkeeper emailed that the April 17 benefits portal outage was resolved and that the summer crew schedule is posted.\n\nFinal pay file: 36.0 hours worked at $25.00/hour; 16.0 unused PTO hours paid at $25.00/hour; mandatory tax withholding is 20% of total final pay. A child-support order requires $100.00 per pay period. A creditor garnishment order has a $900.00 remaining balance and no priority over child support.\n\nPEO policy: PTO payout is included in final gross pay but excluded from disposable earnings. Disposable earnings equal final gross pay minus mandatory tax withholding minus unused PTO payout. Child support is withheld first, at the lesser of 40% of disposable earnings or the order amount. Creditor garnishment is then the lesser of its remaining balance or 25% of disposable earnings remaining after the child-support withholding. If total withholding exceeds 50% of disposable earnings, creditor withholding alone is reduced to stay under that cap.\n\nThe payroll preview shows net pay $780.00. The payroll administrator's note reads: `25% of $640.00 disposable = $160.00 creditor; tax $260.00 and child support $100.00 are correct.`",
+    "question": "Which explanation accounts for the $780.00 preview and the correct final net pay?",
+    "options": {
+      "A": "The preview is correct: disposable earnings are $640.00, and 25% of that is $160.00, so the $780.00 net pay should stand as calculated.",
+      "B": "The preview wrongly included the $400.00 PTO payout in disposable earnings, raising disposable earnings to $1,040.00 and creditor withholding to $260.00.",
+      "C": "The preview took 25% of $640.00 instead of the $540.00 left after the $100.00 child support; creditor withholding should be $135.00 and net pay $805.00.",
+      "D": "The preview treated the child-support order as a 40% cap and withheld $256.00, leaving $384.00 for a $96.00 creditor withholding and $788.00 net pay."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Final gross is 900 + 400 = 1300, tax is 260, disposable is 1300 - 260 - 400 = 640, child support is 100, and 25% of the remaining 540 gives 135 creditor withholding, so net is 1300 - 260 - 100 - 135 = 805.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-08",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 9,
+    "context": "Sable Ridge Cabinetry is a PEO payroll client on a semiweekly deposit schedule. PEO rule: each payroll tax deposit is due the next banking day after the pay date. Banking days exclude weekends and closures on the PEO's published bank calendar; May 25, 2026 is listed as a bank closure. A deposit is timely only when it settles, not when it is initiated. The penalty is 2% of the deposit for 1-5 calendar days late, 5% for 6-15 days, and 10% for 16 or more days; days late are counted from the day after the due date through and including the settlement date. The first late deposit in a calendar year is not automatically waived; the PEO must request abatement with client authorization, and no authorization is in the file.\n\nQ2 activity:\n- April 24 pay date: $10,000.00 deposit settled Monday, April 27.\n- May 22 pay date: $8,000.00 ACH initiated Tuesday, May 26 and settled Friday, May 29.\n- June 19 pay date: $12,000.00 ACH initiated Monday, June 22 and settled Wednesday, July 1.\n\nThe tax authority issued a failure-to-deposit notice for $760.00 for Q2. The client's controller disputes the $160.00 portion, arguing the May deposit was initiated on its due date and should be timely. The client's sales director mentioned a June trade show; a benefits invoice was also scanned into the file by mistake.",
+    "question": "Which explanation of the $760.00 notice is supported by the file, and how should the PEO answer the dispute?",
+    "options": {
+      "A": "May was timely because initiation on its delayed due date counts; only June was late, and 7 business days at 2% gives $240.00, so the notice overcharged $520.00.",
+      "B": "May was timely because the May 25 bank closure shifts its due date to May 29; June was 9 calendar days late at 5% ($600.00), so the notice overcharged $160.00.",
+      "C": "Both deposits fall in the 5% tier: May's $8,000.00 was 3 days late ($400.00) and June's $12,000.00 was 9 days late ($600.00), less a $240.00 abatement, totaling $760.00.",
+      "D": "Both were late by settlement: May's $8,000 was 3 calendar days late at 2% ($160), and June's $12,000 was 9 days late at 5% ($600), totaling $760; the notice is correct."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "May 22's next banking day after the May 25 closure is May 26, so settlement on May 29 is 3 days late (2% = $160), and June 19's June 22 due date makes July 1 settlement 9 days late (5% = $600), totaling $760 as the notice states.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-09",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 8,
+    "context": "Harborview Physiotherapy offers medical coverage through the PEO. Policy: a dependent may be added within 30 calendar days of a qualifying life event. The event date itself is not counted; day 1 is the day after the event. If day 30 falls on a Saturday, Sunday, or PEO holiday, the deadline rolls to the next business day. If enrollment is completed by the deadline, coverage begins the first day of the month after the event; if completed late, coverage begins the first day of the month after completion.\n\nCase log (completion dates are upload dates; none fell on a PEO holiday):\n- Event May 9; completed June 8; system set coverage effective July 1.\n- Event May 15; completed June 15; system set coverage effective July 1.\n- Event May 29; completed June 2; system set coverage effective June 1.\n- Event June 1; completed July 1; system set coverage effective August 1.\n\nA benefits analyst first guessed the system always starts coverage the month after completion, because the first two cases both showed July 1. The May 29 case then appeared in the audit. The client's office manager asked whether the June 1 case was affected by the June 15 payroll deadline; a dental claim for an unrelated employee is also open.\n\nThe benefits manager asks which explanation accounts for all four system effective dates.",
+    "question": "Which explanation accounts for all four system effective dates?",
+    "options": {
+      "A": "The calculator counts the event date as day 1 and never rolls a weekend deadline, so May 9, May 15, and June 1 are treated as late while May 29 stays timely.",
+      "B": "The calculator always starts coverage the month after completion; the May 29 case only looks different because its event and completion months are adjacent.",
+      "C": "The calculator measures the 30-day window in business days, so the June 1 completion on July 1 is still early and the other three dates are late for unrelated reasons.",
+      "D": "The calculator starts coverage the month after the event only when event and completion occur in different months, so the May 29 case alone receives the event-month rule."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Counting the event date as day 1 makes June 8, June 15, and July 1 day 31, and without the weekend rollover June 15 is also late, so those cases move to the next month while May 29 to June 2 remains early and yields June 1.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-10",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 4,
+    "context": "Copperline Roofing's workers' compensation policy with the PEO is audited for policy year 2026. PEO rating rules: clerical class 8810 is rated at $1.20 per $100 of chargeable payroll; roofing class 5551 is rated at $8.50 per $100. Chargeable payroll includes regular wages, shift differential, the base-rate portion of overtime pay, and non-discretionary bonuses; it excludes the overtime premium and expense reimbursements. A managing owner's payroll is capped at $60,000.00 per policy year before class rating. The experience modifier (0.9600) is applied to the total class premium, then rounded half up to cents.\n\nPayroll registers:\n- Roofing: regular wages $20,000.00; 100 overtime hours paid $3,000.00 total (the base-rate portion is $2,000.00); shift differential $500.00; non-discretionary production bonus $1,000.00; expense reimbursement $300.00.\n- Clerical: managing owner gross pay $70,000.00 and one administrative employee paid $30,000.00; no other pay items.\n- A separate equipment lease invoice for $4,200.00 was misfiled with the audit papers.\n\nThe audit worksheet shows roofing chargeable payroll of $24,800.00 and a total audited premium of $3,060.48. The client expected $2,954.40. The client's broker blamed the experience modifier and asked for the exact cause of the $106.08 difference.",
+    "question": "Which explanation accounts for the $106.08 difference?",
+    "options": {
+      "A": "The audit applied the 0.9600 experience modifier twice to the roofing premium; removing the second application reduces the total by the $106.08 difference.",
+      "B": "The audit used total overtime pay ($3,000) instead of the $2,000 base-rate portion and included the $300 expense reimbursement, raising roofing payroll from $23,500 to $24,800.",
+      "C": "The audit charged the managing owner's full $70,000.00 payroll instead of the $60,000.00 cap; removing the $10,000.00 excess at the clerical rate explains $106.08 after the modifier.",
+      "D": "The audit rated the $4,200.00 equipment lease as roofing payroll; at $8.50 per $100 after the 0.9600 modifier, that adds the $106.08 difference."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Using total overtime pay adds the $1,000.00 premium and including the $300.00 reimbursement raises roofing payroll from $23,500.00 to $24,800.00; its $110.50 premium increase times 0.9600 is exactly $106.08.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-11",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 1,
+    "context": "The PEO administers leave for Bright Meadow Childcare. Policy: an employee is eligible for a 12-week leave if they have (1) been employed for at least 12 months, not necessarily consecutive, and (2) worked at least 1,250 hours in the 12 months immediately before the leave start. A break in employment of 7 years or more restarts the 12-month service clock, except a break for military service does not restart it. Hours worked include regular hours, overtime hours, and mandatory company-paid training. Paid holidays, PTO, sick leave, and jury duty do not count as hours worked.\n\nEmployee Noor Haddad requests leave beginning May 4, 2026. Records:\n- Hired March 1, 2012; worked until June 30, 2016; absent July 1, 2016 through January 14, 2024 for military service; returned January 15, 2024 and has worked continuously since.\n- Preceding 12 months: 1,200 regular/overtime hours, 20 hours of mandatory company-paid training, 16 holiday hours, 24 PTO hours, and 12 jury-duty hours.\n- The leave dashboard shows: Service: 12 months met; Countable hours: 1,220; Eligibility: Not eligible.\n- A supervisor wrote that Noor is reliable; the client's April staffing memo lists two open shifts.\n\nHR asks which explanation accounts for the dashboard and the correct eligibility decision.",
+    "question": "Which explanation accounts for the dashboard result and the correct eligibility decision?",
+    "options": {
+      "A": "The dashboard treated the seven-and-a-half-year military absence as restarting service, so she fails the 12-month requirement despite having 1,272 paid hours.",
+      "B": "The dashboard correctly counted 1,220 hours, but her military break restarts the service clock, so the denial is correct for a service reason rather than hours.",
+      "C": "The dashboard applied the military exception and counted 1,220 hours, excluding holiday, PTO, and jury duty; 1,220 is below 1,250, so the denial is correct.",
+      "D": "The dashboard wrongly excluded paid holiday, PTO, and jury duty; counting all 1,272 paid hours makes her eligible, so the denial should be reversed."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The military break does not restart service, and countable hours are 1,200 regular/overtime plus 20 training = 1,220, excluding 16 holiday, 24 PTO, and 12 jury hours, which is below the 1,250 threshold.",
+    "pair": ""
+  },
+  {
+    "id": "abductive-reasoning-12",
+    "metric": "Abductive reasoning",
+    "type": "business",
+    "indicator": 2,
+    "context": "Lakeshore Marine Supply has two full-time employees on the same schedule for the workweek ending Saturday, April 18, 2026: 40 regular hours and 6 overtime hours, all at a $20.00 base rate. Each worked 10 of those hours during the night shift and earned a $2.00/hour night differential. Friday, April 17 was a paid company holiday: each received 8 hours of holiday pay at $20.00/hour and did not work that day. Aisha Bello also earned a $120.00 non-discretionary weekly production bonus. Derek Okafor received a $50.00 discretionary spot award. Both had $40.00 expense reimbursements.\n\nPEO policy: overtime is paid at 1.5 times the regular rate. The regular rate is straight-time wages for all hours worked (including the base-rate pay for overtime hours) plus shift differential and non-discretionary bonuses, divided by total hours worked. Exclude discretionary bonuses, expense reimbursements, holiday pay, and paid leave from both the numerator and the denominator. The overtime premium is the additional 0.5 times the regular rate for overtime hours, paid on top of straight-time wages.\n\nThe preview shows the same overtime premium, $61.30, for both employees. The client's dispatcher says both employees worked identical schedules; the HR manager forwarded a memo about a new parking lot.",
+    "question": "Which explanation best accounts for the preview and the correct overtime premiums?",
+    "options": {
+      "A": "The preview divided by 40 regular hours instead of 46 total hours worked for both employees; correcting the denominator raises Derek to $70.50 and Aisha to $79.50.",
+      "B": "The preview included the $160.00 holiday pay in the regular-rate numerator but left it out of the denominator, raising both employees to a regular rate near $23.91 and premiums near $71.74.",
+      "C": "The preview excluded both the $20.00 night differential and the $120.00 production bonus from Aisha's numerator, so $61.30 is the correct premium for her as well as for Derek.",
+      "D": "The preview left Aisha's $120 non-discretionary production bonus out of the regular-rate numerator; including it gives (920 + 20 + 120) / 46 = $23.0435 and a $69.13 premium."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Derek's regular rate is (920 + 20) / 46 = $20.4348 with a $61.30 premium, while Aisha's non-discretionary bonus must be included, giving (920 + 20 + 120) / 46 = $23.0435 and a $69.13 premium.",
+    "pair": ""
+  }
+]

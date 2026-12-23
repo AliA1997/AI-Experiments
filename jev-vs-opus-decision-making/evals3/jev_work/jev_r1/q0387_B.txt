@@ -1,0 +1,65 @@
+Situation:
+Task note: Weekly rate-hour report for Lakeview Dental on the SQLite reporting replica. EMP-6201 and EMP-6204 both have 38.00 hours of punches for the week ending 2026-03-14, and every punch row has voided = 0.
+
+HR rate table for Lakeview Dental:
+- EMP-6201: old row effective_from 2024-01-01, effective_to 2025-12-31, pay_rate 21.50; current row effective_from 2026-01-01, effective_to NULL, pay_rate 24.00.
+- EMP-6204: migrated row effective_from 2024-06-01, effective_to 9999-12-31, pay_rate 22.50.
+
+Report output shows EMP-6204's daily rows with pay_rate 22.50, and no rows at all for EMP-6201. The client changed dental software in February; the reporting server was patched last week with no SQLite changes; an unrelated PTO accrual ticket is open.
+
+```sql
+-- reports/weekly_rate_hours.sql
+-- Runs on the SQLite reporting replica after the nightly timecard sync.
+--
+-- Input tables:
+--   time_punches: employee_id, client_slug, work_date, minutes, voided
+--   employee_rates: employee_id, client_slug, pay_rate, effective_from, effective_to
+--
+-- Output columns:
+--   employee_id, work_date, hours, pay_rate
+--
+-- The report runner substitutes the client slug in both filters.
+-- Rates are maintained by HR with effective_from / effective_to date ranges.
+WITH client_punches AS (
+    SELECT
+        p.employee_id,
+        p.work_date,
+        p.minutes
+    FROM time_punches p
+    WHERE p.client_slug = 'lakeview-dental'
+      AND p.work_date >= '2026-03-08'
+      AND p.work_date <  '2026-03-15'
+      AND p.voided = 0
+),
+daily_hours AS (
+    SELECT
+        employee_id,
+        work_date,
+        SUM(minutes) AS minutes
+    FROM client_punches
+    GROUP BY employee_id, work_date
+),
+matched_rates AS (
+    SELECT
+        dh.employee_id,
+        dh.work_date,
+        dh.minutes,
+        r.pay_rate
+    FROM daily_hours dh
+    JOIN employee_rates r
+      ON r.employee_id = dh.employee_id
+     AND dh.work_date BETWEEN r.effective_from AND r.effective_to
+    WHERE r.client_slug = 'lakeview-dental'
+)
+SELECT
+    mr.employee_id,
+    mr.work_date,
+    ROUND(mr.minutes / 60.0, 2) AS hours,
+    mr.pay_rate
+FROM matched_rates mr
+ORDER BY mr.employee_id, mr.work_date;
+```
+
+Question: Which explanation best accounts for the report output?
+
+Claim: The answer to the question "Which explanation best accounts for the report output?" is: work_date BETWEEN effective_from AND effective_to is UNKNOWN when effective_to is NULL, so EMP-6201's open-ended row is dropped while EMP-6204's 9999-12-31 sentinel matches.

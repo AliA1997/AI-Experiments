@@ -1,0 +1,10 @@
+Situation:
+The PEO files a monthly state withholding return, form SW-1, for each client with worksite employees in the state. For the February 2026 period, the return was due on March 16 because March 15 fell on a Sunday. The PEO filed the return on March 16 and initiated the tax payment that same day. Under the state's rules, payments initiated on a business day settle two business days later, so the payment settled on March 18. The client, Rowan & Bell Orthodontics, had $18,420.00 in state withholding for the period.
+
+The state applies two separate penalties. A late-filing penalty applies only when the return is filed more than five days after the due date. A late-payment penalty applies only when the tax is still unpaid more than five days after the due date; the five-day period is counted in calendar days after the due date. The PEO's filing confirmation shows batch number SW-20913. The client's bookkeeper asked on March 17 for a copy of the confirmation, and the tax manager noted that the state portal showed no errors.
+
+Had the PEO initiated the tax payment on Friday, March 20, 2026 instead of March 16, with the return still filed on March 16, would the client have owed a late-payment penalty?
+
+Question: Had the PEO initiated the tax payment on Friday, March 20, 2026 instead of March 16, with the return still filed on March 16, would the client have owed a late-payment penalty?
+
+Claim: The answer to the question "Had the PEO initiated the tax payment on Friday, March 20, 2026 instead of March 16, with the return still filed on March 16, would the client have owed a late-payment penalty?" is: Yes, because payment would settle eight calendar days after the due date.

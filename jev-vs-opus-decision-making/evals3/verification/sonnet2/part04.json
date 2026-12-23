@@ -1,0 +1,14 @@
+{
+"q0039":{"answer":"D","conf":0.97,"why":"The three-day block needs seven business days and only five exist."},
+"q0040":{"answer":"D","conf":0.93,"why":"Relabeling needs no approval and the folder rule makes 2026 correct."},
+"q0041":{"answer":"B","conf":0.99,"why":"The replace failed, so the old 1,180 data rows remain and the new rows are in a temp file."},
+"q0042":{"answer":"C","conf":0.98,"why":"Settlement would be March 24, eight days after the due date."},
+"q0043":{"answer":"B","conf":0.99,"why":"Baseline expected shortfall is 5 plus 1.67, above the pilot's 4.2."},
+"q0044":{"answer":"B","conf":0.98,"why":"The deadline rolls back to January 28, before the January 29 run date."},
+"q0045":{"answer":"A","conf":0.99,"why":"Ibrahim is exempt by hire date and Mateo needs the acknowledgement."},
+"q0046":{"answer":"A","conf":0.97,"why":"25% rounded to even is 300.52, less 150 already withheld."},
+"q0047":{"answer":"B","conf":0.98,"why":"R2 has ten digits and R3 a blank plan, while R4 has nine digits and passes."},
+"q0048":{"answer":"D","conf":0.99,"why":"The timestamp-based idempotency key changes on retry."},
+"q0049":{"answer":"D","conf":0.98,"why":"Wage-base limits give SUTA 189 and FUTA 2,000 at 0.9% for 18."},
+"q0050":{"answer":"C","conf":0.98,"why":"The hours floor is 30 and Atef works 28."}
+}

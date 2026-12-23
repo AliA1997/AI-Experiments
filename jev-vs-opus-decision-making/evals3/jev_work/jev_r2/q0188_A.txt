@@ -1,0 +1,10 @@
+Situation:
+The PEO and Quarry Lane Benefits run a twelve-quarter claims-data exchange. Each quarter both sides choose Open (send clean eligibility files and approve automatic claim routing before the 10th) or Restrict (hold files until fees clear). The desk rule is to mirror the counterparty's latest completed move, with two exceptions that override mirroring: choose Restrict if the counterparty has an active compliance hold, or if its account is in serious overdue status. A compliance hold exists only when the Compliance team sets the flag in the exchange system.
+
+"Serious overdue status" means an unpaid balance over $2,500 that is more than 45 calendar days past its due date. Under the PEO billing calendar, a service-month invoice is due on the 10th of the following month, regardless of the invoice issue date. Days past due are counted from that due date to the decision date. Amounts already paid or credited do not count; an approved payment plan in good standing pauses the age test.
+
+Quarry Lane completed quarters 1 through 5, choosing Open every quarter; the PEO also chose Open in all five. Its exchange profile has no compliance hold. Invoice INV-2041 for $3,400 of March service was issued 28 March and remains unpaid; the decision date is 18 May 2026. Invoice INV-2038 for $1,850 of February service was paid in March and is marked settled. A lead analyst emailed, "We already have all their data; restrict quarter 6." The renewal is fourteen months away, a draft slide deck lists Quarry Lane as "watch" for a training webinar gap, and a new account coordinator starts next week.
+
+Question: What should the PEO choose for quarter 6?
+
+Claim: The answer to the question "What should the PEO choose for quarter 6?" is: Restrict, because INV-2041 is more than 45 days past its 28 March issue date.

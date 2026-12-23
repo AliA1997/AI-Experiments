@@ -1,0 +1,14 @@
+{
+"q0241": {"answer": "C", "conf": 0.98, "why": "Preview uses a copy and the guard prevents double discounting."},
+"q0242": {"answer": "C", "conf": 0.98, "why": "Half of 1,050 net earned less 175 is 350."},
+"q0243": {"answer": "C", "conf": 0.97, "why": "13 of 29 then 23 of 39 is below 60%."},
+"q0244": {"answer": "C", "conf": 0.97, "why": "DOWN loses 15 minutes a day, 75 a week."},
+"q0245": {"answer": "D", "conf": 0.96, "why": "A left join keeps salaried employees and rn = 1 avoids duplicates."},
+"q0246": {"answer": "C", "conf": 0.99, "why": "A stable idempotency key suppresses duplicate payments."},
+"q0247": {"answer": "A", "conf": 0.99, "why": "Policy requires a single qualifying break starting in time."},
+"q0248": {"answer": "D", "conf": 0.97, "why": "Two scope terms match, so it replies from the attachment."},
+"q0249": {"answer": "B", "conf": 0.99, "why": "Verified before cutoff and pay date is 6 days after hire."},
+"q0250": {"answer": "C", "conf": 0.98, "why": "The history join yields 1,600 rows and $32."},
+"q0251": {"answer": "D", "conf": 0.98, "why": "The item was logged after June 24."},
+"q0252": {"answer": "C", "conf": 0.95, "why": "Default options select only the approved original filings."}
+}

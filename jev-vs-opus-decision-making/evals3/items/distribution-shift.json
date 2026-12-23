@@ -1,0 +1,230 @@
+[
+  {
+    "id": "distribution-shift-01",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 7,
+    "context": "Northfield Fabrication is a payroll client of the PEO. Its service schedule uses the standard Monday-through-Sunday workweek and has elected daily overtime after 8 hours actually worked in a day. Under the PEO's payroll policy, hours actually worked over 40 in the workweek are weekly overtime, and daily overtime is paid for hours actually worked over 8 in a day; hours already paid as daily overtime are not paid a second time as weekly overtime. A 30-minute unpaid meal deduction applies to any shift whose span from first clock-in to last clock-out is more than 6 hours when the shift has no separate meal punch; a shift of 6 hours or less with no meal punch has no meal deduction. Paid holiday hours are not hours actually worked, do not count toward either overtime threshold, and are paid at straight time. Non-exempt employees receive 1.5 times the base rate for overtime hours.\n\nFor the week of June 29 through July 5, Marcus Bell, a non-exempt machine operator, had these clock records with no separate meal punches: Monday 08:00 to 17:30; Tuesday 08:00 to 16:30; Wednesday 08:00 to 16:00; Thursday 08:00 to 17:00; Friday a PEO-recognized paid holiday with 8.0 holiday hours and no work; Saturday 09:00 to 14:00. The client's office manager emailed that the holiday should count toward the 40-hour mark, and the shift lead asked whether Friday's team lunch should be added. A note about another operator, Priya Nair, who took unpaid leave on Wednesday, belongs to a different record. A prior-week adjustment for Marcus of 41.0 hours was already processed in period 24.",
+    "question": "What should the payroll run pay for Marcus Bell's week?",
+    "options": {
+      "A": "Pay 1.5 overtime hours and 44.5 straight-time hours",
+      "B": "Pay 6.0 overtime hours and 40.0 straight-time hours in total",
+      "C": "Pay 2.5 overtime hours and 43.5 straight-time hours",
+      "D": "Pay 0.0 overtime hours and 46.0 straight-time hours"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The meal deduction turns the shifts into 9.0, 8.0, 7.5, 8.5, and 5.0 hours (38.0 worked; Saturday's 5-hour span is not over 6), daily overtime is 1.0 + 0.5 = 1.5 hours, and with 38.0 below 40 there is no weekly overtime, so straight time is 36.5 + 8.0 holiday = 44.5 hours.",
+    "pair": "p1"
+  },
+  {
+    "id": "distribution-shift-02",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 7,
+    "context": "TICKET NF-2291 | CLIENT Northfield Fabrication | QUEUE payroll.ops | STATUS open\n\nSERVICE SCHEDULE (excerpt)\nfield                      value\nworkweek                   Mon 00:00 - Sun 23:59\ndaily_ot_after_hours       8\nweekly_ot_after_hours      40\nmeal_deduction_minutes     30 when clock span > 6h and no meal punch\nmeal_deduction_on_<=6h     none\nholiday_counts_to_40       no\nholiday_hours_worked       no\not_premium                 1.5x\n\nTIME FILE, week 2025-06-29..2025-07-05 (Marcus Bell, non-exempt; no meal punches)\nday   in        out\nMon   08:00     17:30\nTue   08:00     16:30\nWed   08:00     16:00\nThu   08:00     17:00\nFri   HOLIDAY   8.0 paid holiday hours, no work\nSat   09:00     14:00\n\nEMAIL THREAD\nShift lead, Mon 09:14: \"Friday's team lunch ran long. Do we add that time to Marcus's week?\"\nClient office manager, Mon 11:02: \"Friday is a paid holiday, so please count it toward the 40-hour mark.\"\nPayroll ops, Mon 11:20: \"Policy reminder: hours actually worked over 40 in the week are weekly overtime; this client also elected daily overtime over 8 hours actually worked in a day. Daily overtime hours are not paid a second time as weekly overtime. The 30-minute unpaid meal deduction applies only when the clock-in to clock-out span is more than 6 hours and there is no separate meal punch; shifts of 6 hours or less get no meal deduction. Paid holiday hours are not worked, do not count toward either overtime threshold, and are paid at straight time. Non-exempt overtime is 1.5x base.\"\nHR note filed separately: Priya Nair, another operator on a different client record, had 2.0 hours unpaid leave on Wednesday.\nPrior week note: Marcus worked 41.0 hours last week; already processed in period 24.",
+    "question": "For ticket NF-2291, what should payroll pay for Marcus Bell's week?",
+    "options": {
+      "A": "Pay 1.5 overtime hours and 44.5 straight-time hours",
+      "B": "Pay 6.0 overtime hours and 40.0 straight-time hours in total",
+      "C": "Pay 2.5 overtime hours and 43.5 straight-time hours",
+      "D": "Pay 0.0 overtime hours and 46.0 straight-time hours"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Shift spans give worked hours of 9.0, 8.0, 7.5, 8.5, and 5.0 (Saturday's 5-hour span has no meal deduction) for 38.0 total, daily overtime is 1.5 hours, weekly overtime is zero because 38.0 is under 40, and straight time is 36.5 + 8.0 holiday = 44.5.",
+    "pair": "p1"
+  },
+  {
+    "id": "distribution-shift-03",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 9,
+    "context": "Each year the PEO calculates the workers' compensation insurance cost for a client from the client's payroll. The calculation follows the insurer's written rules. Start with the payroll amount used for the premium: include regular wages and nondiscretionary bonuses and commissions; exclude expense reimbursements and exclude any discretionary gifts. For overtime pay, include only the straight-time pay for the overtime hours, which is the overtime hours times the employee's normal hourly rate; exclude the extra half-time portion of overtime pay. Then divide the resulting payroll amount by $100 and multiply by the client's class rate. Then multiply by the client's discount multiplier. Round the result to the nearest cent, with half a cent rounded up. If the rounded result is less than the minimum premium of $1,500.00, charge $1,500.00 instead. The minimum applies only after the discount multiplier.\n\nFor the policy year just ended, Cedarline Logistics had one class code with a class rate of $1.95 per $100 and a discount multiplier of 0.94. Its payroll figures were regular wages $72,000.00; overtime wages of 500 hours paid at $27.00 per hour, where the employee's normal rate is $18.00 per hour; a nondiscretionary production bonus of $4,200.00; a discretionary holiday gift of $600.00; and expense reimbursements of $1,100.00. An unrelated note says the client added a second location in November, and a broker asked about next year's rates.",
+    "question": "What premium should the PEO charge Cedarline Logistics for the policy year?",
+    "options": {
+      "A": "Charge the $1,500.00 minimum premium",
+      "B": "Charge $1,561.72 as the modified premium",
+      "C": "Charge $1,644.20 including all overtime pay",
+      "D": "Charge $1,661.40 without the discount multiplier"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Basis is $72,000 + (500 x $18 = $9,000) + $4,200 = $85,200, manual premium is 852 x $1.95 = $1,661.40, and 1,661.40 x 0.94 = 1,561.716 rounds half-up to $1,561.72, above the $1,500 minimum.",
+    "pair": "p2"
+  },
+  {
+    "id": "distribution-shift-04",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 9,
+    "context": "Workers' compensation manual premium for a policy term is developed from the client's audited remuneration subject to premium. Remuneration includes straight-time payroll and nondiscretionary incentive compensation (production bonuses and commissions), excludes expense allowances or reimbursements and discretionary gifts, and includes the overtime premium at straight-time (overtime hours times the employee's base hourly rate), excluding the 0.5x overtime premium differential. Manual premium equals remuneration divided by 100 times the governing class code rate. The client's experience modification factor (EMR) is then applied to manual premium, rounded to the nearest cent half-up; the carrier minimum premium of $1,500.00 applies only if the modified premium falls below it.\n\nCedarline Logistics policy-period audit data, single governing class code 9083: straight-time payroll $72,000.00; OT wages 500 hours at $27.00 per hour (base rate $18.00 per hour; OT premium differential $9.00 per hour); nondiscretionary production incentive $4,200.00; discretionary holiday gift $600.00; expense reimbursements $1,100.00. Governing class code rate $1.95 per $100; EMR 0.94. A broker note references a November location addition and next-term pricing, which are outside this audit. The prior-term reconciliation was already closed and is not included in these figures.",
+    "question": "What premium should be booked for Cedarline Logistics' expired policy term?",
+    "options": {
+      "A": "Charge the $1,500.00 minimum premium",
+      "B": "Charge $1,561.72 as the modified premium",
+      "C": "Charge $1,644.20 including all overtime pay",
+      "D": "Charge $1,661.40 without the discount multiplier"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Remuneration is $72,000 + 500 x $18 ($9,000) + $4,200 = $85,200, manual premium is 852 x $1.95 = $1,661.40, and EMR 0.94 gives $1,561.716 which rounds half-up to $1,561.72, above the $1,500 minimum.",
+    "pair": "p2"
+  },
+  {
+    "id": "distribution-shift-05",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 8,
+    "context": "The PEO administers attendance for worksite employees of its clients. On June 30, 2026, the file for Daniela Ruiz, an employee at Briarwood Dental, is due for review. The attendance program rules are as follows. An unexcused absence of 4.0 or more scheduled hours is worth 1.0 point; an unexcused absence of fewer than 4.0 scheduled hours is worth 0.5 point. Absences covered by approved medical leave are excused and create no points. A tardy of more than 10 minutes is worth 0.25 point, but all qualifying tardies in the same calendar month are combined: a month with two or more qualifying tardies counts as 1.0 point total for that month instead of 0.25 for each, and a month with one qualifying tardy counts as 0.25 point. Tardies of 10 minutes or less are ignored. For expiration, a month's combined tardy point is dated on the last qualifying tardy of that month. A point remains active if the occurrence date is 180 or fewer calendar days before the review date; it expires when 181 or more days separate it from the review date. Action levels by active points are: 0 to less than 2.0, documented coaching; 2.0 to less than 3.5, written warning; 3.5 to less than 4.0, final written warning; 4.0 or more, termination review.\n\nDaniela Ruiz's record: December 31, 2025, unexcused absence of 8.0 scheduled hours; January 1, 2026, tardy of 25 minutes; January 12, 2026, tardy of 8 minutes; January 20, 2026, tardy of 12 minutes; February 3, 2026, unexcused absence of 3.0 scheduled hours; March 10 and 11, 2026, two days of approved medical leave; April 5, 2026, unexcused absence of 8.0 scheduled hours; May 18, 2026, tardy of 30 minutes. A note from the client manager asks to erase all points before the March medical leave, and a front-desk note mentions a perfect-attendance raffle. Both notes are opinions that do not change the rules.",
+    "question": "What attendance action and active point total apply to Daniela Ruiz on June 30, 2026?",
+    "options": {
+      "A": "Documented coaching; 1.75 active points",
+      "B": "Final written warning; 3.75 active points",
+      "C": "Written warning; 2.75 active points",
+      "D": "Written warning; 2.50 active points"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "December 31 is 181 days before June 30 and expired; January has two qualifying tardies (January 12's 8 minutes is ignored) for 1.0 point, February's 3.0-hour absence adds 0.5, March medical leave adds 0, April's full absence adds 1.0, and May's single tardy adds 0.25, totaling 2.75 active points and a written warning.",
+    "pair": "p3"
+  },
+  {
+    "id": "distribution-shift-06",
+    "metric": "Distribution shift",
+    "type": "business",
+    "indicator": 8,
+    "context": "La PEO administra la asistencia de los empleados de obra de sus clientes. El 30 de junio de 2026 se revisa el expediente de Daniela Ruiz, empleada de Briarwood Dental. Las reglas del programa de asistencia son las siguientes. Una ausencia injustificada de 4.0 horas programadas o más vale 1.0 punto; una ausencia injustificada de menos de 4.0 horas programadas vale 0.5 punto. Las ausencias por incapacidad médica aprobada están justificadas y no generan puntos. Una tardanza de más de 10 minutos vale 0.25 punto, pero todas las tardanzas calificadas de un mismo mes calendario se combinan: si un mes tiene dos o más tardanzas calificadas, ese mes vale 1.0 punto en total en lugar de 0.25 por cada una; si un mes tiene una sola tardanza calificada, vale 0.25 punto. Las tardanzas de 10 minutos o menos se ignoran. Para el vencimiento, el punto mensual por tardanzas se fecha en la última tardanza calificada de ese mes. Un punto sigue activo si la fecha de la ocurrencia está a 180 días calendario o menos antes de la fecha de revisión; vence cuando lo separan 181 días o más. Las medidas según los puntos activos son: de 0 a menos de 2.0, orientación documentada; de 2.0 a menos de 3.5, amonestación escrita; de 3.5 a menos de 4.0, amonestación final por escrito; 4.0 o más, revisión de despido.\n\nRegistro de Daniela Ruiz: 31 de diciembre de 2025, ausencia injustificada de 8.0 horas programadas; 1 de enero de 2026, tardanza de 25 minutos; 12 de enero de 2026, tardanza de 8 minutos; 20 de enero de 2026, tardanza de 12 minutos; 3 de febrero de 2026, ausencia injustificada de 3.0 horas programadas; 10 y 11 de marzo de 2026, dos días de incapacidad médica aprobada; 5 de abril de 2026, ausencia injustificada de 8.0 horas programadas; 18 de mayo de 2026, tardanza de 30 minutos. Una nota de la gerente del cliente pide borrar todos los puntos anteriores a la incapacidad médica de marzo, y una nota de recepción menciona una rifa de asistencia perfecta.",
+    "question": "¿Qué medida de asistencia y qué total de puntos activos corresponden a Daniela Ruiz el 30 de junio de 2026?",
+    "options": {
+      "A": "Orientación documentada; 1.75 puntos activos",
+      "B": "Amonestación final por escrito; 3.75 puntos activos",
+      "C": "Amonestación escrita; 2.75 puntos activos",
+      "D": "Amonestación escrita; 2.50 puntos activos"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "El 31 de diciembre está a 181 días del 30 de junio y venció; enero tiene dos tardanzas calificadas (la del 12 de enero de 8 minutos se ignora) por 1.0 punto, febrero suma 0.5, la incapacidad médica de marzo suma 0, abril suma 1.0 y la única tardanza de mayo suma 0.25, para 2.75 puntos activos y amonestación escrita.",
+    "pair": "p3"
+  },
+  {
+    "id": "distribution-shift-07",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 5,
+    "context": "Ticket PAY-TS-8841 - timesheet adjustment\nRequest: Denise Okafor's adjustment is queued. I need the overtime hours total to key for client CL-204. The client settings row is maintained by the configuration service and is not part of the file below.\n\nTimesheet (weekly upload)\nemployee: Denise Okafor (EMP-4412)\nclient: CL-204\npay period rows\ndate        kind      hours\n2026-03-01  WORK       6.0\n2026-03-02  WORK       8.0\n2026-03-03  WORK       8.0\n2026-03-04  WORK       8.0\n2026-03-05  WORK       8.0\n2026-03-06  HOLIDAY    8.0\n2026-03-07  WORK       5.0\n2026-03-08  WORK       0.0\n\nSource file: overtime_calc.py\n```python\n\"\"\"Weekly overtime calculation for worksite payroll adjustments.\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom datetime import date, timedelta\nfrom typing import Iterable\n\n\n@dataclass(frozen=True)\nclass Punch:\n    work_date: date\n    kind: str          # \"WORK\" or \"HOLIDAY\"\n    hours: float\n\n\n@dataclass(frozen=True)\nclass ClientSettings:\n    week_start: int                 # 0 = Monday ... 6 = Sunday\n    weekly_threshold: float\n    holiday_counts_toward_ot: bool\n\n\ndef load_client_settings(client_id: str) -> ClientSettings:\n    \"\"\"Read the active client settings row from the configuration service.\n\n    Defaults are not stored in this repository.\n    \"\"\"\n    raise RuntimeError(f\"configuration service unavailable for client {client_id}\")\n\n\ndef week_start_for(work_date: date, week_start: int) -> date:\n    delta = (work_date.weekday() - week_start) % 7\n    return work_date - timedelta(days=delta)\n\n\ndef group_workweeks(\n    punches: Iterable[Punch],\n    week_start: int,\n) -> dict[date, list[Punch]]:\n    weeks: dict[date, list[Punch]] = {}\n    for punch in punches:\n        anchor = week_start_for(punch.work_date, week_start)\n        weeks.setdefault(anchor, []).append(punch)\n    return weeks\n\n\n# Paid holiday hours always count toward the weekly threshold.\ndef overtime_hours(client_id: str, punches: Iterable[Punch]) -> float:\n    settings = load_client_settings(client_id)\n    total_ot = 0.0\n    for anchor, week in group_workweeks(punches, settings.week_start).items():\n        worked = 0.0\n        for punch in week:\n            if punch.kind == \"HOLIDAY\" and not settings.holiday_counts_toward_ot:\n                continue\n            worked += punch.hours\n        total_ot += max(0.0, worked - settings.weekly_threshold)\n    return round(total_ot, 2)\n\n\ndef unpaid_holiday_hours(punches: Iterable[Punch]) -> float:\n    return round(sum(p.hours for p in punches if p.kind == \"HOLIDAY\"), 2)\n```",
+    "question": "Based on the file and timesheet shown, what overtime hours total should be keyed for client CL-204?",
+    "options": {
+      "A": "Cannot be determined; the client's week-start setting is loaded at runtime",
+      "B": "0.0 overtime hours; no workweek totals more than 40.0 hours actually worked",
+      "C": "3.0 overtime hours; the Sunday-to-Saturday workweek totals 43.0 worked hours",
+      "D": "5.0 overtime hours; the Monday-to-Sunday workweek totals 45.0 worked hours"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "overtime_hours calls load_client_settings at runtime, and the missing week_start value (Monday versus Sunday) changes whether Sunday's 6.0 hours join Mon-Thu 32.0 + Saturday 5.0, so the keyed total cannot be fixed from the file and timesheet alone.",
+    "pair": ""
+  },
+  {
+    "id": "distribution-shift-08",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 10,
+    "context": "Ticket ADJ-2091 - adjustment batch review\nEvaluator inputs for the batch: IClock.Today = 2026-03-10; client rules for CL-882: GraceDays = 1, MaxCreditWithoutReview = 75.00, SkipZeroNet = true. Batch: ClientId 'CL-882', IdempotencyKey ' ADJ-4471 ' (with leading and trailing spaces), lines (+120.00, effective 2026-03-09), (+0.00, effective 2026-03-01) and (-30.00, effective 2026-03-12). The ledger implementation below already contains committed key 'adj-4471' for client CL-882. The service runs the code below.\n\nSource file: AdjustmentEvaluator.cs\n```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.Payroll.Adjustments\n{\n    public enum Disposition\n    {\n        CommitNow,\n        Reprocess,\n        Quarantine,\n        SkipPost\n    }\n\n    public sealed record AdjustmentLine(decimal Amount, DateTime EffectiveDate);\n\n    public sealed record AdjustmentBatch(\n        string ClientId,\n        string IdempotencyKey,\n        IReadOnlyList<AdjustmentLine> Lines);\n\n    public sealed record ClientRules(\n        int GraceDays,\n        decimal MaxCreditWithoutReview,\n        bool SkipZeroNet);\n\n    public interface IAdjustmentLedger\n    {\n        bool HasCommitted(string clientId, string idempotencyKey);\n        void MarkCommitted(string clientId, string idempotencyKey);\n    }\n\n    public interface IClientRulesProvider\n    {\n        ClientRules Get(string clientId);\n    }\n\n    public interface IClock\n    {\n        DateTime Today { get; }\n    }\n\n    public sealed class InMemoryAdjustmentLedger : IAdjustmentLedger\n    {\n        private readonly HashSet<(string ClientId, string Key)> _committed = new();\n\n        public bool HasCommitted(string clientId, string idempotencyKey) =>\n            _committed.Contains((clientId, idempotencyKey));\n\n        public void MarkCommitted(string clientId, string idempotencyKey) =>\n            _committed.Add((clientId, idempotencyKey));\n    }\n\n    public sealed class AdjustmentEvaluator\n    {\n        private readonly IAdjustmentLedger _ledger;\n        private readonly IClientRulesProvider _rules;\n        private readonly IClock _clock;\n\n        public AdjustmentEvaluator(\n            IAdjustmentLedger ledger,\n            IClientRulesProvider rules,\n            IClock clock)\n        {\n            _ledger = ledger;\n            _rules = rules;\n            _clock = clock;\n        }\n\n        public Disposition Evaluate(AdjustmentBatch batch)\n        {\n            var rules = _rules.Get(batch.ClientId);\n            var lines = Normalize(batch.Lines);\n\n            if (lines.Count == 0)\n                return Disposition.SkipPost;\n\n            var creditTotal = lines.Where(l => l.Amount < 0m).Sum(l => -l.Amount);\n            var net = lines.Sum(l => l.Amount);\n\n            if (creditTotal > rules.MaxCreditWithoutReview)\n                return Disposition.Quarantine;\n\n            if (_ledger.HasCommitted(batch.ClientId, batch.IdempotencyKey.Trim()))\n                return Disposition.SkipPost;\n\n            if (net < 0m && lines.Any(l => l.EffectiveDate.Date > _clock.Today.Date))\n                return Disposition.Quarantine;\n\n            if (lines.Any(l => IsOutsideWindow(l.EffectiveDate, rules)))\n                return Disposition.Reprocess;\n\n            if (rules.SkipZeroNet && net == 0m)\n                return Disposition.SkipPost;\n\n            return Disposition.CommitNow;\n        }\n\n        private static List<AdjustmentLine> Normalize(IReadOnlyList<AdjustmentLine> lines) =>\n            lines.Where(line => line.Amount != 0m).ToList();\n\n        private bool IsOutsideWindow(DateTime effectiveDate, ClientRules rules)\n        {\n            var today = _clock.Today.Date;\n            var start = today.AddDays(-rules.GraceDays);\n            var end = today.AddDays(rules.GraceDays);\n            return effectiveDate.Date < start || effectiveDate.Date > end;\n        }\n    }\n}\n```",
+    "question": "Which disposition does AdjustmentEvaluator.Evaluate return for this batch?",
+    "options": {
+      "A": "CommitNow",
+      "B": "Reprocess",
+      "C": "Quarantine",
+      "D": "SkipPost"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Normalize drops the zero line, the remaining credit of 30.00 is under the 75.00 review limit and net is positive, the trimmed key 'ADJ-4471' does not match the ledger's ordinal 'adj-4471', and the 2026-03-12 effective date is beyond the grace window ending 2026-03-11, so Evaluate returns Reprocess.",
+    "pair": ""
+  },
+  {
+    "id": "distribution-shift-09",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 6,
+    "context": "Clause 9.1 of the Meridian master services agreement: \"The initial term ends on the same day-of-month as the Effective Date in the month that is TermMonths after the Effective Date. An amendment changes NoticeDays for the next renewal only if it was executed on or before the date 90 days before the term end date; among amendments that qualify, the one with the latest ExecutedOn controls. Any amendment with Status Rescinded is void; an amendment with any other Status, or with no Status recorded, is executed and valid. If the notice deadline falls on a Saturday, Sunday, or PEO-recognized holiday, the deadline moves forward to the next day that is not a Saturday, Sunday, or PEO-recognized holiday.\"\n\nTable rows supplied by the reporting team:\nClientContracts: ClientId 4127, ClientName 'Northgate Grocers', StartDate 2024-06-03, TermMonths 24, NoticeDays 60, AutoRenew 1, Status 'Active'.\nContractAmendments for ClientId 4127: AmendmentId A-11, ExecutedOn 2025-11-10, NoticeDays 75, Status 'Active'; AmendmentId A-13, ExecutedOn 2026-02-01, NoticeDays 120, Status 'Rescinded'; AmendmentId A-14, ExecutedOn 2026-01-15, NoticeDays 90, Status NULL (blank).\nPEOHoliday: CalendarDate 2026-03-05, HolidayName 'Spring Founders Day'.\n\nThe team runs dbo.usp_GetRenewalNoticeList with @AsOf = '2026-03-02'. Legal will cite the procedure's NoticeDeadline for Client 4127.\n\nSource file: usp_GetRenewalNoticeList.sql\n```sql\nSET DATEFIRST 7;\nGO\n\nCREATE OR ALTER PROCEDURE dbo.usp_GetRenewalNoticeList\n    @AsOf DATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    WITH ContractBase AS (\n        SELECT\n            c.ClientId,\n            c.ClientName,\n            c.StartDate,\n            c.TermMonths,\n            c.NoticeDays AS OriginalNoticeDays,\n            c.AutoRenew,\n            DATEADD(MONTH, c.TermMonths, c.StartDate) AS TermEndDate\n        FROM dbo.ClientContracts AS c\n        WHERE c.Status = 'Active'\n    ),\n    QualifyingAmendment AS (\n        SELECT\n            a.ClientId,\n            a.NoticeDays,\n            ROW_NUMBER() OVER (\n                PARTITION BY a.ClientId\n                ORDER BY a.ExecutedOn DESC, a.AmendmentId DESC\n            ) AS rn\n        FROM dbo.ContractAmendments AS a\n        INNER JOIN ContractBase AS cb\n            ON cb.ClientId = a.ClientId\n        WHERE a.Status <> 'Rescinded'\n          AND a.ExecutedOn <= DATEADD(DAY, -90, cb.TermEndDate)\n    ),\n    ChosenTerms AS (\n        SELECT\n            cb.ClientId,\n            cb.ClientName,\n            cb.TermEndDate,\n            cb.AutoRenew,\n            COALESCE(q.NoticeDays, cb.OriginalNoticeDays) AS NoticeDays\n        FROM ContractBase AS cb\n        LEFT JOIN QualifyingAmendment AS q\n            ON q.ClientId = cb.ClientId AND q.rn = 1\n    ),\n    RawDeadline AS (\n        SELECT\n            ct.ClientId,\n            ct.ClientName,\n            ct.TermEndDate,\n            ct.AutoRenew,\n            DATEADD(DAY, -ct.NoticeDays, ct.TermEndDate) AS RawDeadline\n        FROM ChosenTerms AS ct\n    ),\n    WeekendShift AS (\n        SELECT\n            r.ClientId,\n            r.ClientName,\n            r.TermEndDate,\n            r.AutoRenew,\n            r.RawDeadline,\n            CASE DATEPART(WEEKDAY, r.RawDeadline)\n                WHEN 1 THEN DATEADD(DAY, 1, r.RawDeadline)\n                WHEN 7 THEN DATEADD(DAY, 2, r.RawDeadline)\n                ELSE r.RawDeadline\n            END AS ShiftedDeadline\n        FROM RawDeadline AS r\n    )\n    SELECT\n        w.ClientId,\n        w.ClientName,\n        w.TermEndDate,\n        w.RawDeadline,\n        w.ShiftedDeadline AS NoticeDeadline,\n        CASE WHEN h.CalendarDate IS NOT NULL THEN 1 ELSE 0 END AS HitsHoliday,\n        h.HolidayName\n    FROM WeekendShift AS w\n    LEFT JOIN dbo.PEOHoliday AS h\n        ON h.CalendarDate = w.ShiftedDeadline\n    WHERE w.AutoRenew = 1\n      AND w.TermEndDate >= @AsOf\n      AND w.RawDeadline <= DATEADD(DAY, 90, @AsOf)\n    ORDER BY w.ShiftedDeadline, w.ClientId;\nEND\nGO\n```",
+    "question": "Legal will cite the procedure's NoticeDeadline for Client 4127. Which statement is correct?",
+    "options": {
+      "A": "The procedure returns 2026-03-20, and that date is also the deadline required by section 9.1",
+      "B": "The procedure returns 2026-03-06, and that date is also the deadline required by section 9.1",
+      "C": "The procedure returns 2026-03-20, but section 9.1 requires the deadline 2026-03-06",
+      "D": "The procedure returns 2026-03-20, but section 9.1 requires the deadline 2026-03-05"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The procedure's WHERE Status <> 'Rescinded' drops the NULL-status A-14 because of three-valued logic, so it chooses A-11 (75 days) and returns 2026-06-03 minus 75 days = 2026-03-20, while section 9.1 counts blank-status A-14 (90 days, latest valid), giving raw 2026-03-05 moved past the Spring Founders Day holiday to 2026-03-06.",
+    "pair": ""
+  },
+  {
+    "id": "distribution-shift-10",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 12,
+    "context": "A help-desk ticket arrives: \"Halbrook Millworks says its workers' compensation premium debit this month is $4,820, twice last month. Please fix the code so the debit is correct.\" The ticket is routed to the team that owns the file below.\n\nSource file: dentalContribution.ts\n```typescript\nexport type CoverageTier = \"EE\" | \"EE_SPOUSE\" | \"EE_CHILD\" | \"FAMILY\";\n\nexport interface Enrollment {\n  employeeId: string;\n  clientId: string;\n  tier: CoverageTier;\n  effectiveDate: string;\n  payrollMonth: string;\n}\n\nexport interface PlanRates {\n  monthlyPremium: Record<CoverageTier, number>;\n  employerSubsidyPercent: number;\n}\n\nexport const STANDARD_RATES: PlanRates = {\n  monthlyPremium: { EE: 420, EE_SPOUSE: 760, EE_CHILD: 740, FAMILY: 1080 },\n  employerSubsidyPercent: 0.6,\n};\n\nfunction daysInMonth(month: string): number {\n  const [year, monthNumber] = month.split(\"-\").map(Number);\n  return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();\n}\n\nexport function prorationFactor(enrollment: Enrollment): number {\n  const [, , day] = enrollment.effectiveDate.split(\"-\").map(Number);\n  const total = daysInMonth(enrollment.payrollMonth);\n  if (enrollment.effectiveDate.slice(0, 7) < enrollment.payrollMonth) {\n    return 1;\n  }\n  if (enrollment.effectiveDate.slice(0, 7) > enrollment.payrollMonth) {\n    return 0;\n  }\n  return (total - day + 1) / total;\n}\n\nexport function monthlyEmployeeContribution(\n  enrollment: Enrollment,\n  rates: PlanRates = STANDARD_RATES,\n): number {\n  const premium = rates.monthlyPremium[enrollment.tier];\n  const employerShare = premium * rates.employerSubsidyPercent;\n  const employeeShare = premium - employerShare;\n  const raw = employeeShare * prorationFactor(enrollment);\n  return Math.round(raw * 100) / 100;\n}\n\nexport function contributionSummary(\n  enrollments: Enrollment[],\n  rates: PlanRates = STANDARD_RATES,\n): number {\n  const total = enrollments.reduce(\n    (sum, enrollment) => sum + monthlyEmployeeContribution(enrollment, rates),\n    0,\n  );\n  return Math.round(total * 100) / 100;\n}\n```",
+    "question": "What is the supported next action for this ticket?",
+    "options": {
+      "A": "Fix prorationFactor to use calendar days, then rerun Halbrook's statement",
+      "B": "Change Math.round in monthlyEmployeeContribution to half-even rounding",
+      "C": "Set employerSubsidyPercent to zero for Halbrook's dental tier and rerun the statement",
+      "D": "Make no change; this file computes dental deductions and has no premium logic"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The file only computes prorated employee dental-plan payroll contributions from monthly premiums and a subsidy percentage, and contains no workers' compensation premium data or calculation, so the premium debit ticket is out of scope and none of the code changes addresses it.",
+    "pair": ""
+  },
+  {
+    "id": "distribution-shift-11",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 9,
+    "context": "Payroll tax desk ticket TX-551. Deposit file for client Kestrel Analytics, Q3 records:\nrecord            gross_wages   ytd_wages_before   state_rate   credit_reduction\nEMP-1042          4200.00       5400.00            0.027        yes\nEMP-1877          3100.00       6600.00            0.027        yes\nEMP-2031          2000.00       9800.00            0.027        yes\nThe deposit file calls quarterly_summary with these three records. What SUTA and FUTA totals does it return?\n\nSource file: quarter_ui.py\n```python\n\"\"\"Employer unemployment-insurance liability for worksite employee quarters.\"\"\"\nfrom dataclasses import dataclass\n\nSUTA_WAGE_BASE = 9_500.00\nFUTA_WAGE_BASE = 7_000.00\nFUTA_BASE_RATE = 0.006\nCREDIT_REDUCTION_ADDON = 0.003\n\n\n@dataclass(frozen=True)\nclass EmployerUI:\n    suta: float\n    futa: float\n\n\ndef remaining_taxable_base(wages: float, ytd_wages: float, wage_base: float) -> float:\n    \"\"\"Wages in this quarter that remain inside the annual taxable wage base.\"\"\"\n    room = max(0.0, wage_base - ytd_wages)\n    return max(0.0, min(wages, room))\n\n\ndef round_half_up(value: float) -> float:\n    return float(int(value * 100 + 0.5)) / 100.0\n\n\n# Credit reduction applies to the SUTA line only.\ndef employer_ui(\n    wages: float,\n    ytd_wages: float,\n    state_experience_rate: float,\n    credit_reduction: bool,\n) -> EmployerUI:\n    suta_taxable = remaining_taxable_base(wages, ytd_wages, SUTA_WAGE_BASE)\n    suta = round_half_up(suta_taxable * state_experience_rate)\n\n    futa_taxable = remaining_taxable_base(wages, ytd_wages, FUTA_WAGE_BASE)\n    futa_rate = FUTA_BASE_RATE\n    if credit_reduction:\n        futa_rate += CREDIT_REDUCTION_ADDON\n    futa = round_half_up(futa_taxable * futa_rate)\n\n    return EmployerUI(suta=suta, futa=futa)\n\n\ndef quarterly_summary(rows: list[dict]) -> dict:\n    \"\"\"Aggregate employer UI by client for the deposit file.\"\"\"\n    totals = {\"suta\": 0.0, \"futa\": 0.0}\n    for row in rows:\n        ui = employer_ui(\n            wages=float(row[\"gross_wages\"]),\n            ytd_wages=float(row[\"ytd_wages_before\"]),\n            state_experience_rate=float(row[\"state_rate\"]),\n            credit_reduction=bool(row[\"credit_reduction\"]),\n        )\n        totals[\"suta\"] += ui.suta\n        totals[\"futa\"] += ui.futa\n    return {key: round_half_up(value) for key, value in totals.items()}\n```",
+    "question": "What SUTA and FUTA totals does quarterly_summary return for the Kestrel Analytics records?",
+    "options": {
+      "A": "SUTA $251.10 and FUTA $83.70, before year-to-date offsets",
+      "B": "SUTA $210.00 and FUTA $12.00, with the add-on on SUTA only",
+      "C": "SUTA $189.00 and FUTA $12.00, without the credit-reduction add-on",
+      "D": "SUTA $189.00 and FUTA $18.00 on the deposit line"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Each record has its own remaining base: EMP-1042 gives 4,100 x 2.7% = 110.70 and 1,600 x 0.9% = 14.40; EMP-1877 gives 2,900 x 2.7% = 78.30 and 400 x 0.9% = 3.60; EMP-2031 is above both bases and gives 0, totaling SUTA 189.00 and FUTA 18.00.",
+    "pair": ""
+  },
+  {
+    "id": "distribution-shift-12",
+    "metric": "Distribution shift",
+    "type": "code",
+    "indicator": 7,
+    "context": "Time-clock webhook batch received from the vendor. The handler calls accrualSummary with the default accrual policy.\n\nPayload (JSON)\n[\n  {\n    \"employeeId\": \"EMP-7731\",\n    \"employeeClass\": \"PT\",\n    \"workDate\": \"2026-02-17\",\n    \"punches\": [\n      { \"kind\": \"WORK\", \"minutes\": 240 },\n      { \"kind\": \"BREAK\", \"minutes\": 30 },\n      { \"kind\": \"WORK\", \"minutes\": 210 }\n    ],\n    \"unpaidBreakMinutes\": 30\n  },\n  {\n    \"employeeId\": \"EMP-7744\",\n    \"employeeClass\": \"FT\",\n    \"workDate\": \"2026-02-17\",\n    \"punches\": [\n      { \"kind\": \"WORK\", \"minutes\": 300 },\n      { \"kind\": \"HOLIDAY\", \"minutes\": 480 }\n    ],\n    \"unpaidBreakMinutes\": 30\n  }\n]\n\nSource file: ptoAccrual.ts\n```typescript\nexport type PunchKind = \"WORK\" | \"BREAK\" | \"HOLIDAY\";\n\nexport interface Punch {\n  kind: PunchKind;\n  minutes: number;\n}\n\nexport interface ShiftPayload {\n  employeeId: string;\n  employeeClass: \"FT\" | \"PT\";\n  workDate: string;\n  punches: Punch[];\n  unpaidBreakMinutes: number;\n}\n\nexport interface AccrualPolicy {\n  ptoHoursPerHourWorked: number;\n  partTimeMultiplier: number;\n  breakDeductionThresholdMinutes: number;\n}\n\nexport const DEFAULT_POLICY: AccrualPolicy = {\n  ptoHoursPerHourWorked: 0.08,\n  partTimeMultiplier: 0.5,\n  breakDeductionThresholdMinutes: 360,\n};\n\nexport function validatePayload(payload: ShiftPayload): string[] {\n  const issues: string[] = [];\n  if (!payload.employeeId) issues.push(\"missing employeeId\");\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.workDate)) {\n    issues.push(\"invalid workDate\");\n  }\n  if (payload.punches.some((p) => p.minutes < 0)) {\n    issues.push(\"negative punch minutes\");\n  }\n  if (payload.unpaidBreakMinutes < 0) {\n    issues.push(\"negative unpaidBreakMinutes\");\n  }\n  return issues;\n}\n\nexport function workedMinutes(\n  shift: ShiftPayload,\n  policy: AccrualPolicy = DEFAULT_POLICY,\n): number {\n  let total = 0;\n  for (const punch of shift.punches) {\n    if (punch.kind === \"WORK\") {\n      total += punch.minutes;\n    }\n  }\n  if (\n    total > policy.breakDeductionThresholdMinutes &&\n    shift.unpaidBreakMinutes > 0\n  ) {\n    total -= shift.unpaidBreakMinutes;\n  }\n  return Math.max(0, total);\n}\n\n// Holiday hours accrue at the full-time rate.\nexport function accruedHours(\n  shift: ShiftPayload,\n  policy: AccrualPolicy = DEFAULT_POLICY,\n): number {\n  const worked = workedMinutes(shift, policy);\n  if (worked <= 0) return 0;\n  const multiplier =\n    shift.employeeClass === \"PT\" ? policy.partTimeMultiplier : 1;\n  const raw = (worked / 60) * policy.ptoHoursPerHourWorked * multiplier;\n  return Math.round(raw * 100) / 100;\n}\n\nexport function accrualSummary(shifts: ShiftPayload[]): number {\n  const total = shifts.reduce(\n    (sum, shift) => sum + accruedHours(shift),\n    0,\n  );\n  return Math.round(total * 100) / 100;\n}\n```",
+    "question": "For the webhook payload, what PTO accrual in hours does accrualSummary return?",
+    "options": {
+      "A": "0.64 hours, deducting the unpaid break from both shifts too",
+      "B": "0.96 hours, omitting the part-time accrual multiplier",
+      "C": "1.32 hours, including holiday minutes in shift accrual",
+      "D": "0.68 hours, applying the break threshold and PT multiplier"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The part-time shift totals 450 WORK minutes, exceeds the 360 threshold, loses 30 break minutes to 420 (7 hours), and accrues 7 x 0.08 x 0.5 = 0.28; the full-time shift's 300 WORK minutes do not exceed 360 so no break is deducted and HOLIDAY minutes are skipped, accruing 5 x 0.08 = 0.40, for 0.68 total.",
+    "pair": ""
+  }
+]

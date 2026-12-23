@@ -1,0 +1,4 @@
+{
+  "q0142": {"answer": "D", "conf": 0.99, "why": "The code uses 31 - 20 = 11 covered days, and 186.50 x 11 / 30 rounds to 68.38."},
+  "q0165": {"answer": "D", "conf": 0.99, "why": "The supervisor learned on Monday February 9, so Thursday February 12 is the third business day."}
+}

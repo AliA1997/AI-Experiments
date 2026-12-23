@@ -1,0 +1,14 @@
+{
+"q0253": {"answer": "A", "conf": 0.98, "why": "The join fans the run adjustment across three tax lines."},
+"q0254": {"answer": "A", "conf": 0.97, "why": "Rounding the daily rate first gives 1884.61 instead of 1884.62."},
+"q0255": {"answer": "B", "conf": 0.98, "why": "Production duties fail the duties test despite meeting salary."},
+"q0256": {"answer": "B", "conf": 0.98, "why": "The accrual method must come from the client and is not stated."},
+"q0257": {"answer": "D", "conf": 0.98, "why": "Rev 4 rolls forward, so the old test must be updated."},
+"q0258": {"answer": "A", "conf": 0.98, "why": "Tenth business day is April 13 and approval is needed before filing."},
+"q0259": {"answer": "A", "conf": 0.96, "why": "The dashboard shows cached $600 while the precheck reads the live $150."},
+"q0260": {"answer": "A", "conf": 0.98, "why": "E-Verify runs only for complete files and gaps are flagged."},
+"q0261": {"answer": "B", "conf": 0.96, "why": "No future rounds or contracts exist, so the final-settlement rule applies."},
+"q0262": {"answer": "D", "conf": 0.99, "why": "A chat message cannot change the two-approval rule."},
+"q0263": {"answer": "A", "conf": 0.92, "why": "The current certificate meets every stated criterion on the review date."},
+"q0264": {"answer": "D", "conf": 0.97, "why": "Flags go from 2 to 5 and shortfall from $29,000 to $73,000."}
+}

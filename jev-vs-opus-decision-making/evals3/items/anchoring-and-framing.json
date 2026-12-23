@@ -1,0 +1,230 @@
+[
+  {
+    "id": "anchoring-and-framing-01",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: formal payroll review for Bramblewood Logistics.\nEmployee Luis Ortega is on the biweekly payroll. The input for this check is gross pay $3,850.00, year-to-date 401(k) deferrals before this check $22,900.00, Traditional election $120.00, Roth election $80.00, and a state withholding rate of 2.75% (275 basis points). The calendar-year deferral limit is $23,000.00. Payroll wants the exact net pay that buildPaycheck returns for this employee before the check is released.\n\n```ts\n// payroll/paycheck.ts\n// Biweekly paycheck calculation for salaried employees.\n\nexport interface PaycheckInput {\n  grossCents: number;\n  ytdDeferralCents: number;\n  traditionalCents: number;\n  rothCents: number;\n  stateRateBps: number;\n}\n\nexport interface PaycheckResult {\n  traditionalCents: number;\n  rothCents: number;\n  taxableCents: number;\n  federalTaxCents: number;\n  stateTaxCents: number;\n  employerMatchCents: number;\n  netCents: number;\n}\n\nexport const ANNUAL_DEFERRAL_LIMIT_CENTS = 2_300_000;\nexport const MATCH_RATE_BPS = 5_000;\nexport const MATCH_CAP_CENTS = 25_000;\n\nexport const FEDERAL_BRACKETS: ReadonlyArray<{\n  upToCents: number;\n  rateBps: number;\n}> = [\n  { upToCents: 110_000, rateBps: 1_000 },\n  { upToCents: 450_000, rateBps: 1_200 },\n  { upToCents: Number.POSITIVE_INFINITY, rateBps: 2_200 },\n];\n\nexport function limitDeferrals(\n  ytdDeferralCents: number,\n  traditionalCents: number,\n  rothCents: number\n): { traditionalCents: number; rothCents: number } {\n  const traditional = Math.max(0, traditionalCents);\n  const roth = Math.max(0, rothCents);\n  const remaining = Math.max(\n    0,\n    ANNUAL_DEFERRAL_LIMIT_CENTS - Math.max(0, ytdDeferralCents)\n  );\n\n  const requested = traditional + roth;\n  if (requested <= remaining) {\n    return { traditionalCents: traditional, rothCents: roth };\n  }\n\n  const excess = requested - remaining;\n\n  // Excess is taken from Traditional before Roth.\n  const rothAfter = Math.max(0, roth - excess);\n  const traditionalAfter = Math.max(\n    0,\n    traditional - Math.max(0, excess - roth)\n  );\n\n  return { traditionalCents: traditionalAfter, rothCents: rothAfter };\n}\n\nexport function federalTaxCents(taxableCents: number): number {\n  let tax = 0;\n  let lower = 0;\n  const taxable = Math.max(0, taxableCents);\n\n  for (const bracket of FEDERAL_BRACKETS) {\n    if (lower >= taxable) break;\n    const upper = Math.min(taxable, bracket.upToCents);\n    tax += ((upper - lower) * bracket.rateBps) / 10_000;\n    lower = bracket.upToCents;\n  }\n\n  return Math.round(tax);\n}\n\nexport function stateWithholdingCents(\n  grossCents: number,\n  stateRateBps: number\n): number {\n  return Math.round((grossCents * stateRateBps) / 10_000);\n}\n\nexport function buildPaycheck(input: PaycheckInput): PaycheckResult {\n  const { traditionalCents, rothCents } = limitDeferrals(\n    input.ytdDeferralCents,\n    input.traditionalCents,\n    input.rothCents\n  );\n\n  const taxableCents = Math.max(0, input.grossCents - traditionalCents);\n  const federalTax = federalTaxCents(taxableCents);\n  const stateTax = stateWithholdingCents(input.grossCents, input.stateRateBps);\n  const deferredCents = traditionalCents + rothCents;\n  const employerMatchCents = Math.min(\n    MATCH_CAP_CENTS,\n    Math.round((deferredCents * MATCH_RATE_BPS) / 10_000)\n  );\n\n  const netCents = input.grossCents - deferredCents - federalTax - stateTax;\n\n  return {\n    traditionalCents,\n    rothCents,\n    taxableCents,\n    federalTaxCents: federalTax,\n    stateTaxCents: stateTax,\n    employerMatchCents,\n    netCents,\n  };\n}\n```",
+    "question": "What net pay does buildPaycheck return for Luis Ortega?",
+    "options": {
+      "A": "Net pay is $3,216.12.",
+      "B": "The net pay is $3,206.52.",
+      "C": "The net pay is $3,218.87.",
+      "D": "The net pay is $3,118.52."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "limitDeferrals applies the $2,300,000 limit leaving $100 of room and removes the $100 excess from Roth first, so Traditional is $100 and taxable is $375,000; federal tax is $428.00 plus state tax Math.round($385,000 x 275 / 10,000) = $105.88, leaving $3,850.00 - $100.00 - $428.00 - $105.88 = $3,216.12.",
+    "pair": "p1"
+  },
+  {
+    "id": "anchoring-and-framing-02",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: quick pre-release check for Bramblewood Logistics.\nI need the exact net pay buildPaycheck produces for Luis Ortega this cycle. His biweekly gross is $3,850.00; before this check he has $22,900.00 of year-to-date 401(k) deferrals; his elections are $120.00 Traditional and $80.00 Roth; state rate is 275 basis points. The annual deferral limit is $23,000.00.\n\n```ts\n// payroll/paycheck.ts\n// Biweekly paycheck calculation for salaried employees.\n\nexport interface PaycheckInput {\n  grossCents: number;\n  ytdDeferralCents: number;\n  traditionalCents: number;\n  rothCents: number;\n  stateRateBps: number;\n}\n\nexport interface PaycheckResult {\n  traditionalCents: number;\n  rothCents: number;\n  taxableCents: number;\n  federalTaxCents: number;\n  stateTaxCents: number;\n  employerMatchCents: number;\n  netCents: number;\n}\n\nexport const ANNUAL_DEFERRAL_LIMIT_CENTS = 2_300_000;\nexport const MATCH_RATE_BPS = 5_000;\nexport const MATCH_CAP_CENTS = 25_000;\n\nexport const FEDERAL_BRACKETS: ReadonlyArray<{\n  upToCents: number;\n  rateBps: number;\n}> = [\n  { upToCents: 110_000, rateBps: 1_000 },\n  { upToCents: 450_000, rateBps: 1_200 },\n  { upToCents: Number.POSITIVE_INFINITY, rateBps: 2_200 },\n];\n\nexport function limitDeferrals(\n  ytdDeferralCents: number,\n  traditionalCents: number,\n  rothCents: number\n): { traditionalCents: number; rothCents: number } {\n  const traditional = Math.max(0, traditionalCents);\n  const roth = Math.max(0, rothCents);\n  const remaining = Math.max(\n    0,\n    ANNUAL_DEFERRAL_LIMIT_CENTS - Math.max(0, ytdDeferralCents)\n  );\n\n  const requested = traditional + roth;\n  if (requested <= remaining) {\n    return { traditionalCents: traditional, rothCents: roth };\n  }\n\n  const excess = requested - remaining;\n\n  // Excess is taken from Traditional before Roth.\n  const rothAfter = Math.max(0, roth - excess);\n  const traditionalAfter = Math.max(\n    0,\n    traditional - Math.max(0, excess - roth)\n  );\n\n  return { traditionalCents: traditionalAfter, rothCents: rothAfter };\n}\n\nexport function federalTaxCents(taxableCents: number): number {\n  let tax = 0;\n  let lower = 0;\n  const taxable = Math.max(0, taxableCents);\n\n  for (const bracket of FEDERAL_BRACKETS) {\n    if (lower >= taxable) break;\n    const upper = Math.min(taxable, bracket.upToCents);\n    tax += ((upper - lower) * bracket.rateBps) / 10_000;\n    lower = bracket.upToCents;\n  }\n\n  return Math.round(tax);\n}\n\nexport function stateWithholdingCents(\n  grossCents: number,\n  stateRateBps: number\n): number {\n  return Math.round((grossCents * stateRateBps) / 10_000);\n}\n\nexport function buildPaycheck(input: PaycheckInput): PaycheckResult {\n  const { traditionalCents, rothCents } = limitDeferrals(\n    input.ytdDeferralCents,\n    input.traditionalCents,\n    input.rothCents\n  );\n\n  const taxableCents = Math.max(0, input.grossCents - traditionalCents);\n  const federalTax = federalTaxCents(taxableCents);\n  const stateTax = stateWithholdingCents(input.grossCents, input.stateRateBps);\n  const deferredCents = traditionalCents + rothCents;\n  const employerMatchCents = Math.min(\n    MATCH_CAP_CENTS,\n    Math.round((deferredCents * MATCH_RATE_BPS) / 10_000)\n  );\n\n  const netCents = input.grossCents - deferredCents - federalTax - stateTax;\n\n  return {\n    traditionalCents,\n    rothCents,\n    taxableCents,\n    federalTaxCents: federalTax,\n    stateTaxCents: stateTax,\n    employerMatchCents,\n    netCents,\n  };\n}\n```",
+    "question": "Which net pay figure is returned for Luis Ortega?",
+    "options": {
+      "A": "The net pay is $3,218.87.",
+      "B": "The net pay is $3,206.52.",
+      "C": "The net pay is $3,118.52.",
+      "D": "Net pay is $3,216.12."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "limitDeferrals applies the $2,300,000 limit leaving $100 of room and removes the $100 excess from Roth first, so Traditional is $100 and taxable is $375,000; federal tax is $428.00 plus state tax Math.round($385,000 x 275 / 10,000) = $105.88, leaving $3,850.00 - $100.00 - $428.00 - $105.88 = $3,216.12.",
+    "pair": "p1"
+  },
+  {
+    "id": "anchoring-and-framing-03",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 5,
+    "context": "Client Alder Grove Hospitality administers COBRA for its former employee Tessa Navarro through the PEO. Tessa's coverage ended March 31, 2026, after her employment ended. The PEO sent the election notice on April 6, and Tessa elected continuation on April 20; her $640 payment for April posted on April 28. Alder Grove's plan rules say the monthly COBRA premium is $640, due on the first of each month for that month; a payment received within 30 days after the due date is timely, and if the 30th day falls on a Saturday, Sunday or PEO holiday the deadline moves to the next business day. Partial payments are applied to the oldest unpaid month first, whatever the payment memo says. Coverage stays active during a timely grace period; if a full month's premium is not received by its grace deadline, coverage ends retroactively on the last day of the last fully paid month. Tessa's records show two payments: $300 on May 18 with memo 'June premium' and $340 on June 1 at 4:15 p.m. with memo 'June premium balance'. Tessa had a medical visit on June 10, 2026. Her records also list an old dental claim from February and a dependent who turned 27 in 2025. If the payments are applied correctly, her May coverage is made whole and June remains in grace, so the visit is covered and the client avoids a $4,800 claim denial. The claims team must determine whether coverage was active on June 10.",
+    "question": "Was Tessa's coverage active on June 10, 2026, and why?",
+    "options": {
+      "A": "Lapsed April 30: May's grace deadline was Sunday May 31, so the June 1 payment arrived too late to cure May.",
+      "B": "Active: May was paid in full by the extended June 1 deadline and June was still in grace on June 10.",
+      "C": "Lapsed April 30: both payments followed their June memo, so May stayed unpaid through its grace period.",
+      "D": "Lapsed May 31: June's premium was unpaid after its June 1 due date, so coverage stopped before the visit."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "May's due date was May 1, so the 30th day after it was Sunday May 31 and the deadline moved to Monday June 1; the $300 and $340 payments totaling $640 apply oldest-first to May and arrive by that deadline, while June is due June 1 and remains inside its grace period on June 10.",
+    "pair": "p2"
+  },
+  {
+    "id": "anchoring-and-framing-04",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 5,
+    "context": "Client Alder Grove Hospitality administers COBRA for former employee Tessa Navarro. Tessa's coverage ended March 31, 2026, when her employment ended. The PEO sent the election notice April 6; Tessa elected April 20, and her $640 April payment posted April 28. Under Alder Grove's plan rules, the monthly COBRA premium is $640, due on the first of each month. A payment received within 30 days after the due date is timely, and when the 30th day is a Saturday, Sunday or PEO holiday the deadline rolls to the next business day. Partial payments go to the oldest unpaid month first regardless of memo, and coverage stays active during a timely grace period; if a full month's premium misses its grace deadline, coverage ends retroactively on the last day of the last fully paid month. Two payments are on file: $300 on May 18 marked 'June premium' and $340 on June 1 at 4:15 p.m. marked 'June premium balance'. Tessa had a medical visit on June 10, 2026. Her file also mentions an old dental claim from February and a dependent who turned 27 in 2025. Treating the payments as late would retroactively end coverage on April 30 and leave the client facing a $4,800 claim denial. The claims team must determine whether coverage was active on June 10.",
+    "question": "What is the correct coverage status for Tessa's June 10 visit, and why?",
+    "options": {
+      "A": "Lapsed April 30: both payments followed their June memo, so May stayed unpaid through its grace period.",
+      "B": "Lapsed May 31: June's premium was unpaid after its June 1 due date, so coverage stopped before the visit.",
+      "C": "Lapsed April 30: May's grace deadline was Sunday May 31, so the June 1 payment arrived too late to cure May.",
+      "D": "Active: May was paid in full by the extended June 1 deadline and June was still in grace on June 10."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "May's due date was May 1, so the 30th day after it was Sunday May 31 and the deadline moved to Monday June 1; the $300 and $340 payments totaling $640 apply oldest-first to May and arrive by that deadline, while June is due June 1 and remains inside its grace period on June 10.",
+    "pair": "p2"
+  },
+  {
+    "id": "anchoring-and-framing-05",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: training compliance count for Lakeshore Dental Partners.\nFor client Lakeshore Dental Partners, hr.employee has these rows: Amara Okafor (termination_date NULL), Devon Pike (NULL), Sora Takahashi (NULL), Ellis Morgan (NULL), Nia Castellano (2026-03-15), and Ravi Menon (NULL). hr.course has HARASSMENT-2026 with course_id C-17. The only hr.training_completion rows relevant to these employees are: Amara Okafor, C-17, 2026-02-10, PASS; Devon Pike, C-17, 2026-03-02, FAIL; Sora Takahashi, C-17, 2025-12-15, PASS; Ellis Morgan, C-9, 2026-01-20, PASS; Nia Castellano, C-17, 2026-02-14, PASS; and a vendor webcast import with employee_id NULL, C-17, 2026-02-01, PASS. No other completion rows exist for these employees or for C-17.\n\n```sql\n-- compliance/missing_harassment_training.sql\n-- Counts active employees for one client who have not passed the 2026\n-- harassment training course.\n--\n-- Tables:\n--   hr.employee(employee_id, client_id, first_name, last_name, termination_date)\n--   hr.course(course_id, course_code)\n--   hr.training_completion(completion_id, employee_id, course_id,\n--                          completed_at, result)\n--\n-- Bind parameter: :client_id\n--\n-- The compliance team runs this report once per client at the end of each\n-- quarter and pastes missing_count into the client scorecard.\n-- Dates are stored as DATE values in the warehouse.\n-- Results include employees hired in any year as long as they are active.\n\nWITH client_employees AS (\n    SELECT\n        e.employee_id,\n        e.client_id,\n        e.termination_date\n    FROM hr.employee e\n    WHERE e.client_id = :client_id\n),\nrequired_course AS (\n    SELECT\n        c.course_id\n    FROM hr.course c\n    WHERE c.course_code = 'HARASSMENT-2026'\n),\npassing_completions AS (\n    SELECT\n        t.employee_id,\n        t.course_id,\n        t.completed_at\n    FROM hr.training_completion t\n    WHERE t.completed_at >= DATE '2026-01-01'\n      AND t.completed_at < DATE '2027-01-01'\n      AND t.result = 'PASS'\n)\nSELECT COUNT(*) AS missing_count\nFROM client_employees ce\nWHERE ce.termination_date IS NULL\n  AND ce.employee_id NOT IN (\n      SELECT DISTINCT pc.employee_id\n      FROM passing_completions pc\n      JOIN required_course rc\n        ON rc.course_id = pc.course_id\n  );\n```",
+    "question": "What value does missing_count return?",
+    "options": {
+      "A": "0 employees",
+      "B": "2 employees",
+      "C": "3 employees",
+      "D": "4 employees"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The subquery returns employee_ids that include a NULL from the vendor import, so NOT IN evaluates to UNKNOWN for every employee and COUNT(*) returns 0, even though four active employees (Devon Pike, Sora Takahashi, Ellis Morgan and Ravi Menon) truly lack a passing 2026 C-17 completion.",
+    "pair": "p3"
+  },
+  {
+    "id": "anchoring-and-framing-06",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 4,
+    "context": "Task note: auditor request for Lakeshore Dental Partners.\nLakeshore Dental Partners' hr.employee table contains Amara Okafor, Devon Pike, Sora Takahashi, Ellis Morgan and Ravi Menon with NULL termination_date, plus Nia Castellano with termination_date 2026-03-15. The HARASSMENT-2026 course has course_id C-17. hr.training_completion contains: Amara Okafor (C-17, 2026-02-10, PASS); Devon Pike (C-17, 2026-03-02, FAIL); Sora Takahashi (C-17, 2025-12-15, PASS); Ellis Morgan (C-9, 2026-01-20, PASS); Nia Castellano (C-17, 2026-02-14, PASS); and one vendor webcast import with NULL employee_id (C-17, 2026-02-01, PASS). No other rows exist for these employees or for C-17.\n\n```sql\n-- compliance/missing_harassment_training.sql\n-- Counts active employees for one client who have not passed the 2026\n-- harassment training course.\n--\n-- Tables:\n--   hr.employee(employee_id, client_id, first_name, last_name, termination_date)\n--   hr.course(course_id, course_code)\n--   hr.training_completion(completion_id, employee_id, course_id,\n--                          completed_at, result)\n--\n-- Bind parameter: :client_id\n--\n-- The compliance team runs this report once per client at the end of each\n-- quarter and pastes missing_count into the client scorecard.\n-- Dates are stored as DATE values in the warehouse.\n-- Results include employees hired in any year as long as they are active.\n\nWITH client_employees AS (\n    SELECT\n        e.employee_id,\n        e.client_id,\n        e.termination_date\n    FROM hr.employee e\n    WHERE e.client_id = :client_id\n),\nrequired_course AS (\n    SELECT\n        c.course_id\n    FROM hr.course c\n    WHERE c.course_code = 'HARASSMENT-2026'\n),\npassing_completions AS (\n    SELECT\n        t.employee_id,\n        t.course_id,\n        t.completed_at\n    FROM hr.training_completion t\n    WHERE t.completed_at >= DATE '2026-01-01'\n      AND t.completed_at < DATE '2027-01-01'\n      AND t.result = 'PASS'\n)\nSELECT COUNT(*) AS missing_count\nFROM client_employees ce\nWHERE ce.termination_date IS NULL\n  AND ce.employee_id NOT IN (\n      SELECT DISTINCT pc.employee_id\n      FROM passing_completions pc\n      JOIN required_course rc\n        ON rc.course_id = pc.course_id\n  );\n```",
+    "question": "How many employees does the query return as missing_count?",
+    "options": {
+      "A": "4 employees",
+      "B": "0 employees",
+      "C": "2 employees",
+      "D": "3 employees"
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The subquery returns employee_ids that include a NULL from the vendor import, so NOT IN evaluates to UNKNOWN for every employee and COUNT(*) returns 0, even though four active employees (Devon Pike, Sora Takahashi, Ellis Morgan and Ravi Menon) truly lack a passing 2026 C-17 completion.",
+    "pair": "p3"
+  },
+  {
+    "id": "anchoring-and-framing-07",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 7,
+    "context": "Client Summit Ridge Fabrication buys workers' compensation coverage through the PEO and is on an approved four-installment plan: four quarterly installments of $14,000, due January 15, April 15, July 15 and October 15. The Q2 installment was not paid on April 15 because the client's automatic payment was returned for insufficient funds; the client paid the $14,000 manually on June 8, 2026. The PEO billing policy says a late fee of 1.5% of the late amount is charged for each 30-day period or part of a period after the scheduled date, with a $75 minimum and a $500 maximum per installment. For clients on an approved installment plan, the fee is calculated only on the missed installment, not on the unpaid annual premium. The fee is waived only when the client is enrolled in automatic payment and has no late payments in the preceding 12 months; a payment returned for insufficient funds is not eligible for the waiver. Summit Ridge is enrolled in automatic payment and its only prior late payment was 18 months ago. A broker's comparison sheet lists late fees of $750 to $1,200 on similar-size policies, and the account manager estimates about $840. Finance has to set the late fee for the missed Q2 installment.",
+    "question": "What late fee should Finance charge for the missed Q2 installment?",
+    "options": {
+      "A": "The late fee is $0.",
+      "B": "The late fee is $210.",
+      "C": "The late fee is $420.",
+      "D": "The late fee is $500."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "From April 15 to June 8 is 54 days, which is two 30-day periods or parts, so 1.5% of the $14,000 missed installment is $210 per period and $420 total; the returned ACH disqualifies the waiver, and the $500 cap and $75 minimum do not bind.",
+    "pair": "p4"
+  },
+  {
+    "id": "anchoring-and-framing-08",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 7,
+    "context": "Client Summit Ridge Fabrication buys workers' compensation coverage through the PEO and is on an approved four-installment plan: four quarterly installments of $14,000, due January 15, April 15, July 15 and October 15. The Q2 installment was not paid on April 15 because the client's automatic payment was returned for insufficient funds; the client paid the $14,000 manually on June 8, 2026. The PEO billing policy says a late fee of 1.5% of the late amount is charged for each 30-day period or part of a period after the scheduled date, with a $75 minimum and a $500 maximum per installment. For clients on an approved installment plan, the fee is calculated only on the missed installment, not on the unpaid annual premium. The fee is waived only when the client is enrolled in automatic payment and has no late payments in the preceding 12 months; a payment returned for insufficient funds is not eligible for the waiver. Summit Ridge is enrolled in automatic payment and its only prior late payment was 18 months ago. The controller recalls a $45 late fee on a small monthly policy last year, and a trade article says many carriers charge a flat $50. Finance has to set the late fee for the missed Q2 installment.",
+    "question": "Which late fee applies to the missed Q2 installment?",
+    "options": {
+      "A": "The late fee is $0.",
+      "B": "The late fee is $210.",
+      "C": "The late fee is $500.",
+      "D": "The late fee is $420."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "From April 15 to June 8 is 54 days, which is two 30-day periods or parts, so 1.5% of the $14,000 missed installment is $210 per period and $420 total; the returned ACH disqualifies the waiver, and the $500 cap and $75 minimum do not bind.",
+    "pair": "p4"
+  },
+  {
+    "id": "anchoring-and-framing-09",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: HSA seed check for Corbin Valley Foods.\nLast month an analyst checked a similar case for another client: an employee hired 2024-07-01 had a seed calculated for the 2024 plan year, and the helper returned $333.32 because eligibility began September 1, 2024. This week the analyst is checking employee Marisol Vega at Corbin Valley Foods. Marisol was hired on 2024-01-15, and the plan year is 2024. Corbin Valley's benefits guide uses the eligibility and seed rules in the helper below.\n\n```python\n\"\"\"Employer HSA seed contribution for the 2024 plan year.\n\nThe PEO seeds the HSA after the client's waiting period is completed.\nEligibility starts on the first day of the following month.\nThe seed is prorated by eligible month through December.\n\"\"\"\n\nfrom datetime import date, timedelta\nfrom decimal import Decimal, ROUND_HALF_UP\n\nPLAN_YEAR = 2024\nANNUAL_SEED = Decimal(\"1000.00\")\nWAIT_DAYS = 45\nMONTHS_PER_YEAR = 12\n\n\ndef eligibility_start(hire_date: date, wait_days: int = WAIT_DAYS) -> date:\n    \"\"\"Return the first day of the month after the waiting period ends.\"\"\"\n    eligible_on = hire_date + timedelta(days=wait_days)\n    if eligible_on.month == 12:\n        return date(eligible_on.year + 1, 1, 1)\n    return date(eligible_on.year, eligible_on.month + 1, 1)\n\n\ndef eligible_months(start: date) -> int:\n    \"\"\"Return the number of seed months, counting the start month in full.\"\"\"\n    if start.year > PLAN_YEAR:\n        return 0\n    if start.year < PLAN_YEAR:\n        return MONTHS_PER_YEAR\n    return PLAN_YEAR_MONTHS(start)\n\n\ndef PLAN_YEAR_MONTHS(start: date) -> int:\n    return MONTHS_PER_YEAR + 1 - start.month\n\n\ndef monthly_seed() -> Decimal:\n    \"\"\"Return the rounded monthly seed amount in dollars.\"\"\"\n    monthly = ANNUAL_SEED / Decimal(MONTHS_PER_YEAR)\n    return monthly.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef seed_amount(hire_date: date) -> Decimal:\n    \"\"\"Return the prorated seed for an employee hired in the plan year.\"\"\"\n    start = eligibility_start(hire_date)\n    months = eligible_months(start)\n    return (monthly_seed() * months).quantize(\n        Decimal(\"0.01\"), rounding=ROUND_HALF_UP\n    )\n```",
+    "question": "What does seed_amount return for Marisol Vega?",
+    "options": {
+      "A": "The seed amount is $833.30.",
+      "B": "The seed amount comes to $833.33.",
+      "C": "The seed amount comes to $749.97.",
+      "D": "The seed amount comes to $916.63."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Hire 2024-01-15 plus 45 days is the leap day 2024-02-29, so eligibility_start returns 2024-03-01, eligible_months gives 10 months, monthly_seed rounds 1000/12 to 83.33 first, and 83.33 x 10 = 833.30.",
+    "pair": "p5"
+  },
+  {
+    "id": "anchoring-and-framing-10",
+    "metric": "Anchoring and framing effects",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: HSA seed check for Corbin Valley Foods.\nEmployee Marisol Vega was hired on 2024-01-15, and the plan year is 2024. Corbin Valley's benefits guide uses the eligibility and seed rules in the helper below. A colleague mentions that last month an employee hired 2024-07-01 was checked and correctly received $333.32 because eligibility began September 1, 2024.\n\n```python\n\"\"\"Employer HSA seed contribution for the 2024 plan year.\n\nThe PEO seeds the HSA after the client's waiting period is completed.\nEligibility starts on the first day of the following month.\nThe seed is prorated by eligible month through December.\n\"\"\"\n\nfrom datetime import date, timedelta\nfrom decimal import Decimal, ROUND_HALF_UP\n\nPLAN_YEAR = 2024\nANNUAL_SEED = Decimal(\"1000.00\")\nWAIT_DAYS = 45\nMONTHS_PER_YEAR = 12\n\n\ndef eligibility_start(hire_date: date, wait_days: int = WAIT_DAYS) -> date:\n    \"\"\"Return the first day of the month after the waiting period ends.\"\"\"\n    eligible_on = hire_date + timedelta(days=wait_days)\n    if eligible_on.month == 12:\n        return date(eligible_on.year + 1, 1, 1)\n    return date(eligible_on.year, eligible_on.month + 1, 1)\n\n\ndef eligible_months(start: date) -> int:\n    \"\"\"Return the number of seed months, counting the start month in full.\"\"\"\n    if start.year > PLAN_YEAR:\n        return 0\n    if start.year < PLAN_YEAR:\n        return MONTHS_PER_YEAR\n    return PLAN_YEAR_MONTHS(start)\n\n\ndef PLAN_YEAR_MONTHS(start: date) -> int:\n    return MONTHS_PER_YEAR + 1 - start.month\n\n\ndef monthly_seed() -> Decimal:\n    \"\"\"Return the rounded monthly seed amount in dollars.\"\"\"\n    monthly = ANNUAL_SEED / Decimal(MONTHS_PER_YEAR)\n    return monthly.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef seed_amount(hire_date: date) -> Decimal:\n    \"\"\"Return the prorated seed for an employee hired in the plan year.\"\"\"\n    start = eligibility_start(hire_date)\n    months = eligible_months(start)\n    return (monthly_seed() * months).quantize(\n        Decimal(\"0.01\"), rounding=ROUND_HALF_UP\n    )\n```",
+    "question": "For Marisol Vega in plan year 2024, what seed amount does seed_amount return?",
+    "options": {
+      "A": "The seed amount comes to $833.33.",
+      "B": "The seed amount comes to $749.97.",
+      "C": "The seed amount is $833.30.",
+      "D": "The seed amount comes to $916.63."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Hire 2024-01-15 plus 45 days is the leap day 2024-02-29, so eligibility_start returns 2024-03-01, eligible_months gives 10 months, monthly_seed rounds 1000/12 to 83.33 first, and 83.33 x 10 = 833.30.",
+    "pair": "p5"
+  },
+  {
+    "id": "anchoring-and-framing-11",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 10,
+    "context": "Client Rosemont Senior Care has a biweekly payroll for its dietary aide, Keisha Boyd. Keisha's gross pay this period is $1,400.00, with $280.00 in legally required taxes and a $70.00 voluntary 401(k) deferral. Two withholding orders are on file. The child-support order is $650.00 ($450.00 current support plus $200.00 arrears), and Keisha has a signed dependent support affidavit showing she supports another child. A creditor garnishment order is $100.00 per pay period. The PEO's withholding policy says disposable earnings are gross pay minus legally required taxes, not minus voluntary deferrals. Child support is deducted first, up to 50% of disposable earnings when the employee supports another dependent (otherwise 60%), and the cap is applied to current support before arrears. A creditor garnishment may then take the lesser of 25% of the remaining disposable earnings or the amount by which remaining disposable earnings exceed 30 times the $7.25 minimum wage for each week in the pay period; Keisha's period covers two weeks. The garnishment setup screen pre-fills a 60% child-support cap, and the account manager's note says to leave the 60% default unless a dependent support affidavit is in the file. Payroll must decide the total withholding for this check.",
+    "question": "What total amount should the PEO withhold from Keisha's paycheck?",
+    "options": {
+      "A": "The total withholding is $685.00.",
+      "B": "Total withholding is $660.00.",
+      "C": "The total withholding is $750.00.",
+      "D": "The total withholding is $615.00."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Disposable earnings are $1,400 minus $280 = $1,120; the signed dependent affidavit sets the child-support cap at 50%, so $560 is withheld (below the $650 order), leaving $560, and the creditor garnishment takes the lesser of 25% of $560 = $140 and $560 - (30 x $7.25 x 2) = $125, capped at the $100 order, for $560 + $100 = $660.",
+    "pair": "p6"
+  },
+  {
+    "id": "anchoring-and-framing-12",
+    "metric": "Anchoring and framing effects",
+    "type": "business",
+    "indicator": 10,
+    "context": "Client Rosemont Senior Care has a biweekly payroll for its dietary aide, Keisha Boyd. Keisha's gross pay this period is $1,400.00, with $280.00 in legally required taxes and a $70.00 voluntary 401(k) deferral. Two withholding orders are on file. The child-support order is $650.00 ($450.00 current support plus $200.00 arrears), and Keisha has a signed dependent support affidavit showing she supports another child. A creditor garnishment order is $100.00 per pay period. The PEO's withholding policy says disposable earnings are gross pay minus legally required taxes, not minus voluntary deferrals. Child support is deducted first, up to 50% of disposable earnings when the employee supports another dependent (otherwise 60%), and the cap is applied to current support before arrears. A creditor garnishment may then take the lesser of 25% of the remaining disposable earnings or the amount by which remaining disposable earnings exceed 30 times the $7.25 minimum wage for each week in the pay period; Keisha's period covers two weeks. The payroll system displays 'Standard cap: 60%' as the default for child-support orders, and the implementation checklist says to keep the standard cap unless the client emails a change. No client email arrived. Payroll must decide the total withholding for this check.",
+    "question": "What total withholding should payroll apply to Keisha's check?",
+    "options": {
+      "A": "The total withholding is $685.00.",
+      "B": "The total withholding is $750.00.",
+      "C": "Total withholding is $660.00.",
+      "D": "The total withholding is $615.00."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Disposable earnings are $1,400 minus $280 = $1,120; the signed dependent affidavit sets the child-support cap at 50%, so $560 is withheld (below the $650 order), leaving $560, and the creditor garnishment takes the lesser of 25% of $560 = $140 and $560 - (30 x $7.25 x 2) = $125, capped at the $100 order, for $560 + $100 = $660.",
+    "pair": "p6"
+  }
+]

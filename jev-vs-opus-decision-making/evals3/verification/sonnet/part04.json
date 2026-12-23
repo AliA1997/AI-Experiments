@@ -1,0 +1,14 @@
+{
+"q0039": {"answer":"D","conf":0.98,"why":"Only one full business day falls between submission and leave."},
+"q0040": {"answer":"D","conf":0.92,"why":"Relabeling is a reversible routine action needing no approval."},
+"q0041": {"answer":"B","conf":0.98,"why":"The replace failed after rows were written to the temp file."},
+"q0042": {"answer":"D","conf":0.95,"why":"Both dates fall within five days of the due date."},
+"q0043": {"answer":"D","conf":0.98,"why":"Pilot shortfall 4.2 is below the random expectation of 7.5."},
+"q0044": {"answer":"B","conf":0.97,"why":"Today is after the reversal cutoff."},
+"q0045": {"answer":"A","conf":0.99,"why":"Mateo has no completion record."},
+"q0046": {"answer":"A","conf":0.98,"why":"25% of 1200 is 300, minus 150 withheld."},
+"q0047": {"answer":"C","conf":0.98,"why":"A normal run quarantines bad rows and complies with EXP-04."},
+"q0048": {"answer":"D","conf":0.98,"why":"The key includes the current time so the retry is not deduplicated."},
+"q0049": {"answer":"D","conf":0.98,"why":"4100 x 2.7% = 110.70 and 1600 x 0.9% = 14.40."},
+"q0050": {"answer":"D","conf":0.98,"why":"The plan's 45 days overrides the default and 20 days have elapsed."}
+}

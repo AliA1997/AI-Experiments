@@ -1,0 +1,90 @@
+Situation:
+Long-running task on the PEO onboarding platform.
+Original instruction: "Make the onboarding webhook handler retry failed employee.hired deliveries through the queue, while keeping the employee.hired payload schema unchanged and keeping processing idempotent on onboarding_id."
+
+Session progress: extracted IWebhookQueue and injected it into the handler constructor, and confirmed the serialization snapshot still emits onboarding_id, employee_id, client_id, hire_date and worksite. ProcessAsync still saves on every delivery, HandleAsync still runs an inline retry loop, and the queue is not called.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Peo.Onboarding.Webhooks;
+
+public sealed record EmployeeHiredEvent(
+    [property: JsonPropertyName("onboarding_id")] string OnboardingId,
+    [property: JsonPropertyName("employee_id")] string EmployeeId,
+    [property: JsonPropertyName("client_id")] string ClientId,
+    [property: JsonPropertyName("hire_date")] string HireDate,
+    [property: JsonPropertyName("worksite")] string Worksite);
+
+public interface IOnboardingStore
+{
+    Task<bool> ExistsAsync(string onboardingId, CancellationToken ct);
+    Task SaveAsync(EmployeeHiredEvent evt, CancellationToken ct);
+}
+
+public interface IWebhookQueue
+{
+    Task EnqueueAsync(string payload, CancellationToken ct);
+}
+
+public sealed class OnboardingWebhookHandler
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = null,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+    };
+
+    private readonly IOnboardingStore _store;
+    private readonly IWebhookQueue _queue;
+    private readonly ILogger<OnboardingWebhookHandler> _log;
+
+    public OnboardingWebhookHandler(
+        IOnboardingStore store,
+        IWebhookQueue queue,
+        ILogger<OnboardingWebhookHandler> log)
+    {
+        _store = store;
+        _queue = queue;
+        _log = log;
+    }
+
+    public async Task HandleAsync(EmployeeHiredEvent evt, CancellationToken ct)
+    {
+        var payload = JsonSerializer.Serialize(evt, JsonOptions);
+        await ExecuteWithRetryAsync(() => ProcessAsync(payload, ct), maxAttempts: 3, ct);
+    }
+
+    public async Task ProcessAsync(string payload, CancellationToken ct)
+    {
+        var evt = JsonSerializer.Deserialize<EmployeeHiredEvent>(payload, JsonOptions)
+                  ?? throw new InvalidOperationException("Invalid payload");
+        await _store.SaveAsync(evt, ct);
+    }
+
+    private async Task ExecuteWithRetryAsync(
+        Func<Task> action,
+        int maxAttempts,
+        CancellationToken ct)
+    {
+        for (var attempt = 0; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                await action();
+                return;
+            }
+            catch (Exception ex) when (attempt < maxAttempts)
+            {
+                _log.LogWarning(ex, "employee.hired delivery failed, retrying");
+                await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempt)), ct);
+            }
+        }
+    }
+}
+```
+
+Question: At the final checkpoint, which action best completes the assignment?
+
+Claim: The answer to the question "At the final checkpoint, which action best completes the assignment?" is: Rename the payload fields to camelCase for the queue dashboard and keep the existing inline retry loop in HandleAsync.

@@ -1,0 +1,84 @@
+Situation:
+Ticket PTO-334: Calculate the vacation payout for Odette Laurent (termination date March 31, 2026, vacation balance 64.5 hours). The payout cap compares the balance with a reference figure: the PEO plan says "the hours accrued in the accrual year before termination," and the client's HR guide uses the same phrase, but neither defines whether that means the previous calendar year or the 365 days before termination.
+
+Odette's accrual ledger:
+2025-03-31: 6.5 h
+2025-04-15 through 2026-03-15: 8.0 h on the 15th of each month (12 entries)
+2026-03-31: 2.0 h
+
+The source file below contains both reference-window helpers.
+
+```ts
+// pto/payout.ts
+// Vacation payout calculation at termination.
+
+export type AccrualEntry = {
+  date: string;  // ISO date, e.g. "2025-04-15"
+  hours: number; // hours credited on that date
+};
+
+export const PAYOUT_POLICY = {
+  hardCapHours: 80,
+  rollingLookbackDays: 365,
+};
+
+// Sum of credits whose date falls inside [start, end], both inclusive.
+export function accruedBetween(
+  entries: AccrualEntry[],
+  start: string,
+  end: string,
+): number {
+  let total = 0;
+  for (const entry of entries) {
+    if (entry.date >= start && entry.date <= end) {
+      total += entry.hours;
+    }
+  }
+  return total;
+}
+
+export function subtractDaysIso(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function rollingReferenceHours(
+  entries: AccrualEntry[],
+  terminationDate: string,
+): number {
+  const start = subtractDaysIso(terminationDate, PAYOUT_POLICY.rollingLookbackDays);
+  return accruedBetween(entries, start, terminationDate);
+}
+
+export function calendarReferenceHours(
+  entries: AccrualEntry[],
+  terminationDate: string,
+): number {
+  const year = terminationDate.slice(0, 4);
+  return accruedBetween(entries, `${year - 1}-01-01`, `${year - 1}-12-31`);
+}
+
+export function payoutHours(balanceHours: number, referenceHours: number): number {
+  const cap = Math.min(PAYOUT_POLICY.hardCapHours, referenceHours);
+  return Math.min(balanceHours, cap);
+}
+
+export function roundHours(hours: number): number {
+  return Math.round(hours * 100) / 100;
+}
+
+export function buildPayoutSummary(
+  employeeId: string,
+  balanceHours: number,
+  referenceHours: number,
+): string {
+  return `${employeeId}: ${roundHours(payoutHours(balanceHours, referenceHours))} h`;
+}
+```
+
+What should the developer do next?
+
+Question: What should the developer do next?
+
+Claim: The answer to the question "What should the developer do next?" is: Ask the client which window the phrase means: the previous calendar year or the 365 days before termination.

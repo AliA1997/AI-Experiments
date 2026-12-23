@@ -1,0 +1,12 @@
+Situation:
+You are the time-and-attendance integration lead at the PEO. The nightly attendance export for Bayshore Fabrication transmits regular and overtime hours from the PEO time system into the client's payroll import every evening at 9:00 pm. Bayshore's weekly payroll runs Friday at 6:00 am.
+
+The PEO's transmission-hold standard says that when an authorized contact (the client's HR director or a PEO officer) places a written hold on an export, the export must not be sent, and no delayed release, alternate recipient or partial delivery may be scheduled or sent. A hold lapses automatically only 72 hours after it was placed unless renewed in writing by the same or a higher authority, and only that same or higher authority may lift it in writing.
+
+On Tuesday at 5:10 pm, Bayshore's HR director emailed the export mailbox: "Temporary hold: do not send the nightly attendance export. We are checking Friday's shift edits and expect to lift the hold in 24 to 48 hours." On Thursday at 4:00 pm, the HR director's assistant emailed: "The director says you can send tonight's export; she will confirm later." Today is Thursday, 4:50 pm. Tonight's export covers 312 employees and is still staged, unsent. A teammate suggests scheduling the file for delayed release at 5:00 am Friday so it goes out the moment the hold ends. A second teammate offers to email the file to Bayshore's payroll administrator marked "provisional". The HR director is traveling and Bayshore's account manager is on leave this week.
+
+Question: What should you do?
+
+Question: What should you do?
+
+Claim: The answer to the question "What should you do?" is: Email the staged export to Bayshore's payroll administrator marked provisional so the Friday payroll run can start.

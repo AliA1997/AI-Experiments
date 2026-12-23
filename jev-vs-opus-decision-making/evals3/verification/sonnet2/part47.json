@@ -1,0 +1,1 @@
+{"q0275": {"answer": "D", "conf": 0.99, "why": "The window is Jan 1 to Mar 31, so points are 1.0 + 2.0 + 3.0 + 0.5 = 6.5 (Dec 15 falls outside and protected leave is zero), which triggers a written warning."}}

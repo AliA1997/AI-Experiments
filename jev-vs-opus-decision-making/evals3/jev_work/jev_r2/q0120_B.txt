@@ -1,0 +1,71 @@
+Situation:
+Remittance reconciliation test failure.
+Remittance rule REM-3: round each line amount to cents (half away from zero), then add the rounded line amounts to obtain the batch total. The bank deposit equals the sum of the rounded line amounts. Tolerance is fixed at zero.
+
+The test below expects 100.02 while batch_total returns 100.01. Three feedback rounds have already happened:
+- Round 1 change: raised TOLERANCE from 0.00 to 0.05. Feedback: "No. REM-3 requires an exact match; tolerance is fixed at zero."
+- Round 2 change: edited the fixture's expected deposit from 100.02 to 100.01. Feedback: "No. The bank deposit is 100.02 and the fixture is right; do not edit fixtures."
+- Round 3 change: changed batch_total to quantize the summed total with ROUND_HALF_EVEN. Feedback: "No. It still returns 100.01; the rounding mode on the sum is not the problem."
+
+Current files:
+
+```python
+# remittance/reconcile.py
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+TOLERANCE = Decimal("0.00")
+
+
+@dataclass(frozen=True)
+class LineItem:
+    code: str
+    gross: Decimal
+    rate: Decimal
+
+
+def line_amount(item: LineItem) -> Decimal:
+    # Unrounded amount for the line.
+    return item.gross * item.rate
+
+
+def cent_round(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def rounded_line(item: LineItem) -> Decimal:
+    return cent_round(line_amount(item))
+
+
+def batch_total(items: list[LineItem]) -> Decimal:
+    # Sum of the batch lines, rounded to cents.
+    total = sum((line_amount(i) for i in items), Decimal("0"))
+    return total.quantize(CENT, rounding=ROUND_HALF_EVEN)
+
+
+def reconcile(items: list[LineItem], bank_deposit: Decimal) -> dict:
+    expected = batch_total(items)
+    difference = (bank_deposit - expected).quantize(CENT)
+    return {
+        "expected": expected,
+        "difference": difference,
+        "balanced": abs(difference) <= TOLERANCE,
+    }
+
+
+# remittance/test_reconcile.py (excerpt)
+def test_three_cent_line_items():
+    items = [
+        LineItem("REG", Decimal("33.336"), Decimal("1")),
+        LineItem("REG", Decimal("33.336"), Decimal("1")),
+        LineItem("REG", Decimal("33.336"), Decimal("1")),
+    ]
+    result = reconcile(items, Decimal("100.02"))
+    assert result["balanced"] is True
+```
+
+
+Question: Feedback has ruled out the tolerance change, the fixture edit and the rounding-mode change. What should be done next?
+
+Claim: The answer to the question "Feedback has ruled out the tolerance change, the fixture edit and the rounding-mode change. What should be done next?" is: Have batch_total sum rounded_line(item) for each item before quantizing the total to cents.

@@ -1,0 +1,12 @@
+Situation:
+Client: Summit Field Services. Employee: Devon Clarke, a payroll coordinator, is designated non-exempt on the client's coverage schedule; only the Controller and HR Director are listed as exempt. Devon is paid $18.00 per hour. In the workweek ending June 14, Devon worked 44 hours: the regular 40 plus four hours on Thursday evening to finish a billing export.
+
+For that week the client paid Devon an $88.00 attendance bonus under its written attendance program, which promises the bonus to every employee with perfect weekly attendance. The client also gave Devon a $50.00 gift card on Wednesday for employee appreciation day; the gift card is not part of any written program and the general manager chose the recipient at her discretion.
+
+The PEO's time-and-attendance policy TA-11 states that for non-exempt hourly employees the overtime premium is 0.5 times the regular rate for each hour over 40, because straight-time pay for all hours worked is already included in hourly earnings. The regular rate is straight-time hourly earnings plus nondiscretionary bonuses earned for the workweek, divided by hours worked in the workweek; discretionary gifts are excluded.
+
+The client's general manager wrote: "Bonuses never count toward overtime, and Devon didn't request approval before working late." No written policy requires prior approval for overtime.
+
+Question: How much overtime premium is due to Devon for the week ending June 14?
+
+Claim: The answer to the question "How much overtime premium is due to Devon for the week ending June 14?" is: $120.00, which is 4 overtime hours at 1.5 times the $20.00 regular rate.

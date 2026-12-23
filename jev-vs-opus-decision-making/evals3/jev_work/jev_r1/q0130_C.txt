@@ -1,0 +1,17 @@
+Situation:
+Task: close out the weekly billing invoice for client Marlow Paving for the week ending Saturday, March 14, 2026, and mark the invoice complete only if it matches the close-out rules.
+
+PEO billing rules:
+- Timesheet approval: every daily timesheet for the week must be approved before close-out.
+- Hours worked: recorded daily hours include the 30-minute unpaid meal break; deduct 0.5 hours from each day whose recorded hours are greater than 6. A day with exactly 6 recorded hours has no deduction.
+- Holiday hours: Wednesday, March 11 is a client holiday. Holiday hours are paid at 1.5 times the regular rate and are excluded from the weekly 40-hour overtime threshold.
+- Overtime: hours worked over 40 in the week, after meal deductions and excluding holiday hours, are paid at 1.5 times the regular rate. Holiday hours are not paid again as overtime.
+- Service fee and total: the PEO service fee is 2.25% of gross wages, rounded to the nearest cent with half a cent rounded up. The invoice total is gross wages plus the service fee; employer taxes are billed on a separate schedule and are not part of this invoice.
+
+Employee on the invoice: regular rate $20.00 per hour. Daily entries for the week: Monday 10.0 worked; Tuesday 10.0 worked; Wednesday 8.0 holiday (no worked hours); Thursday 10.0 worked; Friday 10.0 worked; Saturday 3.0 worked. All daily timesheets are approved and signed.
+
+Billing system state: the invoice was generated with gross wages $1,150.00, service fee $25.88 and total $1,175.88, and the system marked the week ready for close-out. A separate note says the client's office was closed on Wednesday and their prior February invoice was paid on time.
+
+Question: What should the billing coordinator do next?
+
+Claim: The answer to the question "What should the billing coordinator do next?" is: Keep the invoice open and reissue it at $1,155.43 using the recorded hours without meal deductions.

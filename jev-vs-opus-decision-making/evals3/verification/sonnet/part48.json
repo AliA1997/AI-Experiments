@@ -1,0 +1,1 @@
+{"q0295": {"answer": "A", "conf": 0.99, "why": "The loader defaults a blank code to FL and the indexer assignment overwrites the FL entry, while the checklist requires rejecting the row and holding the run."}}

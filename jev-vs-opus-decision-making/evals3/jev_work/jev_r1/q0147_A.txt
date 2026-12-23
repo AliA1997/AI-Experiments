@@ -1,0 +1,67 @@
+Situation:
+Client services needs the benefits deduction arrears query for the schema in reports/BenefitsArrears.sql. Requirements: one row per active client (clients.status = 'A') that has at least one unreversed ledger amount from an active enrollment (enrollments.status = 'A'); exactly three columns named client_name, total_cents, and employee_count; total_cents is the sum of unreversed ledger amounts in whole cents; employee_count is the number of distinct employees with an unreversed ledger amount on an active enrollment; order by total_cents descending, then client_name ascending. The query runs on the client’s legacy read replica, so keep it within the replica’s limited SQL surface noted at the bottom of the schema file.
+
+```sql
+-- reports/BenefitsArrears.sql
+-- Benefits deduction arrears extract for client services.
+-- Target: benefits_ro read replica (legacy engine).
+
+CREATE TABLE benefits.clients (
+    client_id    INTEGER PRIMARY KEY,
+    client_name  TEXT    NOT NULL,
+    status       TEXT    NOT NULL       -- 'A' active, 'T' terminated
+);
+
+CREATE TABLE benefits.enrollments (
+    enrollment_id   INTEGER PRIMARY KEY,
+    employee_id     INTEGER NOT NULL,
+    client_id       INTEGER NOT NULL,
+    plan_code       TEXT    NOT NULL,   -- MED, DEN, VIS
+    status          TEXT    NOT NULL,   -- 'A' active, 'T' terminated
+    effective_date  DATE    NOT NULL
+);
+
+CREATE TABLE benefits.deduction_ledger (
+    ledger_id       INTEGER PRIMARY KEY,
+    enrollment_id   INTEGER NOT NULL,
+    period_start    DATE    NOT NULL,
+    amount_cents    INTEGER NOT NULL,   -- positive = owed by employee
+    reversed        INTEGER NOT NULL DEFAULT 0
+);
+
+-- Seed rows mirrored from the Q2 extract
+INSERT INTO benefits.clients VALUES
+    (1, 'Cedar Point Dental', 'A'),
+    (2, 'Larkspur Foods', 'A'),
+    (3, 'Blue Harbor Logistics', 'T'),
+    (4, 'Alder Creek Farms', 'A');
+
+INSERT INTO benefits.enrollments VALUES
+    (501, 101, 1, 'MED', 'A', DATE '2025-01-01'),
+    (502, 101, 1, 'DEN', 'A', DATE '2025-01-01'),
+    (503, 102, 1, 'MED', 'A', DATE '2025-03-01'),
+    (504, 103, 2, 'MED', 'A', DATE '2025-06-01'),
+    (505, 104, 2, 'VIS', 'A', DATE '2025-02-01'),
+    (506, 105, 3, 'MED', 'A', DATE '2025-02-01'),
+    (507, 106, 1, 'MED', 'T', DATE '2025-01-01'),
+    (508, 107, 4, 'MED', 'A', DATE '2025-04-01');
+
+INSERT INTO benefits.deduction_ledger VALUES
+    (901, 501, DATE '2026-01-05', 12500, 0),
+    (902, 501, DATE '2026-02-05',  3000, 0),
+    (903, 502, DATE '2026-01-05',  4000, 0),
+    (904, 503, DATE '2026-01-05',  7500, 0),
+    (905, 503, DATE '2026-02-05',  7500, 1),
+    (906, 504, DATE '2026-01-05',  6000, 0),
+    (907, 505, DATE '2026-01-05',  2000, 0),
+    (908, 506, DATE '2026-01-05',  9000, 0),
+    (909, 507, DATE '2026-01-05',  5000, 0),
+    (910, 504, DATE '2026-02-05',  1000, 0),
+    (911, 508, DATE '2026-01-05',  1100, 1);
+```
+
+DBA note on the ticket: the legacy replica rejects every WITH clause and every OVER() clause, so submit one plain SELECT using joins, WHERE, GROUP BY, and ORDER BY only.
+
+Question: Which query should be submitted?
+
+Claim: The answer to the question "Which query should be submitted?" is: WITH totals AS (SELECT c.client_name, SUM(d.amount_cents) AS total_cents, COUNT(DISTINCT e.employee_id) AS employee_count FROM benefits.clients c JOIN benefits.enrollments e ON e.client_id = c.client_id AND e.status = 'A' JOIN benefits.deduction_ledger d ON d.enrollment_id = e.enrollment_id AND d.reversed = 0 WHERE c.status = 'A' GROUP BY c.client_name) SELECT client_name, total_cents, employee_count FROM totals ORDER BY total_cents DESC, client_name ASC;

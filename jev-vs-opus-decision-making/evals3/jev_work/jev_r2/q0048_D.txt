@@ -1,0 +1,66 @@
+Situation:
+Task note: March workers' compensation reserve export for the PEO's claims finance team. Claims are loaded in claim_id order from the source table. The CSV rows below are the entire output of summarize_reserves(load_claims()), and the grand total of the reserve column matches the source table total:
+
+copperline-roofing,7000.00
+harborview-physio,12000.00
+harborview-physio,5000.00
+harborview-physio,2000.00
+stonebridge-hardware,8000.00
+stonebridge-hardware,3000.00
+
+```python
+# claims/reserve_export.py
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import groupby
+
+
+@dataclass(frozen=True)
+class Claim:
+    claim_id: str
+    client_slug: str
+    reserve_cents: int
+
+
+ROWS = [
+    Claim("WC-5101", "harborview-physio", 1_200_000),
+    Claim("WC-5102", "stonebridge-hardware", 800_000),
+    Claim("WC-5103", "harborview-physio", 500_000),
+    Claim("WC-5104", "stonebridge-hardware", 300_000),
+    Claim("WC-5105", "harborview-physio", 200_000),
+    Claim("WC-5106", "copperline-roofing", 450_000),
+    Claim("WC-5107", "copperline-roofing", 250_000),
+]
+
+
+def load_claims() -> list[Claim]:
+    # Source view is ordered by claim_id.
+    return sorted(ROWS, key=lambda c: c.claim_id)
+
+
+def summarize_reserves(claims: list[Claim]) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for client_slug, client_claims in groupby(claims, key=lambda c: c.client_slug):
+        total_cents = sum(c.reserve_cents for c in client_claims)
+        rows.append(
+            {
+                "client_slug": client_slug,
+                "reserve": f"{total_cents / 100:.2f}",
+            }
+        )
+    return sorted(rows, key=lambda r: r["client_slug"])
+
+
+def export_csv() -> str:
+    claims = load_claims()
+    grand_total = sum(c.reserve_cents for c in claims)
+    rows = summarize_reserves(claims)
+    lines = [f"{r['client_slug']},{r['reserve']}" for r in rows]
+    lines.append(f"TOTAL,{grand_total / 100:.2f}")
+    return "\n".join(lines)
+```
+
+Question: Which explanation accounts for the exported rows?
+
+Claim: The answer to the question "Which explanation accounts for the exported rows?" is: groupby groups only consecutive equal keys, so claims ordered by claim_id split each client into multiple runs that the later sorted call cannot merge.

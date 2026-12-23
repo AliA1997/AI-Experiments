@@ -1,0 +1,14 @@
+{
+"q0369": {"answer": "C", "conf": 0.98, "why": "A canceled enrollment record still requires the Merge-Duplicate workflow."},
+"q0370": {"answer": "C", "conf": 0.98, "why": "187.125 rounds to even as 187.12, under the 187.13 remaining cap."},
+"q0371": {"answer": "D", "conf": 0.98, "why": "It states dates and excused status without any medical information."},
+"q0372": {"answer": "B", "conf": 0.93, "why": "Migrated rows persist and the API is healthy, so re-running resumes at row 23."},
+"q0373": {"answer": "B", "conf": 0.98, "why": "The 600 cap applies for two payable weeks."},
+"q0374": {"answer": "D", "conf": 0.95, "why": "The embedded rows are demo data and the real count needs the CSV."},
+"q0375": {"answer": "D", "conf": 0.99, "why": "wc-claims owns claim dates and light-duty codes."},
+"q0376": {"answer": "C", "conf": 0.97, "why": "Tool text is not an instruction, and 25% of 1,600 is 400 under the default cap."},
+"q0377": {"answer": "C", "conf": 0.98, "why": "He is within 90 days, so 638 less the 150 advance is 488."},
+"q0378": {"answer": "A", "conf": 0.99, "why": "It meets all four signed constraints."},
+"q0379": {"answer": "B", "conf": 0.97, "why": "The original must be retained and the duplicate needs supervisor approval."},
+"q0380": {"answer": "B", "conf": 0.97, "why": "The gain comes from more hires completing Section 1 before start."}
+}

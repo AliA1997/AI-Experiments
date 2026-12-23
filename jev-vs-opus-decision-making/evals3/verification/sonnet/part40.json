@@ -1,0 +1,4 @@
+{
+  "q0382": {"answer": "B", "conf": 0.99, "why": "The query includes the approved 4 TRN hours, giving 44 total and 4 overtime against a policy total of 40."},
+  "q0403": {"answer": "A", "conf": 0.99, "why": "The code pays 40 x 25 plus 4 x 33 = 1,132, while the ticket requires 40 x 25 plus 4 x 37.50 = 1,150."}
+}

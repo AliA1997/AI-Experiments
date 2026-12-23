@@ -1,0 +1,85 @@
+Situation:
+Task note: The renewal desk configures `new RenewalStrategy(11, 1)` for Briarwood Dental Group: 11 scheduled slots with 1 cancelled before the start, leaving 10 active rounds. In both calls every recorded round has `PartnerShared=true` and `WeShared=true`, except round 4 also has an earlier `Revision=1, PartnerShared=false, Superseded=true` row beside its current revision. Call 1 passes rounds 1-4 as history and asks `Choose(history, 5)`. Call 2 passes rounds 1-9 as history and asks `Choose(history, 10)`.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.RenewalDesk
+{
+    public enum DeskMove
+    {
+        Share,
+        Protect
+    }
+
+    public sealed record RoundRecord(
+        int Round,
+        int Revision,
+        bool PartnerShared,
+        bool WeShared,
+        bool Superseded = false);
+
+    public sealed class RenewalStrategy
+    {
+        private readonly int _activeRounds;
+        private readonly bool _forgiveSingleBreach;
+
+        public RenewalStrategy(int scheduledRounds, int cancelledRounds = 0, bool forgiveSingleBreach = false)
+        {
+            if (scheduledRounds < 1)
+                throw new ArgumentOutOfRangeException(nameof(scheduledRounds));
+            if (cancelledRounds < 0 || cancelledRounds >= scheduledRounds)
+                throw new ArgumentOutOfRangeException(nameof(cancelledRounds));
+            _activeRounds = scheduledRounds - cancelledRounds;
+            _forgiveSingleBreach = forgiveSingleBreach;
+        }
+
+        public int ActiveRounds => _activeRounds;
+
+        private List<RoundRecord> CleanHistory(IEnumerable<RoundRecord> history)
+        {
+            return history
+                .Where(r => !r.Superseded)
+                .GroupBy(r => r.Round)
+                .Select(g => g.OrderByDescending(r => r.Revision).First())
+                .OrderBy(r => r.Round)
+                .ToList();
+        }
+
+        private static bool PartnerBreached(List<RoundRecord> clean)
+        {
+            // A breach anywhere in the term keeps the desk closed.
+            return clean.Count > 0 && !clean[clean.Count - 1].PartnerShared;
+        }
+
+        private bool IsFinalRound(int roundNumber)
+        {
+            return roundNumber >= _activeRounds;
+        }
+
+        public DeskMove Choose(IEnumerable<RoundRecord> history, int roundNumber)
+        {
+            if (roundNumber < 1 || roundNumber > _activeRounds)
+                throw new ArgumentOutOfRangeException(nameof(roundNumber));
+
+            var clean = CleanHistory(history);
+            if (clean.Count == 0)
+                return DeskMove.Share;
+
+            if (IsFinalRound(roundNumber))
+                return DeskMove.Protect;
+
+            if (PartnerBreached(clean))
+                return _forgiveSingleBreach ? DeskMove.Share : DeskMove.Protect;
+
+            return DeskMove.Share;
+        }
+    }
+}
+```
+
+Question: Which pair of moves does `Choose` return, first for the round-5 call and then for the round-10 call?
+
+Claim: The answer to the question "Which pair of moves does `Choose` return, first for the round-5 call and then for the round-10 call?" is: Protect in the round-5 call and Share in the round-10 call.

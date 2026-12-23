@@ -1,0 +1,4 @@
+{
+  "q0006": {"answer": "B", "conf": 0.98, "why": "The break from December 1, 2025 to March 1, 2026 is at most 90 days, so the original service date is kept and eligibility begins the first of the month after rehire."},
+  "q0133": {"answer": "C", "conf": 0.99, "why": "The code counts the day learned and returns Late, while WC-04 excludes that day and the February 16 holiday, making February 19 the third business day."}
+}

@@ -1,0 +1,73 @@
+Situation:
+Ticket: PAY-3187 - Daily overtime threshold of 0 is treated as missing
+
+Client Northgate Transit set daily_overtime_threshold to 0 in the policy form to disable daily overtime, but build_rule_set still reports "overtime after 8 hours per day". Fix the daily rule resolution so an explicit 0 disables daily overtime. A missing or blank value must still use the default of 8 hours.
+
+File: src/payroll/overtime_policy.py
+
+```python
+"""Overtime threshold resolution for client payroll policies."""
+
+from decimal import Decimal
+
+DEFAULT_DAILY_THRESHOLD = Decimal("8")
+DEFAULT_WEEKLY_THRESHOLD = Decimal("40")
+FORM_FIELDS = ("daily_overtime_threshold", "weekly_overtime_threshold")
+
+
+def config_from_form(form: dict[str, str]) -> dict[str, object]:
+    """Convert submitted policy form values into a client policy dict.
+
+    Blank form fields are omitted so the defaults still apply.
+    """
+    policy: dict[str, object] = {}
+    for key in FORM_FIELDS:
+        raw = form.get(key, "").strip()
+        if raw != "":
+            policy[key] = Decimal(raw)
+    return policy
+
+
+def threshold_text(value: Decimal) -> str:
+    """Render a threshold without trailing zeros for rule descriptions."""
+    return format(value.normalize(), "f")
+
+
+def resolve_daily_threshold(policy: dict[str, object]) -> Decimal:
+    """Daily threshold; zero disables daily overtime for the client."""
+    value = policy.get("daily_overtime_threshold")
+    if not value:
+        return DEFAULT_DAILY_THRESHOLD
+    return Decimal(str(value))
+
+
+def resolve_weekly_threshold(policy: dict[str, object]) -> Decimal:
+    """Weekly threshold; zero or missing falls back to 40 hours."""
+    value = policy.get("weekly_overtime_threshold")
+    if not value:
+        return DEFAULT_WEEKLY_THRESHOLD
+    return Decimal(str(value))
+
+
+def describe_daily_rule(policy: dict[str, object]) -> str:
+    threshold = resolve_daily_threshold(policy)
+    if threshold <= 0:
+        return "daily overtime disabled"
+    return f"overtime after {threshold_text(threshold)} hours per day"
+
+
+def describe_weekly_rule(policy: dict[str, object]) -> str:
+    threshold = resolve_weekly_threshold(policy)
+    return f"overtime after {threshold_text(threshold)} hours per week"
+
+
+def build_rule_set(policy: dict[str, object]) -> dict[str, str]:
+    return {
+        "daily": describe_daily_rule(policy),
+        "weekly": describe_weekly_rule(policy),
+    }
+```
+
+Question: Which change should be made to complete PAY-3187?
+
+Claim: The answer to the question "Which change should be made to complete PAY-3187?" is: Set DEFAULT_DAILY_THRESHOLD to Decimal("0") so an explicit zero and a missing value behave the same.

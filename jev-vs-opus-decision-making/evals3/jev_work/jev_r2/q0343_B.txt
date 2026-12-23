@@ -1,0 +1,80 @@
+Situation:
+Task note: The shared-savings reconciliation desk calls `new SharedSavingsPolicy({ cooldownRounds: 0 }).nextMove(history)` before the round-7 meeting for the Lakeshore Orthopedics network. Rows with `disputed: true` are rejected imports kept for audit. The raw history is:
+
+| round | partner | ours | disputed |
+|---|---|---|---|
+| 1 | C | C | false |
+| 2 | C | C | false |
+| 3 | C | C | false |
+| 4 | D | C | false |
+| 5 | D | D | false |
+| 6 | C | D | false |
+| 6 | D | D | true |
+
+```typescript
+type Move = "C" | "D";
+
+interface Turn {
+  round: number;
+  partner: Move;
+  ours: Move;
+  disputed?: boolean;
+}
+
+interface PolicyOptions {
+  cooldownRounds?: number;
+}
+
+const DEFAULT_COOLDOWN = 2;
+const DEFAULT_OPENING: Move = "C";
+
+export class SharedSavingsPolicy {
+  private readonly opening: Move = DEFAULT_OPENING;
+  private readonly cooldownRounds: number;
+
+  constructor(options: PolicyOptions = {}) {
+    this.cooldownRounds = options.cooldownRounds ?? DEFAULT_COOLDOWN;
+  }
+
+  private cleanTurns(history: readonly Turn[]): Turn[] {
+    const byRound = new Map<number, Turn>();
+    for (const turn of history) {
+      if (turn.disputed) continue;
+      const prior = byRound.get(turn.round);
+      if (prior === undefined || turn.round >= prior.round) {
+        byRound.set(turn.round, turn);
+      }
+    }
+    return [...byRound.values()].sort((a, b) => a.round - b.round);
+  }
+
+  private partnerCsAfter(turns: readonly Turn[], index: number): number {
+    let count = 0;
+    for (let i = index + 1; i < turns.length; i += 1) {
+      if (turns[i].partner === "C") count += 1;
+    }
+    return count;
+  }
+
+  nextMove(history: readonly Turn[]): Move {
+    const turns = this.cleanTurns(history);
+    if (turns.length === 0) return this.opening;
+
+    const last = turns[turns.length - 1];
+    if (last.partner === "D") return "D";
+
+    const retaliationIndex = turns.findLastIndex(
+      (turn) => turn.partner === "D" && turn.ours === "D",
+    );
+    if (retaliationIndex === -1) return "C";
+
+    // After a retaliation the desk waits two clean partner rounds before reopening.
+    const cleanRounds = this.partnerCsAfter(turns, retaliationIndex);
+    return cleanRounds < this.cooldownRounds ? "D" : "C";
+  }
+}
+```
+
+Question: What does `nextMove(history)` return for round 7?
+
+Claim: The answer to the question "What does `nextMove(history)` return for round 7?" is: D — the desk waits two clean partner rounds after a retaliation before reopening.

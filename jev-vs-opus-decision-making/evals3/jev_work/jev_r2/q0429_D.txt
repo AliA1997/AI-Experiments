@@ -1,0 +1,23 @@
+Situation:
+Child support withholding — Priya Raman (client Lakeshore Marine Supply)
+
+PEO garnishment desk rules (GAR-09):
+- Order of precedence: a child support withholding order is applied before any creditor garnishment, regardless of which order arrived first.
+- Semimonthly disposable earnings equal gross pay minus mandatory deductions (federal income tax, state income tax and FICA).
+- Child support withholding is the lesser of the amount stated in the order and the applicable limit: 50% of disposable earnings when the employee supports another dependent, or 60% when the employee does not support another dependent. 'Another dependent' means a tax dependent other than the child named in the support order, confirmed by the employee's signed dependent attestation. W-4 filing status and a spouse's employment do not establish that a dependent is supported.
+- If the attestation is missing, the desk must not guess; confirm dependent status with the employee before withholding.
+- A creditor garnishment may only reach disposable earnings remaining after child support, up to 25% of those remaining earnings.
+
+Facts on file for the December 31 semimonthly run:
+- Gross pay: $2,400.00. Mandatory deduction rates: federal income tax 15%, state income tax 2%, FICA 7.65%.
+- Child support order served November 20: withhold $1,000.00 per semimonthly pay period. The child is Priya's 9-year-old son.
+- Creditor garnishment order served November 3: $400.00 per month.
+- Priya's W-4 shows married filing jointly; the intake notes say her spouse works full time at a shipyard.
+- The employee file has no dependent attestation on record; the intake clerk wrote 'employee did not return our dependent form.'
+- A PTO request for January 8 is also in the folder.
+
+Question: What child support withholding should the PEO apply to Priya's December 31 run?
+
+Question: What child support withholding should the PEO apply to Priya's December 31 run?
+
+Claim: The answer to the question "What child support withholding should the PEO apply to Priya's December 31 run?" is: Withhold $1,200.00, applying the 50% limit to her gross earnings.

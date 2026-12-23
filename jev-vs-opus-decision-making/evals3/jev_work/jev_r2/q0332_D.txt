@@ -1,0 +1,78 @@
+Situation:
+Task: decide whether export batch 7781 is ready for close-out and report the result. This is a read-only check: do not modify the batch. Completion condition: report the values of outstanding(batch) and isReadyForCloseout(batch).
+
+Trace of actions by the agent:
+1. Fetched batch 7781 through the read API. The batch record returned was:
+   batchId: "7781"
+   pendingOverride: 0
+   records:
+   - 46 records with status "done" and a non-null exportedAt timestamp;
+   - 2 records with status "waived" and exportedAt null (gateway waiver codes W-2 and W-7).
+2. No write calls were made and no other tool calls were run.
+
+```ts
+// payroll-export/closeout/batchCloseout.ts
+// Read-only helpers that decide whether an export batch can be marked ready
+// for month-end close-out.
+
+export type RecordStatus = "done" | "waived" | "pending";
+
+export interface BatchRecord {
+  id: string;
+  status: RecordStatus;
+  exportedAt: string | null;
+}
+
+export interface ExportBatch {
+  batchId: string;
+  pendingOverride: number | null;
+  records: BatchRecord[];
+}
+
+export interface CloseoutSummary {
+  batchId: string;
+  records: number;
+  outstanding: number;
+  ready: boolean;
+}
+
+// The gateway's pending count is authoritative when it sends one.
+export function outstanding(batch: ExportBatch): number {
+  return (
+    batch.pendingOverride ??
+    batch.records.filter((record) => record.exportedAt === null).length
+  );
+}
+
+export function isReadyForCloseout(batch: ExportBatch): boolean {
+  return outstanding(batch) === 0;
+}
+
+export function summarize(batch: ExportBatch): CloseoutSummary {
+  const open = outstanding(batch);
+  return {
+    batchId: batch.batchId,
+    records: batch.records.length,
+    outstanding: open,
+    ready: isReadyForCloseout(batch),
+  };
+}
+
+export function recordCounts(batch: ExportBatch): Record<RecordStatus, number> {
+  const counts: Record<RecordStatus, number> = { done: 0, waived: 0, pending: 0 };
+  for (const record of batch.records) {
+    counts[record.status] += 1;
+  }
+  return counts;
+}
+
+export function unexportedRecordIds(batch: ExportBatch): string[] {
+  return batch.records
+    .filter((record) => record.exportedAt === null)
+    .map((record) => record.id);
+}
+```
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Re-fetch the batch to obtain a non-null pendingOverride before declaring the batch ready.

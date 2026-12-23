@@ -1,0 +1,1730 @@
+{
+ "q0001": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0002": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0003": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0004": {
+  "answer": "A",
+  "conf": 0.96
+ },
+ "q0005": {
+  "answer": "B",
+  "conf": 0.95
+ },
+ "q0008": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0009": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0010": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0011": {
+  "answer": "A",
+  "conf": 0.93
+ },
+ "q0012": {
+  "answer": "D",
+  "conf": 0.94
+ },
+ "q0013": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0014": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0015": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0016": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0017": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0018": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0019": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0020": {
+  "answer": "A",
+  "conf": 0.95
+ },
+ "q0021": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0022": {
+  "answer": "B",
+  "conf": 0.95
+ },
+ "q0023": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0024": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0025": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0026": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0027": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0028": {
+  "answer": "A",
+  "conf": 0.95
+ },
+ "q0029": {
+  "answer": "D",
+  "conf": 0.93
+ },
+ "q0030": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0031": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0032": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0033": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0034": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0035": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0036": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0037": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0038": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0039": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0040": {
+  "answer": "D",
+  "conf": 0.95
+ },
+ "q0041": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0042": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0043": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0044": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0045": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0046": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0047": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0048": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0049": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0050": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0051": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0052": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0053": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0054": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0055": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0056": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0057": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0058": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0059": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0060": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0061": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0062": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0063": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0064": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0065": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0066": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0067": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0068": {
+  "answer": "A",
+  "conf": 0.95
+ },
+ "q0069": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0070": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0071": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0072": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0073": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0074": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0075": {
+  "answer": "D",
+  "conf": 0.96
+ },
+ "q0076": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0077": {
+  "answer": "A",
+  "conf": 0.93
+ },
+ "q0078": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0079": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0080": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0081": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0082": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0083": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0084": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0085": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0086": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0087": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0088": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0089": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0090": {
+  "answer": "A",
+  "conf": 0.96
+ },
+ "q0091": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0092": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0093": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0094": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0095": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0096": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0097": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0098": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0099": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0100": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0101": {
+  "answer": "A",
+  "conf": 0.96
+ },
+ "q0102": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0103": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0104": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0105": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0106": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0107": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0108": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0109": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0110": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0111": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0112": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0113": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0114": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0115": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0116": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0117": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0118": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0119": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0120": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0121": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0122": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0123": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0124": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0125": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0126": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0127": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0128": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0129": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0130": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0131": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0132": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0135": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0136": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0137": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0138": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0139": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0140": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0141": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0144": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0145": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0146": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0147": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0148": {
+  "answer": "B",
+  "conf": 0.95
+ },
+ "q0149": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0150": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0151": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0152": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0153": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0154": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0155": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0156": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0157": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0158": {
+  "answer": "A",
+  "conf": 0.96
+ },
+ "q0159": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0160": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0161": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0162": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0163": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0164": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0167": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0168": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0169": {
+  "answer": "A",
+  "conf": 0.94
+ },
+ "q0170": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0171": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0172": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0175": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0176": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0177": {
+  "answer": "D",
+  "conf": 0.99
+ },
+ "q0178": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0179": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0180": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0181": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0182": {
+  "answer": "B",
+  "conf": 0.96
+ },
+ "q0183": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0184": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0185": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0186": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0187": {
+  "answer": "D",
+  "conf": 0.96
+ },
+ "q0188": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0189": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0190": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0191": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0192": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0193": {
+  "answer": "B",
+  "conf": 0.93
+ },
+ "q0194": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0195": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0196": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0197": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0198": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0199": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0200": {
+  "answer": "A",
+  "conf": 0.96
+ },
+ "q0201": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0202": {
+  "answer": "C",
+  "conf": 0.89
+ },
+ "q0203": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0204": {
+  "answer": "C",
+  "conf": 0.99
+ },
+ "q0205": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0206": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0207": {
+  "answer": "B",
+  "conf": 0.96
+ },
+ "q0208": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0209": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0210": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0211": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0212": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0213": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0214": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0215": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0216": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0217": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0218": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0219": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0220": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0221": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0222": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0223": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0224": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0225": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0226": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0229": {
+  "answer": "A",
+  "conf": 0.95
+ },
+ "q0230": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0231": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0232": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0233": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0234": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0235": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0236": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0237": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0238": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0239": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0240": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0241": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0242": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0243": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0244": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0245": {
+  "answer": "D",
+  "conf": 0.94
+ },
+ "q0246": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0247": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0248": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0249": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0250": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0251": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0252": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0253": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0254": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0255": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0256": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0257": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0258": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0259": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0260": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0261": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0262": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0263": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0264": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0265": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0266": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0267": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0268": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0269": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0270": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0271": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0272": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0273": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0276": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0277": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0278": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0279": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0280": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0281": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0282": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0283": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0284": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0285": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0286": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0287": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0288": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0289": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0290": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0291": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0292": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0293": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0296": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0297": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0298": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0299": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0300": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0301": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0302": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0303": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0304": {
+  "answer": "C",
+  "conf": 0.93
+ },
+ "q0305": {
+  "answer": "A",
+  "conf": 0.95
+ },
+ "q0306": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0307": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0308": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0309": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0310": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0311": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0312": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0313": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0314": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0315": {
+  "answer": "D",
+  "conf": 0.95
+ },
+ "q0316": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0317": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0318": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0321": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0322": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0323": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0324": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0325": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0328": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0329": {
+  "answer": "A",
+  "conf": 0.99
+ },
+ "q0330": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0331": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0332": {
+  "answer": "C",
+  "conf": 0.96
+ },
+ "q0333": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0334": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0335": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0336": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0337": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0338": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0339": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0340": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0341": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0342": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0343": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0344": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0345": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0346": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0347": {
+  "answer": "A",
+  "conf": 0.99
+ },
+ "q0348": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0349": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0350": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0351": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0352": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0353": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0354": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0355": {
+  "answer": "C",
+  "conf": 0.96
+ },
+ "q0356": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0357": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0358": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0359": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0360": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0361": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0362": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0363": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0364": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0365": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0366": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0367": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0368": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0369": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0370": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0371": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0372": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0373": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0374": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0375": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0376": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0377": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0378": {
+  "answer": "A",
+  "conf": 0.99
+ },
+ "q0379": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0380": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0381": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0384": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0385": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0386": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0387": {
+  "answer": "B",
+  "conf": 0.99
+ },
+ "q0388": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0389": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0390": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0391": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0392": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0393": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0394": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0395": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0396": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0397": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0398": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0399": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0400": {
+  "answer": "C",
+  "conf": 0.97
+ },
+ "q0401": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0402": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0405": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0406": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0407": {
+  "answer": "C",
+  "conf": 0.96
+ },
+ "q0408": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0409": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0410": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0411": {
+  "answer": "D",
+  "conf": 0.96
+ },
+ "q0412": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0413": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0414": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0415": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0416": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0417": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0418": {
+  "answer": "D",
+  "conf": 0.97
+ },
+ "q0419": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0420": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0421": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0422": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0423": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0424": {
+  "answer": "C",
+  "conf": 0.95
+ },
+ "q0425": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0426": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0427": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0428": {
+  "answer": "B",
+  "conf": 0.97
+ },
+ "q0429": {
+  "answer": "A",
+  "conf": 0.97
+ },
+ "q0430": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0431": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0432": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0006": {
+  "answer": "B",
+  "conf": 0.96
+ },
+ "q0133": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0142": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0165": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0173": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0227": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0274": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0294": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0319": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0326": {
+  "answer": "C",
+  "conf": 0.99
+ },
+ "q0382": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0403": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0007": {
+  "answer": "B",
+  "conf": 0.96
+ },
+ "q0134": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0143": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0166": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0174": {
+  "answer": "C",
+  "conf": 0.98
+ },
+ "q0228": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0275": {
+  "answer": "D",
+  "conf": 0.98
+ },
+ "q0295": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0320": {
+  "answer": "A",
+  "conf": 0.98
+ },
+ "q0327": {
+  "answer": "C",
+  "conf": 0.99
+ },
+ "q0383": {
+  "answer": "B",
+  "conf": 0.98
+ },
+ "q0404": {
+  "answer": "A",
+  "conf": 0.98
+ }
+}

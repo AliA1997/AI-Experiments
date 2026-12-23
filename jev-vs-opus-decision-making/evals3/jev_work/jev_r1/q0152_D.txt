@@ -1,0 +1,93 @@
+Situation:
+Ticket BEN-4402: The nightly benefits ledger export will run for the September 2025 cycle. Before sign-off, the billing analyst asks what AmountCents the export will write for this sample row: employeeId E-4417, planCode STD-HMO-R, coverageStart 2025-09-18, coverageEnd 2025-09-30, calendarDays 30. The rate service is running in production and its IRiderRateProvider implementation is supplied to the export; rider rates come from the vendor feed loaded at service startup.
+
+```csharp
+// BenefitRateResolver.cs — daily benefit rates for deduction proration
+// Used by the nightly benefits ledger export (BEN-LEDGER-04).
+
+using System;
+using System.Collections.Generic;
+
+namespace PEO.Benefits.Rates
+{
+    public interface IRiderRateProvider
+    {
+        // Daily rate in cents for a "-R" rider plan as of the given date.
+        decimal DailyRateCents(string planCode, string asOf);
+    }
+
+    public static class BenefitRateResolver
+    {
+        private static readonly Dictionary<string, decimal> BaseDailyRateCents =
+            new Dictionary<string, decimal>
+            {
+                { "STD-HMO", 4200m },
+                { "STD-PPO", 5100m },
+                { "DEN-BASIC", 900m },
+            };
+
+        public static decimal Resolve(
+            string planCode,
+            string asOf,
+            IRiderRateProvider riderProvider)
+        {
+            bool isRider = planCode.EndsWith("-R", StringComparison.Ordinal);
+            string baseCode = isRider
+                ? planCode.Substring(0, planCode.Length - 2)
+                : planCode;
+
+            if (!BaseDailyRateCents.TryGetValue(baseCode, out decimal baseRate))
+            {
+                throw new KeyNotFoundException($"Unknown plan code: {planCode}");
+            }
+
+            if (!isRider || riderProvider == null)
+            {
+                return baseRate;
+            }
+
+            return riderProvider.DailyRateCents(planCode, asOf);
+        }
+    }
+
+    public sealed class CoverageLine
+    {
+        public string EmployeeId { get; set; }
+        public string PlanCode { get; set; }
+        public string CoverageStart { get; set; }
+        public string CoverageEnd { get; set; }
+        public int CalendarDays { get; set; }
+    }
+
+    public static class Proration
+    {
+        public static int BillableDays(CoverageLine line)
+        {
+            DateTime start = DateTime.ParseExact(
+                line.CoverageStart, "yyyy-MM-dd", null);
+            DateTime end = DateTime.ParseExact(
+                line.CoverageEnd, "yyyy-MM-dd", null);
+            int days = (end.Date - start.Date).Days + 1;
+            if (days < 0)
+            {
+                days = 0;
+            }
+            return Math.Min(days, line.CalendarDays);
+        }
+
+        public static int AmountCents(
+            CoverageLine line,
+            IRiderRateProvider riderProvider)
+        {
+            decimal rate = BenefitRateResolver.Resolve(
+                line.PlanCode, line.CoverageStart, riderProvider);
+            decimal amount = BillableDays(line) * rate;
+            return (int)Math.Round(amount, MidpointRounding.AwayFromZero);
+        }
+    }
+}
+```
+
+Question: What will AmountCents be for the sample row?
+
+Claim: The answer to the question "What will AmountCents be for the sample row?" is: amountCents = 126000, calculated from 30 covered days multiplied by the $42.00 standard STD-HMO base daily rate.

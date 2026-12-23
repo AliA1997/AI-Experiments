@@ -1,0 +1,14 @@
+{
+"q0395":{"answer":"B","conf":0.97,"why":"Stages 1 to 3 committed and rerunning would duplicate rows."},
+"q0396":{"answer":"B","conf":0.98,"why":"Shortfall is 4.3, within 1.5 x 3.2 = 4.8."},
+"q0397":{"answer":"D","conf":0.99,"why":"Policy requires declining and reporting the same day."},
+"q0398":{"answer":"C","conf":0.98,"why":"Failures and skips block deployment until cleared and re-run."},
+"q0399":{"answer":"C","conf":0.98,"why":"The plan requires nearest-cent rounding and the baseline cannot be refreshed."},
+"q0400":{"answer":"C","conf":0.98,"why":"The two-withhold rule applies and no reset exists."},
+"q0401":{"answer":"A","conf":0.98,"why":"Only Lena has a qualifying portal view."},
+"q0402":{"answer":"A","conf":0.98,"why":"Code gives $1,132 while the blended-rate overtime gives $1,150."},
+"q0405":{"answer":"A","conf":0.98,"why":"Fetching each distinct rate once removes the per-row queries."},
+"q0406":{"answer":"D","conf":0.98,"why":"$168.70 exceeds the $150 sign-off limit."},
+"q0407":{"answer":"C","conf":0.99,"why":"Contract review belongs to Vendor Risk & Legal."},
+"q0408":{"answer":"B","conf":0.97,"why":"PP-4, the pending registration and WA are excluded."}
+}

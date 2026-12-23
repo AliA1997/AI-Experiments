@@ -1,0 +1,12 @@
+Situation:
+Blue Harbor Logistics’ quarterly wage return (Form PEO-QW) was filed with wages of $412,300. A payroll audit found the correct figure is $419,850, and the resulting tax underpayment is $1,208. The error came from a payroll batch that failed to run on February 27 and was re-run with an outdated tax table. The payroll specialist discovered the error on Monday, March 30 and wrote an apology in the ticket. Blue Harbor has 180 worksite employees across two locations, and its controller has asked for a copy of the amended return once it is filed.
+
+Tax Operations rules: when filed wages are understated by $100 or more, an amended return must be filed within 10 business days of discovery; discovery day is day 0, and business days are Monday through Friday excluding company holidays. When the resulting underpayment is $500 or more, Tax Operations must approve before the amended return is filed. Exception: when the error was caused by a failed payroll batch and the wage understatement is under $10,000, Client Services files the amended return directly and does not need Tax Operations approval.
+
+The company holiday calendar includes Friday, April 3, 2026. The client’s new branch opens April 20, and the state registration renewal is unrelated.
+
+The tax supervisor wants the ticket note to state the corrected wage figure, the amended-return deadline, and whether Tax Operations approval is required before filing.
+
+Question: Which ticket note satisfies the supervisor and the rules?
+
+Claim: The answer to the question "Which ticket note satisfies the supervisor and the rules?" is: Form PEO-QW for Blue Harbor must be amended to wages of $419,850 and filed by April 14; Tax Operations approval is not required because the failed-batch exception applies.

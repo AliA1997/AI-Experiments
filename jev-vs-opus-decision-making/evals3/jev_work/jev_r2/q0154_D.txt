@@ -1,0 +1,74 @@
+Situation:
+Task: The HR compliance team is reviewing `ReminderChannelSelector`, which pilots policy-training reminder channels. A 36-send cycle starts from fresh state (`sent = 0`, `rotationCursor = 0`), and email has the highest observed click rate throughout the cycle. Which option gives the channel returned on send 32 and the number of rotation sends in the first and final thirds (sends 1–12 and 25–36)?
+
+```ts
+type ReminderChannel = "email" | "sms" | "voice" | "portal";
+
+const CHANNELS: ReminderChannel[] = ["email", "sms", "voice", "portal"];
+
+interface ChannelStats {
+  sends: number;
+  clicks: number;
+}
+
+export class ReminderChannelSelector {
+  private stats: Record<ReminderChannel, ChannelStats> = {
+    email: { sends: 0, clicks: 0 },
+    sms: { sends: 0, clicks: 0 },
+    voice: { sends: 0, clicks: 0 },
+    portal: { sends: 0, clicks: 0 },
+  };
+  private sent = 0;
+  private rotationCursor = 0;
+
+  constructor(private readonly baseRotationEvery: number = 2) {}
+
+  private rate(channel: ReminderChannel): number {
+    const s = this.stats[channel];
+    return s.sends === 0 ? 0 : s.clicks / s.sends;
+  }
+
+  private rotationEvery(): number {
+    // The operations guide says the rotation interval halves every 12 sends,
+    // so the selector checks in more often as it learns.
+    return (
+      this.baseRotationEvery *
+      Math.pow(2, Math.floor((this.sent - 1) / 12))
+    );
+  }
+
+  pick(): ReminderChannel {
+    this.sent += 1;
+
+    if (this.sent % this.rotationEvery() === 0) {
+      const channel = CHANNELS[this.rotationCursor % CHANNELS.length];
+      this.rotationCursor += 1;
+      return channel;
+    }
+
+    return CHANNELS.reduce((best, channel) => {
+      const bestRate = this.rate(best);
+      const channelRate = this.rate(channel);
+      if (channelRate > bestRate) {
+        return channel;
+      }
+      if (channelRate === bestRate && channel === CHANNELS[0]) {
+        return channel;
+      }
+      return best;
+    }, CHANNELS[0]);
+  }
+
+  record(channel: ReminderChannel, clicked: boolean): void {
+    const s = this.stats[channel];
+    s.sends += 1;
+    if (clicked) {
+      s.clicks += 1;
+    }
+  }
+}
+```
+
+Question: Which option gives the channel returned on send 32 and the number of rotation sends in the first and final thirds?
+
+Claim: The answer to the question "Which option gives the channel returned on send 32 and the number of rotation sends in the first and final thirds?" is: sms; 6 in the first third and 1 in the final.

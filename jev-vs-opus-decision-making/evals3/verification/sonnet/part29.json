@@ -1,0 +1,14 @@
+{
+"q0357":{"answer":"D","conf":0.98,"why":"A False return queues the batch for retry at 14:25 and the console says it was not transmitted."},
+"q0358":{"answer":"D","conf":0.99,"why":"The current-year agency notice governs."},
+"q0359":{"answer":"D","conf":0.97,"why":"The compliance directive governs until a joint written resolution."},
+"q0360":{"answer":"B","conf":0.96,"why":"It meets both denial conditions and marks missing notes PENDING_INFO."},
+"q0361":{"answer":"D","conf":0.97,"why":"The query returns rows that exist; an anti-join is needed."},
+"q0362":{"answer":"B","conf":0.98,"why":"A verbal request cannot amend the signed checklist."},
+"q0363":{"answer":"A","conf":0.98,"why":"The code applies the daily limit per shift, missing 120 minutes on each day."},
+"q0364":{"answer":"D","conf":0.98,"why":"2% of $9,240 equals $184.80 and it settled one banking day late."},
+"q0365":{"answer":"B","conf":0.98,"why":"Worksite and start date are not confirmed in writing."},
+"q0366":{"answer":"D","conf":0.98,"why":"The 60 days end April 10, so coverage starts May 1."},
+"q0367":{"answer":"C","conf":0.98,"why":"The duties fail the required duties criterion."},
+"q0368":{"answer":"A","conf":0.98,"why":"Available is 44 hours and the code caps carryover at 24."}
+}

@@ -1,0 +1,14 @@
+{
+"q0317":{"answer":"D","conf":0.97,"why":"All three requested items are answered with row evidence."},
+"q0318":{"answer":"A","conf":0.98,"why":"The signed record says semiweekly, so a Friday pay date deposits the following Wednesday."},
+"q0321":{"answer":"A","conf":0.98,"why":"Only a provider's written release can change status, and requests go to Claims Quality."},
+"q0322":{"answer":"A","conf":0.97,"why":"The reciprocity waiver path satisfies every precondition in order."},
+"q0323":{"answer":"B","conf":0.98,"why":"Enrollment preceded the start date and March 6 is within three business days."},
+"q0324":{"answer":"D","conf":0.98,"why":"The documentation says to resubmit once with the same id after the window closes."},
+"q0325":{"answer":"C","conf":0.97,"why":"A blank role means returning it within one business day, which is Monday March 9."},
+"q0328":{"answer":"C","conf":0.97,"why":"The link renders the 10:00 snapshot with four options, which is what Priya forwarded."},
+"q0329":{"answer":"B","conf":0.98,"why":"Subtracting the voluntary deferral lowers the base to 1500."},
+"q0330":{"answer":"C","conf":0.97,"why":"Day 30 is March 16, so a March 18 election is late."},
+"q0331":{"answer":"C","conf":0.98,"why":"The WHERE clause excludes DEN."},
+"q0332":{"answer":"C","conf":0.96,"why":"The stated completion condition is already met."}
+}

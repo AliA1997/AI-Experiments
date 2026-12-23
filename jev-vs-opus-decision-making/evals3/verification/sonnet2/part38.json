@@ -1,0 +1,4 @@
+{
+  "q0274": {"answer": "D", "conf": 0.99, "why": "The window starts January 1, so the points are 1 + 2 + 3 + 0.5 = 6.5, which requires a written warning."},
+  "q0294": {"answer": "A", "conf": 0.99, "why": "The blank-code row overwrites FL, leaving three states, and the missing END trailer means the run must be held."}
+}

@@ -1,0 +1,12 @@
+Situation:
+Scenario (workers' compensation): On Friday, March 6, worksite employee Marcus Bell at client Harborline Foods reported a back strain from lifting a crate at work and was seen at the network clinic the same day. He is scheduled Monday through Friday on eight-hour shifts; the client's Saturday and Sunday are off, and Wednesday, March 11 was a paid client holiday with no work scheduled. The attendance log shows Marcus missed his full scheduled shifts on Monday, March 9 and Tuesday, March 10, was off for the holiday on March 11, and returned to full duty on Thursday, March 12. The incident report was submitted on Friday, March 13. The supervisor's witness statement matches Marcus's account.
+
+The PEO claims manual lists four acceptable first-report dispositions: accept as medical-only (no full scheduled shift missed and treatment within 24 hours of the incident); accept as lost-time (short) (one or two full scheduled shifts missed, with no conflict and no late-report flag); accept as lost-time (extended) (three or more consecutive full scheduled shifts missed); pend investigation (the injury report conflicts with the witness statement or is submitted more than seven calendar days after the incident, and this disposition takes precedence whenever its condition applies). A paid client holiday on which no work was scheduled does not count as a missed shift.
+
+Harborline is current on workers' comp premiums. Marcus's 30 days of tenure is not a factor in claim acceptance. The clinic's invoice has not arrived yet. A safety newsletter was sent to Harborline last week.
+
+Which first-report disposition should the claims team assign?
+
+Question: Which first-report disposition should the claims team assign?
+
+Claim: The answer to the question "Which first-report disposition should the claims team assign?" is: Accept as medical-only; treatment began the same day and the missed shifts fall around a paid holiday.

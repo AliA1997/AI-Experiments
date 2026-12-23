@@ -1,0 +1,16 @@
+Situation:
+Summit Ridge Home Care submits a new-hire ticket for Priya Nair, an hourly caregiver starting Monday, June 16, 2025. The ticket says: "Please get Priya set up to start Monday: payroll, direct deposit, benefits, and the time clock." Attached are her signed direct-deposit form, a bank letter confirming the account, her completed I-9 and background-check clearance, and her benefits election: medical plan (employee-only), dental declined, vision declined.
+
+PEO onboarding rules:
+
+- A payroll record must exist before the start date, with the hourly rate of $22.00 and the worksite in the PEO's standard schedule.
+- Direct deposit may be entered once the form plus a bank letter or voided check are on file; both are attached.
+- Benefits eligibility begins on the first day of the month after the employee completes 30 calendar days of employment, counting the start date as day 1. Elections must be recorded within two business days of the ticket, with coverage effective on the eligibility date; coverage must not start before the eligibility date.
+- Plans the employee declined must not be enrolled.
+- Hourly employees need a time-and-attendance profile before their first shift.
+
+Priya also asked the client for a parking pass, and her team lead wants her tablet issued on day one; neither is handled by the PEO onboarding ticket. The client's site manager is out until Wednesday, and the next payroll run is two weeks after Priya's start date. A separate new-hire ticket for another employee is missing an I-9 signature, which is unrelated to Priya's setup.
+
+Question: Which action fully handles Priya's onboarding ticket?
+
+Claim: The answer to the question "Which action fully handles Priya's onboarding ticket?" is: Create the payroll record, set up direct deposit, enroll medical coverage effective June 16, and create the time profile.

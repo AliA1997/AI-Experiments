@@ -1,0 +1,18 @@
+Situation:
+Ticket ONB-6215: remote identity verification for new hire Jonah Park at client Brightwater Laundries.
+
+PEO onboarding rules for remote verification:
+- A client may use remote verification only if its enrollment in the remote verification program took effect on or before the employee's first day of work. Enrollment takes effect on the first day of the month after the client signs the program addendum.
+- The employee must present an original, unexpired List A document such as a passport, or an original List B document plus an original List C document.
+- The inspecting agent must complete the verification within 3 business days after the employee's first day of work; the first day itself is not counted.
+- Every remote verification is recorded on the I-9 addendum, and an approved addendum is filed with the client's onboarding packet.
+
+Facts: Brightwater Laundries signed the remote verification addendum on Wednesday, February 18, 2026. Jonah Park's first day of work was Friday, February 27, 2026. On Wednesday, March 4, Jonah presented his unexpired U.S. passport, and the client's trained agent inspected it over video and completed the I-9 addendum that same day. Jonah previously worked at a staffing agency, and Brightwater moved its office to a new suite on March 10. The HR coordinator noted that Jonah's passport expires in 2029.
+
+A review log shows the packet was screened twice with its sections in opposite order: the first screen placed the I-9 addendum before the enrollment confirmation and approved the packet; the second placed the enrollment confirmation before the addendum and rejected it.
+
+Which determination is supported by the packet as written?
+
+Question: Which determination is supported by the packet as written?
+
+Claim: The answer to the question "Which determination is supported by the packet as written?" is: Approved: the addendum was signed February 18 and the passport was inspected within three business days of the February 27 start.

@@ -1,0 +1,84 @@
+Situation:
+Benefits analyst review for employee E-5027 before the next payroll run. The record shows PayFrequency = SemiMonthly, AnnualElection blank, ScheduledHoursPerWeek blank, DepartmentCode blank, status ACTIVE. The analyst asks what employer contribution to expect for the next paycheck.
+
+```csharp
+// CommuterBenefit.cs — commuter benefit employer contribution per paycheck
+// Policy CB-09 (plan year 2026):
+//   * Pay periods per year: WEEKLY 52, BIWEEKLY 26, SEMIMONTHLY 24,
+//     MONTHLY 12.
+//   * Employees scheduled under 30 hours per week are part-time and receive
+//     no employer contribution.
+//   * Blank scheduled hours default to 40 hours per week (full-time).
+//   * Full-time employees receive $10.00 per paycheck, capped at the
+//     employee's own pre-tax deduction for that paycheck.
+//   * All money is rounded half away from zero to the nearest cent.
+
+using System;
+
+namespace PEO.Benefits.Commuter
+{
+    public enum PayFrequency
+    {
+        Weekly,
+        Biweekly,
+        SemiMonthly,
+        Monthly
+    }
+
+    public sealed class CommuterRecord
+    {
+        public string EmployeeId { get; set; }
+        public PayFrequency PayFrequency { get; set; }
+        public decimal? AnnualElection { get; set; }
+        public decimal? ScheduledHoursPerWeek { get; set; }
+        public string DepartmentCode { get; set; }
+    }
+
+    public static class CommuterBenefit
+    {
+        private const decimal MaxEmployerContribution = 10.00m;
+        private const decimal FullTimeHours = 30m;
+
+        private static int PeriodsPerYear(PayFrequency frequency)
+        {
+            switch (frequency)
+            {
+                case PayFrequency.Weekly: return 52;
+                case PayFrequency.Biweekly: return 26;
+                case PayFrequency.SemiMonthly: return 24;
+                case PayFrequency.Monthly: return 12;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(frequency));
+            }
+        }
+
+        public static decimal EmployeePreTaxPerPeriod(CommuterRecord record)
+        {
+            if (!record.AnnualElection.HasValue)
+            {
+                throw new InvalidOperationException("AnnualElection is required");
+            }
+            int periods = PeriodsPerYear(record.PayFrequency);
+            return Math.Round(
+                record.AnnualElection.Value / periods,
+                2,
+                MidpointRounding.AwayFromZero);
+        }
+
+        public static decimal EmployerContribution(CommuterRecord record)
+        {
+            decimal scheduled = record.ScheduledHoursPerWeek ?? 40m;
+            if (scheduled < FullTimeHours)
+            {
+                return 0m;
+            }
+            decimal employeeAmount = EmployeePreTaxPerPeriod(record);
+            return Math.Min(MaxEmployerContribution, employeeAmount);
+        }
+    }
+}
+```
+
+Question: What employer contribution should the analyst expect for employee E-5027?
+
+Claim: The answer to the question "What employer contribution should the analyst expect for employee E-5027?" is: Cannot be determined; ScheduledHoursPerWeek is missing, and part-time status decides whether an employer contribution applies.

@@ -1,0 +1,79 @@
+Situation:
+Ticket: SHIFT-204 - Shift summary shows 7h for a 7.5h shift
+
+Shift lengths on the summary card must display to the nearest quarter hour. For example, an 08:00-16:00 shift with a 30-minute unpaid lunch must show 7.5h, and a 07:00-14:23 shift with no lunch must also show 7.5h. Pay must stay based on exact billable minutes. Fix formatShiftLength in src/shifts/ShiftSummary.ts.
+
+File: src/shifts/ShiftSummary.ts
+
+```ts
+export type ShiftRecord = {
+  employeeId: string;
+  clockIn: string; // "HH:MM" in worksite local time
+  clockOut: string;
+  unpaidLunchMinutes: number;
+};
+
+export type ShiftSummary = {
+  employeeId: string;
+  lengthLabel: string;
+  payLabel: string;
+};
+
+const MINUTES_PER_HOUR = 60;
+const QUARTER_HOUR_MINUTES = 15;
+
+export function toMinutes(hhmm: string): number {
+  const [hours, minutes] = hhmm.split(":").map(Number);
+  return hours * MINUTES_PER_HOUR + minutes;
+}
+
+export function isValidClockTime(hhmm: string): boolean {
+  const parts = hhmm.split(":");
+  if (parts.length !== 2) {
+    return false;
+  }
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) {
+    return false;
+  }
+  return hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60;
+}
+
+export function getBillableMinutes(shift: ShiftRecord): number {
+  const raw = toMinutes(shift.clockOut) - toMinutes(shift.clockIn);
+  return Math.max(0, raw - shift.unpaidLunchMinutes);
+}
+
+export function roundToQuarterHour(minutes: number): number {
+  return Math.round(minutes / QUARTER_HOUR_MINUTES) * QUARTER_HOUR_MINUTES;
+}
+
+export function calculatePay(shift: ShiftRecord, hourlyRate: number): number {
+  const billable = getBillableMinutes(shift);
+  return Math.round((billable / MINUTES_PER_HOUR) * hourlyRate * 100) / 100;
+}
+
+export function formatShiftLength(shift: ShiftRecord): string {
+  const billable = getBillableMinutes(shift);
+  const wholeHours = Math.floor(billable / MINUTES_PER_HOUR);
+  return `${wholeHours}h`;
+}
+
+export function buildSummary(shift: ShiftRecord, hourlyRate: number): string {
+  const pay = calculatePay(shift, hourlyRate).toFixed(2);
+  return `${formatShiftLength(shift)} - $${pay}`;
+}
+
+export function buildSummaryRow(shift: ShiftRecord, hourlyRate: number): ShiftSummary {
+  return {
+    employeeId: shift.employeeId,
+    lengthLabel: formatShiftLength(shift),
+    payLabel: calculatePay(shift, hourlyRate).toFixed(2),
+  };
+}
+```
+
+Question: Which change should be made to complete SHIFT-204?
+
+Claim: The answer to the question "Which change should be made to complete SHIFT-204?" is: Call roundToQuarterHour on the billable minutes inside formatShiftLength and format the rounded minutes as hours.

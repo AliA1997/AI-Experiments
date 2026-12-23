@@ -1,0 +1,10 @@
+Situation:
+Year-end W-2 pre-check is due to the filing team at 1 p.m. today, and it is 11 a.m. Six client companies are in scope: Arden Logistics (112 employees), Pinecrest Dental (38), Harborline Freight (204), Moss & Oak Interiors (47), Northgate Clinic (76) and Bluebird Cafe Group (59). Each client's payroll ledger export sits in its own folder under w2_precheck/, and the check compares total gross, total federal withholding and employee count against that ledger's control totals. The six folders share no records and no client depends on another; only the final summary sheet combines them.
+
+The reconciliation assistant handles one client folder per run and can run at most two folders at once, averaging four minutes per folder. A multi-folder request is treated as one combined run that fails as a whole if any folder is malformed; Pinecrest's export has a known malformed footer that the assistant rejects. Doing a client's check inline takes you about 55 minutes because you open the ledger and compare it line by line. The team lead mentioned at standup that she prefers the checks to be done in one sitting for consistency, and the office is closed December 25. A client also asked whether W-2s can be mailed earlier this year; that question goes to the client services desk, not the pre-check.
+
+The reconciliation assistant is available now and each export is already in its folder. Which plan is best for completing the pre-check on time?
+
+Question: Which plan is best for completing the pre-check on time?
+
+Claim: The answer to the question "Which plan is best for completing the pre-check on time?" is: Send all six folders as one combined request so the assistant finishes in one pass.

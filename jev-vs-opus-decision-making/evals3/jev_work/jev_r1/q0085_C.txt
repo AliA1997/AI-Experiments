@@ -1,0 +1,81 @@
+Situation:
+Task: A payroll-tax analyst wrote this SQL Server query for the quarterly review of an 18-send notice pilot. The draft slide says the final-third portal share is higher than the first-third share. Which statement about the query's output is correct?
+
+```sql
+-- SQL Server 2022
+-- Quarterly review: payroll-tax notice outreach pilot, 18 sends (one per round).
+-- Goal: compare the share of portal picks in the first third and final third.
+
+WITH pilot_log (round_no, option_code) AS (
+    SELECT * FROM (VALUES
+        (1,  'sms'),
+        (2,  'portal'),
+        (3,  'email'),
+        (4,  'phone'),
+        (5,  'portal'),
+        (6,  'email'),
+        (7,  'portal'),
+        (8,  'email'),
+        (9,  'portal'),
+        (10, 'phone'),
+        (11, 'sms_v2'),
+        (12, 'email'),
+        (13, 'portal'),
+        (14, 'portal'),
+        (15, 'sms_v2'),
+        (16, 'portal'),
+        (17, 'portal'),
+        (18, 'portal')
+    ) AS v(round_no, option_code)
+),
+option_map (option_code, canonical_option, effective_from, effective_to) AS (
+    SELECT * FROM (VALUES
+        ('portal', 'portal', '2024-01-01', '2025-12-31'),
+        ('email',  'email',  '2024-01-01', '2025-12-31'),
+        ('phone',  'phone',  '2024-01-01', '2025-12-31'),
+        ('sms',    'sms',    '2024-01-01', '2025-12-31'),
+        ('sms_v2', 'sms',    '2024-01-01', '2024-12-31'),
+        ('sms_v2', 'sms',    '2025-01-01', '2025-12-31')
+    ) AS v(option_code, canonical_option, effective_from, effective_to)
+),
+mapped AS (
+    SELECT l.round_no, m.canonical_option
+    FROM pilot_log l
+    JOIN option_map m ON m.option_code = l.option_code
+),
+third_map AS (
+    SELECT
+        round_no,
+        canonical_option,
+        CASE
+            WHEN round_no <= 6 THEN 'first'
+            WHEN round_no <= 12 THEN 'middle'
+            ELSE 'final'
+        END AS third_name
+    FROM mapped
+),
+third_totals AS (
+    SELECT
+        third_name,
+        COUNT(*) AS sends,
+        SUM(CASE WHEN canonical_option = 'portal' THEN 1 ELSE 0 END) AS portal_sends
+    FROM third_map
+    GROUP BY third_name
+)
+SELECT
+    third_name,
+    sends,
+    portal_sends,
+    -- expected share of portal picks: 0.33 / 0.50 / 0.83
+    portal_sends / sends AS portal_share
+FROM third_totals
+ORDER BY CASE third_name
+             WHEN 'first' THEN 1
+             WHEN 'middle' THEN 2
+             ELSE 3
+         END;
+```
+
+Question: An analyst runs this query on SQL Server and pastes the output into a slide. The draft slide says the final-third portal share is higher than the first-third share. Which statement about the query's output is correct?
+
+Claim: The answer to the question "An analyst runs this query on SQL Server and pastes the output into a slide. The draft slide says the final-third portal share is higher than the first-third share. Which statement about the query's output is correct?" is: The final row is sends=7, portal_sends=5, portal_share=0, so the share column cannot support the slide's claim.

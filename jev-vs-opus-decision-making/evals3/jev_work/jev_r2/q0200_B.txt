@@ -1,0 +1,8 @@
+Situation:
+On Friday morning an onboarding coordinator emails: "Please move Brightwell Facilities' new hire start date for Rosalind Meyer from October 5 to October 19; she has a pre-booked trip. The offer went out Friday morning and she replied 'I accept, I'll sign Monday.' Can you update the tracker and the draft offer letter?"
+
+The onboarding policy says the recruiter or onboarding coordinator may update the start date, pay rate and draft offer in the internal onboarding tracker before acceptance without client approval. Acceptance is defined as the signed offer received and countersigned in the HRIS; an emailed, verbal or text acceptance does not count until the signed offer is countersigned. Once acceptance occurs, any start-date change needs the client's HR contact to approve a revised offer in writing. Background checks are ordered only after acceptance and are billed to the client at $42 per check. The internal tracker is not visible to the client or the candidate. The candidate file shows no signed offer or countersignature, no background check ordered, and Brightwell's HR contact is on vacation until Thursday. The uniforms vendor is switching portals in November, and the weekly pipeline report goes out at 5 p.m.
+
+Question: What should the agent do next?
+
+Claim: The answer to the question "What should the agent do next?" is: Hold and ask Brightwell's HR contact to approve October 19; the candidate accepted by email, so the offer is already accepted under policy.

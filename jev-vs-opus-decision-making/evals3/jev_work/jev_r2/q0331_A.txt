@@ -1,0 +1,77 @@
+Situation:
+Ticket BEN-2290 - April benefit reconciliation. The analyst's handover note reads:
+
+"The reconciliation query below shows 14 employees elected Dental (DEN) in April, above the audit threshold of 10, so Dental needs review. Please confirm and forward to the audit team."
+
+Schema note: benefits.excluded_plan(plan_code VARCHAR NULL) currently holds two rows: ('DEN') and (NULL).
+
+```sql
+-- reports/monthly_benefit_reconciliation.sql
+-- Reconciliation of active benefit elections against payroll deductions.
+-- Run monthly for the audit team; threshold checks are applied per client.
+
+WITH active_enrollments AS (
+    SELECT
+        e.employee_id,
+        e.client_id,
+        e.plan_code,
+        e.effective_date,
+        e.term_date
+    FROM benefits.enrollment AS e
+    WHERE e.status = 'ACTIVE'
+      AND e.effective_date <= DATE '2025-04-30'
+      AND (e.term_date IS NULL OR e.term_date >= DATE '2025-04-01')
+),
+deduction_totals AS (
+    SELECT
+        d.employee_id,
+        SUM(d.amount) AS total_deducted
+    FROM payroll.deduction AS d
+    WHERE d.deduction_type = 'BENEFIT'
+      AND d.pay_date >= DATE '2025-04-01'
+      AND d.pay_date < DATE '2025-05-01'
+    GROUP BY d.employee_id
+),
+reconciled AS (
+    SELECT
+        a.client_id,
+        a.plan_code,
+        COUNT(DISTINCT a.employee_id) AS elector_count,
+        COALESCE(SUM(t.total_deducted), 0) AS total_deducted
+    FROM active_enrollments AS a
+    LEFT JOIN deduction_totals AS t
+        ON t.employee_id = a.employee_id
+    WHERE a.plan_code NOT IN (
+        SELECT x.plan_code
+        FROM benefits.excluded_plan AS x
+    )
+    GROUP BY a.client_id, a.plan_code
+),
+flagged AS (
+    SELECT
+        r.client_id,
+        r.plan_code,
+        r.elector_count,
+        r.total_deducted,
+        CASE
+            WHEN r.elector_count > 10 THEN 'REVIEW'
+            ELSE 'OK'
+        END AS audit_flag
+    FROM reconciled AS r
+)
+SELECT
+    f.client_id,
+    p.plan_name,
+    f.plan_code,
+    f.elector_count,
+    f.total_deducted,
+    f.audit_flag
+FROM flagged AS f
+JOIN benefits.plan AS p
+    ON p.plan_code = f.plan_code
+ORDER BY f.client_id, f.plan_code;
+```
+
+Question: Which reply to the analyst's handover note is correct?
+
+Claim: The answer to the question "Which reply to the analyst's handover note is correct?" is: Confirmed: the query returns 14 Dental electors, so forward the REVIEW flag to the audit team.

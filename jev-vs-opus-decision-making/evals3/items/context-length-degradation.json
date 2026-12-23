@@ -1,0 +1,230 @@
+[
+  {
+    "id": "context-length-degradation-01",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note (PR #4180, payroll): the ticket states that regular and reported overtime hours for the week are combined before splitting, so that hours over 40 in the workweek are overtime at 1.5x. Overtime is paid at 1.5x the blended rate, where the blended rate is baseRate plus the shift differential actually paid that week. A shiftDifferential of 0.00 is a valid value for a week with no differential; defaultDifferential applies only when the field is null or missing. Review overtime.ts and determine the payment for employee Dana Whitfield for the week starting 2026-03-16: regularHours 37.5, overtimeHours 5, shiftDifferential 0.00, default settings.\n\n{{FILLER}}\n\n```ts\n// payroll/overtime.ts\nexport interface WeekEntry {\n  employeeId: string;\n  weekStart: string;\n  regularHours: number;\n  overtimeHours: number;\n  shiftDifferential: number | null;\n}\n\nexport interface PayConfig {\n  baseRate: number;\n  defaultDifferential: number;\n  overtimeMultiplier: number;\n  weeklyCap: number;\n}\n\nexport const DEFAULT_CONFIG: PayConfig = {\n  baseRate: 20,\n  defaultDifferential: 1.5,\n  overtimeMultiplier: 1.5,\n  weeklyCap: 40,\n};\n\nexport function round2(value: number): number {\n  return Math.round(value * 100) / 100;\n}\n\nfunction nonNegative(value: number): number {\n  return Number.isFinite(value) && value > 0 ? value : 0;\n}\n\nexport function splitWeek(\n  regularHours: number,\n  overtimeHours: number,\n  cap: number\n): { straight: number; overtime: number } {\n  const total = nonNegative(regularHours) + nonNegative(overtimeHours);\n  const straight = Math.min(total, cap);\n  return { straight, overtime: total - straight };\n}\n\nexport function resolveDifferential(\n  entry: WeekEntry,\n  config: PayConfig\n): number {\n  return entry.shiftDifferential || config.defaultDifferential;\n}\n\nexport function grossForWeek(\n  entry: WeekEntry,\n  config: PayConfig = DEFAULT_CONFIG\n): number {\n  const differential = resolveDifferential(entry, config);\n  const blendedRate = config.baseRate + differential;\n  const { straight, overtime } = splitWeek(\n    entry.regularHours,\n    entry.overtimeHours,\n    config.weeklyCap\n  );\n  const straightPay = round2(straight * blendedRate);\n  const overtimePay = round2(overtime * blendedRate * config.overtimeMultiplier);\n  return round2(straightPay + overtimePay);\n}\n\nexport function validateEntry(entry: WeekEntry): string[] {\n  const errors: string[] = [];\n  if (!entry.employeeId) errors.push(\"employeeId is required\");\n  if (!entry.weekStart) errors.push(\"weekStart is required\");\n  if (!Number.isFinite(entry.regularHours) || entry.regularHours < 0) {\n    errors.push(\"regularHours invalid\");\n  }\n  if (!Number.isFinite(entry.overtimeHours) || entry.overtimeHours < 0) {\n    errors.push(\"overtimeHours invalid\");\n  }\n  if (entry.shiftDifferential !== null && entry.shiftDifferential < 0) {\n    errors.push(\"shiftDifferential invalid\");\n  }\n  return errors;\n}\n```",
+    "question": "Which statement correctly describes the amount this code returns for Dana's week and the amount the ticket requires?",
+    "options": {
+      "A": "It returns $940.63; the ticket requires $875.00 because 40 hours are straight time and 2.5 hours are overtime at $30.00.",
+      "B": "It returns $967.50; the ticket requires $875.00 because 37.5 hours are straight time and 5 hours are overtime at $30.00.",
+      "C": "It returns $940.63; the ticket requires $900.00 because 37.5 hours are straight time and 5 hours are overtime at $30.00.",
+      "D": "It returns $900.00; the ticket requires $875.00 because the zero differential sets the blended rate at $20.00 before the overtime split."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Because 0 is falsy, resolveDifferential returns the 1.50 default, so the code pays 40*21.50 + round2(2.5*21.50*1.5) = 860.00 + 80.63 = 940.63, while the ticket's zero differential and 42.5 total hours give 40*20 + 2.5*30 = 875.00.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-02",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 6,
+    "context": "Ticket PAY-2307: weekly hours report for the pay period Monday 2026-03-16 through Sunday 2026-03-22. Per the attendance policy, an entry counts when its status is APPROVED, and an entry with a missing (NULL) status also counts as APPROVED because migrated entries omit status. Adjustment rows change an entry's hours by delta_minutes / 60; only adjustments with adj_status APPROVED apply, every approved adjustment for an entry applies in addition to the base hours, and PENDING adjustments are ignored. Review weekly_hours.sql against the sample rows for E-1042.\n\n{{FILLER}}\n\n```sql\n-- weekly_hours.sql\n-- Weekly hours review, pay period 2026-03-16 through 2026-03-22.\n--\n-- time_entries columns:\n--   entry_id     surrogate key\n--   employee_id  employee number\n--   work_date    calendar date of the shift\n--   hours        reported hours for the shift\n--   status       APPROVED | SUBMITTED | REJECTED | NULL for migrated rows\n--\n-- time_adjustments columns:\n--   adj_id         surrogate key\n--   entry_id       FK to time_entries.entry_id\n--   delta_minutes  signed adjustment in minutes\n--   adj_status     APPROVED | PENDING\n--\n-- The report is run daily during the pay period and reviewed by the\n-- timekeeping lead before overtime is released to payroll.\n\nWITH period_entries AS (\n    SELECT\n        entry_id,\n        employee_id,\n        work_date,\n        hours,\n        status\n    FROM time_entries\n    WHERE work_date >= '2026-03-16'\n      AND work_date < '2026-03-23'\n),\njoined AS (\n    SELECT\n        e.entry_id,\n        e.employee_id,\n        e.hours,\n        e.status,\n        a.adj_id,\n        a.delta_minutes,\n        a.adj_status\n    FROM period_entries e\n    LEFT JOIN time_adjustments a\n           ON a.entry_id = e.entry_id\n    WHERE e.status = 'APPROVED'\n)\nSELECT\n    employee_id,\n    SUM(hours + COALESCE(delta_minutes, 0) / 60.0) AS total_hours\nFROM joined\nGROUP BY employee_id\nORDER BY employee_id;\n\n-- time_entries rows for E-1042 (all within the pay period):\n-- entry_id | work_date  | hours | status\n-- 101      | 2026-03-16 | 8.0   | APPROVED\n-- 102      | 2026-03-17 | 8.0   | NULL\n-- 103      | 2026-03-18 | 8.0   | APPROVED\n--\n-- time_adjustments rows for those entries:\n-- adj_id | entry_id | delta_minutes | adj_status\n-- A1     | 101      | 60            | APPROVED\n-- A2     | 101      | -30           | PENDING\n-- A3     | 103      | 30            | APPROVED\n--\n-- Other employees in the report:\n-- E-1088 | 2026-03-16 | 8.0   | APPROVED\n-- E-1088 | 2026-03-17 | 8.0   | SUBMITTED\n-- E-1088 | 2026-03-18 | 8.0   | APPROVED\n-- E-1120 | 2026-03-16 | 6.0   | APPROVED\n```\n",
+    "question": "What total_hours does this query return for E-1042, and which fix would make it match the policy?",
+    "options": {
+      "A": "It returns 25.5 hours; fixing the NULL status handling alone produces the policy total.",
+      "B": "It returns 25.0 hours; handling NULL status and applying only APPROVED adjustments gives 25.5 hours.",
+      "C": "It returns 25.0 hours; filtering adjustments to APPROVED alone gives the policy total.",
+      "D": "It returns 17.5 hours; handling NULL status and applying only APPROVED adjustments gives the policy total of 25.5 hours."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The query drops entry 102 because NULL = 'APPROVED' is unknown and joins both A1 and A2 to entry 101, giving (8+1.0)+(8-0.5)+8.5 = 25.0; including NULL-status entry 102 and only APPROVED adjustments A1 and A3 gives 9+8+8.5 = 25.5.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-03",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 8,
+    "context": "Ticket WC-914: a claims analyst forwarded the note below from the claims director before the current written procedure was issued. Written procedure WC-04 (rev 3) is authoritative. Note from claims director (December): \"Please flag any injury report filed more than five calendar days after the supervisor learned of the injury as late; teams have been using this, so keep it consistent.\"\n\n{{FILLER}}\n\n```csharp\n// Claims/ReportTimeliness.cs\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Claims;\n\npublic static class ReportTimeliness\n{\n    // Written procedure WC-04 (rev 3), effective 2026-01-01:\n    // A report is timely if submitted on or before the third business day\n    // after the day the supervisor first learned of the injury.\n    // The day the supervisor learned is not counted. Weekends and the\n    // holidays below are not business days. The December desk note is\n    // superseded by this procedure.\n\n    private static readonly HashSet<DateOnly> Holidays = new()\n    {\n        new DateOnly(2026, 1, 1),\n        new DateOnly(2026, 2, 16),\n        new DateOnly(2026, 5, 25),\n        new DateOnly(2026, 7, 3),\n        new DateOnly(2026, 9, 7),\n        new DateOnly(2026, 11, 26),\n        new DateOnly(2026, 12, 25)\n    };\n\n    public static int BusinessDaysElapsed(DateOnly learnedOn, DateOnly submittedOn)\n    {\n        if (submittedOn < learnedOn)\n        {\n            return 0;\n        }\n\n        int count = 0;\n        for (var day = learnedOn; day <= submittedOn; day = day.AddDays(1))\n        {\n            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)\n            {\n                continue;\n            }\n            if (Holidays.Contains(day))\n            {\n                continue;\n            }\n            count++;\n        }\n        return count;\n    }\n\n    public static bool IsLate(DateOnly learnedOn, DateOnly submittedOn)\n    {\n        return BusinessDaysElapsed(learnedOn, submittedOn) > 3;\n    }\n\n    public static string Status(DateOnly learnedOn, DateOnly submittedOn)\n    {\n        return IsLate(learnedOn, submittedOn) ? \"Late\" : \"Timely\";\n    }\n}\n```",
+    "question": "For a report where the supervisor learned of the injury on Friday 2026-02-13 and the report was submitted on Thursday 2026-02-19, what does this code return, and what does procedure WC-04 require?",
+    "options": {
+      "A": "Timely; WC-04 also treats it as timely because the holiday is skipped and the report is filed on day three.",
+      "B": "Timely; WC-04 treats it as late because counting the day learned gives four business days.",
+      "C": "Late; WC-04 treats it as timely because the report was submitted on the third business day after the supervisor learned.",
+      "D": "Late; WC-04 treats it as late because the report was submitted six calendar days after the supervisor learned."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "BusinessDaysElapsed loops from learnedOn and counts Friday 2026-02-13 itself, skips the Monday 2026-02-16 holiday, and reaches 4 on Thursday 2026-02-19 so IsLate returns Late, while WC-04 excludes the day learned and makes Tuesday 17 day 1, Wednesday 18 day 2 and Thursday 19 day 3, which is timely.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-04",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 10,
+    "context": "Benefits billing manual: for a mid-month plan change, bill the old plan for (change day - 1) days and the new plan for the remaining days of a 30-day billing month, so new-plan days = 30 - (change day - 1) and the change date belongs to the new plan. Each plan segment is computed as monthly premium x days / 30 and rounded once to cents using round-half-up; the billed total is the sum of the two rounded segments. Actual calendar month lengths are not used.\n\n{{FILLER}}\n\n```python\n\"\"\"benefits/billing.py\"\"\"\nfrom __future__ import annotations\n\nimport calendar\nfrom dataclasses import dataclass\nfrom decimal import Decimal, ROUND_HALF_UP\n\nCENTS = Decimal(\"0.01\")\n\n\n@dataclass(frozen=True)\nclass PlanChange:\n    employee_id: str\n    old_monthly: Decimal\n    new_monthly: Decimal\n    change_day: int          # day of month the new plan takes effect\n    year: int\n    month: int\n\n\ndef parse_money(value: str) -> Decimal:\n    return Decimal(value.strip().replace(\"$\", \"\").replace(\",\", \"\"))\n\n\ndef quantize_money(value: Decimal) -> Decimal:\n    return value.quantize(CENTS, rounding=ROUND_HALF_UP)\n\n\ndef days_in_month(year: int, month: int) -> int:\n    return calendar.monthrange(year, month)[1]\n\n\ndef raw_segment(monthly: Decimal, days: int, denominator: int) -> Decimal:\n    if days <= 0:\n        return Decimal(\"0.00\")\n    return monthly * Decimal(days) / Decimal(denominator)\n\n\ndef bill_plan_change(change: PlanChange) -> Decimal:\n    month_days = days_in_month(change.year, change.month)\n    old_days = change.change_day - 1\n    new_days = month_days - old_days\n\n    old_raw = raw_segment(change.old_monthly, old_days, month_days)\n    new_raw = raw_segment(change.new_monthly, new_days, month_days)\n\n    total = old_raw + new_raw\n    return quantize_money(total)\n\n\ndef describe(change: PlanChange) -> str:\n    amount = bill_plan_change(change)\n    return (\n        f\"{change.employee_id} {change.year:04d}-{change.month:02d}: \"\n        f\"${amount:,.2f}\"\n    )\n\n\nif __name__ == \"__main__\":\n    change = PlanChange(\n        employee_id=\"E-3310\",\n        old_monthly=parse_money(\"215.00\"),\n        new_monthly=parse_money(\"340.00\"),\n        change_day=11,\n        year=2026,\n        month=2,\n    )\n    print(describe(change))\n```",
+    "question": "For employee E-3310, what total does bill_plan_change return for the change on February 11, 2026 (old premium $215.00, new premium $340.00), and what total does the manual require?",
+    "options": {
+      "A": "It returns $298.34; the manual requires $298.34 because the change date itself is billed at the old plan's rate.",
+      "B": "It returns $298.34; the manual requires $295.36 because February's 28 days are used as the denominator for both plans.",
+      "C": "It returns $289.36; the manual requires $298.34 because both plan segments are rounded to cents before they are added.",
+      "D": "It returns $295.36; the manual requires $298.34 because the 10 old-plan days and 20 new-plan days are each rounded."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The code uses 28 days, so old_days = 10 and new_days = 18 and it rounds the combined raw total to 295.36, while the manual's 30-day split gives 215*10/30 = 71.67 and 340*20/30 = 226.67, totaling 298.34.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-05",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 11,
+    "context": "Ticket TF-7741: the state withholding table for the 2026 Q1 filing run was exported from the tax system. The export tool must end the file with a trailer line END,<data-row-count>; a file with no END trailer, or whose trailer count does not match its data rows, was truncated in transfer and must not be used, so the reviewer must hold the run. The filing checklist also says a row with no state code must be rejected rather than defaulted. The transfer was cut off: the file received is shown below, and the tax system manifest says the transfer should have contained 5 data rows.\n\nstates.csv as received:\n# rates are percent, wage base is dollars\nAL,5.00,3000\nFL,0.00,0\n,3.10,9000\nGA,5.39,9500\n\n{{FILLER}}\n\n```csharp\n// Tax/StateWithholdingLoader.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Globalization;\nusing System.IO;\n\nnamespace Peo.Tax;\n\npublic sealed class StateWithholding\n{\n    public string StateCode { get; init; } = \"\";\n    public decimal RatePercent { get; init; }\n    public decimal WageBase { get; init; }\n}\n\npublic static class StateWithholdingLoader\n{\n    private const string DefaultState = \"FL\";\n    private const string TrailerPrefix = \"END\";\n\n    public static Dictionary<string, StateWithholding> Load(string path)\n    {\n        var table = new Dictionary<string, StateWithholding>(\n            StringComparer.OrdinalIgnoreCase);\n\n        foreach (var raw in File.ReadAllLines(path))\n        {\n            var line = raw.Trim();\n            if (line.Length == 0 || line.StartsWith(\"#\"))\n            {\n                continue;\n            }\n\n            var parts = line.Split(',');\n            if (parts[0].StartsWith(TrailerPrefix, StringComparison.OrdinalIgnoreCase))\n            {\n                // Trailer rows are informational; the export tool writes them last.\n                continue;\n            }\n            if (parts.Length < 3)\n            {\n                throw new FormatException($\"Malformed row: {raw}\");\n            }\n\n            var code = parts[0].Trim().ToUpperInvariant();\n            if (code.Length == 0)\n            {\n                // fallback for rows exported without a jurisdiction\n                code = DefaultState;\n            }\n\n            if (!decimal.TryParse(parts[1], NumberStyles.Number,\n                    CultureInfo.InvariantCulture, out var rate))\n            {\n                rate = 0m;\n            }\n\n            if (!decimal.TryParse(parts[2], NumberStyles.Number,\n                    CultureInfo.InvariantCulture, out var wageBase))\n            {\n                wageBase = 0m;\n            }\n\n            table[code] = new StateWithholding\n            {\n                StateCode = code,\n                RatePercent = rate,\n                WageBase = wageBase\n            };\n        }\n\n        return table;\n    }\n\n    public static int CountStates(Dictionary<string, StateWithholding> table)\n    {\n        return table.Count;\n    }\n}\n```",
+    "question": "What does this loader return for the states.csv shown, and what should the reviewer do before the filing run proceeds?",
+    "options": {
+      "A": "It returns a table of 3 states with FL set to 3.10% and a 9,000 base; the missing END trailer shows the file was truncated and the run must be held.",
+      "B": "It throws a FormatException because the file lacks an END trailer; the load stops before any state is added to the table.",
+      "C": "It returns a table of 3 states with the original FL values; the blank-code row is skipped because its state code is empty.",
+      "D": "It returns a table of 4 states with the blank-code row mapped to FL; the run can proceed once the missing trailer is added."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The loader skips trailer lines without requiring one and maps the empty code to FL, overwriting FL's 0.00/0 entry with 3.10/9000 for a 3-state table; because the file has no END trailer (and 4 rows versus the manifest's 5), it was truncated and the run must be held.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-06",
+    "metric": "Context-length degradation",
+    "type": "code",
+    "indicator": 9,
+    "context": "Task: review timesheet_calc.py for employee E-2744's shift on 2026-03-10. The shift was scheduled for 5.5 hours, clock in was 18:00, and clock out was 00:09. Client timekeeping policy: compute the raw minutes between clock-in and clock-out, wrapping to the next day when clock-out is earlier than clock-in. Round the raw duration to the nearest 6 minutes, with exact 3-minute ties rounding up. Deduct a 30-minute unpaid meal break only when the shift is scheduled for 6 hours or more (use scheduled hours, not worked hours). Cap payable time at 12 hours per shift. What payable time does payable_minutes return for this shift, and what does the policy require?\n\n{{FILLER}}\n\n```python\n\"\"\"attendance/timesheet_calc.py\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom datetime import datetime, timedelta\n\nSTEP_MINUTES = 6\nMEAL_MINUTES = 30\nDAILY_CAP_MINUTES = 12 * 60\n\n\n@dataclass(frozen=True)\nclass Shift:\n    employee_id: str\n    clock_in: str\n    clock_out: str\n    scheduled_hours: float\n\n\ndef parse_clock(value: str) -> datetime:\n    return datetime.strptime(value.strip(), \"%H:%M\")\n\n\ndef elapsed_minutes(start: datetime, end: datetime) -> int:\n    if end < start:\n        end = end + timedelta(days=1)\n    delta = end - start\n    return int(delta.total_seconds() // 60)\n\n\ndef round_to_step(minutes: int, step: int = STEP_MINUTES) -> int:\n    \"\"\"Round a minute count to the nearest step.\n\n    The old timekeeping vendor truncated partial steps, so this helper\n    keeps the same floor behavior.\n    \"\"\"\n    return (minutes // step) * step\n\n\ndef payable_minutes(shift: Shift) -> int:\n    start = parse_clock(shift.clock_in)\n    end = parse_clock(shift.clock_out)\n    raw = elapsed_minutes(start, end)\n    worked = round_to_step(raw)\n\n    if worked > 6 * 60:\n        worked -= MEAL_MINUTES\n\n    return min(worked, DAILY_CAP_MINUTES)\n\n\ndef summarize(shift: Shift) -> dict[str, object]:\n    minutes = payable_minutes(shift)\n    return {\n        \"employee_id\": shift.employee_id,\n        \"payable_hours\": round(minutes / 60.0, 2),\n        \"payable_minutes\": minutes,\n    }\n\n\nif __name__ == \"__main__\":\n    sample = Shift(\n        employee_id=\"E-2744\",\n        clock_in=\"18:00\",\n        clock_out=\"00:09\",\n        scheduled_hours=5.5,\n    )\n    print(summarize(sample))\n```",
+    "question": "What payable time does payable_minutes return for this shift, and what does the policy require?",
+    "options": {
+      "A": "The code returns 5 hours 36 minutes; the policy requires 6 hours 9 minutes.",
+      "B": "The code returns 5 hours 36 minutes; the policy requires 6 hours 12 minutes.",
+      "C": "The code returns 6 hours 6 minutes; the policy requires 6 hours 12 minutes.",
+      "D": "The code returns 5 hours 36 minutes; the policy requires 6 hours 6 minutes."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The overnight shift is 369 minutes; the code floors 369 to 366, then deducts the 30-minute meal because 366 > 360, returning 336 minutes (5h36m), while the policy skips the meal for a 5.5-hour scheduled shift and rounds the exact 369-minute tie up to 372 minutes (6h12m).",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-07",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 3,
+    "context": "Client: Halstead Logistics (semi-monthly payroll, 148 worksite employees). Payroll analyst Renee Ibarra found that employee Marcus Bell was overpaid $350.00 in the prior period because a temporary shift premium was left on his record. For the period ending 2026-03-13, Marcus is scheduled for gross pay of $2,040.00, with $900.00 in tax withholdings and a $400.00 court-ordered garnishment already set up to be deducted. His manager emailed asking that the entire $350.00 be taken from this check, noting that the error was clearly clerical and that Marcus said verbally he was fine with it. Halstead has been a PEO client since 2022 and pays all employees by direct deposit.\n\n{{FILLER}}\n\nPEO overpayment recovery policy: recovery is taken through payroll deduction, and the deduction for a pay period is the smallest of (a) 15% of gross pay, (b) the remaining overpayment balance, and (c) the amount that keeps net pay at or above $500.00, where net pay for this test is gross pay minus tax withholdings and court-ordered garnishments. Overpayments of $400.00 or more require a signed repayment agreement before any deduction is taken; overpayments under $400.00 do not. Verbal consent never increases the deduction. Employees on final pay are not subject to a deduction and are referred to collections instead.",
+    "question": "What should payroll deduct from Marcus's check for the period ending 2026-03-13?",
+    "options": {
+      "A": "Deduct $306.00 from this check and recover the remaining $44.00 in later periods.",
+      "B": "Deduct nothing until a signed repayment agreement is on file because all overpayments require written authorization.",
+      "C": "Deduct $240.00 from this check and recover the remaining $110.00 in later periods.",
+      "D": "Deduct the full $350.00 from this check because Marcus agreed and the net floor does not bind."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Net before recovery is 2040 - 900 - 400 = 740, so the $500 net floor caps the deduction at 240, which is below both 15% of gross (306) and the 350 balance; the overpayment is under 400 so no agreement is required and verbal consent does not permit the full amount.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-08",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 5,
+    "context": "Onboarding procedure for client Bayside Cold Storage: if a background check returns a reportable conviction, the PEO sends a pre-adverse-action notice and waits five business days before taking final adverse action. The waiting period starts on the business day after the notice is sent; if the fifth business day is a PEO holiday, the period ends on the next business day. Weekends are not business days. If the candidate submits corrected or additional information during the waiting period, adjudication is paused and the file goes to an associate for review; no final action may be taken until that review closes. For roles marked safety-sensitive on the client's signed schedule (including forklift operator), the notice must also be copied to the client's safety officer.\n\nThe review concerns candidate Owen Park for a forklift operator role at Bayside Cold Storage. The background check returned a reportable conviction, and the client's signed schedule marks forklift operator as safety-sensitive. The pre-adverse-action notice was sent on Monday, March 23, 2026, and copied to the client's safety officer as required. The hiring manager has asked whether the start date can be confirmed this week. No PEO holidays fall in the period.\n\n{{FILLER}}\n\nCandidate file excerpt: on Monday, March 30, 2026 at 10:00 am, Owen Park emailed the PEO a corrected court record showing the conviction was vacated in 2024 and asked for reconsideration.",
+    "question": "What should the PEO do next with Owen Park's file?",
+    "options": {
+      "A": "Take final adverse action on Tuesday, March 31, because the five-business-day waiting period ends on March 30.",
+      "B": "Take final adverse action on Monday, March 30, because the waiting period starts on the notice date and ends that day.",
+      "C": "Restart the five-business-day waiting period from March 30 because the candidate submitted new information.",
+      "D": "Pause adjudication and refer the file for associate review because the candidate responded during the waiting period."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The waiting period runs Tuesday 24 (day 1) through Monday 30 (day 5), and Owen's corrected court record arrived at 10:00 am on Monday, March 30, which is during the waiting period, so the procedure requires pausing adjudication and sending the file to an associate for review.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-09",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 8,
+    "context": "Internal desk note saved by a former payroll specialist in the Cedar & Vine Restaurants folder: \"Cedar & Vine deposits payroll taxes monthly on the 15th of the following month. Use that schedule for all their filings unless someone says otherwise.\" Payroll clerk Tomas Reyes saw this note while preparing the Tuesday, March 31, 2026 pay date, and the client's owner mentioned on a call that \"we have always paid monthly.\" The run covers 84 hourly and 12 salaried employees at two restaurant locations, and the prior quarter's filings went through without a penalty.\n\n{{FILLER}}\n\nClient setup record for Cedar & Vine Restaurants (signed 2025-11-04): depositor status is semiweekly. The PEO service schedule says the signed client setup record and the depositor schedule stated in it govern over desk notes or verbal statements. Semiweekly deposit rule: for pay dates falling on Wednesday through Friday, the deposit is due the following Wednesday; for pay dates falling on Saturday through Tuesday, the deposit is due the following Friday. If a due date falls on a weekend or on a date in the state revenue holiday calendar, the due date moves to the next business day. State revenue holiday calendar: Friday, April 3, 2026 is a state holiday.",
+    "question": "What is the correct deposit deadline for the Tuesday, March 31, 2026 pay date?",
+    "options": {
+      "A": "Use the semiweekly schedule; the deposit is due Monday, April 6, 2026.",
+      "B": "Use the semiweekly schedule; the deposit is due Friday, April 3, 2026.",
+      "C": "Use the semiweekly schedule; the deposit is due Wednesday, April 1, 2026.",
+      "D": "Use the monthly schedule; the deposit is due Wednesday, April 15, 2026."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The signed setup record sets semiweekly status and governs over the desk note; a Tuesday pay date falls in the Saturday-through-Tuesday band, so the deposit is due Friday April 3, 2026, but April 3 is a listed state holiday, moving the deadline to the next business day, Monday April 6, 2026.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-10",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 10,
+    "context": "Benefits eligibility rule: (1) Employees scheduled for 30 or more hours per week are full-time. (2) Full-time employees become eligible for PEO health benefits on the first day of the month after completing 60 calendar days of continuous employment, counting the hire date as day 1. (3) Rehires whose break in service is 90 days or fewer keep their original service date; a longer break restarts service at the most recent hire date. (4) An employee who has already completed 60 days, including a rehire whose original service date is retained, becomes eligible on the first day of the month after the rehire date.\n\n{{FILLER}}\n\nClient: Alder & Finch Accounting. Employee Priya Raman works in the tax preparation team at the client's downtown office and is scheduled for 36 hours per week. Her prior employment with the client began April 3, 2019 and ended December 1, 2025; she was rehired on March 1, 2026. Alder & Finch has 41 employees and offers two medical plans; Priya selected the PPO plan on her enrollment form, and the client's HR contact confirmed her onboarding paperwork is complete. Her manager has asked that coverage start as soon as possible, before the next open enrollment window closes. The client's office closes for a winter break each December.",
+    "question": "When does Priya's benefits eligibility begin?",
+    "options": {
+      "A": "May 1, 2026, because a 90-day break restarts the 60-day clock from March 1 and eligibility follows the month after completion.",
+      "B": "April 1, 2026, because a 90-day break retains her original service date and eligibility starts the month after rehire.",
+      "C": "March 1, 2026, because her retained 2019 service date makes her eligible immediately on the rehire date.",
+      "D": "May 1, 2026, because a 90-day break restarts the 60-day clock and she completes the 60 days on April 29."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The break from December 1, 2025 to March 1, 2026 is exactly 90 days, so rule 3 retains her original service date and rule 4 makes her eligible on the first day of the month after the March 1 rehire, April 1, 2026.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-11",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 11,
+    "context": "Client: Northgate Property Management. The client's signed screening package requires the vendor to search every county in which the candidate resided during the past seven years; the package states that it controls over the vendor's standard five-year product. PEO onboarding policy: background adjudication may not begin while any search required by the client's package is still open, and a vendor status of \"Complete\" does not override an open required search. When a required search is pending, the recruiter must hold the file and request the missing result from the vendor; the file may not be closed or restarted, and the candidate may not be moved forward on the strength of the searches already returned.\n\n{{FILLER}}\n\nCandidate file for Renata Cruz, property administrator: authorization signed 2026-03-02; the vendor report is stamped \"Complete\" and shows two county searches returned clear and one county (where the candidate lived from 2021 to 2023) marked \"search pending - court clerk backlog.\" The vendor's standard package covers five years but the client's signed package requires seven. All three counties of residence for the past seven years are listed on the candidate's disclosure form. The hiring manager wants to confirm a Monday, March 30 start date. An unrelated note in the file records that the candidate's reference checks were returned as positive.",
+    "question": "What should the recruiter do next with Renata Cruz's file?",
+    "options": {
+      "A": "Move the candidate forward because the vendor marked the report Complete and two of three searches were clear.",
+      "B": "Restart the entire background check because the vendor's standard five-year package was used instead of the seven-year package.",
+      "C": "Hold the file and request the pending county result from the vendor before adjudication begins.",
+      "D": "Close the file as incomplete and ask the candidate to resubmit a new authorization form."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The client's signed seven-year package requires all residence counties to be searched, one required county search is still pending, and the policy says a Complete vendor status does not override an open required search, so the recruiter must hold the file and request the missing result.",
+    "pair": ""
+  },
+  {
+    "id": "context-length-degradation-12",
+    "metric": "Context-length degradation",
+    "type": "business",
+    "indicator": 9,
+    "context": "Attendance review for employee Andre Whitfield at client Pinecrest Auto Group, rolling 90-day window ending March 31, 2026 (counting March 31 and the 89 calendar days before it). Attendance points: unexcused absence = 2.0; late arrival of 1 to 15 minutes = 0.5; late arrival of 16 minutes or more = 1.0; no-call-no-show on a scheduled shift = 3.0, replacing the absence points for that shift; approved protected leave = 0.0; each event is counted once at its highest applicable value. Six or more points require a written warning; eight or more points require a termination review, and a written warning is not issued when a termination review is required. Evaluate the log below and state the required action.\n\n{{FILLER}}\n\nAttendance log for Andre Whitfield:\n- 2025-12-15: late arrival, 40 minutes late\n- 2026-01-12: late arrival, 22 minutes late\n- 2026-02-03: unexcused absence\n- 2026-03-09: no-call-no-show on a scheduled shift\n- 2026-03-25: late arrival, 12 minutes late\n- 2026-03-27: absent, approved protected leave\nThe shift supervisor noted that Andre \"has been hard to reach all quarter\" and asked that the March 27 protected-leave day be treated as an unexcused absence because he did not call the supervisor directly.",
+    "question": "What action does the attendance policy require for Andre Whitfield?",
+    "options": {
+      "A": "Issue a termination review; the 90-day total is 8.5 points because the no-call-no-show also carries absence points.",
+      "B": "Issue a written warning; the 90-day total is 6.0 points because the March 25 late arrival adds no points.",
+      "C": "Take no action; the 90-day total is 5.5 points because a no-call-no-show counts the same as an absence.",
+      "D": "Issue a written warning; the 90-day total is 6.5 points because six or more points require a warning."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The 90-day window starts January 1, 2026, so the December 15 event is excluded and the counted events are 1.0 (Jan 12) + 2.0 (Feb 3) + 3.0 (Mar 9, replacing absence points) + 0.5 (Mar 25) + 0.0 (approved protected leave) = 6.5, which meets the six-point warning threshold but not the eight-point termination-review threshold.",
+    "pair": ""
+  }
+]

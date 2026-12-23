@@ -1,0 +1,66 @@
+Situation:
+Task note: A reviewer is checking the migration plan below before it is scheduled. The plan is to run sections 1, 2 and 3 in order inside the single transaction on the pre-migration snapshot in the header.
+
+```sql
+-- 2026_12_deduction_rule_check_cap.sql
+-- Purpose: add a per-check deduction cap to client deduction rules.
+-- Target: payroll_core (PostgreSQL 15)
+-- Plan: run sections 1, 2 and 3 in order, inside one transaction.
+-- Preconditions confirmed before scheduling:
+--   * deduction_rules.client_id is NOT NULL with an FK to clients(id)
+--   * clients.default_check_cap_cents is nullable and >= 0 when present
+--   * deduction_rules.legacy_cap_cents is nullable and >= 0 when present
+-- Pre-migration snapshot:
+--   clients(id, default_check_cap_cents):
+--     C1 = 4000, C2 = NULL, C3 = 6000
+--   deduction_rules(rule_id, client_id, legacy_cap_cents, check_cap_cents):
+--     R1, C1, 2500, NULL
+--     R2, C1, NULL, NULL
+--     R3, C2, NULL, NULL
+--     R4, C2, 1800, NULL
+--     R5, C3, 0,    NULL
+
+BEGIN;
+
+-- Section 1
+-- Add the cap column as nullable. With no default, PostgreSQL only updates
+-- the catalog here; existing rows read back as NULL.
+ALTER TABLE deduction_rules
+    ADD COLUMN check_cap_cents INTEGER;
+
+COMMENT ON COLUMN deduction_rules.check_cap_cents IS
+    'Maximum deduction allowed per check, in cents.';
+
+-- Section 2
+-- Backfill every rule: prefer the rule's legacy cap, then the client default,
+-- then zero so no row is left NULL.
+UPDATE deduction_rules AS r
+SET check_cap_cents = COALESCE(
+    r.legacy_cap_cents,
+    c.default_check_cap_cents,
+    0
+)
+FROM clients AS c
+WHERE c.id = r.client_id
+  AND r.check_cap_cents IS NULL;
+
+ANALYZE deduction_rules (check_cap_cents);
+
+-- Section 3
+-- Every rule must carry a non-negative cap.
+ALTER TABLE deduction_rules
+    ALTER COLUMN check_cap_cents SET NOT NULL,
+    ADD CONSTRAINT deduction_rules_check_cap_nonneg
+        CHECK (check_cap_cents >= 0);
+
+-- Verification (read-only)
+SELECT count(*) AS rows_missing_cap
+FROM deduction_rules
+WHERE check_cap_cents IS NULL;
+
+COMMIT;
+```
+
+Question: Which statement about the migration plan and its result is correct?
+
+Claim: The answer to the question "Which statement about the migration plan and its result is correct?" is: Invalid at section 2: the FROM join drops R3 because its client has no default cap.

@@ -1,0 +1,61 @@
+Situation:
+Task note: Client Halstead Foundry's Q1 state withholding remittance of $48,000.00 was due Sunday, March 15, 2026, and paid Monday, March 23, 2026. The PEO holiday list includes Monday, March 16, 2026. Bulletin TAX-14 says a due date on a weekend or listed bank holiday rolls forward to the next banking day.
+An analyst's ticket note reads: 'I ran this case and the function returned $72.00.'
+
+```python
+# tax/late_penalty.py
+"""Late remittance penalty calculation for state withholding clients."""
+from datetime import date, timedelta
+
+DAILY_RATE = 0.0005
+GRACE_DAYS = 3
+MIN_PENALTY = 25.00
+MAX_RATE = 0.10
+
+BANK_HOLIDAYS = {
+    date(2026, 1, 1),
+    date(2026, 3, 16),
+    date(2026, 7, 3),
+}
+
+
+def is_banking_day(day: date, holidays: set[date] = BANK_HOLIDAYS) -> bool:
+    return day.weekday() < 5 and day not in holidays
+
+
+def roll_due_date(due: date, holidays: set[date] = BANK_HOLIDAYS) -> date:
+    # Bulletin TAX-14: a due date on a weekend or listed bank holiday rolls
+    # forward to the next banking day.
+    while due.weekday() >= 5:
+        due += timedelta(days=1)
+    return due
+
+
+def chargeable_days(due: date, paid: date) -> int:
+    rolled = roll_due_date(due)
+    late = (paid - rolled).days
+    if late <= GRACE_DAYS:
+        return 0
+    return late - GRACE_DAYS
+
+
+def penalty(tax_due: float, due: date, paid: date) -> float:
+    days = chargeable_days(due, paid)
+    if days == 0:
+        return 0.0
+    raw = tax_due * DAILY_RATE * days
+    capped = min(raw, tax_due * MAX_RATE)
+    return round(max(MIN_PENALTY, capped), 2)
+
+
+def summary(tax_due: float, due: date, paid: date) -> dict:
+    return {
+        "due_date_used": roll_due_date(due).isoformat(),
+        "chargeable_days": chargeable_days(due, paid),
+        "penalty": penalty(tax_due, due, paid),
+    }
+```
+
+Question: For the Q1 case described, what does `penalty(48000.0, date(2026, 3, 15), date(2026, 3, 23))` return?
+
+Claim: The answer to the question "For the Q1 case described, what does `penalty(48000.0, date(2026, 3, 15), date(2026, 3, 23))` return?" is: $25.00, because the minimum penalty applies once the grace period is exceeded.

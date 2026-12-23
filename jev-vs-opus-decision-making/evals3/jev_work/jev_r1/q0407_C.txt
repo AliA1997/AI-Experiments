@@ -1,0 +1,10 @@
+Situation:
+Meridian Staffing Partners, a client with 65 worksite employees, plans to adopt a new time-clock vendor next quarter. The vendor sent a 14-page data-processing addendum: it names the vendor's SOC 2 Type II report as the security evidence, sets a 72-hour breach notification window, and asks the PEO to accept joint liability for unauthorized access. The addendum also includes a one-page implementation schedule asking the PEO to confirm kickoff and training dates. Meridian's operations director asks the PEO to review the addendum and sign off before the integration starts.
+
+The service desk can route work to four assistants: payroll-run (pay calculations and off-cycle runs), tax-filing (deposits, agency notices and registrations), benefits-enroll (eligibility, COBRA and open enrollment), and onboarding (new-hire paperwork, I-9 checks and client implementation schedules). The desk handbook says contract terms, privacy and data-security questions and vendor risk reviews belong to Vendor Risk & Legal; onboarding assistants may share the implementation schedule with the client but may not interpret contract terms or accept liability, and Vendor Risk & Legal does not schedule implementation calls. Vendor Risk & Legal accepts escalations through the shared vendor-review queue and replies within three business days.
+
+Meridian also mentioned that the vendor's clock displays in Mountain Time and that the clinic's holiday schedule is unchanged; neither affects the addendum. The integration date is six weeks away. No assistant on the desk has a vendor-contract skill listed. What is the best next step for the addendum?
+
+Question: What is the best next step for the addendum?
+
+Claim: The answer to the question "What is the best next step for the addendum?" is: Have onboarding share the schedule and escalate contract terms to Vendor Risk & Legal.

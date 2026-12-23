@@ -1,0 +1,14 @@
+{
+"q0163": {"answer": "A", "conf": 0.98, "why": "$170 wages plus $20 premium plus 4.5 hours of $1.50 differential is $196.75."},
+"q0164": {"answer": "D", "conf": 0.98, "why": "Thursday is the third business day after the supervisor learned on Monday."},
+"q0167": {"answer": "D", "conf": 0.97, "why": "The file only builds and sends onboarding packets and has no premium logic."},
+"q0168": {"answer": "B", "conf": 0.97, "why": "Statements are dated the last calendar day of the month, which is April 30."},
+"q0169": {"answer": "B", "conf": 0.98, "why": "The procedure requires a statement and time records when time and activity are unknown."},
+"q0170": {"answer": "B", "conf": 0.98, "why": "The code has no deduplication and no evidence was attached."},
+"q0171": {"answer": "D", "conf": 0.98, "why": "With authorization, the deduction is capped at 10% of $1,450 gross."},
+"q0172": {"answer": "C", "conf": 0.97, "why": "Without a signed agreement the deduction is limited to $185, leaving $45."},
+"q0175": {"answer": "B", "conf": 0.99, "why": "It fixes the cap at carryover posting while staying within scope."},
+"q0176": {"answer": "B", "conf": 0.97, "why": "The 112-day seasonal engagement is within the 120-day exclusion."},
+"q0177": {"answer": "A", "conf": 0.98, "why": "ROW_NUMBER ordered by updated_at then enrollment_id implements the tie-break in SQLite."},
+"q0178": {"answer": "A", "conf": 0.98, "why": "The embedded note is data, pickle.loads is unsafe, and the reviewer may not edit."}
+}

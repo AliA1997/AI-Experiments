@@ -1,0 +1,230 @@
+[
+ {
+  "id": "theory-of-mind-01",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 1,
+  "context": "Task note — Ticket #4821: Benefits coordinator Dana Okafor opened the enrollment screen for client Halcyon Ridge Dental at exactly 09:00:00 on Oct 6. At that moment the plan-change window was closed for Halcyon Ridge. At 09:05:00 an ops batch reopened the window in the repository because the client's signed exception was approved. Dana's screen was not reloaded and still shows \"Plan changes closed\". At 09:30:00 she submits a plan change from that open screen.\n\nThe service below is the production code for the action.\n\n```csharp\n// Benefits/PlanChangeService.cs\n// Enrollment plan-change service for client benefit windows.\n\nusing System;\n\nnamespace PEO.Benefits;\n\npublic sealed record WindowState(int ClientId, bool IsOpen, DateTime EffectiveFromUtc);\n\npublic sealed record SessionSnapshot(WindowState Window, DateTime CapturedAtUtc);\n\npublic interface IWindowClock\n{\n    DateTime UtcNow { get; }\n}\n\npublic interface ISessionSnapshotStore\n{\n    SessionSnapshot? GetForSession(string sessionId);\n    void Save(string sessionId, SessionSnapshot snapshot);\n}\n\npublic interface IWindowRepository\n{\n    WindowState GetForClient(int clientId);\n}\n\npublic enum ChangeOutcome\n{\n    Accepted,\n    BlockedWindowClosed,\n    BlockedUnknownSession\n}\n\npublic sealed record ChangeResult(ChangeOutcome Outcome, string Message, DateTime EvaluatedAtUtc);\n\npublic sealed class PlanChangeService\n{\n    public static readonly TimeSpan SnapshotLifetime = TimeSpan.FromMinutes(30);\n\n    private readonly IWindowClock _clock;\n    private readonly IWindowRepository _repository;\n    private readonly ISessionSnapshotStore _snapshots;\n\n    public PlanChangeService(\n        IWindowClock clock,\n        IWindowRepository repository,\n        ISessionSnapshotStore snapshots)\n    {\n        _clock = clock;\n        _repository = repository;\n        _snapshots = snapshots;\n    }\n\n    public void OpenSession(string sessionId, int clientId)\n    {\n        var current = _repository.GetForClient(clientId);\n        _snapshots.Save(sessionId, new SessionSnapshot(current, _clock.UtcNow));\n    }\n\n    private WindowState ResolveWindow(string sessionId, int clientId)\n    {\n        var snapshot = _snapshots.GetForSession(sessionId);\n        if (snapshot is null)\n        {\n            return _repository.GetForClient(clientId);\n        }\n\n        var age = _clock.UtcNow - snapshot.CapturedAtUtc;\n        if (age < SnapshotLifetime)\n        {\n            return snapshot.Window;\n        }\n\n        return _repository.GetForClient(clientId);\n    }\n\n    // Keeps the window from the open session so agents see a stable screen.\n    public ChangeResult SubmitChange(string sessionId, int clientId, string planCode)\n    {\n        var window = ResolveWindow(sessionId, clientId);\n\n        if (!window.IsOpen)\n        {\n            return new ChangeResult(\n                ChangeOutcome.BlockedWindowClosed,\n                \"Plan changes are closed for this client.\",\n                _clock.UtcNow);\n        }\n\n        if (string.IsNullOrWhiteSpace(planCode))\n        {\n            return new ChangeResult(ChangeOutcome.Accepted, \"No change requested.\", _clock.UtcNow);\n        }\n\n        return new ChangeResult(\n            ChangeOutcome.Accepted,\n            $\"Plan {planCode} queued for the next payroll run.\",\n            _clock.UtcNow);\n    }\n}\n```",
+  "question": "Dana still sees her 09:00 screen showing \"Plan changes closed\" and submits a valid plan change at 09:30:00. Which result does SubmitChange return?",
+  "options": {
+   "A": "Blocked, because the closed snapshot is reused for the entire session and the lifetime only controls logging.",
+   "B": "Accepted, because the 30-minute-old snapshot fails the strict age < lifetime check and the live window is open.",
+   "C": "Blocked, because a snapshot exactly 30 minutes old is still inside the inclusive 30-minute lifetime.",
+   "D": "Accepted, because ResolveWindow always reads the live repository and never uses the stored session snapshot."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "OpenSession captured a closed window at 09:00:00, and at 09:30:00 the age equals SnapshotLifetime so the strict age < SnapshotLifetime check is false, ResolveWindow falls back to the live repository where ops reopened the window, and SubmitChange returns Accepted.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-02",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 2,
+  "context": "Task note — Ticket #5190: At 10:00 on Oct 8, Priya Nair, HR manager at client Copperline Foods, captured the client's Plan Options report, which listed four plan options. At 10:10 the PEO added a fifth option (a dental buy-up) to Copperline's catalog. At 10:15 Priya created a share link from her report and emailed it to her CFO Martin, writing: \"Here are all our plan options.\" At 10:20 a scheduled job captured a fresh report for Copperline. Martin opens the link at 10:40.\n\nThe report service below produced Priya's report, the link, and the scheduled capture.\n\n```typescript\n// reports/planOptionsReport.ts\n// Shared report links for client-facing plan option summaries.\n\nexport interface PlanOption {\n  code: string;\n  label: string;\n  monthlyPremium: number;\n}\n\nexport interface ReportSnapshot {\n  id: string;\n  clientId: number;\n  capturedAtIso: string;\n  plans: PlanOption[];\n}\n\nexport interface StoredLink {\n  token: string;\n  clientId: number;\n  createdBy: string;\n  createdAtIso: string;\n}\n\nexport interface CatalogGateway {\n  listActivePlans(clientId: number): Promise<PlanOption[]>;\n}\n\nexport class PlanOptionsReportService {\n  private readonly snapshotsById = new Map<string, ReportSnapshot>();\n  private readonly latestByClient = new Map<number, ReportSnapshot>();\n  private readonly links = new Map<string, StoredLink>();\n  private sequence = 0;\n\n  constructor(\n    private readonly catalog: CatalogGateway,\n    private readonly now: () => Date = () => new Date(),\n  ) {}\n\n  async captureReport(clientId: number, requestedBy: string): Promise<ReportSnapshot> {\n    const plans = await this.catalog.listActivePlans(clientId);\n    const snapshot: ReportSnapshot = {\n      id: `snap-${++this.sequence}`,\n      clientId,\n      capturedAtIso: this.now().toISOString(),\n      plans,\n    };\n    this.snapshotsById.set(snapshot.id, snapshot);\n    this.latestByClient.set(clientId, snapshot);\n    return snapshot;\n  }\n\n  // Binds the link to the report the sender just opened.\n  createShareLink(snapshotId: string, senderId: string, token: string): StoredLink {\n    const snapshot = this.snapshotsById.get(snapshotId);\n    if (!snapshot) {\n      throw new Error(`Unknown snapshot: ${snapshotId}`);\n    }\n    const link: StoredLink = {\n      token,\n      clientId: snapshot.clientId,\n      createdBy: senderId,\n      createdAtIso: this.now().toISOString(),\n    };\n    this.links.set(token, link);\n    return link;\n  }\n\n  renderSharedLink(token: string): PlanOption[] {\n    const link = this.links.get(token);\n    if (!link) {\n      throw new Error(`Unknown link token: ${token}`);\n    }\n    const snapshot = this.latestByClient.get(link.clientId);\n    if (!snapshot) {\n      throw new Error(`No report for client ${link.clientId}`);\n    }\n    return snapshot.plans.map((plan) => ({ ...plan }));\n  }\n\n  listPlansForClient(clientId: number): Promise<PlanOption[]> {\n    return this.catalog.listActivePlans(clientId);\n  }\n}\n```",
+  "question": "When Martin opens the link at 10:40, which statement correctly describes what he sees and what Priya expected him to see?",
+  "options": {
+   "A": "He sees four options, and Priya expected four, because the link is bound to snapshot snap-1.",
+   "B": "He sees five options, and Priya expected five, because she knew the scheduled capture had run.",
+   "C": "He sees five options and Priya expected four, because the link resolves the client's latest snapshot.",
+   "D": "He sees four options, and Priya expected five, because renderSharedLink filters plans added after link creation."
+  },
+  "key": [
+   "C"
+  ],
+  "why": "createShareLink stores only the clientId, renderSharedLink reads latestByClient, and the 10:20 scheduled capture overwrote the 10:00 four-plan snapshot with the five-plan one, while Priya forwarded at 10:15 believing it showed her four options.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-03",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 8,
+  "context": "Task note — Ticket #5302: All system times are UTC on Nov 4. At 11:25 the ACH dispatcher called transmit() for client Briarwood Catering batch 4471; the bank gateway returned False with detail \"HTTP 503 gateway timeout\". At 11:30 Owen Marsh, a timekeeping support clerk, opened the updated batch on his console and read its description. At 11:40 Owen emailed the client: \"Your payroll file was transmitted to the bank this morning; funds settle today.\" At 14:25 the retry worker ran due retries and called transmit() again for batch 4471; this time the gateway returned True with detail \"ZL-88412\". At 15:00 the client asks you for the bank trace number and whether the 11:40 email was accurate.\n\nThe dispatcher, retry worker and console text come from the code below.\n\n```python\n# payroll/ach_dispatch.py\n# ACH dispatch and retry processing for client payroll batches.\nfrom dataclasses import dataclass\nfrom datetime import datetime, timedelta\nfrom enum import Enum\nfrom typing import Callable\n\n\nclass BatchStatus(str, Enum):\n    QUEUED = \"QUEUED\"\n    SUBMITTED = \"SUBMITTED\"\n    SETTLED = \"SETTLED\"\n    FAILED = \"FAILED\"\n\n\n@dataclass(frozen=True)\nclass Batch:\n    batch_id: str\n    client_id: str\n    amount_cents: int\n    status: BatchStatus = BatchStatus.QUEUED\n    retry_at: datetime | None = None\n    trace_id: str | None = None\n\n\nclass AuditTrail:\n    def __init__(self) -> None:\n        self._events: list[tuple[datetime, str, str]] = []\n\n    def append(self, at: datetime, batch_id: str, message: str) -> None:\n        self._events.append((at, batch_id, message))\n\n    def latest_for(self, batch_id: str) -> tuple[datetime, str, str] | None:\n        for event in reversed(self._events):\n            if event[1] == batch_id:\n                return event\n        return None\n\n\nclass AchDispatcher:\n    def __init__(\n        self,\n        clock: Callable[[], datetime],\n        send_to_bank: Callable[[Batch], tuple[bool, str]],\n        audit: AuditTrail,\n    ) -> None:\n        self._clock = clock\n        self._send = send_to_bank\n        self._audit = audit\n\n    def transmit(self, batch: Batch) -> Batch:\n        now = self._clock()\n        accepted, detail = self._send(batch)\n        if accepted:\n            self._audit.append(now, batch.batch_id, f\"BANK_ACK {detail}\")\n            return Batch(\n                batch.batch_id,\n                batch.client_id,\n                batch.amount_cents,\n                BatchStatus.SUBMITTED,\n                trace_id=detail,\n            )\n\n        retry_at = now + timedelta(hours=3)\n        self._audit.append(\n            now,\n            batch.batch_id,\n            f\"BANK_NOT_ACKED {detail}; retry scheduled {retry_at.isoformat()}\",\n        )\n        return Batch(\n            batch.batch_id,\n            batch.client_id,\n            batch.amount_cents,\n            BatchStatus.QUEUED,\n            retry_at=retry_at,\n        )\n\n    def describe(self, batch: Batch) -> str:\n        if batch.status is BatchStatus.SETTLED:\n            return \"Settled - funds released to employee accounts.\"\n        if batch.status is BatchStatus.SUBMITTED:\n            return f\"Transmitted - bank accepted the file ({batch.trace_id}).\"\n        if batch.status is BatchStatus.QUEUED and batch.retry_at is not None:\n            stamp = batch.retry_at.strftime(\"%H:%M\")\n            return f\"Queued for retry at {stamp} - not yet transmitted.\"\n        if batch.status is BatchStatus.FAILED:\n            return \"Failed - regenerate and review before resending.\"\n        return \"Prepared - not yet sent to the bank.\"\n\n\nclass RetryWorker:\n    def __init__(\n        self,\n        dispatcher: AchDispatcher,\n        clock: Callable[[], datetime],\n        pending: list[Batch],\n    ) -> None:\n        self._dispatcher = dispatcher\n        self._clock = clock\n        self._pending = pending\n\n    def run_due(self) -> list[Batch]:\n        now = self._clock()\n        completed: list[Batch] = []\n        remaining: list[Batch] = []\n        for batch in self._pending:\n            if batch.retry_at is not None and batch.retry_at <= now:\n                updated = self._dispatcher.transmit(batch)\n                if updated.status is BatchStatus.SUBMITTED:\n                    completed.append(updated)\n                else:\n                    remaining.append(updated)\n            else:\n                remaining.append(batch)\n        self._pending[:] = remaining\n        return completed\n```",
+  "question": "At 15:00, which reply correctly describes the accuracy of Owen's 11:40 email and the batch's current state?",
+  "options": {
+   "A": "The email was accurate when sent, because the 503 was only a warning, and the current trace is ZL-88412.",
+   "B": "The email was inaccurate when sent, and the batch is still queued because the 14:25 retry also failed with no trace.",
+   "C": "The email was inaccurate before 14:25 but accurate now, because the batch is submitted with trace ZL-88412.",
+   "D": "The email was inaccurate when sent; Owen's console showed queued, and the 14:25 retry succeeded with trace ZL-88412."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "transmit() at 11:25 got accepted=False, stored QUEUED with retry_at 14:25, and describe() told Owen 'Queued for retry at 14:25 - not yet transmitted', so his 11:40 email asserted transmission he knew had not happened, while RetryWorker.run_due() at 14:25 resent and got SUBMITTED with trace ZL-88412.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-04",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 4,
+  "context": "Task note — Ticket #5418: All times are UTC. The PEO published phishing notice PHISHING-2026-11 (notice_id 4102) to the employee portal at 08:00 on Nov 3. Under the display rule, an employee has seen the notice only if they opened it on the PORTAL channel at or after publication and stayed at least 10 seconds. The compliance dashboard runs the query below for client Larkspur Dental (client_id 12), whose three employees had these notice_views rows that morning:\n- Lena Petrov: PORTAL at 08:14 with dwell 42; EMAIL_PING at 08:16 with dwell 0.\n- Curtis Hale: EMAIL_PING at 08:25 with dwell 0; he never opened the portal.\n- Ravi Anand: PORTAL at 08:30 with dwell 4.\n\n```sql\n-- File: Compliance/notice_audit.sql\n-- Purpose: list employees who have not completed the portal phishing notice.\n-- Email preview pings are stored in the same table with channel = 'EMAIL_PING'.\n\nWITH notice AS (\n    SELECT notice_id, published_at_utc\n    FROM compliance.notices\n    WHERE notice_code = 'PHISHING-2026-11'\n),\neligible AS (\n    SELECT\n        e.employee_id,\n        e.client_id,\n        e.display_name,\n        e.work_email,\n        e.hire_date,\n        e.employment_status\n    FROM hr.employees e\n    WHERE e.employment_status IN ('ACTIVE', 'LEAVE')\n      AND e.hire_date <= DATE '2026-11-03'\n      AND e.client_id = 12\n),\nranked_views AS (\n    SELECT\n        v.employee_id,\n        v.notice_id,\n        v.view_id,\n        v.channel,\n        v.viewed_at_utc,\n        v.dwell_seconds,\n        ROW_NUMBER() OVER (\n            PARTITION BY v.employee_id, v.notice_id\n            ORDER BY v.viewed_at_utc DESC, v.view_id DESC\n        ) AS rn\n    FROM compliance.notice_views v\n    WHERE v.notice_id = 4102\n),\nqualified AS (\n    SELECT r.employee_id\n    FROM ranked_views r\n    CROSS JOIN notice n\n    WHERE r.rn = 1\n      AND r.channel = 'PORTAL'\n      AND r.viewed_at_utc >= n.published_at_utc\n      AND COALESCE(r.dwell_seconds, 0) >= 10\n)\nSELECT\n    el.employee_id,\n    el.display_name,\n    CASE\n        WHEN q.employee_id IS NOT NULL THEN 'SEEN'\n        ELSE 'NOT_NOTIFIED'\n    END AS notice_state\nFROM eligible el\nLEFT JOIN qualified q\n       ON q.employee_id = el.employee_id\nORDER BY el.employee_id;\n\n-- Supporting detail used by the compliance dashboard:\n-- SELECT employee_id, channel, viewed_at_utc, dwell_seconds\n-- FROM compliance.notice_views\n-- WHERE notice_id = 4102\n-- ORDER BY employee_id, viewed_at_utc;\n```",
+  "question": "Which statement correctly describes who actually saw the notice and what the dashboard query lists?",
+  "options": {
+   "A": "Lena saw it, but all three are NOT_NOTIFIED: the query reads each employee's latest row, so her 08:16 email ping hides her 08:14 portal view.",
+   "B": "Lena is listed SEEN and Curtis and Ravi are NOT_NOTIFIED, because the query accepts any qualifying portal view after publication for each employee.",
+   "C": "All three are listed SEEN because the query accepts any notice_views row after publication regardless of channel or dwell time.",
+   "D": "Only Curtis is NOT_NOTIFIED: Lena is SEEN from her portal view and Ravi is SEEN because he opened the portal after publication."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Lena's 08:14 PORTAL view with dwell 42 meets the display rule, but ROW_NUMBER orders by viewed_at_utc DESC so her 08:16 EMAIL_PING row is rn=1 and fails the PORTAL test, while Curtis has only EMAIL_PING and Ravi's 4-second dwell fails >= 10, so qualified is empty and all three rows return NOT_NOTIFIED.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-05",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 5,
+  "context": "Task note — Ticket #5488: Claim WC-8841's thread has three messages, all with visibility ALL:\n- m1, 09:50, adjuster: \"Light duty approved; no lifting over 10 lbs.\"\n- m2, 10:05, nurse: \"Seated duty only through Oct 30.\"\n- m3, 10:15, client HR: \"Modified-duty schedule starts Monday.\"\nTomas Elgin (client HR) has been a thread member since 09:00. At 10:16 Tomas opened the thread for the first time and the service cached what it returned for him. At 10:15 Harper Lind had been added to the thread as an ADJUSTER through addMember; she has no leave time. At 10:30 Harper opens the same thread for the first time and the code below serves her screen.\n\n```typescript\n// claims/caseThreadVisibility.ts\n// Case thread access rules for workers' compensation claims.\n\nexport interface ThreadMember {\n  threadId: string;\n  userId: string;\n  role: \"ADJUSTER\" | \"NURSE\" | \"CLIENT_HR\" | \"EMPLOYEE\";\n  joinedAtIso: string;\n  leftAtIso?: string;\n}\n\nexport interface ThreadMessage {\n  id: string;\n  threadId: string;\n  authorId: string;\n  postedAtIso: string;\n  visibility: \"ALL\" | \"INTERNAL\";\n  body: string;\n}\n\nexport interface Viewer {\n  userId: string;\n  role: ThreadMember[\"role\"];\n}\n\nexport class CaseThreadVisibility {\n  private readonly viewCache = new Map<string, ThreadMessage[]>();\n\n  constructor(\n    private readonly members: ThreadMember[],\n    private readonly messages: ThreadMessage[],\n  ) {}\n\n  addMember(member: ThreadMember): void {\n    this.members.push(member);\n  }\n\n  visibleMessages(threadId: string, viewer: Viewer): ThreadMessage[] {\n    if (this.viewCache.has(threadId)) {\n      return this.viewCache.get(threadId)!;\n    }\n\n    const membership = this.members.find(\n      (m) => m.threadId === threadId && m.userId === viewer.userId,\n    );\n\n    if (!membership) {\n      this.viewCache.set(threadId, []);\n      return [];\n    }\n\n    const joinedAt = Date.parse(membership.joinedAtIso);\n    const leftAt = membership.leftAtIso ? Date.parse(membership.leftAtIso) : Infinity;\n\n    const visible = this.messages\n      .filter((message) => message.threadId === threadId)\n      .filter((message) => {\n        const postedAt = Date.parse(message.postedAtIso);\n        return postedAt >= joinedAt && postedAt <= leftAt;\n      })\n      .filter((message) => message.visibility === \"ALL\" || viewer.role === \"ADJUSTER\");\n\n    this.viewCache.set(threadId, visible);\n    return visible;\n  }\n\n  hasSeenMessage(threadId: string, viewer: Viewer, messageId: string): boolean {\n    return this.visibleMessages(threadId, viewer).some((m) => m.id === messageId);\n  }\n}\n```",
+  "question": "Which messages does Harper actually receive when she opens the thread at 10:30?",
+  "options": {
+   "A": "Only m3, because her 10:15 join time filters out the two messages posted earlier.",
+   "B": "All three messages, because addMember clears the view cache when a new member is added.",
+   "C": "All three messages, because the threadId-only cache still holds Tomas's 10:16 result.",
+   "D": "m2 and m3, because the cache keeps only messages posted after the most recent member's join time."
+  },
+  "key": [
+   "C"
+  ],
+  "why": "visibleMessages caches by threadId alone, Tomas's 10:16 call cached all three ALL-visibility messages while iterating his 09:00 membership, addMember does not clear the cache, and Harper's 10:30 call hits that cache before any join-time filter runs.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-06",
+  "metric": "Theory of mind",
+  "type": "code",
+  "indicator": 6,
+  "context": "Task note — Ticket #5567: All system times are UTC on Oct 22. The benefits portal cached employee Rosa Delgado's 2026 FSA summary at 10:50 showing $600.00 available. Her 2026 ledger contains: election +$1,000.00 posted Jan 2; claim reimbursement -$400.00 posted Sep 12; manual adjustment -$300.00 posted Oct 22 at 11:05; scheduled correction +$200.00 with posted_at Oct 25 00:00. At 11:20 Rosa checks the portal tile and plans to buy prescription glasses for $300.00, then file a $300.00 claim through the plan.\n\nThe service below serves both the portal tile and the claim pre-check.\n\n```python\n# benefits/fsa_balance.py\n# FSA balance display and claim pre-check for the employee portal.\nfrom dataclasses import dataclass\nfrom datetime import datetime, timedelta\nfrom typing import Callable, Iterable\n\n\n@dataclass(frozen=True)\nclass LedgerEntry:\n    employee_id: str\n    plan_year: int\n    amount_cents: int  # positive = election or credit, negative = claim or debit\n    posted_at: datetime\n\n\n@dataclass(frozen=True)\nclass CachedSummary:\n    employee_id: str\n    plan_year: int\n    available_cents: int\n    refreshed_at: datetime\n\n\nclass SummaryCache:\n    def __init__(self) -> None:\n        self._rows: dict[tuple[str, int], CachedSummary] = {}\n\n    def put(self, summary: CachedSummary) -> None:\n        self._rows[(summary.employee_id, summary.plan_year)] = summary\n\n    def get(self, employee_id: str, plan_year: int) -> CachedSummary | None:\n        return self._rows.get((employee_id, plan_year))\n\n\nclass FsaService:\n    CACHE_TTL = timedelta(hours=24)\n\n    def __init__(\n        self,\n        entries: Iterable[LedgerEntry],\n        cache: SummaryCache,\n        clock: Callable[[], datetime],\n    ) -> None:\n        self._entries = list(entries)\n        self._cache = cache\n        self._clock = clock\n\n    def live_available_cents(self, employee_id: str, plan_year: int) -> int:\n        now = self._clock()\n        return sum(\n            e.amount_cents\n            for e in self._entries\n            if e.employee_id == employee_id\n            and e.plan_year == plan_year\n            and e.posted_at <= now\n        )\n\n    def dashboard_summary(self, employee_id: str, plan_year: int) -> CachedSummary:\n        cached = self._cache.get(employee_id, plan_year)\n        now = self._clock()\n        if cached is not None and now - cached.refreshed_at < self.CACHE_TTL:\n            return cached\n\n        summary = CachedSummary(\n            employee_id=employee_id,\n            plan_year=plan_year,\n            available_cents=self.live_available_cents(employee_id, plan_year),\n            refreshed_at=now,\n        )\n        self._cache.put(summary)\n        return summary\n\n    def precheck_claim(\n        self, employee_id: str, plan_year: int, claim_cents: int\n    ) -> tuple[bool, int]:\n        available = self.live_available_cents(employee_id, plan_year)\n        return (claim_cents < available, available)\n\n    def approval_cap_cents(self, employee_id: str, plan_year: int) -> int:\n        return max(0, self.live_available_cents(employee_id, plan_year))\n```",
+  "question": "Which outcome should the PEO expect when Rosa buys the glasses and files the $300 claim?",
+  "options": {
+   "A": "Rosa sees $600 and files a $300 claim; precheck rejects it because the live sum is $300 and the test is claim_cents < available_cents.",
+   "B": "Rosa sees $600 and files a $300 claim; precheck approves it because the live sum is $300 and the test is claim_cents <= available_cents.",
+   "C": "Rosa sees $600 and files a $300 claim; precheck approves it because the live sum is $500 once the scheduled +$200 entry is included.",
+   "D": "Rosa sees $600 and files a $300 claim; precheck rejects it because the live sum is $100 with the +$200 correction counted as a debit."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "dashboard_summary returns the fresh 10:50 cached $600, while precheck_claim calls live_available_cents at 11:20, which sums only posted_at <= 11:20 ($1,000 - $400 - $300 = $300, excluding the Oct 25 entry) and returns 300 < 300 = False.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-07",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 1,
+  "context": "At client Brightwater Pools, HR manager Marisol Vega opened the dental roster at 11:55 on July 8, before boarding a flight to a regional sales conference in Denver. The roster is a snapshot refreshed at 06:00 and 12:00 and showed employee Devon Price enrolled in the standard dental plan. PEO billing rules say the benefits system of record is authoritative for invoices; client roster snapshots can lag same-day employee changes. For the July invoice, the billing cutoff is noon on July 8: a cancellation processed at or before that cutoff is removed from the July invoice, while one processed after the cutoff is billed for July and removed from the August invoice. The only exception is a cancellation accompanied by a qualifying-event form approved by the PEO benefits manager, which is removed from the current invoice regardless of processing time. At 12:10, Devon called the PEO benefits line and cancelled his dental election effective that day; benefits coordinator Aisha Rahman processed it, and the system recorded the cancellation at 12:14. No qualifying-event form was filed. The 12:00 roster refresh ran at 12:00, before the cancellation. Marisol's flight landed at 16:00; she did not open the portal again. At 16:30 she emailed the PEO: \"Please confirm Devon Price's standard dental is active for the July invoice.\" Two other notes sit in the queue: Brightwater's next open enrollment runs in September, and another employee, Tessa Grant, changed her vision plan on July 9. The July invoice draft is due to accounting on July 15.",
+  "question": "Which option correctly describes what Marisol believes about Devon's enrollment and the correct July invoice handling?",
+  "options": {
+   "A": "She believes dental is active; the 12:14 cancellation removes it from July because the system cancels coverage from the processed date.",
+   "B": "She believes it is active from the 11:55 snapshot; the 12:14 cancellation missed the noon cutoff with no exception, so July bills and August drops dental.",
+   "C": "She believes dental is cancelled; the 12:14 system cancellation removes July dental because the system of record overrides both the roster and cutoff.",
+   "D": "She believes dental is active; July still bills dental only if a qualifying-event form is approved by the PEO benefits manager before the invoice runs."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Marisol last saw the 11:55 snapshot showing Devon active, so she believes it is active, while the system cancellation at 12:14 is after the noon July cutoff and has no approved qualifying-event exception, so July still bills dental and it drops from August.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-08",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 11,
+  "context": "Terrence Boyd, a field technician at client Juniper & Oak Interiors, emails PEO payroll support: \"My paycheck is $90 short this period and nobody told me why. Please fix it.\" Payroll specialist Nia Coleman reviews the file. Gross pay on this check matches the prior check. A post-tax deduction code DED-GARN of $120 per pay period started on this check; its source document is a signed child support income withholding order from the state disbursement unit, received October 2. The PEO sent Terrence an email notice about the order on October 4 to his work address, and Terrence later told his manager he never reads that inbox. This check also includes a one-time after-tax commuter stipend of $30 as a separate earnings line; prior checks did not include it. PEO payroll policy allows a specialist to explain a deduction code, amount, source document and date received, and to direct disputes to the issuing agency, but prohibits reversing or stopping an order without a release document from that agency. Two unrelated items are also in the queue: Juniper & Oak migrated to a new timekeeping system last month, and Terrence's supervisor asked about his upcoming vacation request. Terrence replies: \"Just tell me where this $90 went.\"",
+  "question": "Which response from Nia correctly supplies the missing context and explains the $90 difference?",
+  "options": {
+   "A": "A reply saying a new $90 child support withholding deduction started this check, and giving the issuing agency as the dispute contact.",
+   "B": "A reply saying the $120 withholding order was partly offset by a $30 credit, and promising to reverse the order on the next payroll run.",
+   "C": "A reply saying the $30 commuter stipend was removed from this check and caused the shortfall, with no withholding order applying.",
+   "D": "A reply showing the new $120 child support order less the $30 after-tax stipend equals $90, noting the October 4 notice and the agency for disputes."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Terrence lacks the order context Nia holds; the new $120 withholding order minus the $30 after-tax commuter stipend equals the $90 net reduction, and policy permits explaining the deduction and notice and directing disputes to the issuing agency but not promising reversal.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-09",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 3,
+  "context": "Cedar & Slate Roofing requires every roofer to complete a mandatory harness-rule briefing before working at height. The PEO risk team held the 07:00 briefing on October 12 and announced that each harness must be logged in the inspection app before a climb. Employees who attend are marked complete on the briefing roster; anyone absent must complete the 10-minute online acknowledgement before their next at-height shift. One exception applies: employees hired on or after October 13 receive the harness rule in their first-shift onboarding and are exempt from the October 12 briefing and the online acknowledgement. Supervisors cannot attest completion; only the briefing roster or a system acknowledgement record counts. Mateo Ruiz, hired in 2024, was on approved unpaid leave October 10 through October 16, so he missed the briefing and has no acknowledgement record. He returns Monday, October 19, and is scheduled on a roof crew. Ibrahim Okafor was hired October 14 and completed his first-shift onboarding on October 15, which included the harness rule. He is also on the Monday crew. Supervisor Gwen Sawyer tells the PEO coordinator: \"Everyone was at the meeting or trained, so both are fine.\" The attendance export shows no briefing record for either employee. Two other facts are in the file: Gwen has led roofing crews for twelve years, and Cedar & Slate replaced a damaged harness for another worker in September. The client's customer has asked that the Monday job start early.",
+  "question": "What should the PEO coordinator do about Mateo and Ibrahim for Monday?",
+  "options": {
+   "A": "Hold Mateo until the online acknowledgement; Ibrahim may work because his October 14 hire put the rule in onboarding.",
+   "B": "Hold both Mateo and Ibrahim until each completes the online acknowledgement, because neither attended the October 12 briefing.",
+   "C": "Clear both, because Gwen confirmed that everyone on the Monday crew attended the briefing or received equivalent training.",
+   "D": "Clear Mateo because his approved leave is excused, and hold Ibrahim because he missed the October 12 briefing."
+  },
+  "key": [
+   "A"
+  ],
+  "why": "Mateo was on leave for the October 12 briefing and has no briefing or acknowledgement record, so he does not know the new harness rule and must complete the acknowledgement, while Ibrahim was hired October 14 and falls under the express post-October 13 onboarding exemption.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-10",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 7,
+  "context": "During open enrollment, benefits specialist Omar Haddad meets with Naomi Osei, an employee at client Kestrel Analytics. Kestrel offers four medical plans. Essential costs $62 per paycheck, has a $6,000 deductible, is not HSA-eligible and receives no PEO HSA contribution. Horizon costs $96 per paycheck, has a $3,000 deductible, is HSA-eligible and receives a $40 per-paycheck PEO HSA contribution. Premier costs $140 per paycheck, has a $1,000 deductible, is not HSA-eligible and receives no PEO contribution. Summit costs $88 per paycheck, has a $2,500 deductible, is HSA-eligible and receives a $20 per-paycheck PEO HSA contribution. PEO policy lets a specialist match an employee's stated priorities but not give tax advice. The PEO plan-comparison worksheet defines employee net cost as the per-paycheck premium minus the per-paycheck PEO HSA contribution; the HSA contribution is not a paycheck deduction. Naomi says: \"I need an HSA-eligible plan so I can contribute to an HSA. I want the plan with the lowest net cost under the worksheet definition, and I do not care about the deductible.\" Her coworker has urged her to pick Premier for the low deductible. Naomi also mentions she chairs the Kestrel social committee, and enrollment closes Friday. Omar has thirty minutes left in the meeting and a printed sheet with all four plan summaries.",
+  "question": "Which plan best matches Naomi's stated priorities?",
+  "options": {
+   "A": "Essential, because its $62 premium is the lowest paycheck deduction and leaves the most take-home pay.",
+   "B": "Summit, because it is HSA-eligible and its $88 premium is the lowest paycheck deduction among eligible plans.",
+   "C": "Premier, because its $1,000 deductible is the lowest and her coworker recommended it.",
+   "D": "Horizon, because its $56 net cost after the $40 PEO HSA contribution is below Summit's $68 net cost."
+  },
+  "key": [
+   "D"
+  ],
+  "why": "Naomi requires an HSA-eligible plan and lowest worksheet net cost (premium minus PEO HSA contribution), so Horizon is $96 - $40 = $56 versus Summit $88 - $20 = $68, while Essential and Premier are not HSA-eligible and she stated the deductible does not matter.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-11",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 6,
+  "context": "Caleb Nguyen, a hygienist at client Tidewater Dental, has a regular paid shift of 7.5 hours. On Friday morning he checks the PEO mobile app's time-off tile, which shows 16 hours of paid time off available. PEO time-and-attendance rules say the mobile tile is populated from the nightly summary that runs at 22:00, and the tile rounds the ledger balance to the nearest whole hour. PTO requests are submitted in the time system for full shifts or half shifts; paid PTO is drawn in 15-minute increments up to the balance available when the request is approved, and any requested hours above the balance become unpaid unless the manager later adjusts them. The time system's record shows that Wednesday's 22:00 summary calculated a ledger balance of 15.5 hours. Caleb took Thursday off using an approved PTO day for his 7.5-hour shift; the approval was posted to the PTO ledger at 22:15 Thursday, after Thursday's 22:00 summary had run. The tile has no last-updated label, and Caleb does not open the balance detail screen. He tells his manager he has 16 hours and plans to take Monday and Tuesday off, both full shifts. Other notes in the file: Tidewater's office closes early for a local parade on Friday, and another hygienist requested a shift swap for Wednesday. Tidewater Dental has fourteen employees.",
+  "question": "Following what the tile showed him, what should the PEO expect Caleb to request, and how will it be paid?",
+  "options": {
+   "A": "A 16-hour request for both shifts; 8 hours paid and 8 hours unpaid because the tile showed 16.",
+   "B": "A 15-hour request; all 15 hours paid, because the tile's rounded 16 hours already covered both shifts.",
+   "C": "A 15-hour request; 8 hours paid and 7 unpaid, because Thursday's 7.5-hour posting left 8 hours.",
+   "D": "A 15-hour request; all 15 hours paid, because the ledger still holds 15.5 hours before rounding."
+  },
+  "key": [
+   "C"
+  ],
+  "why": "Caleb saw 16 hours on the rounded tile and plans two full 7.5-hour shifts, so he will request 15 hours, but the ledger balance after Thursday's 22:15 posting is 15.5 - 7.5 = 8.0 hours, so 8 hours are paid and 7 become unpaid.",
+  "pair": ""
+ },
+ {
+  "id": "theory-of-mind-12",
+  "metric": "Theory of mind",
+  "type": "business",
+  "indicator": 10,
+  "context": "Sofia Marchetti started as a paralegal at client Alder & Finch Law on October 1. She attended the PEO's in-person onboarding session that morning, where onboarding coordinator Ben Okafor walked her through the direct deposit form; she completed and signed it, and Ben witnessed the signature. On October 2 at 16:40 the payroll system's bank-verification field for Sofia changed to VERIFIED. PEO payroll policy has two rules for a new hire's first paycheck. First, direct deposit is used only if bank verification shows VERIFIED by 09:00 on the payroll cutoff day. Second, regardless of verification, the first paycheck is issued as a paper check if the pay date is within 5 calendar days after the hire date, calculated as pay date minus hire date <= 5 days. Otherwise the first paycheck goes by direct deposit. The October payroll cutoff is October 5 at 12:00 and the pay date is October 7. Sofia's onboarding checklist still shows one open item, the optional office-safety video, and her profile therefore displays the overall label ONBOARDING PENDING. Two unrelated items sit in the same file: Alder & Finch is moving its office in December, and a different new hire, Darnell Price, has not submitted his I-9 yet. Payroll runs twice a month on the 5th and 20th. Sofia asks Ben whether her first paycheck will arrive by direct deposit.",
+  "question": "What should Ben tell Sofia, and what should payroll do for the October 5 run?",
+  "options": {
+   "A": "Issue a paper check, because the October 7 pay date falls within 5 calendar days of her October 1 hire date.",
+   "B": "Process direct deposit: verification was VERIFIED October 2 before the 09:00 cutoff, and October 7 is 6 days after hire, past the 5-day limit.",
+   "C": "Issue a paper check, because her profile shows ONBOARDING PENDING while the optional office-safety video remains open.",
+   "D": "Process direct deposit only on the next paycheck, because all new hires must receive a paper check first regardless of bank verification."
+  },
+  "key": [
+   "B"
+  ],
+  "why": "Bank verification was VERIFIED on October 2 at 16:40, before the October 5 09:00 cutoff, and October 7 minus October 1 is 6 calendar days, which is greater than 5, so neither the verification rule nor the 5-day paper exception makes the first paycheck a paper check.",
+  "pair": ""
+ }
+]

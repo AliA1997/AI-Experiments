@@ -1,0 +1,14 @@
+Situation:
+Copperline Manufacturing has a workers' compensation claim desk staffed by the PEO. New claim callbacks use one of four windows: Morning, Midday, Evening or Saturday. In a 30-callback pilot the desk used Morning 16 times, Midday 6 times, Evening 5 times and Saturday 3 times. All pilot callbacks were logged, 19 were answered, and all 3 Saturday callbacks occurred in the first 20 callbacks of the month.
+
+The full-year audit gives true answer rates: Morning 80%, Midday 60%, Evening 50% and Saturday 30%. The review standard defines a callback's shortfall as the best true answer rate minus the true answer rate of the window actually used. A pilot beats the random baseline if its total shortfall over all 30 callbacks is strictly below the baseline's expected total shortfall.
+
+The random baseline chooses independently on each callback among the windows that were open that day, with equal probability for each open window. Saturday was closed for the last 10 callbacks because of carrier maintenance; the other three windows were open for all 30 callbacks.
+
+The claims supervisor prefers Morning because it fits the team's shift schedule. A carrier memo says Saturday callbacks cost 10% more, and one adjuster was out for two days during the pilot.
+
+Which statement about the baseline comparison is correct?
+
+Question: Which statement about the baseline comparison is correct?
+
+Claim: The answer to the question "Which statement about the baseline comparison is correct?" is: Pilot shortfall is 4.2; baseline expected shortfall is 7.5; the pilot beats the baseline.

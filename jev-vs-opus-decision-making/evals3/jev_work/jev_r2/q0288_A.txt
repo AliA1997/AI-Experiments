@@ -1,0 +1,65 @@
+Situation:
+Ticket PAY-902 (Pinecrest Foods): The client is reviewing a retro adjustment for Rosalind Okafor. Her two timesheet lines are passed to gross_pay() as:
+[{"date": "2026-01-05", "start": "20:00", "end": "04:00", "break_min": 30}, {"date": "2026-01-06", "start": "09:00", "end": "15:00", "break_min": 30}]
+
+```python
+# payroll/holiday_adjust.py
+"""Retro pay adjustment for Pinecrest Foods (one workweek).
+
+Base rate covers day hours; the night differential is added on top for
+minutes worked between 22:00 and 06:00. All figures are USD.
+"""
+
+from decimal import Decimal, ROUND_HALF_EVEN
+
+CENT = Decimal("0.01")
+BASE_RATE = Decimal("19.35")
+NIGHT_DIFFERENTIAL = Decimal("0.75")
+NIGHT_START_MIN = 22 * 60
+NIGHT_END_MIN = 6 * 60
+MEAL_THRESHOLD_MIN = 360
+MEAL_CAP_MIN = 30
+ROUNDING = ROUND_HALF_EVEN
+
+# Meal breaks are unpaid only for shifts longer than six hours.
+# Night differential applies to any shift that starts at or after 22:00.
+
+
+def _to_minutes(clock):
+    hour, minute = (int(part) for part in clock.split(":"))
+    return hour * 60 + minute
+
+
+def _is_night(minute_of_shift):
+    tod = minute_of_shift % 1440
+    return tod >= NIGHT_START_MIN or tod < NIGHT_END_MIN
+
+
+def paid_and_night(line):
+    """Return (paid minutes, night minutes) for one timesheet line."""
+    start = _to_minutes(line["start"])
+    end = _to_minutes(line["end"])
+    if end <= start:
+        end += 1440
+    raw = end - start
+    unpaid = 0
+    if raw >= MEAL_THRESHOLD_MIN and line.get("break_min", 0) > 0:
+        unpaid = min(line["break_min"], MEAL_CAP_MIN)
+    paid_start = start + unpaid
+    night = sum(1 for minute in range(paid_start, end) if _is_night(minute))
+    return end - paid_start, night
+
+
+def line_amount(line):
+    paid, night = paid_and_night(line)
+    gross = (Decimal(paid) * BASE_RATE + Decimal(night) * NIGHT_DIFFERENTIAL) / Decimal(60)
+    return gross.quantize(CENT, rounding=ROUNDING)
+
+
+def gross_pay(lines):
+    return sum((line_amount(line) for line in lines), Decimal("0.00"))
+```
+
+Question: What gross pay will gross_pay() return for these two lines?
+
+Claim: The answer to the question "What gross pay will gross_pay() return for these two lines?" is: $256.04

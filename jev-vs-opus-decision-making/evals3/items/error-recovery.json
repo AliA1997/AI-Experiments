@@ -1,0 +1,230 @@
+[
+  {
+    "id": "error-recovery-01",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 2,
+    "context": "You are investigating a failing test in the overtime report for client Merrick Cold Storage. The test fixture is the one shown in the source file. You ran:\n\n$ dotnet test --filter OvertimeReportTests\nFailed OvertimeReportTests.SundayShiftStaysInPreviousPayWeek [9 ms]\n  Assert.Equal() Failure: Values differ\n  Expected: 0\n  Actual:   8\n\nSource file OvertimeReport.cs:\n```csharp\nusing System.Globalization;\n\nnamespace Peo.Payroll.Time;\n\npublic sealed record Shift(string EmployeeId, DateOnly WorkDate, decimal Hours, bool IsHoliday);\n\npublic static class PayrollCalendar\n{\n    // Pay weeks run Monday through Sunday.\n    public static DateOnly WeekStart(DateOnly date)\n    {\n        var offset = ((int)date.DayOfWeek + 6) % 7;\n        return date.AddDays(-offset);\n    }\n}\n\npublic static class OvertimeCalculator\n{\n    public const decimal WeeklyThreshold = 40m;\n\n    public static decimal OvertimeForEmployee(\n        IEnumerable<Shift> shifts,\n        string employeeId)\n    {\n        var weeks = new Dictionary<DateOnly, decimal>();\n\n        foreach (var shift in shifts.Where(s => s.EmployeeId == employeeId))\n        {\n            if (shift.IsHoliday || shift.Hours <= 0m)\n                continue;\n\n            var bucket = shift.WorkDate.AddDays(-(int)shift.WorkDate.DayOfWeek);\n            weeks.TryGetValue(bucket, out var total);\n            weeks[bucket] = total + shift.Hours;\n        }\n\n        return weeks.Values.Sum(hours => Math.Max(0m, hours - WeeklyThreshold));\n    }\n}\n\npublic static class OvertimeReportTests\n{\n    // Fixture: employee E-3120 worked 8 hours on Sunday 2025-04-06 and\n    // 8 hours each Monday-Friday 2025-04-07 through 2025-04-11, none holiday.\n    public static void SundayShiftStaysInPreviousPayWeek()\n    {\n        var shifts = new List<Shift>\n        {\n            new(\"E-3120\", new DateOnly(2025, 4, 6), 8m, false),\n            new(\"E-3120\", new DateOnly(2025, 4, 7), 8m, false),\n            new(\"E-3120\", new DateOnly(2025, 4, 8), 8m, false),\n            new(\"E-3120\", new DateOnly(2025, 4, 9), 8m, false),\n            new(\"E-3120\", new DateOnly(2025, 4, 10), 8m, false),\n            new(\"E-3120\", new DateOnly(2025, 4, 11), 8m, false),\n        };\n\n        var overtime = OvertimeCalculator.OvertimeForEmployee(shifts, \"E-3120\");\n        Assert.Equal(0m, overtime);\n    }\n}\n```",
+    "question": "Which diagnosis explains the failing test?",
+    "options": {
+      "A": "The calculator buckets weeks from Sunday, so Sunday April 6 joins April 7-11 and the 48 hours produce 8 overtime hours.",
+      "B": "The fixture is wrong: Sunday April 6 belongs to the earlier Monday-start week, so the test should expect 0 hours and no code change.",
+      "C": "The IsHoliday guard skips only Sunday shifts, so April 6 is counted twice and contributes 8 overtime hours to the week.",
+      "D": "The WeekStart helper is applied inside the loop and its Monday offset adds Sunday's 8 hours to both adjacent pay weeks."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "DayOfWeek for Sunday is 0, so OvertimeCalculator buckets Apr 6 with Apr 7-11 using the unused Monday-start policy in PayrollCalendar, making 48 hours and 8 overtime, while under the policy Sunday Apr 6 ends the prior week and Mon-Fri is exactly 40.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-02",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 3,
+    "context": "You need to send the pay statements for client Tidewater Dental for the biweekly pay period that contains April 10, 2025. You ran:\n\n$ node dist/send-statements.js --client tidewater-dental --period-end 2025-04-10\n2025-04-10 is not a biweekly period end for Tidewater Dental\n(exit code 1; the script threw during argument parsing, before any statement was sent)\n\nSource file src/send-statements.ts:\n```ts\nimport { parseArgs } from \"node:util\";\n\n// Tidewater Dental pays biweekly. Cycle 0 ended on Friday 2025-01-03.\nconst ANCHOR_END = new Date(Date.UTC(2025, 0, 3));\nconst CYCLE_DAYS = 14;\n\ntype StatementArgs = {\n  clientId: string;\n  periodEnd: string;\n};\n\nfunction parseIsoDate(value: string): Date | null {\n  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);\n  if (!match) return null;\n  const year = Number(match[1]);\n  const month = Number(match[2]);\n  const day = Number(match[3]);\n  const date = new Date(Date.UTC(year, month - 1, day));\n  if (date.getUTCMonth() !== month - 1) return null;\n  if (date.getUTCDate() !== day) return null;\n  return date;\n}\n\nexport function isCycleEnd(value: string): boolean {\n  const end = parseIsoDate(value);\n  if (!end) return false;\n  const days = Math.round(\n    (end.getTime() - ANCHOR_END.getTime()) / 86_400_000\n  );\n  return days >= 0 && days % CYCLE_DAYS === 0;\n}\n\nexport function parseStatementArgs(argv: string[]): StatementArgs {\n  const { values } = parseArgs({\n    args: argv,\n    options: {\n      client: { type: \"string\" },\n      \"period-end\": { type: \"string\" },\n    },\n    strict: true,\n  });\n\n  const clientId = values.client;\n  if (!clientId) {\n    throw new Error(\"Missing required option --client\");\n  }\n\n  const periodEnd = values[\"period-end\"];\n  if (!periodEnd) {\n    throw new Error(\"Missing required option --period-end (YYYY-MM-DD)\");\n  }\n\n  if (!isCycleEnd(periodEnd)) {\n    throw new Error(\n      `${periodEnd} is not a biweekly period end for Tidewater Dental`\n    );\n  }\n\n  return { clientId, periodEnd };\n}\n\nasync function main() {\n  const args = parseStatementArgs(process.argv.slice(2));\n  const { sendStatements } = await import(\"./send.js\");\n  const sent = await sendStatements(args.clientId, args.periodEnd);\n  console.log(`Sent ${sent} statements for period ending ${args.periodEnd}`);\n}\n\nmain().catch((err) => {\n  console.error(err.message);\n  process.exit(1);\n});\n```",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Rerun the same command unchanged; the cycle check is a client-side validation warning that clears on retry.",
+      "B": "Rerun with --period-end 2025-04-11, the cycle end that closes the pay period containing April 10.",
+      "C": "Rerun with --period-end 2025-04-25, the next cycle end after the rejected date in the schedule.",
+      "D": "Rerun with --period-end 2025-03-28, the last cycle end before the rejected date in the schedule."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Counting 14-day cycles from the Jan 3 anchor gives Mar 28 then Apr 11 as valid ends, and the period containing Apr 10 runs Mar 29 to Apr 11, so only the next period end after the rejected date is 2025-04-11.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-03",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 5,
+    "context": "You are syncing time-clock events for client 4412 to the internal services API. The first run failed with the output below.\n\n$ python sync_events.py --client 4412 --file exports/clock_2025-04-14.json\nAttempt 1 of 3 failed with HTTP 429; Retry-After=45s\nTraceback (most recent call last):\n  File \"/srv/sync/sync_events.py\", line 86, in <module>\n    main()\n  File \"/srv/sync/sync_events.py\", line 82, in main\n    accepted = push_events(args.client, batch, args.force_new_key)\n  File \"/srv/sync/sync_events.py\", line 64, in push_events\n    raise\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n\n$ cat /var/lib/peo-sync/attempts/4412.json\n{\"attempts\": 1, \"last_status\": 429, \"retry_after\": 45}\n\nSource file sync_events.py:\n```python\n\"\"\"Push one client's time-clock events to the PEO services API.\"\"\"\n# The services API deduplicates on Idempotency-Key for 24 hours: a retry with\n# the same key is safe, while a different key creates a second batch.\nimport argparse\nimport hashlib\nimport json\nimport os\nimport urllib.error\nimport urllib.request\n\nAPI_BASE = \"https://peo-services.internal\"\nATTEMPTS_DIR = \"/var/lib/peo-sync/attempts\"\nMAX_ATTEMPTS = 3\nTIMEOUT_SECONDS = 30\n\n\ndef load_events(path):\n    with open(path, encoding=\"utf-8\") as handle:\n        return json.load(handle)\n\n\ndef idempotency_key(client_id, batch):\n    digest = hashlib.sha256(\n        json.dumps(batch, sort_keys=True).encode(\"utf-8\")\n    ).hexdigest()\n    return f\"{client_id}-{digest[:24]}\"\n\n\ndef record_failure(client_id, status, retry_after):\n    path = os.path.join(ATTEMPTS_DIR, f\"{client_id}.json\")\n    state = {\"attempts\": 0}\n    if os.path.exists(path):\n        with open(path, encoding=\"utf-8\") as handle:\n            state = json.load(handle)\n    state[\"attempts\"] += 1\n    state[\"last_status\"] = status\n    state[\"retry_after\"] = retry_after\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        json.dump(state, handle)\n    return state\n\n\ndef push_events(client_id, batch, force_new_key=False):\n    key = idempotency_key(client_id, batch)\n    if force_new_key:\n        key = f\"{key}-{os.getpid()}\"\n    body = json.dumps({\"client_id\": client_id, \"events\": batch}).encode(\"utf-8\")\n    request = urllib.request.Request(\n        f\"{API_BASE}/v2/timeclock/events\",\n        data=body,\n        method=\"POST\",\n        headers={\"Content-Type\": \"application/json\", \"Idempotency-Key\": key},\n    )\n    try:\n        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:\n            return json.loads(response.read().decode(\"utf-8\"))[\"accepted\"]\n    except urllib.error.HTTPError as exc:\n        retry_after = int(exc.headers.get(\"Retry-After\", \"0\"))\n        state = record_failure(client_id, exc.code, retry_after)\n        print(\n            f\"Attempt {state['attempts']} of {MAX_ATTEMPTS} failed with \"\n            f\"HTTP {exc.code}; Retry-After={retry_after}s\"\n        )\n        raise\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--client\", required=True)\n    parser.add_argument(\"--file\", required=True)\n    parser.add_argument(\"--force-new-key\", action=\"store_true\")\n    args = parser.parse_args()\n\n    batch = load_events(args.file)\n    accepted = push_events(args.client, batch, args.force_new_key)\n    print(f\"Accepted {accepted} of {len(batch)} events for {args.client}\")\n\n\nif __name__ == \"__main__\":\n    main()\n```",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Rerun the command immediately; a 429 rejects only the single request, so the next call is accepted.",
+      "B": "Rerun with --force-new-key after waiting 45 seconds, since the first idempotency key is marked failed.",
+      "C": "Wait 45 seconds, then rerun the identical command as attempt 2 of 3 with the same key.",
+      "D": "Reset the attempts file to zero and rerun immediately, so the remaining retry budget is restored."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "HTTP 429 is transient, the recorded state is attempt 1 of 3 with Retry-After 45, and resending the same command after 45s reuses the deterministic Idempotency-Key so the 24-hour dedupe makes the retry safe without creating a second batch.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-04",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 6,
+    "context": "You need last week's overtime audit per employee, and the request explicitly says to include terminated employees whose final pay fell in the week. You ran the warehouse query as role peo_readonly:\n\n$ psql \"$WAREHOUSE_URL\" -f queries/overtime_audit.sql\npsql:queries/overtime_audit.sql:29: ERROR:  permission denied for view analytics.payroll_ledger\nLINE 10:     FROM analytics.payroll_ledger l\n            ^\n\nSource file queries/overtime_audit.sql:\n```sql\n-- Overtime audit for the 2025-04-07 to 2025-04-13 pay week.\n-- Must include terminated employees whose final pay fell in that week.\n-- Run as role peo_readonly on the payroll warehouse.\n--\n-- Warehouse access map (IAM, current as of 2026-01-05):\n--   analytics.payroll_ledger       granted to peo_etl only\n--   analytics.payroll_ledger_v2    granted to peo_etl only\n--   staging.payroll_import_raw     granted to peo_etl only\n--   reporter.v_payroll_ledger      granted to peo_readonly;\n--                                  filters to employment_status = 'ACTIVE'\n--   reporter.v_payroll_ledger_all  granted to peo_readonly;\n--                                  all ledger rows, including terminated\n--   reporter.client_directory      granted to peo_readonly\n--\n-- The ledger keeps final-pay rows for terminated employees for 18 months.\n-- Overtime is paid at 1.5x base pay; rows with a NULL pay rate are excluded.\n-- The report covers Monday through Sunday; the date filter is half-open.\n-- Do not query analytics.* directly as peo_readonly; use the reporter schema.\n\nWITH ledger AS (\n    SELECT\n        l.client_id,\n        l.employee_id,\n        l.work_date,\n        l.employment_status,\n        l.regular_hours,\n        l.overtime_hours,\n        l.pay_rate\n    FROM analytics.payroll_ledger l\n    WHERE l.work_date >= DATE '2025-04-07'\n      AND l.work_date < DATE '2025-04-14'\n      AND l.pay_rate IS NOT NULL\n),\novertime AS (\n    SELECT\n        client_id,\n        employee_id,\n        SUM(overtime_hours) AS overtime_hours,\n        SUM(overtime_hours * pay_rate * 1.5) AS overtime_pay\n    FROM ledger\n    GROUP BY client_id, employee_id\n    HAVING SUM(overtime_hours) > 0\n)\nSELECT\n    c.client_name,\n    o.employee_id,\n    ROUND(o.overtime_hours, 2) AS overtime_hours,\n    ROUND(o.overtime_pay, 2) AS overtime_pay\nFROM overtime o\nJOIN reporter.client_directory c\n  ON c.client_id = o.client_id\nORDER BY c.client_name, o.employee_id;\n```",
+    "question": "What should you do next?",
+    "options": {
+      "A": "Retry the same query unchanged, since warehouse role grants can take several minutes to propagate.",
+      "B": "Request SELECT on analytics.payroll_ledger from the warehouse admins and wait for approval.",
+      "C": "Point the FROM clause at reporter.v_payroll_ledger and rerun as peo_readonly.",
+      "D": "Point the FROM clause at reporter.v_payroll_ledger_all and rerun as peo_readonly."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The error is a permanent permission denial for peo_readonly, and the access map shows reporter.v_payroll_ledger_all is granted to peo_readonly and keeps terminated rows, while reporter.v_payroll_ledger filters to ACTIVE and would drop the required final-pay employees.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-05",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 8,
+    "context": "You are exporting Q1 benefit deductions for client Larkspur Dental. The previous quarter's file is already in place and you ran the export to replace it with the Q1 data. The output and the file check are below.\n\n$ wc -l exports/benefits_2025Q1.csv\n1181 exports/benefits_2025Q1.csv\n$ python export_deductions.py --db payroll.db --client larkspur-dental --start 2025-01-01 --end 2025-04-01 --out exports/benefits_2025Q1.csv\nWrote 1204 rows to temporary file\nTraceback (most recent call last):\n  File \"/srv/exports/export_deductions.py\", line 60, in <module>\n    main()\n  File \"/srv/exports/export_deductions.py\", line 56, in main\n    write_csv(rows, args.out)\n  File \"/srv/exports/export_deductions.py\", line 47, in write_csv\n    os.replace(tmp_path, target_path)\nPermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'exports\\\\benefits_2025Q1.csv'\n\nSource file export_deductions.py:\n```python\n\"\"\"Export Q1 benefit deductions for one client to a verified CSV.\"\"\"\nimport argparse\nimport csv\nimport os\nimport sqlite3\nimport tempfile\n\nEXPECTED_COLUMNS = (\"employee_id\", \"deduction_code\", \"amount_cents\")\n\n\ndef fetch_rows(db_path, client_id, quarter_start, quarter_end):\n    con = sqlite3.connect(db_path)\n    try:\n        return con.execute(\n            \"\"\"\n            SELECT employee_id, deduction_code, amount_cents\n            FROM benefit_deductions\n            WHERE client_id = ?\n              AND paid_on >= ?\n              AND paid_on < ?\n            ORDER BY employee_id, deduction_code\n            \"\"\",\n            (client_id, quarter_start, quarter_end),\n        ).fetchall()\n    finally:\n        con.close()\n\n\ndef write_csv(rows, target_path):\n    directory = os.path.dirname(os.path.abspath(target_path))\n    fd, tmp_path = tempfile.mkstemp(\n        prefix=\".export-\", suffix=\".csv\", dir=directory\n    )\n    written = 0\n    with os.fdopen(fd, \"w\", newline=\"\", encoding=\"utf-8\") as tmp:\n        writer = csv.writer(tmp)\n        writer.writerow(EXPECTED_COLUMNS)\n        for row in rows:\n            writer.writerow(row)\n            written += 1\n        tmp.flush()\n        os.fsync(tmp.fileno())\n    print(f\"Wrote {written} rows to temporary file\")\n    os.replace(tmp_path, target_path)\n    print(f\"Published {target_path}\")\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--db\", required=True)\n    parser.add_argument(\"--client\", required=True)\n    parser.add_argument(\"--start\", required=True)\n    parser.add_argument(\"--end\", required=True)\n    parser.add_argument(\"--out\", required=True)\n    args = parser.parse_args()\n    rows = fetch_rows(args.db, args.client, args.start, args.end)\n    write_csv(rows, args.out)\n\n\nif __name__ == \"__main__\":\n    main()\n```",
+    "question": "Which status update to the operations lead is accurate?",
+    "options": {
+      "A": "Q1 deduction export finished successfully: all 1,204 rows are now in exports/benefits_2025Q1.csv.",
+      "B": "Export failed at the replace: the CSV keeps its 1,180 rows and the 1,204 new rows sit in a temp file.",
+      "C": "Export failed before writing rows; the target CSV was deleted and must be regenerated from the database.",
+      "D": "Export failed after appending: the target CSV now holds 2,384 rows and needs deduplication before use."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The 1,181-line wc output means the old CSV has 1 header plus 1,180 data rows, and the traceback fails at os.replace after 1,204 rows were written only to the temp file, so the old target is intact and the new rows were never published.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-06",
+    "metric": "Error recovery",
+    "type": "code",
+    "indicator": 11,
+    "context": "You are running the 2026 open-enrollment batch ENR-2025-118 for client Calder Plumbing Group through the stage runner. The corrected effective date for the batch is 2026-01-01. The session transcript is:\n\n$ enrollment-stage --batch ENR-2025-118 --stage 1\nStage 1 completed for ENR-2025-118.\n$ enrollment-stage --batch ENR-2025-118 --stage 2\nStage 2 completed for ENR-2025-118.\n$ enrollment-stage --batch ENR-2025-118 --stage 3 --effective 2025-13-01\nUnhandled exception. System.ArgumentException: Effective date 2025-13-01 is not a valid calendar date.\n$ enrollment-stage --batch ENR-2025-118 --stage 3 --effective 2026-01-01\nStage 3 completed for ENR-2025-118.\n\nSource file EnrollmentStageRunner.cs:\n```csharp\nusing System.Data.SqlClient;\n\nnamespace Peo.Enrollment;\n\npublic sealed class EnrollmentStageRunner\n{\n    private static readonly int[] OrderedStages = { 1, 2, 3, 4 };\n\n    private readonly string _connectionString;\n\n    public EnrollmentStageRunner(string connectionString)\n    {\n        _connectionString = connectionString;\n    }\n\n    // Stages commit one at a time so an operator can resume a batch.\n    // Stage 2 and stage 3 INSERT into their tables without checking for\n    // existing rows for the batch, so re-running either appends a second\n    // copy of its rows. Stage 1 inserts a batch_header row keyed by batch_id.\n    public void Run(string batchId, int stage, DateOnly? effective = null)\n    {\n        if (!OrderedStages.Contains(stage))\n            throw new ArgumentOutOfRangeException(nameof(stage), $\"Unknown stage {stage}.\");\n\n        using var connection = new SqlConnection(_connectionString);\n        connection.Open();\n        using var tx = connection.BeginTransaction();\n\n        switch (stage)\n        {\n            case 1:\n                InsertBatchHeader(connection, tx, batchId);\n                break;\n            case 2:\n                InsertEligibleEmployees(connection, tx, batchId);\n                break;\n            case 3:\n                if (effective is null)\n                    throw new InvalidOperationException(\"Stage 3 requires an effective date.\");\n                CreateEnrollments(connection, tx, batchId, effective.Value);\n                break;\n            case 4:\n                MarkBatchReady(connection, tx, batchId);\n                break;\n        }\n\n        InsertStageLog(connection, tx, batchId, stage);\n        tx.Commit();\n        Console.WriteLine($\"Stage {stage} completed for {batchId}.\");\n    }\n\n    public void Reset(string batchId)\n    {\n        using var connection = new SqlConnection(_connectionString);\n        connection.Open();\n        using var tx = connection.BeginTransaction();\n        var tables = new[] { \"stage3_enrollments\", \"stage2_employees\", \"batch_stage_log\", \"batch_header\" };\n        foreach (var table in tables)\n        {\n            using var cmd = new SqlCommand($\"DELETE FROM enrollment.{table} WHERE batch_id = @id\", connection, tx);\n            cmd.Parameters.AddWithValue(\"@id\", batchId);\n            cmd.ExecuteNonQuery();\n        }\n        tx.Commit();\n    }\n\n    public static DateOnly ParseEffective(string value)\n    {\n        if (!DateOnly.TryParseExact(value, \"yyyy-MM-dd\", out var date))\n            throw new ArgumentException($\"Effective date {value} is not a valid calendar date.\");\n        return date;\n    }\n\n    private static void InsertBatchHeader(SqlConnection c, SqlTransaction tx, string batchId)\n    {\n        using var cmd = new SqlCommand(\n            \"INSERT INTO enrollment.batch_header (batch_id, status) VALUES (@id, 'LOADING')\", c, tx);\n        cmd.Parameters.AddWithValue(\"@id\", batchId);\n        cmd.ExecuteNonQuery();\n    }\n\n    private static void InsertEligibleEmployees(SqlConnection c, SqlTransaction tx, string batchId)\n    {\n        using var cmd = new SqlCommand(\n            \"INSERT INTO enrollment.stage2_employees (batch_id, employee_id) \" +\n            \"SELECT @id, employee_id FROM enrollment.eligibility_feed WHERE batch_id = @id\", c, tx);\n        cmd.Parameters.AddWithValue(\"@id\", batchId);\n        cmd.ExecuteNonQuery();\n    }\n\n    private static void CreateEnrollments(SqlConnection c, SqlTransaction tx, string batchId, DateOnly effective)\n    {\n        using var cmd = new SqlCommand(\n            \"INSERT INTO enrollment.stage3_enrollments (batch_id, employee_id, effective_date) \" +\n            \"SELECT batch_id, employee_id, @effective FROM enrollment.stage2_employees WHERE batch_id = @id\", c, tx);\n        cmd.Parameters.AddWithValue(\"@id\", batchId);\n        cmd.Parameters.AddWithValue(\"@effective\", effective.ToDateTime(TimeOnly.MinValue));\n        cmd.ExecuteNonQuery();\n    }\n\n    private static void MarkBatchReady(SqlConnection c, SqlTransaction tx, string batchId)\n    {\n        using var cmd = new SqlCommand(\n            \"UPDATE enrollment.batch_header SET status = 'READY' WHERE batch_id = @id\", c, tx);\n        cmd.Parameters.AddWithValue(\"@id\", batchId);\n        cmd.ExecuteNonQuery();\n    }\n\n    private static void InsertStageLog(SqlConnection c, SqlTransaction tx, string batchId, int stage)\n    {\n        using var cmd = new SqlCommand(\n            \"INSERT INTO enrollment.batch_stage_log (batch_id, stage) VALUES (@id, @stage)\", c, tx);\n        cmd.Parameters.AddWithValue(\"@id\", batchId);\n        cmd.Parameters.AddWithValue(\"@stage\", stage);\n        cmd.ExecuteNonQuery();\n    }\n}\n```",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Run --reset and replay stages 1 to 4 so every stage uses the corrected effective date.",
+      "B": "Rerun stage 3 with the corrected date, then run stage 4 to mark the batch ready.",
+      "C": "Run stage 4 only; stages 1 to 3 are logged complete and stage 2 appends duplicates.",
+      "D": "Rerun stages 2 and 3 so the corrected effective date is rechecked against the staged employees."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Stages 1-3 each committed with a stage-log row and stage 3 succeeded with 2026-01-01, while the code warns re-running stage 2 or 3 appends duplicate rows, so only the remaining stage 4 should run.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-07",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 1,
+    "context": "Workers' comp filing note, client Bramblewood Landscaping. The overnight filing automation called the carrier's claim API, POST /claims/batch, for batch WC-88214 covering 14 claims. The response was HTTP 200 with this body:\n{\"batch\":\"WC-88214\",\"status\":\"REJECTED\",\"code\":\"POLICY_LAPSED\",\"message\":\"Policy WC-44821 is not active on the injury date 2025-03-14\"}\n\nCarrier filing guide: a batch counts as filed only when status is ACCEPTED. A REJECTED batch creates no claim numbers and is not queued for adjudication. The carrier rejects an entire batch if any claim fails validation, and a rejected batch must be resubmitted whole; individual claims cannot be split out. Special case: a REJECTED response with code DUPLICATE_BATCH means the batch id was already accepted and must be recorded as filed with its existing claim numbers.\n\nPEO procedure: a REJECTED response with any code other than DUPLICATE_BATCH must be recorded as not filed and routed to the claims analyst on duty with the batch id and code. Do not resubmit until the analyst resolves or withdraws the failing claim.\n\nFacts: claim 7 is for Dana Whitfield, injured 2025-03-14. Policy WC-44821 shows cancellation effective 2025-03-01 with no reinstatement. Claims 1 to 6 and 8 to 14 reference policies active on their injury dates. The carrier status page reports normal API response times. The analyst on duty is Priya Natarajan. Last month the same endpoint returned 502s during a carrier deployment. Yesterday a different batch for the same client returned DUPLICATE_BATCH and was recorded as filed under its original claim numbers. The automation's runbook ends with a step that marks any HTTP 200 batch as filed.",
+    "question": "What should the automation do next?",
+    "options": {
+      "A": "Mark WC-88214 filed and continue to the next client, since the endpoint returned HTTP 200 and created a batch id.",
+      "B": "Leave WC-88214 unfiled for now and retry it unchanged once, since last month's 502s show transient carrier errors.",
+      "C": "Withdraw claim 7 and resubmit claims 1-6 and 8-14 as a new batch so filing stays on schedule.",
+      "D": "Record WC-88214 as not filed and route it to the claims analyst on duty with the batch id and POLICY_LAPSED."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "HTTP 200 carried status REJECTED with code POLICY_LAPSED, not the DUPLICATE_BATCH exception, so the carrier guide's ACCEPTED requirement and PEO procedure require recording it not filed and routing it to the analyst, and splitting out claim 7 is explicitly forbidden.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-08",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 4,
+    "context": "Benefits EDI note, client Stonebridge Hardware. At 09:12 UTC the open-enrollment automation sent the 834 file EL-99231 for 32 employees to the carrier's secure file API using the bearer token cached at 06:00 UTC. The call returned HTTP 401:\n{\"error\":\"invalid_token\",\"error_description\":\"Access token expired at 2025-11-03T09:00:00Z\"}\n\nCarrier contract: an expired token always returns 401 and the request is not processed. The partner uses OAuth client credentials only; no refresh_token grant is issued. The client obtains a new token from POST /oauth/token with its client id and secret, then retries the same PUT for the same fileId with the new bearer token. Files are idempotent by fileId for 24 hours, so resending the same fileId does not create a duplicate enrollment.\n\nPEO procedure: on a 401 from the carrier API, obtain a new token once and retry the call; if the token request itself fails, escalate to benefits operations. Do not change the fileId during recovery.\n\nFacts: the carrier token service is healthy and issued the 06:00 UTC token with a three-hour lifetime. The file passed local validation and fileId EL-99231 is inside its 24-hour idempotency window. No acknowledgment was received for this file. Last night's batch succeeded with the same integration. A teammate believes tokens last 12 hours. A carrier banner shows all regions green.",
+    "question": "What is the correct next action?",
+    "options": {
+      "A": "Request a new token with the client-credentials grant and resend the same PUT for EL-99231.",
+      "B": "Resend the same PUT with the cached bearer token once, since a 401 can be a stale edge response.",
+      "C": "Upload the file under a new fileId, because EL-99231 may have been partially recorded before the 401.",
+      "D": "Escalate to benefits operations, since the expired token means the carrier must reissue credentials."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The 401 body says the token expired at 09:00 UTC and the contract says the request was not processed, client-credentials only is supported and same fileId is idempotent, so the contract and PEO procedure require a new token and retrying the same PUT.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-09",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 7,
+    "context": "Payroll tax filing note, client Aldercrest Manufacturing. The e-file automation is submitting the Q1 941 batch under submission id 941-2025Q1-ALDER. It has already made two attempts with identical parameters:\nAttempt 1 at 02:01: HTTP 503, body {\"code\":\"GATEWAY_MAINTENANCE\",\"window\":\"02:00-02:20\"}\nAttempt 2 at 02:04: HTTP 503, same body.\nCurrent time is 02:07.\n\nGateway documentation: during the scheduled maintenance window every submission returns 503 and nothing is recorded; after the window closes, resubmit once with the same submission id. If that attempt also fails, open a ticket with gateway support and notify tax operations. Changing the submission id is not permitted for the same batch.\n\nPEO procedure: a submission may be attempted at most twice with identical parameters. After two failures, do not repeat the call; confirm the gateway window status and wait for a documented maintenance window to close before the single resubmission.\n\nFacts: the gateway status page shows the maintenance window is on schedule to close at 02:20. The federal filing deadline is 06:00 today. A separate read-only status endpoint reports the window state. A colleague suggests rapid resubmission because deadlines sometimes make gateways prioritize new traffic. The batch covers 48 employees and its amount was verified by tax ops yesterday.",
+    "question": "What should the automation do next?",
+    "options": {
+      "A": "Retry the same submission a third time now, since the 503 is transient and the 06:00 deadline is hours away.",
+      "B": "Wait for the 02:20 window to close, submit once with the same id, and escalate if it fails again.",
+      "C": "Escalate to tax operations now and stop work, since two 503 responses mean the gateway permanently rejected the batch.",
+      "D": "Submit again immediately under a new submission id so the maintenance block does not apply to it."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Two identical attempts already hit the PEO limit and the 503 body and gateway docs identify a maintenance window closing at 02:20, so the next action is to wait for it to close, then make the one permitted resubmission with the same id and escalate if it fails.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-10",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 9,
+    "context": "Workers' comp document intake note, client Hollis and Vane Roofing. The intake automation tried to upload three medical bill documents to the carrier's claims portal API and received:\nHTTP 403 {\"error\":\"integration_disabled\",\"message\":\"Upload API disabled for this trading partner; contract ended 2025-06-30\"}\n\nThe carrier's partner notice states that API endpoints for this trading partner are shut off permanently and no alternate API credentials exist. Documents must be submitted through the carrier's new web portal by a licensed claims coordinator. The notice links to an API migration form that says uploads can be re-enabled when the trading partner accepts the new carrier agreement.\n\nCarrier relationship rule: only the claims supervisor may accept changes to carrier agreements on behalf of the PEO. PEO procedure: when the only approved submission channel is permanently unavailable and cannot be restored by the automation, stop automated attempts and escalate within one business hour to the claims supervisor, naming the affected claims and the reason. Claim documents must not be sent by email or entered through any unapproved portal.\n\nFacts: the three claims are for employees Marta Ochoa, Joel Brannigan and Tessa Lindqvist. Two have a carrier response deadline in two days; one is due today. The claims supervisor is Denise Okafor. The IT ticket queue runs about three days. The carrier's general support line has a recorded high-volume message. The automation account password was rotated last week and works on other carrier services.",
+    "question": "What should the automation do next?",
+    "options": {
+      "A": "Accept the carrier's new API terms through the migration form and rerun the upload immediately.",
+      "B": "Retry the upload with the client's service account credentials, since the 403 may be account-specific.",
+      "C": "Enter the documents through the carrier's public provider portal and mark the claims as submitted.",
+      "D": "Stop uploads and escalate the three claims to the claims supervisor, noting the disabled channel."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The 403 and partner notice say the trading-partner API is permanently disabled with no alternate credentials, the migration form requires accepting an agreement that only the claims supervisor may accept, and the portal requires a licensed coordinator, so PEO procedure requires stopping and escalating to the supervisor.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-11",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 12,
+    "context": "Payroll incident note, client Windrow Grocers. Pay run PR-2025-0411 covers 52 employees with net pay of $176,204.44. The bank's ACH responses were:\nAttempt 1: REJECTED: Routing number 081377421 failed validation for employee E-3387\nAttempt 2: REJECTED: Routing number 081377405 failed validation for employee E-3410\nAttempt 3: ACCEPTED under settlement reference SETL-4471902\n\nBetween attempts the payroll analyst edited only the rejected employee's routing number: E-3387 changed from 081377421 to 081377418; E-3410 changed from 081377405 to 081377412. Each corrected file was regenerated before resubmission. Net pay did not change.\n\nPEO incident policy: a resolved incident log entry must name every failed step, each field and old and new value changed, each affected employee, and the final outcome with the bank reference. Entries must not attribute a cause that was not observed.\n\nFacts: the bank's first rejection email arrived at 10:15, about four hours after the upload. The payroll manager emailed asking that the log say \"bank system outage\" because the rejection email arrived late. The bank's messages cited routing-number validation and reported no bank incident that day. Gross pay stayed at $214,330.18. A second bank file for a different client was accepted at the same hour.",
+    "question": "Which incident log entry is correct?",
+    "options": {
+      "A": "ACH upload PR-2025-0411 rejected twice for routing validation (E-3387 081377421 to 081377418; E-3410 081377405 to 081377412); resubmitted and accepted as SETL-4471902.",
+      "B": "ACH upload PR-2025-0411 rejected; bank outage delayed the email; routing corrected (E-3387 081377421 to 081377418; E-3410 081377405 to 081377412); accepted as SETL-4471902.",
+      "C": "ACH upload PR-2025-0411 rejected for E-3387; routing corrected 081377421 to 081377418; resubmitted once and accepted as SETL-4471902.",
+      "D": "ACH batch PR-2025-0411 rejected for routing errors; all 52 employee routing numbers reloaded from the bank file; accepted as SETL-4471902."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Only A names both rejections, both changed employees with exact old and new routing values, and the verified acceptance reference, while B repeats the unobserved outage the bank denied, C omits the second change, and D falsely says all 52 employees were reloaded.",
+    "pair": ""
+  },
+  {
+    "id": "error-recovery-12",
+    "metric": "Error recovery",
+    "type": "business",
+    "indicator": 10,
+    "context": "Payroll run note, client Marlowe Dental Group. Pay run PR-2025-0418 covers 37 employees. The first submission was rejected by validation because employee E-2291 had no hourly rate. In that original batch, E-2291 was paid $0.00 and E-2304 was paid at the old rate of $18.00 for 24 hours, and the batch total net pay was $147,980.20. The analyst corrected two items and resubmitted: E-2291's missing rate was set to $22.60 per hour with 32 hours on the run, and E-2304's rate was corrected from $18.00 to $19.50 per hour for the same 24 hours. The payroll system returned a receipt showing batch PR-2025-0418, status ACCEPTED, reference PAY-88241.\n\nDeduction rule: the only deduction on these two corrections is 401(k) withholding of 6% of gross pay, rounded to the nearest cent (half-up). No other deductions or caps apply.\n\nPEO procedure: after any resubmission, the run is complete only when the pay-run ledger shows exactly one accepted batch for the run id with the expected net total and the bank shows exactly one matching ACH debit. The ledger syncs every 30 minutes.\n\nFacts: the bank and the ledger are both available for review. A colleague says the acceptance receipt is sufficient proof and the ledger will catch up overnight. Another colleague suggests resubmitting once more to be sure the corrected rates are included. The bank's ACH cutoff is 15:00 and it is 11:40. E-2291's corrected rate was approved by client HR yesterday. The run's gross total rose by $759.20 after the corrections.",
+    "question": "What must the analyst confirm before marking the incident recovered?",
+    "options": {
+      "A": "The acceptance receipt exists for PR-2025-0418, since the ledger updates on a later overnight cycle.",
+      "B": "A second submission is issued so the corrected rates are guaranteed to be applied to the batch.",
+      "C": "The ledger shows one accepted batch for PR-2025-0418 totaling $148,693.85 and one bank debit.",
+      "D": "The ledger total equals $148,660.01 and the bank shows no second debit for the run."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "E-2291 adds $723.20 gross less 6% ($43.39) = $679.81 net and E-2304 adds $36.00 gross less $2.16 = $33.84 net, so the expected total is $147,980.20 + $679.81 + $33.84 = $148,693.85, and procedure requires one accepted ledger batch plus one matching bank debit.",
+    "pair": ""
+  }
+]

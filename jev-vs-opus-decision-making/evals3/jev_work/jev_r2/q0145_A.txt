@@ -1,0 +1,61 @@
+Situation:
+Task note: Claims payment report run for two clients on the SQLite reporting replica. Each client's report uses the same query with only the client slug substituted. For juniper-lane-bakery, settled payments are PAY-301 ($500.00 on 2026-02-10), PAY-302 ($300.00 on 2026-02-10), and PAY-303 ($200.00 on 2026-02-12). For stonebridge-hardware, settled payments are PAY-401 ($300.00 on 2026-02-03), PAY-402 ($200.00 on 2026-02-05), and PAY-403 ($400.00 on 2026-02-07).
+
+The output for juniper-lane-bakery shows running_paid_cents 80000, 80000, 100000. The output for stonebridge-hardware shows 30000, 50000, 90000.
+
+```sql
+-- reports/claim_running_total.sql
+-- SQLite reporting replica. Runs after the nightly claims payment sync.
+--
+-- Input table:
+--   claim_payments: one row per payment; status = 'SETTLED' for posted funds.
+--
+-- The report runner substitutes the client slug in the filter below.
+-- Output columns:
+--   client_slug, payment_id, claim_id, paid_date, amount_cents, running_paid_cents
+--
+-- One client is reported per run, and the window is partitioned by client_slug
+-- so the same query text works for every client slug. When testing a new
+-- client, copy the slug into the WHERE clause and keep status = 'SETTLED'
+-- so voided and pending payments stay out of the total.
+-- The nightly sync commits settled payments before this report runs.
+-- Adjust the client slug only; the rest of the query is shared.
+WITH client_payments AS (
+    SELECT
+        p.client_slug,
+        p.payment_id,
+        p.claim_id,
+        p.paid_date,
+        p.amount_cents
+    FROM claim_payments p
+    WHERE p.client_slug = 'juniper-lane-bakery'
+      AND p.status = 'SETTLED'
+      AND p.amount_cents > 0
+),
+running AS (
+    SELECT
+        cp.client_slug,
+        cp.payment_id,
+        cp.claim_id,
+        cp.paid_date,
+        cp.amount_cents,
+        SUM(cp.amount_cents) OVER (
+            PARTITION BY cp.client_slug
+            ORDER BY cp.paid_date
+        ) AS running_paid_cents
+    FROM client_payments cp
+)
+SELECT
+    r.client_slug,
+    r.payment_id,
+    r.claim_id,
+    r.paid_date,
+    r.amount_cents,
+    r.running_paid_cents
+FROM running r
+ORDER BY r.paid_date, r.payment_id;
+```
+
+Question: Which explanation best accounts for both clients' report rows?
+
+Claim: The answer to the question "Which explanation best accounts for both clients' report rows?" is: The outer ORDER BY reorders the rows after the window is computed, swapping the two February 10 running totals; Stonebridge's distinct dates hide the swap.

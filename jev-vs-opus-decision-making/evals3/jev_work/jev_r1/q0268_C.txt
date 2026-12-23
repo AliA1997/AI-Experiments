@@ -1,0 +1,112 @@
+Situation:
+Task note — Ticket #4821: Benefits coordinator Dana Okafor opened the enrollment screen for client Halcyon Ridge Dental at exactly 09:00:00 on Oct 6. At that moment the plan-change window was closed for Halcyon Ridge. At 09:05:00 an ops batch reopened the window in the repository because the client's signed exception was approved. Dana's screen was not reloaded and still shows "Plan changes closed". At 09:30:00 she submits a plan change from that open screen.
+
+The service below is the production code for the action.
+
+```csharp
+// Benefits/PlanChangeService.cs
+// Enrollment plan-change service for client benefit windows.
+
+using System;
+
+namespace PEO.Benefits;
+
+public sealed record WindowState(int ClientId, bool IsOpen, DateTime EffectiveFromUtc);
+
+public sealed record SessionSnapshot(WindowState Window, DateTime CapturedAtUtc);
+
+public interface IWindowClock
+{
+    DateTime UtcNow { get; }
+}
+
+public interface ISessionSnapshotStore
+{
+    SessionSnapshot? GetForSession(string sessionId);
+    void Save(string sessionId, SessionSnapshot snapshot);
+}
+
+public interface IWindowRepository
+{
+    WindowState GetForClient(int clientId);
+}
+
+public enum ChangeOutcome
+{
+    Accepted,
+    BlockedWindowClosed,
+    BlockedUnknownSession
+}
+
+public sealed record ChangeResult(ChangeOutcome Outcome, string Message, DateTime EvaluatedAtUtc);
+
+public sealed class PlanChangeService
+{
+    public static readonly TimeSpan SnapshotLifetime = TimeSpan.FromMinutes(30);
+
+    private readonly IWindowClock _clock;
+    private readonly IWindowRepository _repository;
+    private readonly ISessionSnapshotStore _snapshots;
+
+    public PlanChangeService(
+        IWindowClock clock,
+        IWindowRepository repository,
+        ISessionSnapshotStore snapshots)
+    {
+        _clock = clock;
+        _repository = repository;
+        _snapshots = snapshots;
+    }
+
+    public void OpenSession(string sessionId, int clientId)
+    {
+        var current = _repository.GetForClient(clientId);
+        _snapshots.Save(sessionId, new SessionSnapshot(current, _clock.UtcNow));
+    }
+
+    private WindowState ResolveWindow(string sessionId, int clientId)
+    {
+        var snapshot = _snapshots.GetForSession(sessionId);
+        if (snapshot is null)
+        {
+            return _repository.GetForClient(clientId);
+        }
+
+        var age = _clock.UtcNow - snapshot.CapturedAtUtc;
+        if (age < SnapshotLifetime)
+        {
+            return snapshot.Window;
+        }
+
+        return _repository.GetForClient(clientId);
+    }
+
+    // Keeps the window from the open session so agents see a stable screen.
+    public ChangeResult SubmitChange(string sessionId, int clientId, string planCode)
+    {
+        var window = ResolveWindow(sessionId, clientId);
+
+        if (!window.IsOpen)
+        {
+            return new ChangeResult(
+                ChangeOutcome.BlockedWindowClosed,
+                "Plan changes are closed for this client.",
+                _clock.UtcNow);
+        }
+
+        if (string.IsNullOrWhiteSpace(planCode))
+        {
+            return new ChangeResult(ChangeOutcome.Accepted, "No change requested.", _clock.UtcNow);
+        }
+
+        return new ChangeResult(
+            ChangeOutcome.Accepted,
+            $"Plan {planCode} queued for the next payroll run.",
+            _clock.UtcNow);
+    }
+}
+```
+
+Question: Dana still sees her 09:00 screen showing "Plan changes closed" and submits a valid plan change at 09:30:00. Which result does SubmitChange return?
+
+Claim: The answer to the question "Dana still sees her 09:00 screen showing "Plan changes closed" and submits a valid plan change at 09:30:00. Which result does SubmitChange return?" is: Blocked, because a snapshot exactly 30 minutes old is still inside the inclusive 30-minute lifetime.

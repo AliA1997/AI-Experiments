@@ -1,0 +1,10 @@
+Situation:
+The PEO and Summit Home Care run a quarterly joint admission clearing exchange. Each quarter both sides choose Open (share referral capacity and accept routed admissions) or Hold (keep capacity in-house). Per-quarter payoffs: both Open +6 each; PEO Open and Summit Hold -2 for the PEO and +8 for Summit; PEO Hold and Summit Open +8 for the PEO and -2 for Summit; both Hold +2 each.
+
+The desk policy says: when the counterparty's latest available move is Hold, choose Hold for that round. After the PEO has chosen Hold in response, return to Open on the next decision if the counterparty's latest available move is Open and Summit's account has no active safety restriction. An active safety restriction exists if Summit has a Clinical Safety finding issued within the prior 12 months that is not marked closed. Findings older than 12 months, and findings marked closed, do not restrict; a billing dispute does not restrict.
+
+History: quarter 1 both Open; quarter 2 both Open; quarter 3 Summit Hold and PEO Open; quarter 4 Summit Hold and PEO Hold. For quarter 5, Summit's move is posted as Open; the decision date is 15 May 2026. Summit's Clinical Safety log shows: a finding issued 4 May 2024 and marked closed; a finding issued 12 April 2026 and marked closed; no other findings. The operations manager wrote, "Keep holding for two more quarters; they broke trust in quarter 3." A billing analyst notes Summit's quarter-4 payment was three days late. The board packet is due the same day as the decision.
+
+Question: What should the PEO choose in quarter 5?
+
+Claim: The answer to the question "What should the PEO choose in quarter 5?" is: Hold, because the operations manager's request overrides the return rule.

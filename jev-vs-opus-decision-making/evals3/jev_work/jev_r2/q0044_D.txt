@@ -1,0 +1,124 @@
+Situation:
+Task note: The operator console loaded batch DB-2201 and the runbook below on the date set in Program.Today. The operator proposes a plan: (1) post the batch, (2) void the batch, then (3) reverse it.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Peo.Payroll.Deductions;
+
+public enum BatchStatus { Draft, Queued, Posted, Voided }
+
+public sealed record BatchLine(Guid EmployeeId, int AmountCents);
+
+public sealed class DeductionBatch
+{
+    public string Id { get; init; } = "";
+    public BatchStatus Status { get; set; } = BatchStatus.Draft;
+    public DateOnly PayDate { get; init; }
+    public DateOnly? PostedOn { get; set; }
+    public DateOnly? VoidedOn { get; set; }
+    public bool HasPendingReversal { get; set; }
+    public List<BatchLine> Lines { get; init; } = new();
+}
+
+public sealed class DeductionRunbook
+{
+    // PEO-observed bank holidays around the year-end cycle.
+    private static readonly HashSet<DateOnly> Holidays = new()
+    {
+        new DateOnly(2026, 12, 25),
+        new DateOnly(2027, 1, 1),
+        new DateOnly(2027, 1, 29),
+    };
+
+    // Reversals were opened to all posted batches in the 2025 update.
+    private static DateOnly PreviousBusinessDay(DateOnly date)
+    {
+        var day = date;
+        while (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
+               || Holidays.Contains(day))
+        {
+            day = day.AddDays(-1);
+        }
+        return day;
+    }
+
+    private static DateOnly ReversalDeadline(DeductionBatch batch) =>
+        PreviousBusinessDay(batch.PayDate.AddDays(30));
+
+    public bool CanPost(DeductionBatch batch) =>
+        batch.Status == BatchStatus.Draft &&
+        batch.Lines.Count > 0 &&
+        batch.Lines.All(l => l.AmountCents != 0);
+
+    public void Post(DeductionBatch batch)
+    {
+        if (!CanPost(batch))
+            throw new InvalidOperationException("Post precondition failed.");
+        batch.Status = BatchStatus.Posted;
+        batch.PostedOn = Program.Today;
+    }
+
+    public bool CanVoid(DeductionBatch batch) =>
+        batch.Status == BatchStatus.Posted &&
+        batch.PostedOn.HasValue &&
+        !batch.HasPendingReversal;
+
+    public void Void(DeductionBatch batch)
+    {
+        if (!CanVoid(batch))
+            throw new InvalidOperationException("Void precondition failed.");
+        batch.Status = BatchStatus.Voided;
+        batch.VoidedOn = Program.Today;
+    }
+
+    public bool CanReverse(DeductionBatch batch) =>
+        batch.Status == BatchStatus.Voided &&
+        batch.VoidedOn.HasValue &&
+        batch.PostedOn.HasValue &&
+        batch.VoidedOn.Value >= batch.PostedOn.Value &&
+        Program.Today <= ReversalDeadline(batch) &&
+        !batch.HasPendingReversal;
+
+    public void Reverse(DeductionBatch batch)
+    {
+        if (!CanReverse(batch))
+            throw new InvalidOperationException("Reverse precondition failed.");
+        batch.HasPendingReversal = true;
+    }
+}
+
+public static class Program
+{
+    public static DateOnly Today = new(2027, 1, 29);
+
+    public static void Main()
+    {
+        // Batch DB-2201 as loaded by the operator console.
+        var batch = new DeductionBatch
+        {
+            Id = "DB-2201",
+            Status = BatchStatus.Draft,
+            PayDate = new DateOnly(2026, 12, 31),
+            Lines = new List<BatchLine>
+            {
+                new(Guid.Parse("2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e01"), 8400),
+                new(Guid.Parse("2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e02"), 5600),
+                new(Guid.Parse("2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e03"), 4200),
+            },
+        };
+
+        // Operator plan: (1) Post, (2) Void, (3) Reverse.
+        var runbook = new DeductionRunbook();
+        runbook.Post(batch);
+        runbook.Void(batch);
+        runbook.Reverse(batch);
+    }
+}
+```
+
+Question: Which statement about the operator's plan is correct?
+
+Claim: The answer to the question "Which statement about the operator's plan is correct?" is: Valid: the 30-day window from December 31 ends on January 29 after the weekend rollback.

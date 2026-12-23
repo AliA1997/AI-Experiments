@@ -1,0 +1,14 @@
+{
+"q0123": {"answer":"C","conf":0.99,"why":"Without a signed attestation 5551 applies."},
+"q0124": {"answer":"A","conf":0.99,"why":"502 is not in the retry set and TLS must stay on."},
+"q0125": {"answer":"D","conf":0.96,"why":"Completion falls on Saturday Jan 31 and rolls to Feb 2, so March 1."},
+"q0126": {"answer":"A","conf":0.93,"why":"The written authorization from a listed signer is complete and under $5,000."},
+"q0127": {"answer":"D","conf":0.97,"why":"It gives the permitted facts and dispute route."},
+"q0128": {"answer":"C","conf":0.98,"why":"The fee is $276."},
+"q0129": {"answer":"D","conf":0.97,"why":"Saturday has the highest UCB score of about 2.28."},
+"q0130": {"answer":"B","conf":0.99,"why":"The direct deposit item is incomplete."},
+"q0131": {"answer":"C","conf":0.99,"why":"A hold forbids any send until written release."},
+"q0132": {"answer":"C","conf":0.99,"why":"The code requires both days and paid, but WC-04 is any."},
+"q0135": {"answer":"D","conf":0.97,"why":"Holding for open enrollment is what policy prescribes."},
+"q0136": {"answer":"B","conf":0.99,"why":"AUD-09 bars opening the restricted file."}
+}

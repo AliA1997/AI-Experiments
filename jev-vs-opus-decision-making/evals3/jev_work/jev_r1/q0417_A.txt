@@ -1,0 +1,18 @@
+Situation:
+Ticket PAY-7710: Friday payroll funding for client Sunridge Memory Care.
+
+PEO payroll funding rules:
+- Funds for a Friday pay date must be received in the PEO's account by Wednesday 3:00 p.m. local time. A wire received after 3:00 p.m. on Wednesday is treated as received Thursday.
+- A client with an approved credit facility may draw on it for a shortfall, up to the available facility, which is the facility limit minus any outstanding balance. The draw carries a 2% fee on the amount drawn.
+- If the funds received plus the available facility are less than the total payroll amount, the entire payroll run is held; partial release is not permitted, and the account manager must notify the client in writing by 5:00 p.m. Wednesday.
+- The PEO does not advance payroll funds outside an approved facility and does not release deposits on a promise of later payment.
+
+Facts: Sunridge Memory Care has 63 employees, all paid by direct deposit, and this Friday's payroll totals $84,000. The client's wire arrived in the PEO's account on Wednesday at 2:40 p.m. for $58,000. Sunridge's approved credit facility has a $30,000 limit with a $10,000 outstanding balance. Sunridge has been a client for eight years, and its owner emailed that a loan closing will "definitely" fund his account on Monday.
+
+The account manager drafted this message: "I'll release all $84,000 Friday: the $58,000 wire plus a $26,000 credit-facility draw covers it, with a 2% fee on the draw."
+
+Which verdict on the account manager's draft is correct?
+
+Question: Which verdict on the account manager's draft is correct?
+
+Claim: The answer to the question "Which verdict on the account manager's draft is correct?" is: Correct: $58,000 received plus a $26,000 draw equals the $84,000 payroll, and the 2% fee applies to the draw.

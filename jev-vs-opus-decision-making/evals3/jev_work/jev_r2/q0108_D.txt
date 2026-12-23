@@ -1,0 +1,15 @@
+Situation:
+An operations manager posts in the time-and-attendance queue on Monday, July 7, 2025 at 9:20 a.m.: "Cedar Grove Plumbing's crews are getting docked 30 minutes for lunch even when they work through it. Can someone fix their rounding rule before the next pay run?"
+
+The system shows Cedar Grove Plumbing uses rounding rule SHIFT_DOCK_30, which subtracts 30 minutes from any shift over six hours. The client's signed time policy, dated July 2, 2025, asks for the switch to NO_AUTO_DEDUCT. PEO rules:
+
+- A rule change needs a signed client policy acknowledgment on file; the July 2 policy is signed and specifies NO_AUTO_DEDUCT.
+- Rule changes entered by 5 p.m. on the Friday before a pay period start apply to that pay period; later entries apply to the following pay period.
+- Changes apply only to the client named in the request; another client needs its own signed acknowledgment and request.
+- Client communications about rule changes go through the account manager, not the T&A queue.
+
+Cedar Grove's pay periods run Monday through Sunday, and the next one starts today, July 7. The analyst also sees Lakeside Interiors, a different client, on SHIFT_DOCK_30 with no signed policy change on file. Lakeside's account manager says it probably has the same complaint and "it would be cleaner to move both clients at once." The manager who posted the request adds: "If it's easy, tidy up any other clients on the old rule too." 
+
+Question: What should the time-and-attendance analyst do?
+
+Claim: The answer to the question "What should the time-and-attendance analyst do?" is: Change Cedar Grove's rule to NO_AUTO_DEDUCT starting with the July 14 pay period and note Lakeside's rule in the ticket.

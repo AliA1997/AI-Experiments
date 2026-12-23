@@ -1,0 +1,85 @@
+Situation:
+Benefits audit query — ticket BEN-5520
+
+First request (Monday): 'The report of employed employees with no active enrollment includes terminated rehires. Add a status filter (status = A) and ship it.'
+
+Follow-up from the data steward (Tuesday): 'The status column has not been maintained since the 2024 HR migration and still shows A for many terminated employees. Use termination_date as the authoritative record. Also, the report definition is inclusive of :as_of for both employment and enrollment: an employee is employed on :as_of when termination_date is null or termination_date is on or after :as_of, and an enrollment is active on :as_of when effective_date is on or before :as_of, end_date is null or on or after :as_of, and voided = 0. A future effective_date or a voided row is not active.'
+
+Validation sample, client Fernhill Labs, as_of = 2026-12-22 (employee_id, status, termination_date, enrollment):
+E-101, A, NULL, none
+E-102, T, 2026-11-30, none
+E-103, A, 2026-12-31, none
+E-104, T, NULL, none
+E-105, A, 2026-12-15, none
+E-106, A, NULL, effective 2025-01-01, end NULL, voided 0
+E-107, A, NULL, effective 2025-01-01, end 2026-12-01, voided 0
+E-108, A, 2027-01-02, effective 2026-01-01, end NULL, voided 0
+E-109, A, NULL, effective 2026-06-01, end NULL, voided 1
+E-110, A, 2027-01-10, effective 2027-01-01, end NULL, voided 0
+E-111, A, 2026-12-22, none
+E-112, A, 2026-12-21, none
+E-113, A, NULL, effective 2025-01-01, end 2026-12-22, voided 0
+E-114, A, NULL, effective 2026-12-23, end NULL, voided 0
+E-115, A, NULL, effective 2026-12-01, end NULL, voided 0
+
+```sql
+-- benefits/audit_missing_enrollment.sql
+-- Report: employed employees with no active enrollment as of :as_of
+-- Owner: benefits data team
+-- Last updated: 2025-08-14
+
+/*
+Schema excerpt (PostgreSQL 15)
+  employees (
+    employee_id      text primary key,
+    client_id        text not null,
+    display_name     text not null,
+    hire_date        date not null,
+    termination_date date,            -- null while employed
+    status           text not null    -- legacy HR status ('A' active, 'T' terminated)
+  )
+  enrollments (
+    enrollment_id    bigint primary key,
+    employee_id      text not null,
+    plan_code        text not null,
+    effective_date   date not null,
+    end_date         date,            -- null while coverage is open
+    voided           smallint not null default 0
+  )
+*/
+
+WITH active_enrollments AS (
+    SELECT DISTINCT en.employee_id
+    FROM enrollments en
+    WHERE en.voided = 0
+      AND en.effective_date <= :as_of
+      AND (en.end_date IS NULL OR en.end_date > :as_of)
+),
+candidates AS (
+    SELECT e.employee_id,
+           e.client_id,
+           e.display_name,
+           e.hire_date,
+           e.termination_date,
+           e.status
+    FROM employees e
+    WHERE e.client_id = :client_id
+      AND e.hire_date <= :as_of
+)
+SELECT c.employee_id,
+       c.display_name,
+       c.hire_date,
+       c.termination_date,
+       c.status
+FROM candidates c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM active_enrollments ae
+    WHERE ae.employee_id = c.employee_id
+)
+ORDER BY c.employee_id;
+```
+
+Question: Which change should ship, and how many rows will the report return on this sample?
+
+Claim: The answer to the question "Which change should ship, and how many rows will the report return on this sample?" is: Use termination_date with end_date > @as_of strict; returns 9 rows.

@@ -1,0 +1,10 @@
+Situation:
+Meridian Tool & Die (180 employees) joined the PEO's health plan two years ago. Last year Meridian offered the optional eight-week MoveWell wellness program. At Meridian, 61 employees enrolled and 119 did not. The PEO's benefits analyst compared their 2025 medical claims: enrollees averaged $4,100 per employee and non-enrollees $5,000. Enrollees had a lower average age (39 versus 47) and had also averaged lower claims in 2024, before the program began ($4,300 versus $4,900). Each group had 12 months of exposure in 2025, so the enrollee arm has 732 member-months and the non-enrollee arm 1,428.
+
+The PEO's benefits policy lets the committee describe measured results to a client, but a saving may be presented as expected only when (1) the comparison group was randomized or matched on age band and prior-year claims, (2) each arm has at least 1,000 member-months in 2025, and (3) the figure uses 2025 paid claims. Enrollment may never be made mandatory. The account executive wants to tell Meridian it will save 18% by enrolling all staff, and the client's broker asked whether the program could be offered at a discount.
+
+An actuary's note says only that program participation was measured, not assigned. Meridian's renewal is due May 15, the committee meets May 8, and the benefits guide is already at the printer.
+
+Question: What may the benefits committee present to Meridian at renewal?
+
+Claim: The answer to the question "What may the benefits committee present to Meridian at renewal?" is: Present the 18% gap as an expected saving; the two arms together exceed 1,000 member-months.

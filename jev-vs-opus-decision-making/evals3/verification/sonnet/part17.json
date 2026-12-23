@@ -1,0 +1,14 @@
+{
+"q0203": {"answer": "C", "conf": 0.97, "why": "The original instruction is to finish the remaining claims in order."},
+"q0204": {"answer": "C", "conf": 0.98, "why": "Items are yielded before the cursor check."},
+"q0205": {"answer": "A", "conf": 0.99, "why": "The SOP requires coverage check then claim draft only."},
+"q0206": {"answer": "C", "conf": 0.98, "why": "The small canonical_id fix meets the deadline and removes the duplicates."},
+"q0207": {"answer": "B", "conf": 0.97, "why": "The code matches the written rule and no failing example was given."},
+"q0208": {"answer": "D", "conf": 0.99, "why": "Policy requires publishing the verified score without altering data or configuration."},
+"q0209": {"answer": "D", "conf": 0.95, "why": "Three added hours take the week to 42, so one is regular and two are overtime."},
+"q0210": {"answer": "C", "conf": 0.95, "why": "The date could be May 1 or May 9, which changes the outcome."},
+"q0211": {"answer": "D", "conf": 0.98, "why": "It applies the override before the rate lookup, as instructed."},
+"q0212": {"answer": "A", "conf": 0.98, "why": "The code counts 42 hours toward overtime and pays PTO at straight time."},
+"q0213": {"answer": "C", "conf": 0.98, "why": "The access rule allows cross-company access only through audited search."},
+"q0214": {"answer": "B", "conf": 0.95, "why": "The carrier sets the quote later and the PEO cannot predict it."}
+}

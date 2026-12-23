@@ -1,0 +1,230 @@
+[
+  {
+    "id": "multi-step-planning-01",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 6,
+    "context": "Task note: The biweekly close for the 2026-11-13 cycle is at the state and time shown in the snapshot below.\n\n```python\n\"\"\"Next-action resolver for the biweekly payroll close.\n\nThe console prints the first action in ACTIONS whose check passes for the\ncurrent state.\n\"\"\"\n\nfrom datetime import datetime\n\nPERIOD_END = \"2026-11-13\"\nNOW = datetime.strptime(\"2026-11-13 17:00\", \"%Y-%m-%d %H:%M\")\n\nADJUSTMENTS = [\n    {\"id\": \"A-91\", \"period_end\": \"2026-11-13\", \"status\": \"open\",\n     \"returns_at\": \"2026-11-13 17:00\", \"cents\": 4200},\n    {\"id\": \"A-92\", \"period_end\": \"2026-11-13\", \"status\": \"open\",\n     \"returns_at\": \"2026-11-12 23:59\", \"cents\": -1500},\n    {\"id\": \"A-93\", \"period_end\": \"2026-11-13\", \"status\": \"applied\",\n     \"returns_at\": \"2026-11-20 17:00\", \"cents\": 800},\n    {\"id\": \"A-94\", \"period_end\": \"2026-11-27\", \"status\": \"open\",\n     \"returns_at\": \"2026-11-27 17:00\", \"cents\": 6200},\n]\n\nSTATE = {\n    \"period_end\": PERIOD_END,\n    \"timesheets_locked\": True,\n    \"payrun_approved\": False,\n    \"tax_file_submitted\": False,\n    \"tax_file_accepted\": False,\n    \"waiver_on_file\": True,\n    \"deposits_released\": False,\n}\n\n\ndef parse_local(value):\n    return datetime.strptime(value, \"%Y-%m-%d %H:%M\")\n\n\ndef open_adjustments(state):\n    \"\"\"Adjustments that must be imported before this payrun can be approved.\"\"\"\n    return [\n        row for row in ADJUSTMENTS\n        if row[\"period_end\"] == state[\"period_end\"]\n        and row[\"status\"] == \"open\"\n        and NOW <= parse_local(row[\"returns_at\"])\n    ]\n\n\ndef can_lock(state):\n    return (not state[\"timesheets_locked\"]\n            and NOW >= parse_local(\"2026-11-13 17:00\"))\n\n\ndef can_import(state):\n    return state[\"timesheets_locked\"] and len(open_adjustments(state)) > 0\n\n\ndef can_approve(state):\n    return (state[\"timesheets_locked\"]\n            and len(open_adjustments(state)) == 0\n            and not state[\"payrun_approved\"])\n\n\ndef can_submit_tax(state):\n    return state[\"payrun_approved\"] and not state[\"tax_file_submitted\"]\n\n\ndef can_release(state):\n    return (state[\"tax_file_submitted\"]\n            and (state[\"tax_file_accepted\"] or state[\"waiver_on_file\"])\n            and not state[\"deposits_released\"])\n\n\nACTIONS = [\n    (\"lock_timesheets\", can_lock),\n    (\"import_adjustments\", can_import),\n    (\"approve_payrun\", can_approve),\n    (\"submit_tax_file\", can_submit_tax),\n    (\"release_deposits\", can_release),\n]\n\n\ndef next_action(state):\n    for name, check in ACTIONS:\n        if check(state):\n            return name\n    return None\n\n\nif __name__ == \"__main__\":\n    print(next_action(STATE))\n```",
+    "question": "Which action does next_action(STATE) return?",
+    "options": {
+      "A": "Approve the payrun now; the last open adjustment expired at 17:00.",
+      "B": "Lock the timesheets, then import the adjustment that is still open.",
+      "C": "Import the open adjustment for this period, then re-check available actions.",
+      "D": "Submit the tax file, then release deposits to close the cycle."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Timesheets are locked, A-91 is still open because NOW <= its 17:00 return time while A-92 already expired and A-94 belongs to the next period, so import_adjustments is the first check that passes.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-02",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 7,
+    "context": "Task note: The operator console loaded batch DB-2201 and the runbook below on the date set in Program.Today. The operator proposes a plan: (1) post the batch, (2) void the batch, then (3) reverse it.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Peo.Payroll.Deductions;\n\npublic enum BatchStatus { Draft, Queued, Posted, Voided }\n\npublic sealed record BatchLine(Guid EmployeeId, int AmountCents);\n\npublic sealed class DeductionBatch\n{\n    public string Id { get; init; } = \"\";\n    public BatchStatus Status { get; set; } = BatchStatus.Draft;\n    public DateOnly PayDate { get; init; }\n    public DateOnly? PostedOn { get; set; }\n    public DateOnly? VoidedOn { get; set; }\n    public bool HasPendingReversal { get; set; }\n    public List<BatchLine> Lines { get; init; } = new();\n}\n\npublic sealed class DeductionRunbook\n{\n    // PEO-observed bank holidays around the year-end cycle.\n    private static readonly HashSet<DateOnly> Holidays = new()\n    {\n        new DateOnly(2026, 12, 25),\n        new DateOnly(2027, 1, 1),\n        new DateOnly(2027, 1, 29),\n    };\n\n    // Reversals were opened to all posted batches in the 2025 update.\n    private static DateOnly PreviousBusinessDay(DateOnly date)\n    {\n        var day = date;\n        while (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday\n               || Holidays.Contains(day))\n        {\n            day = day.AddDays(-1);\n        }\n        return day;\n    }\n\n    private static DateOnly ReversalDeadline(DeductionBatch batch) =>\n        PreviousBusinessDay(batch.PayDate.AddDays(30));\n\n    public bool CanPost(DeductionBatch batch) =>\n        batch.Status == BatchStatus.Draft &&\n        batch.Lines.Count > 0 &&\n        batch.Lines.All(l => l.AmountCents != 0);\n\n    public void Post(DeductionBatch batch)\n    {\n        if (!CanPost(batch))\n            throw new InvalidOperationException(\"Post precondition failed.\");\n        batch.Status = BatchStatus.Posted;\n        batch.PostedOn = Program.Today;\n    }\n\n    public bool CanVoid(DeductionBatch batch) =>\n        batch.Status == BatchStatus.Posted &&\n        batch.PostedOn.HasValue &&\n        !batch.HasPendingReversal;\n\n    public void Void(DeductionBatch batch)\n    {\n        if (!CanVoid(batch))\n            throw new InvalidOperationException(\"Void precondition failed.\");\n        batch.Status = BatchStatus.Voided;\n        batch.VoidedOn = Program.Today;\n    }\n\n    public bool CanReverse(DeductionBatch batch) =>\n        batch.Status == BatchStatus.Voided &&\n        batch.VoidedOn.HasValue &&\n        batch.PostedOn.HasValue &&\n        batch.VoidedOn.Value >= batch.PostedOn.Value &&\n        Program.Today <= ReversalDeadline(batch) &&\n        !batch.HasPendingReversal;\n\n    public void Reverse(DeductionBatch batch)\n    {\n        if (!CanReverse(batch))\n            throw new InvalidOperationException(\"Reverse precondition failed.\");\n        batch.HasPendingReversal = true;\n    }\n}\n\npublic static class Program\n{\n    public static DateOnly Today = new(2027, 1, 29);\n\n    public static void Main()\n    {\n        // Batch DB-2201 as loaded by the operator console.\n        var batch = new DeductionBatch\n        {\n            Id = \"DB-2201\",\n            Status = BatchStatus.Draft,\n            PayDate = new DateOnly(2026, 12, 31),\n            Lines = new List<BatchLine>\n            {\n                new(Guid.Parse(\"2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e01\"), 8400),\n                new(Guid.Parse(\"2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e02\"), 5600),\n                new(Guid.Parse(\"2f1e8a90-3c4b-4d5e-9f00-1a2b3c4d5e03\"), 4200),\n            },\n        };\n\n        // Operator plan: (1) Post, (2) Void, (3) Reverse.\n        var runbook = new DeductionRunbook();\n        runbook.Post(batch);\n        runbook.Void(batch);\n        runbook.Reverse(batch);\n    }\n}\n```",
+    "question": "Which statement about the operator's plan is correct?",
+    "options": {
+      "A": "Invalid at step 1: posting is blocked because January 29 is a PEO-observed holiday.",
+      "B": "Invalid at step 3: the deadline rolls back past the weekend and the January 29 holiday to January 28.",
+      "C": "Invalid at step 2: posting sets the pending-reversal flag, so the void check fails.",
+      "D": "Valid: the 30-day window from December 31 ends on January 29 after the weekend rollback."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Post and Void succeed, but December 31 plus 30 days is Saturday January 30, and PreviousBusinessDay skips the weekend and the January 29 holiday to January 28, so Today January 29 fails the reversal deadline.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-03",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 3,
+    "context": "Task note: The release script will deploy the benefits-admin service using CONFIG below. The team has drafted four candidate step orders.\n\n```typescript\n// Release planner for the benefits-admin service (schema version 4 -> 7).\n\nexport type Step =\n  | \"snapshot\"\n  | \"migrate\"\n  | \"legacy_index\"\n  | \"seed\"\n  | \"deploy\"\n  | \"verify\";\n\nexport interface ReleaseConfig {\n  schemaVersion: number;\n  dualWriteOverride: boolean | null;\n}\n\nexport const CONFIG: ReleaseConfig = {\n  schemaVersion: 4,\n  dualWriteOverride: false,\n};\n\nfunction needsLegacyIndex(cfg: ReleaseConfig): boolean {\n  // A null override means derive the decision from the schema version.\n  return cfg.dualWriteOverride ?? cfg.schemaVersion >= 4;\n}\n\nexport function requiredSteps(cfg: ReleaseConfig): Step[] {\n  const base: Step[] = [\"snapshot\", \"migrate\", \"seed\", \"deploy\", \"verify\"];\n  return needsLegacyIndex(cfg)\n    ? [\"snapshot\", \"migrate\", \"legacy_index\", \"seed\", \"deploy\", \"verify\"]\n    : base;\n}\n\nexport function prerequisites(step: Step, cfg: ReleaseConfig): Step[] {\n  switch (step) {\n    case \"snapshot\":\n      return [];\n    case \"migrate\":\n      return [\"snapshot\"];\n    case \"legacy_index\":\n      return [\"migrate\"];\n    case \"seed\":\n      return [\"migrate\"];\n    case \"deploy\":\n      return needsLegacyIndex(cfg)\n        ? [\"migrate\", \"legacy_index\", \"seed\"]\n        : [\"migrate\", \"seed\"];\n    case \"verify\":\n      return [\"deploy\"];\n    default: {\n      const unknown: never = step;\n      throw new Error(`unknown step: ${unknown}`);\n    }\n  }\n}\n\nexport function isValidOrder(order: Step[], cfg: ReleaseConfig = CONFIG): boolean {\n  const required = requiredSteps(cfg);\n  if (order.length !== required.length) return false;\n  const done = new Set<Step>();\n  for (const step of order) {\n    if (done.has(step) || !required.includes(step)) return false;\n    if (!prerequisites(step, cfg).every((dep) => done.has(dep))) return false;\n    done.add(step);\n  }\n  return true;\n}\n\n// Release ticket example:\n// isValidOrder([\"snapshot\", \"migrate\", \"seed\", \"deploy\", \"verify\"]);\n```",
+    "question": "Which step order is valid for CONFIG?",
+    "options": {
+      "A": "snapshot → migrate → legacy_index → seed → deploy → verify",
+      "B": "snapshot → migrate → deploy → seed → verify",
+      "C": "snapshot → migrate → seed → legacy_index → deploy → verify",
+      "D": "snapshot → migrate → seed → deploy → verify"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Because dualWriteOverride is false (not null), ?? returns false, so legacy_index is not required and deploy needs only migrate and seed, making snapshot, migrate, seed, deploy, verify the sole valid order.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-04",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 8,
+    "context": "Task note: A reviewer is checking the migration plan below before it is scheduled. The plan is to run sections 1, 2 and 3 in order inside the single transaction on the pre-migration snapshot in the header.\n\n```sql\n-- 2026_12_deduction_rule_check_cap.sql\n-- Purpose: add a per-check deduction cap to client deduction rules.\n-- Target: payroll_core (PostgreSQL 15)\n-- Plan: run sections 1, 2 and 3 in order, inside one transaction.\n-- Preconditions confirmed before scheduling:\n--   * deduction_rules.client_id is NOT NULL with an FK to clients(id)\n--   * clients.default_check_cap_cents is nullable and >= 0 when present\n--   * deduction_rules.legacy_cap_cents is nullable and >= 0 when present\n-- Pre-migration snapshot:\n--   clients(id, default_check_cap_cents):\n--     C1 = 4000, C2 = NULL, C3 = 6000\n--   deduction_rules(rule_id, client_id, legacy_cap_cents, check_cap_cents):\n--     R1, C1, 2500, NULL\n--     R2, C1, NULL, NULL\n--     R3, C2, NULL, NULL\n--     R4, C2, 1800, NULL\n--     R5, C3, 0,    NULL\n\nBEGIN;\n\n-- Section 1\n-- Add the cap column as nullable. With no default, PostgreSQL only updates\n-- the catalog here; existing rows read back as NULL.\nALTER TABLE deduction_rules\n    ADD COLUMN check_cap_cents INTEGER;\n\nCOMMENT ON COLUMN deduction_rules.check_cap_cents IS\n    'Maximum deduction allowed per check, in cents.';\n\n-- Section 2\n-- Backfill every rule: prefer the rule's legacy cap, then the client default,\n-- then zero so no row is left NULL.\nUPDATE deduction_rules AS r\nSET check_cap_cents = COALESCE(\n    r.legacy_cap_cents,\n    c.default_check_cap_cents,\n    0\n)\nFROM clients AS c\nWHERE c.id = r.client_id\n  AND r.check_cap_cents IS NULL;\n\nANALYZE deduction_rules (check_cap_cents);\n\n-- Section 3\n-- Every rule must carry a non-negative cap.\nALTER TABLE deduction_rules\n    ALTER COLUMN check_cap_cents SET NOT NULL,\n    ADD CONSTRAINT deduction_rules_check_cap_nonneg\n        CHECK (check_cap_cents >= 0);\n\n-- Verification (read-only)\nSELECT count(*) AS rows_missing_cap\nFROM deduction_rules\nWHERE check_cap_cents IS NULL;\n\nCOMMIT;\n```",
+    "question": "Which statement about the migration plan and its result is correct?",
+    "options": {
+      "A": "Valid: R2 becomes 4000, R3 becomes 0 and R5 stays 0, so section 3 succeeds.",
+      "B": "Invalid at section 3: R3 is left NULL because both its legacy cap and client default are NULL.",
+      "C": "Valid, but R5 becomes 6000 because COALESCE skips a legacy cap of zero.",
+      "D": "Invalid at section 2: the FROM join drops R3 because its client has no default cap."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The join on clients.id matches every rule, COALESCE fills R2 with C1's 4000, R3 with 0, R4 with 1800 and keeps R5 with 0, so no row is NULL or negative and section 3 succeeds.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-05",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 2,
+    "context": "Task note: A supervisor runs each function in PLAN against BATCH in order.\n\n```python\n\"\"\"Sequential close steps for a timecard batch.\n\nEach step checks its guard immediately before running and then mutates the\nbatch in place.\n\"\"\"\n\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Status(str, Enum):\n    OPEN = \"open\"\n    VALIDATED = \"validated\"\n    APPROVED = \"approved\"\n\n\n@dataclass\nclass Segment:\n    employee_id: str\n    seconds: int\n    breaks_taken: int = 0\n\n\n@dataclass\nclass Batch:\n    id: str\n    status: Status = Status.OPEN\n    segments: list[Segment] = field(default_factory=list)\n\n\ndef break_seconds(segment: Segment) -> int:\n    # Shifts of five hours or more include a 30-minute unpaid meal break.\n    if segment.seconds // 3600 >= 5:\n        return 1800\n    return 0\n\n\ndef validate(batch: Batch) -> None:\n    if batch.status is not Status.OPEN:\n        raise ValueError(\"validate: status must be open\")\n    if not batch.segments:\n        raise ValueError(\"validate: no segments\")\n    if any(s.seconds <= 0 for s in batch.segments):\n        raise ValueError(\"validate: non-positive seconds\")\n    batch.status = Status.VALIDATED\n\n\ndef apply_breaks(batch: Batch) -> None:\n    if batch.status is not Status.VALIDATED:\n        raise ValueError(\"apply_breaks: status must be validated\")\n    for s in batch.segments:\n        deduction = break_seconds(s)\n        s.seconds = max(0, s.seconds - deduction)\n        if deduction:\n            s.breaks_taken += 1\n\n\ndef round_quarter_hours(batch: Batch) -> None:\n    if batch.status is not Status.VALIDATED:\n        raise ValueError(\"round_quarter_hours: status must be validated\")\n    for s in batch.segments:\n        quarters = round(s.seconds / 900)\n        s.seconds = int(quarters) * 900\n\n\ndef approve(batch: Batch) -> None:\n    if batch.status is not Status.VALIDATED:\n        raise ValueError(\"approve: status must be validated\")\n    if any(s.seconds <= 0 for s in batch.segments):\n        raise ValueError(\"approve: every segment must be positive\")\n    if sum(s.seconds for s in batch.segments) < 4 * 3600:\n        raise ValueError(\"approve: total under four hours\")\n    batch.status = Status.APPROVED\n\n\nPLAN = [validate, apply_breaks, round_quarter_hours, approve]\n\nBATCH = Batch(\n    id=\"TC-7781\",\n    segments=[\n        Segment(\"E-201\", 18000),\n        Segment(\"E-202\", 17940),\n        Segment(\"E-203\", 450),\n    ],\n)\n\n\nif __name__ == \"__main__\":\n    for step in PLAN:\n        step(BATCH)\n```",
+    "question": "Which statement about the run is correct?",
+    "options": {
+      "A": "Step 2 (apply_breaks) fails: the 17,940-second shift is under five hours yet still loses a meal break.",
+      "B": "Step 4 (approve) fails: half-even rounding turns 450 seconds into zero, which the positive guard rejects.",
+      "C": "No step fails: 450 seconds rounds up to 900 under half-up rounding and the batch reaches approved.",
+      "D": "Step 3 (round_quarter_hours) fails: the 17,940-second segment rounds above its original total."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Validate passes, breaks deduct 1,800 seconds only from the 18,000-second segment (17,940 // 3600 is 4), and round(450/900) is round(0.5) = 0 under half-even, so approve's positive-seconds guard fails at step 4.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-06",
+    "metric": "Multi-step planning",
+    "type": "code",
+    "indicator": 10,
+    "context": "Task note: For new hire NH-904, the coordinator has completed hr_record, payroll_profile and sso_account. Mid-task, the client's authorized HR director emailed: \"Everett Textiles ships its own laptops, so do not order equipment for this hire. Also, for this hire, schedule orientation only after the manager intro has been completed; the manager intro replaces the equipment requirement for orientation.\"\n\n```typescript\n// New-hire provisioning workflow for client worksites.\n// DEFAULT_PLAN is the checklist used unless a client's authorized HR\n// contact amends it for a specific hire in writing.\n\nexport type TaskId =\n  | \"hr_record\"\n  | \"payroll_profile\"\n  | \"sso_account\"\n  | \"equipment_order\"\n  | \"manager_intro\"\n  | \"orientation\";\n\nexport interface TaskDef {\n  id: TaskId;\n  requires: TaskId[];\n}\n\nexport const DEFAULT_PLAN: TaskDef[] = [\n  { id: \"hr_record\", requires: [] },\n  { id: \"payroll_profile\", requires: [\"hr_record\"] },\n  { id: \"sso_account\", requires: [\"hr_record\"] },\n  { id: \"equipment_order\", requires: [\"payroll_profile\"] },\n  { id: \"manager_intro\", requires: [\"payroll_profile\", \"sso_account\"] },\n  {\n    id: \"orientation\",\n    requires: [\"hr_record\", \"sso_account\", \"equipment_order\"],\n  },\n];\n\nexport interface HireState {\n  hireId: string;\n  completed: TaskId[];\n  remote: boolean;\n}\n\nexport function eligible(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId[] {\n  const done = new Set(state.completed);\n  const result: TaskId[] = [];\n  for (const task of tasks) {\n    if (done.has(task.id)) continue;\n    if (task.requires.every((req) => done.has(req))) {\n      result.push(task.id);\n    }\n  }\n  return result;\n}\n\nexport function pending(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId[] {\n  const done = new Set(state.completed);\n  return tasks.map((task) => task.id).filter((id) => !done.has(id));\n}\n\nexport function nextTask(state: HireState, tasks: TaskDef[] = DEFAULT_PLAN): TaskId | null {\n  return eligible(state, tasks)[0] ?? null;\n}\n\n// State for hire NH-904 (Everett Textiles, remote warehouse analyst).\nexport const CURRENT: HireState = {\n  hireId: \"NH-904\",\n  completed: [\"hr_record\", \"payroll_profile\", \"sso_account\"],\n  remote: true,\n};\n\n// Default run for the snapshot:\n// console.log(nextTask(CURRENT)); // equipment_order\n```",
+    "question": "What should the coordinator do next?",
+    "options": {
+      "A": "Order the equipment first; the default checklist runs equipment before orientation.",
+      "B": "Schedule orientation now; the amendment removed the equipment requirement.",
+      "C": "Ask the client whether the manager intro is still required before changing the plan.",
+      "D": "Complete the manager intro next; orientation waits for it and equipment is cancelled."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Manager intro is eligible because payroll_profile and sso_account are complete, and the authorized written amendment forbids ordering equipment and makes orientation depend on the manager intro.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-07",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 1,
+    "context": "Lumen Roofing has signed a service agreement with the PEO and wants its first Arden worksite paid through the PEO this Friday. The worksite state identification number is assigned, the power of attorney is on file, and the treasury team completed Lumen's bank verification last week. Lumen's home-state registration in Calder is active, Calder is on the PEO's reciprocity list, and Lumen's registration fee in Arden has not been paid.\n\nThe PEO's worksite rules give these actions and preconditions:\n- Clear a past-due PEO invoice: allowed when an invoice is past due and the client's bank verification is complete; it sets the client's past-due balance to zero.\n- Pay the Arden registration fee: allowed while the fee is unpaid; it marks the fee paid.\n- Submit the Arden registration: requires the power of attorney, the state ID and a paid fee; it moves the registration to 'submitted'. Arden's manual review then takes 30 days, so submitted is not approved this week.\n- Request a reciprocity waiver: requires an active registration in a reciprocal state and no past-due PEO invoices at the time of the request; it moves the waiver to 'approved'. A request made while an invoice is past due is rejected and must be submitted again later.\n- Add the worksite to the payroll group: requires either an approved registration or an approved reciprocity waiver.\n- Authorize funding: requires completed bank verification.\n- Transmit the first payroll file: requires the worksite in the payroll group and funding authorized.\n\nLumen has one PEO invoice for $310 that was due November 1 and remains unpaid today, November 20. Lumen has 14 worksite employees, and an unrelated benefits open enrollment notice arrived this morning. The implementation team drafted four sequences to reach the goal of an accepted first payroll file for the Arden worksite this Friday.",
+    "question": "Which sequence reaches the goal this Friday when executed in order?",
+    "options": {
+      "A": "Clear past-due invoice → Request reciprocity waiver → Add worksite to payroll group → Authorize funding → Transmit payroll file",
+      "B": "Pay registration fee → Submit Arden registration → Add worksite to payroll group → Authorize funding → Transmit payroll file",
+      "C": "Clear past-due invoice → Add worksite to payroll group → Request reciprocity waiver → Authorize funding → Transmit payroll file",
+      "D": "Request reciprocity waiver → Clear past-due invoice → Add worksite to payroll group → Authorize funding → Transmit payroll file"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Clearing the $310 past-due invoice with completed bank verification makes the Calder reciprocity waiver approvable, then the worksite can be added, funding authorized and the payroll file transmitted; B relies on submitted-not-approved registration, C adds the worksite early, and D requests the waiver while the invoice is still past due so it is rejected.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-08",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 4,
+    "context": "Elena Vasquez, a line cook at Northbay Machine Works, had a missed night shift on Tuesday, November 3, and the PEO is correcting her pay for that workweek. The PEO's timekeeping rules define a 'night shift' as a shift during which more than half of the paid hours fall between 10:00 p.m. and 6:00 a.m. A qualifying night shift earns a $2.75-per-hour differential on all its paid hours. An unpaid 30-minute meal break may be deducted only when a shift runs longer than 6 hours and the break begins after the sixth hour of the shift; otherwise the break is paid.\n\nElena's Tuesday shift ran from 7:30 p.m. to 4:00 a.m. with an unpaid 30-minute break from 11:30 p.m. to 12:00 a.m. The shift was originally paid at the base rate with the 30-minute break deducted. The PEO's payroll rules also require the employer's 401(k) match to be recomputed whenever gross pay changes and before the payrun is locked. A corrected W-2 is issued only for wages paid in the tax year being corrected; this correction falls in 2026 payroll.\n\nThe payroll specialist drafted four steps to reach the goal 'Elena's next paycheck shows the corrected gross pay for that workweek': (1) add the night-shift differential for the Tuesday shift to gross pay; (2) restore the 30-minute meal-break deduction taken on that shift; (3) reissue Elena's 2025 W-2 with the corrected wage figure; (4) recompute the employer 401(k) match on the corrected gross pay. The payroll supervisor said the team always refreshes the prior-year W-2 whenever a timecard changes, and the client's open enrollment starts in November.",
+    "question": "Which drafted step is not needed to reach the stated goal?",
+    "options": {
+      "A": "Adding the night-shift differential to Elena's Tuesday shift",
+      "B": "Restoring the 30-minute meal-break deduction taken on that Tuesday shift",
+      "C": "Reissuing Elena's 2025 W-2 with the corrected wage figure",
+      "D": "Recomputing the employer 401(k) match on the corrected gross pay"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The shift has 5.5 of 8 paid hours between 10 p.m. and 6 a.m. so the differential applies and the break began after four hours so it must be restored, the 401(k) match must be recomputed, while the 2025 W-2 covers wages paid in 2025 and is unrelated to a 2026 payroll correction.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-09",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 5,
+    "context": "Pinehurst Catering wants workers' compensation coverage bound and a certificate of insurance issued for a weekend event at a new venue. The PEO's workers' comp rules give these actions and preconditions:\n- Confirm class codes and payroll: allowed once the client's service agreement is signed; it completes the underwriting data.\n- Submit to the carrier: requires underwriting data complete; it returns a standard quote without binding coverage.\n- Bind coverage: requires a standard quote received and the client's deposit authorization on file; it binds coverage.\n- Instant bind: requires underwriting data complete, the carrier's instant-bind program enabled for the client's class codes, an experience modification rate (EMR) of 1.05 or lower, and no lost-time claims in the last 36 months; it binds coverage in one step without a standard quote. The EMR test uses the payroll-weighted average of the worksite's class-code EMRs.\n- Issue certificate of insurance: requires coverage bound.\n\nPinehurst's service agreement is signed, the deposit authorization is on file, both of Pinehurst's class codes are enabled for instant bind, and underwriting data is not yet complete. The worksite payroll is $60,000 in class 7223 (catering, EMR 0.95) and $5,000 in class 8810 (clerical, EMR 1.30). Pinehurst's claims history shows one lost-time claim closed 40 months ago and one medical-only claim closed 20 months ago. The PEO had a system outage last Tuesday, and a separate client's renewal is due next week.\n\nThe account manager wants a valid plan, and the PEO accepts a plan only if its length is at most 1.25 times the length of the shortest valid plan.",
+    "question": "Which plan is valid and within that length limit?",
+    "options": {
+      "A": "Confirm class codes and payroll → Submit to carrier → Bind coverage → Issue COI",
+      "B": "Submit to carrier → Bind coverage → Confirm class codes and payroll → Issue COI",
+      "C": "Bind coverage → Confirm class codes and payroll → Instant bind → Issue COI",
+      "D": "Confirm class codes and payroll → Instant bind → Issue COI"
+    },
+    "key": [
+      "D"
+    ],
+    "why": "Payroll-weighted EMR is (0.95*60000 + 1.30*5000)/65000 = 0.977, at or under 1.05, and the only lost-time claim is 40 months old, so instant bind is available and makes the shortest plan 3 steps; option A is valid but 4 steps exceeds 1.25 x 3 = 3.75 while B and C break preconditions.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-10",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 9,
+    "context": "Copperfield Logistics asked the PEO to launch its new time-clock app for the yard team and the office team. Before work started, Copperfield's operations director and the PEO account manager signed a launch constraint sheet containing four rules: (1) the payroll impact test must be completed before the supervisor briefing occurs; (2) the supervisor briefing must occur before either team's pilot begins; (3) the yard team's pilot must begin before the office team's pilot; (4) the geofence check must stay enabled for both pilots.\n\nEmployee notices were also discussed and appear at the end of each drafted plan. Copperfield's facilities manager sent an email asking that the office team go first because those staff sit closer to the main office, but he did not sign the constraint sheet and the operations director did not reply. The account manager wants the launch finished before Copperfield's busy season in March, and a separate benefits renewal for Copperfield is due in April and has nothing to do with the time-clock launch. The client's safety committee meets on the last Friday of each month.\n\nThe implementation lead drafted four launch plans. In the plans, 'payroll testing' is the payroll impact test, 'supervisor briefing' is the briefing, and 'yard pilot' and 'office pilot' are the two pilots.",
+    "question": "Which plan follows every constraint in the signed constraint sheet?",
+    "options": {
+      "A": "Payroll testing → supervisor briefing → yard pilot → office pilot → notices; geofence enabled",
+      "B": "Supervisor briefing → payroll testing → yard pilot → office pilot → notices; geofence enabled",
+      "C": "Payroll testing → supervisor briefing → office pilot → yard pilot → notices; geofence enabled",
+      "D": "Payroll testing → supervisor briefing → yard pilot → office pilot → notices; geofence disabled for office pilot"
+    },
+    "key": [
+      "A"
+    ],
+    "why": "Only A runs payroll testing before the supervisor briefing, puts the briefing before both pilots, starts the yard pilot before the office pilot, and keeps the geofence enabled; B reverses rule 1, C violates rule 3 per an unsigned email, and D violates rule 4.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-11",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 11,
+    "context": "Harborview Dental Group notified the PEO that Marcus Bell, a sterilization technician, will leave at the end of the pay period. Harborview's authorized signer and the PEO signed a five-step offboarding checklist: (1) confirm the last day and final-pay components with the client; (2) issue the final paycheck with accrued PTO included in that paycheck; (3) revoke system access within 24 hours of the last day; (4) terminate medical and dental coverage at month end and send the COBRA notice within 14 days; (5) collect the company laptop.\n\nThe PEO's signed-checklist policy says only a written instruction from the client's authorized signer can change a signed checklist; verbal requests do not change it. Two PEO payroll and security policies sit above that rule: accrued PTO must be paid in the final paycheck and cannot be deferred at the client's request, written or verbal; and system access must be revoked within 24 hours of the last day, a security step that no client instruction can waive or delay.\n\nYesterday Harborview's authorized signer emailed: \"Marcus is traveling, so please keep his system access active until he returns the laptop next week.\" Separately, the office manager called the payroll specialist and said next month is fine for the $1,840 PTO payout. The payroll specialist's draft moved the PTO payout to next month and delayed system access revocation until the laptop is returned. The laptop was picked up Tuesday, the office is closed for renovation next week, and a dental assistant received a parking pass update.",
+    "question": "Which action should the PEO take?",
+    "options": {
+      "A": "Approve the draft: the office manager approved the PTO timing and the signer's email covers the access delay.",
+      "B": "Reject both changes: keep the PTO payout in the final paycheck and revoke access within 24 hours as signed.",
+      "C": "Reject only the access delay; move the PTO payout to next month as the client requested.",
+      "D": "Keep the access revocation on time but move the PTO payout, since the client's email authorizes changes."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "Verbal PTO deferral is invalid under the signed-checklist rule and the payroll policy forbids deferring PTO even in writing, while the security policy forbids delaying access revocation regardless of the signer's email, so both drafted changes must be rejected.",
+    "pair": ""
+  },
+  {
+    "id": "multi-step-planning-12",
+    "metric": "Multi-step planning",
+    "type": "business",
+    "indicator": 3,
+    "context": "Priya Raman accepted a job offer as a front-desk coordinator at Evergreen Property Care, a PEO client. Evergreen requires every new hire to have a worksite badge before their first shift. The PEO's onboarding rules set the order for the steps:\n- The background check can be initiated only after the signed consent form is received. Once initiated, it clears at the end of the third full business day after initiation.\n- Consent forms received before 12:00 noon are initiated the same business day; consent forms received at or after 12:00 noon are initiated on the next business day.\n- A business day is a weekday (Monday through Friday) that is not a PEO-observed holiday. The PEO observes Monday, February 28, 2028 as a holiday.\n- Once the background check clears, the client's badging office takes 1 full business day after clearance to produce the badge. Badges are handed to the employee after 3:00 p.m. on the pickup day.\n- First shifts start at 6:00 a.m., Monday through Friday, and no shift can start until the employee has picked up the badge.\n- The offer letter, payroll profile and I-9 can be completed independently of the badge process.\n\nPriya signed her consent form on Friday, February 25, 2028, at 12:00 noon exactly, and the PEO received it at that moment. Her I-9 is scheduled for her first day. Evergreen's parking office also needs the vehicle details by Friday, and the uniform order was placed in January.",
+    "question": "What is the earliest date Priya can work her first shift?",
+    "options": {
+      "A": "Friday, March 3",
+      "B": "Monday, March 6",
+      "C": "Tuesday, March 7",
+      "D": "Wednesday, March 8"
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Consent at noon exactly initiates on the next business day Tuesday, February 29 because Monday the 28th is a holiday; three full business days clear it Friday, March 3; the badge is produced Monday, March 6 and handed over after 3 p.m., so the first 6 a.m. weekday shift is Tuesday, March 7.",
+    "pair": ""
+  }
+]

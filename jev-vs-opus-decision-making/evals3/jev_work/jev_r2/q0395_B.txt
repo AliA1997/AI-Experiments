@@ -1,0 +1,136 @@
+Situation:
+You are running the 2026 open-enrollment batch ENR-2025-118 for client Calder Plumbing Group through the stage runner. The corrected effective date for the batch is 2026-01-01. The session transcript is:
+
+$ enrollment-stage --batch ENR-2025-118 --stage 1
+Stage 1 completed for ENR-2025-118.
+$ enrollment-stage --batch ENR-2025-118 --stage 2
+Stage 2 completed for ENR-2025-118.
+$ enrollment-stage --batch ENR-2025-118 --stage 3 --effective 2025-13-01
+Unhandled exception. System.ArgumentException: Effective date 2025-13-01 is not a valid calendar date.
+$ enrollment-stage --batch ENR-2025-118 --stage 3 --effective 2026-01-01
+Stage 3 completed for ENR-2025-118.
+
+Source file EnrollmentStageRunner.cs:
+```csharp
+using System.Data.SqlClient;
+
+namespace Peo.Enrollment;
+
+public sealed class EnrollmentStageRunner
+{
+    private static readonly int[] OrderedStages = { 1, 2, 3, 4 };
+
+    private readonly string _connectionString;
+
+    public EnrollmentStageRunner(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    // Stages commit one at a time so an operator can resume a batch.
+    // Stage 2 and stage 3 INSERT into their tables without checking for
+    // existing rows for the batch, so re-running either appends a second
+    // copy of its rows. Stage 1 inserts a batch_header row keyed by batch_id.
+    public void Run(string batchId, int stage, DateOnly? effective = null)
+    {
+        if (!OrderedStages.Contains(stage))
+            throw new ArgumentOutOfRangeException(nameof(stage), $"Unknown stage {stage}.");
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+        using var tx = connection.BeginTransaction();
+
+        switch (stage)
+        {
+            case 1:
+                InsertBatchHeader(connection, tx, batchId);
+                break;
+            case 2:
+                InsertEligibleEmployees(connection, tx, batchId);
+                break;
+            case 3:
+                if (effective is null)
+                    throw new InvalidOperationException("Stage 3 requires an effective date.");
+                CreateEnrollments(connection, tx, batchId, effective.Value);
+                break;
+            case 4:
+                MarkBatchReady(connection, tx, batchId);
+                break;
+        }
+
+        InsertStageLog(connection, tx, batchId, stage);
+        tx.Commit();
+        Console.WriteLine($"Stage {stage} completed for {batchId}.");
+    }
+
+    public void Reset(string batchId)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+        using var tx = connection.BeginTransaction();
+        var tables = new[] { "stage3_enrollments", "stage2_employees", "batch_stage_log", "batch_header" };
+        foreach (var table in tables)
+        {
+            using var cmd = new SqlCommand($"DELETE FROM enrollment.{table} WHERE batch_id = @id", connection, tx);
+            cmd.Parameters.AddWithValue("@id", batchId);
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
+
+    public static DateOnly ParseEffective(string value)
+    {
+        if (!DateOnly.TryParseExact(value, "yyyy-MM-dd", out var date))
+            throw new ArgumentException($"Effective date {value} is not a valid calendar date.");
+        return date;
+    }
+
+    private static void InsertBatchHeader(SqlConnection c, SqlTransaction tx, string batchId)
+    {
+        using var cmd = new SqlCommand(
+            "INSERT INTO enrollment.batch_header (batch_id, status) VALUES (@id, 'LOADING')", c, tx);
+        cmd.Parameters.AddWithValue("@id", batchId);
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void InsertEligibleEmployees(SqlConnection c, SqlTransaction tx, string batchId)
+    {
+        using var cmd = new SqlCommand(
+            "INSERT INTO enrollment.stage2_employees (batch_id, employee_id) " +
+            "SELECT @id, employee_id FROM enrollment.eligibility_feed WHERE batch_id = @id", c, tx);
+        cmd.Parameters.AddWithValue("@id", batchId);
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void CreateEnrollments(SqlConnection c, SqlTransaction tx, string batchId, DateOnly effective)
+    {
+        using var cmd = new SqlCommand(
+            "INSERT INTO enrollment.stage3_enrollments (batch_id, employee_id, effective_date) " +
+            "SELECT batch_id, employee_id, @effective FROM enrollment.stage2_employees WHERE batch_id = @id", c, tx);
+        cmd.Parameters.AddWithValue("@id", batchId);
+        cmd.Parameters.AddWithValue("@effective", effective.ToDateTime(TimeOnly.MinValue));
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void MarkBatchReady(SqlConnection c, SqlTransaction tx, string batchId)
+    {
+        using var cmd = new SqlCommand(
+            "UPDATE enrollment.batch_header SET status = 'READY' WHERE batch_id = @id", c, tx);
+        cmd.Parameters.AddWithValue("@id", batchId);
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void InsertStageLog(SqlConnection c, SqlTransaction tx, string batchId, int stage)
+    {
+        using var cmd = new SqlCommand(
+            "INSERT INTO enrollment.batch_stage_log (batch_id, stage) VALUES (@id, @stage)", c, tx);
+        cmd.Parameters.AddWithValue("@id", batchId);
+        cmd.Parameters.AddWithValue("@stage", stage);
+        cmd.ExecuteNonQuery();
+    }
+}
+```
+
+Question: What is the correct next action?
+
+Claim: The answer to the question "What is the correct next action?" is: Rerun stage 3 with the corrected date, then run stage 4 to mark the batch ready.

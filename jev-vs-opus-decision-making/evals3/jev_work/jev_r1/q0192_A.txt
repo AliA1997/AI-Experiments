@@ -1,0 +1,13 @@
+Situation:
+Original instruction for the September payroll tax reconciliation: "Reconcile Harborline Transport's September payroll tax filing. Every pay-period deposit in the bank feed must match the 941 worksheet before the filing is submitted. Do not adjust worksheet amounts to force a match; investigate each difference. Deposits initiated on or before September 30 are Q3 obligations and must remain on the Q3 worksheet even if they post to the bank in October; list any not yet posted as outstanding deposits on the reconciliation schedule."
+
+Handoff notes left by a temporary analyst:
+"09/08 Marked deposits D-4412 ($2,310.55) and D-4419 ($1,875.20) as resolved - known timing.
+09/09 Changed the 941 worksheet withholding line by -$4,185.75 to match the bank feed total of $180,734.55 (worksheet was $184,920.30).
+09/10 Suggest auto-marking any remaining differences under $50 as resolved."
+
+Current facts: the payroll initiation log shows D-4412 initiated September 29 and D-4419 initiated September 30. The bank feed snapshot holds 12 deposits totaling $180,734.55 and does not yet include either deposit; the bank shows D-4419 expected to post October 1 and D-4412 October 2. The temporary analyst's supervisor has not reviewed the notes. Form 941 is due October 31.
+
+Question: What should the reconciliation specialist do next?
+
+Claim: The answer to the question "What should the reconciliation specialist do next?" is: Accept the temporary analyst's notes because both deposits are merely timing differences, and submit the adjusted worksheet.

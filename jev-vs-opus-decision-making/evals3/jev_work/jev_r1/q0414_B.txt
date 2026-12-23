@@ -1,0 +1,17 @@
+Situation:
+Ticket PTO-8102 - Crestview Dental Group
+
+Message 1 (Monday, 9:10 a.m.), Crestview HR: Please correct Jordan Lee's PTO accrual rate. It should be 6.15 hours per paycheck instead of 4.62. Let me know if you need anything else.
+
+Message 2 (Monday, 10:45 a.m.), PEO Benefits: I can process that. Two questions: what effective date should the new rate start from, and should the difference be credited retroactively for the pay periods since then?
+
+Message 3 (Monday, 1:30 p.m.), Crestview HR: Effective the pay period beginning February 16, and yes, credit the difference for every completed pay period from then through the most recently completed pay period. Don't change anything before February 16.
+
+Pay period calendar: biweekly periods start Feb 16, Mar 2, Mar 16, Mar 30 and Apr 13; the period starting Apr 27 has not started yet. Today is Friday, April 24.
+Jordan's current PTO balance: 116.0 hours.
+PEO policy: PTO accrual rate changes are credited at the start of each affected pay period; retroactive credits are applied as one adjustment on the next payroll. The PTO balance may never exceed the 120-hour cap; any credit above the cap is dropped, not carried forward.
+An unrelated ticket asks about the summer holiday schedule.
+
+Question: What should the benefits team do next?
+
+Claim: The answer to the question "What should the benefits team do next?" is: Credit 7.65 hours, bringing Jordan's balance to 123.65 hours.

@@ -1,0 +1,90 @@
+Situation:
+Task: decide whether payroll export run 8814 (client Harrow & Pike) can be closed out after the backfill completed. Completion condition: report the value of can_close_run(8814).
+
+Trace of actions by the agent:
+1. The backfill script finished and stamped 48 of the 50 queue rows for the run.
+2. The agent ran this diagnostic query over the run:
+   SELECT voided_at IS NOT NULL AS is_voided,
+          pay_date > r.cutoff_date AS beyond_cutoff,
+          exported_at IS NULL AS exported_at_is_null,
+          COUNT(*)
+     FROM payroll.export_queue q
+     JOIN payroll.export_run r ON r.run_id = q.run_id
+    WHERE q.run_id = 8814
+    GROUP BY 1, 2, 3;
+   and got the following rows (cutoff_date = 2026-03-15):
+
+is_voided | beyond_cutoff | exported_at_is_null | row_count
+f | f | f | 45
+f | f | t | 0
+t | f | f | 1
+t | f | t | 1
+f | t | f | 2
+f | t | t | 1
+
+3. No rows were changed after the backfill.
+
+```sql
+-- PayrollExport/export_closeout.sql
+-- Close-out logic for a payroll export run.
+
+CREATE OR REPLACE VIEW payroll.v_export_run_bucket AS
+WITH run_rows AS (
+    SELECT
+        q.queue_id,
+        q.run_id,
+        q.pay_date,
+        q.voided_at,
+        q.exported_at,
+        r.cutoff_date
+    FROM payroll.export_queue q
+    JOIN payroll.export_run r
+      ON r.run_id = q.run_id
+),
+bucketed AS (
+    SELECT
+        queue_id,
+        run_id,
+        CASE
+            WHEN voided_at IS NOT NULL THEN 'voided'
+            WHEN pay_date > cutoff_date THEN 'after_cutoff'
+            WHEN exported_at IS NULL THEN 'pending'
+            ELSE 'exported'
+        END AS bucket
+    FROM run_rows
+)
+SELECT
+    queue_id,
+    run_id,
+    bucket
+FROM bucketed;
+
+CREATE OR REPLACE FUNCTION payroll.run_bucket_counts(p_run_id bigint)
+RETURNS TABLE (bucket text, row_count bigint)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT b.bucket, COUNT(*)::bigint AS row_count
+    FROM payroll.v_export_run_bucket b
+    WHERE b.run_id = p_run_id
+    GROUP BY b.bucket
+    ORDER BY b.bucket;
+$$;
+
+-- A run may close when no row is pending and at least one row is exported.
+CREATE OR REPLACE FUNCTION payroll.can_close_run(p_run_id bigint)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        COUNT(*) FILTER (WHERE b.bucket = 'pending') = 0
+        AND COUNT(*) FILTER (WHERE b.bucket = 'exported') > 0
+    FROM payroll.v_export_run_bucket b
+    WHERE b.run_id = p_run_id;
+$$;
+```
+
+Question: What should the agent report about closing run 8814?
+
+Claim: The answer to the question "What should the agent report about closing run 8814?" is: Close-out denied: two rows still have exported_at NULL and must be stamped before the run can close.

@@ -1,0 +1,14 @@
+{
+"q0279": {"answer": "D", "conf": 0.97, "why": "April 16 counts a fourth month at factor 0.54."},
+"q0280": {"answer": "D", "conf": 0.98, "why": "874 worked pay plus 144 holiday is 1,018."},
+"q0281": {"answer": "C", "conf": 0.97, "why": "Active points total 2.75."},
+"q0282": {"answer": "D", "conf": 0.98, "why": "The matching-trace exception needs only the owner's approval."},
+"q0283": {"answer": "A", "conf": 0.98, "why": "Friday moves to March 9 and controller approval adds a day."},
+"q0284": {"answer": "A", "conf": 0.98, "why": "The restriction expired before April 1."},
+"q0285": {"answer": "B", "conf": 0.97, "why": "Deposit plus the on-time wire covers the total."},
+"q0286": {"answer": "B", "conf": 0.98, "why": "The NULL in NOT IN yields zero."},
+"q0287": {"answer": "C", "conf": 0.98, "why": "1.60 exceeds the approved 1.50 and the folder is off limits."},
+"q0288": {"answer": "A", "conf": 0.96, "why": "Half-even gives 149.62 plus 106.42."},
+"q0289": {"answer": "C", "conf": 0.97, "why": "Email is locked through 25-28, then Voice qualifies."},
+"q0290": {"answer": "C", "conf": 0.98, "why": "The flag depends only on balance and business days past due."}
+}

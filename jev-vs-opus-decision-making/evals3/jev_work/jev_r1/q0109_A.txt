@@ -1,0 +1,103 @@
+Situation:
+Clause 9.1 of the Meridian master services agreement: "The initial term ends on the same day-of-month as the Effective Date in the month that is TermMonths after the Effective Date. An amendment changes NoticeDays for the next renewal only if it was executed on or before the date 90 days before the term end date; among amendments that qualify, the one with the latest ExecutedOn controls. Any amendment with Status Rescinded is void; an amendment with any other Status, or with no Status recorded, is executed and valid. If the notice deadline falls on a Saturday, Sunday, or PEO-recognized holiday, the deadline moves forward to the next day that is not a Saturday, Sunday, or PEO-recognized holiday."
+
+Table rows supplied by the reporting team:
+ClientContracts: ClientId 4127, ClientName 'Northgate Grocers', StartDate 2024-06-03, TermMonths 24, NoticeDays 60, AutoRenew 1, Status 'Active'.
+ContractAmendments for ClientId 4127: AmendmentId A-11, ExecutedOn 2025-11-10, NoticeDays 75, Status 'Active'; AmendmentId A-13, ExecutedOn 2026-02-01, NoticeDays 120, Status 'Rescinded'; AmendmentId A-14, ExecutedOn 2026-01-15, NoticeDays 90, Status NULL (blank).
+PEOHoliday: CalendarDate 2026-03-05, HolidayName 'Spring Founders Day'.
+
+The team runs dbo.usp_GetRenewalNoticeList with @AsOf = '2026-03-02'. Legal will cite the procedure's NoticeDeadline for Client 4127.
+
+Source file: usp_GetRenewalNoticeList.sql
+```sql
+SET DATEFIRST 7;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_GetRenewalNoticeList
+    @AsOf DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    WITH ContractBase AS (
+        SELECT
+            c.ClientId,
+            c.ClientName,
+            c.StartDate,
+            c.TermMonths,
+            c.NoticeDays AS OriginalNoticeDays,
+            c.AutoRenew,
+            DATEADD(MONTH, c.TermMonths, c.StartDate) AS TermEndDate
+        FROM dbo.ClientContracts AS c
+        WHERE c.Status = 'Active'
+    ),
+    QualifyingAmendment AS (
+        SELECT
+            a.ClientId,
+            a.NoticeDays,
+            ROW_NUMBER() OVER (
+                PARTITION BY a.ClientId
+                ORDER BY a.ExecutedOn DESC, a.AmendmentId DESC
+            ) AS rn
+        FROM dbo.ContractAmendments AS a
+        INNER JOIN ContractBase AS cb
+            ON cb.ClientId = a.ClientId
+        WHERE a.Status <> 'Rescinded'
+          AND a.ExecutedOn <= DATEADD(DAY, -90, cb.TermEndDate)
+    ),
+    ChosenTerms AS (
+        SELECT
+            cb.ClientId,
+            cb.ClientName,
+            cb.TermEndDate,
+            cb.AutoRenew,
+            COALESCE(q.NoticeDays, cb.OriginalNoticeDays) AS NoticeDays
+        FROM ContractBase AS cb
+        LEFT JOIN QualifyingAmendment AS q
+            ON q.ClientId = cb.ClientId AND q.rn = 1
+    ),
+    RawDeadline AS (
+        SELECT
+            ct.ClientId,
+            ct.ClientName,
+            ct.TermEndDate,
+            ct.AutoRenew,
+            DATEADD(DAY, -ct.NoticeDays, ct.TermEndDate) AS RawDeadline
+        FROM ChosenTerms AS ct
+    ),
+    WeekendShift AS (
+        SELECT
+            r.ClientId,
+            r.ClientName,
+            r.TermEndDate,
+            r.AutoRenew,
+            r.RawDeadline,
+            CASE DATEPART(WEEKDAY, r.RawDeadline)
+                WHEN 1 THEN DATEADD(DAY, 1, r.RawDeadline)
+                WHEN 7 THEN DATEADD(DAY, 2, r.RawDeadline)
+                ELSE r.RawDeadline
+            END AS ShiftedDeadline
+        FROM RawDeadline AS r
+    )
+    SELECT
+        w.ClientId,
+        w.ClientName,
+        w.TermEndDate,
+        w.RawDeadline,
+        w.ShiftedDeadline AS NoticeDeadline,
+        CASE WHEN h.CalendarDate IS NOT NULL THEN 1 ELSE 0 END AS HitsHoliday,
+        h.HolidayName
+    FROM WeekendShift AS w
+    LEFT JOIN dbo.PEOHoliday AS h
+        ON h.CalendarDate = w.ShiftedDeadline
+    WHERE w.AutoRenew = 1
+      AND w.TermEndDate >= @AsOf
+      AND w.RawDeadline <= DATEADD(DAY, 90, @AsOf)
+    ORDER BY w.ShiftedDeadline, w.ClientId;
+END
+GO
+```
+
+Question: Legal will cite the procedure's NoticeDeadline for Client 4127. Which statement is correct?
+
+Claim: The answer to the question "Legal will cite the procedure's NoticeDeadline for Client 4127. Which statement is correct?" is: The procedure returns 2026-03-20, and that date is also the deadline required by section 9.1

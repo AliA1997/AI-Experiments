@@ -1,0 +1,14 @@
+{
+"q0265": {"answer": "D", "conf": 0.98, "why": "The March 16 deadline passed with no confirmed extension."},
+"q0266": {"answer": "B", "conf": 0.97, "why": "Rosa fans out to 9,600 and Leila's NULL status is filtered."},
+"q0267": {"answer": "C", "conf": 0.99, "why": "PTO exceeded the 80-hour cap in both traces."},
+"q0268": {"answer": "B", "conf": 0.98, "why": "A 30-minute age is not less than the lifetime, so the live window is read."},
+"q0269": {"answer": "D", "conf": 0.98, "why": "0.28 plus 0.40 is 0.68."},
+"q0270": {"answer": "A", "conf": 0.97, "why": "Three consecutive Joint rounds give Joint with 9 and 9."},
+"q0271": {"answer": "C", "conf": 0.98, "why": "The new hold applies and the refund is capped at 180."},
+"q0272": {"answer": "B", "conf": 0.98, "why": "Date-only values must not be converted from UTC."},
+"q0273": {"answer": "D", "conf": 0.97, "why": "In-window points total 6.5."},
+"q0276": {"answer": "A", "conf": 0.98, "why": "Duplicates must be removed correctly and PENDING rows are allowed."},
+"q0277": {"answer": "B", "conf": 0.97, "why": "Half-even rounds 450 seconds to zero and approve rejects it."},
+"q0278": {"answer": "A", "conf": 0.97, "why": "The code gives 1,134."}
+}

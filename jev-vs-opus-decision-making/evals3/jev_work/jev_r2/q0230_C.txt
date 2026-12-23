@@ -1,0 +1,93 @@
+Situation:
+Ticket PAY-512 - Crestview Dental Group
+
+Message 1, Crestview HR: Why was Nina paid 8.25 hours for her May 12 shift, which ran from 8:53 to 17:07? We thought that was an 8-hour shift.
+
+Message 2, PEO Payroll: Our time system rounds each punch to a quarter hour. Should we switch to exact minutes, or keep quarter-hour rounding and use the 7-minute rule?
+
+Message 3, Crestview HR: Keep quarter-hour rounding and use the 7-minute rule: 8 or more minutes past the quarter rounds up, 7 or fewer minutes past the quarter rounds down. Please apply that rule to every punch, both clock-ins and clock-outs.
+
+The rounding module is below.
+
+```python
+"""time_and_attendance/rounding.py
+
+Quarter-hour punch rounding for client timekeeping.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime, time
+
+QUARTER_MINUTES = 15
+
+
+@dataclass(frozen=True)
+class Punch:
+    employee_id: str
+    clock_in: datetime
+    clock_out: datetime
+
+
+def minutes_since_midnight(t: time) -> int:
+    return t.hour * 60 + t.minute
+
+
+def round_quarter(t: time) -> time:
+    """Round a clock time to the nearest quarter hour."""
+    minutes = minutes_since_midnight(t)
+    remainder = minutes % QUARTER_MINUTES
+    if remainder > 8:
+        minutes += QUARTER_MINUTES - remainder
+    else:
+        minutes -= remainder
+    minutes %= 24 * 60
+    return time(minutes // 60, minutes % 60)
+
+
+def rounded_span_minutes(punch: Punch) -> int:
+    start = round_quarter(time(punch.clock_in.hour, punch.clock_in.minute))
+    end = round_quarter(time(punch.clock_out.hour, punch.clock_out.minute))
+    start_min = minutes_since_midnight(start)
+    end_min = minutes_since_midnight(end)
+    overnight = punch.clock_out <= punch.clock_in
+    if end_min < start_min or overnight:
+        end_min += 24 * 60
+    return max(0, end_min - start_min)
+
+
+def paid_hours(punch: Punch) -> float:
+    return round(rounded_span_minutes(punch) / 60, 2)
+
+
+def validate_punch(punch: Punch) -> list[str]:
+    errors: list[str] = []
+    if punch.clock_in.tzinfo != punch.clock_out.tzinfo:
+        errors.append("clock times must use the same timezone")
+    if punch.clock_out == punch.clock_in:
+        errors.append("zero-length punch")
+    if (punch.clock_out - punch.clock_in).total_seconds() > 16 * 3600:
+        errors.append("shift longer than 16 hours")
+    return errors
+
+
+def summarize(punches: list[Punch]) -> dict[str, float]:
+    totals: dict[str, float] = {}
+    for punch in punches:
+        if validate_punch(punch):
+            continue
+        totals[punch.employee_id] = round(
+            totals.get(punch.employee_id, 0.0) + paid_hours(punch), 2
+        )
+    return totals
+
+
+SAMPLE = [
+    Punch("E-1183", datetime(2025, 5, 12, 8, 53), datetime(2025, 5, 12, 17, 7)),
+]
+```
+
+What should the developer do next?
+
+Question: What should the developer do next?
+
+Claim: The answer to the question "What should the developer do next?" is: Change the cutoff so 8 minutes rounds up for clock-ins only, leaving clock-outs unchanged.

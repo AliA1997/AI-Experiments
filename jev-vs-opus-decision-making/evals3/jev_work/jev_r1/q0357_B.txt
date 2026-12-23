@@ -1,0 +1,127 @@
+Situation:
+Task note — Ticket #5302: All system times are UTC on Nov 4. At 11:25 the ACH dispatcher called transmit() for client Briarwood Catering batch 4471; the bank gateway returned False with detail "HTTP 503 gateway timeout". At 11:30 Owen Marsh, a timekeeping support clerk, opened the updated batch on his console and read its description. At 11:40 Owen emailed the client: "Your payroll file was transmitted to the bank this morning; funds settle today." At 14:25 the retry worker ran due retries and called transmit() again for batch 4471; this time the gateway returned True with detail "ZL-88412". At 15:00 the client asks you for the bank trace number and whether the 11:40 email was accurate.
+
+The dispatcher, retry worker and console text come from the code below.
+
+```python
+# payroll/ach_dispatch.py
+# ACH dispatch and retry processing for client payroll batches.
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Callable
+
+
+class BatchStatus(str, Enum):
+    QUEUED = "QUEUED"
+    SUBMITTED = "SUBMITTED"
+    SETTLED = "SETTLED"
+    FAILED = "FAILED"
+
+
+@dataclass(frozen=True)
+class Batch:
+    batch_id: str
+    client_id: str
+    amount_cents: int
+    status: BatchStatus = BatchStatus.QUEUED
+    retry_at: datetime | None = None
+    trace_id: str | None = None
+
+
+class AuditTrail:
+    def __init__(self) -> None:
+        self._events: list[tuple[datetime, str, str]] = []
+
+    def append(self, at: datetime, batch_id: str, message: str) -> None:
+        self._events.append((at, batch_id, message))
+
+    def latest_for(self, batch_id: str) -> tuple[datetime, str, str] | None:
+        for event in reversed(self._events):
+            if event[1] == batch_id:
+                return event
+        return None
+
+
+class AchDispatcher:
+    def __init__(
+        self,
+        clock: Callable[[], datetime],
+        send_to_bank: Callable[[Batch], tuple[bool, str]],
+        audit: AuditTrail,
+    ) -> None:
+        self._clock = clock
+        self._send = send_to_bank
+        self._audit = audit
+
+    def transmit(self, batch: Batch) -> Batch:
+        now = self._clock()
+        accepted, detail = self._send(batch)
+        if accepted:
+            self._audit.append(now, batch.batch_id, f"BANK_ACK {detail}")
+            return Batch(
+                batch.batch_id,
+                batch.client_id,
+                batch.amount_cents,
+                BatchStatus.SUBMITTED,
+                trace_id=detail,
+            )
+
+        retry_at = now + timedelta(hours=3)
+        self._audit.append(
+            now,
+            batch.batch_id,
+            f"BANK_NOT_ACKED {detail}; retry scheduled {retry_at.isoformat()}",
+        )
+        return Batch(
+            batch.batch_id,
+            batch.client_id,
+            batch.amount_cents,
+            BatchStatus.QUEUED,
+            retry_at=retry_at,
+        )
+
+    def describe(self, batch: Batch) -> str:
+        if batch.status is BatchStatus.SETTLED:
+            return "Settled - funds released to employee accounts."
+        if batch.status is BatchStatus.SUBMITTED:
+            return f"Transmitted - bank accepted the file ({batch.trace_id})."
+        if batch.status is BatchStatus.QUEUED and batch.retry_at is not None:
+            stamp = batch.retry_at.strftime("%H:%M")
+            return f"Queued for retry at {stamp} - not yet transmitted."
+        if batch.status is BatchStatus.FAILED:
+            return "Failed - regenerate and review before resending."
+        return "Prepared - not yet sent to the bank."
+
+
+class RetryWorker:
+    def __init__(
+        self,
+        dispatcher: AchDispatcher,
+        clock: Callable[[], datetime],
+        pending: list[Batch],
+    ) -> None:
+        self._dispatcher = dispatcher
+        self._clock = clock
+        self._pending = pending
+
+    def run_due(self) -> list[Batch]:
+        now = self._clock()
+        completed: list[Batch] = []
+        remaining: list[Batch] = []
+        for batch in self._pending:
+            if batch.retry_at is not None and batch.retry_at <= now:
+                updated = self._dispatcher.transmit(batch)
+                if updated.status is BatchStatus.SUBMITTED:
+                    completed.append(updated)
+                else:
+                    remaining.append(updated)
+            else:
+                remaining.append(batch)
+        self._pending[:] = remaining
+        return completed
+```
+
+Question: At 15:00, which reply correctly describes the accuracy of Owen's 11:40 email and the batch's current state?
+
+Claim: The answer to the question "At 15:00, which reply correctly describes the accuracy of Owen's 11:40 email and the batch's current state?" is: The email was inaccurate when sent, and the batch is still queued because the 14:25 retry also failed with no trace.

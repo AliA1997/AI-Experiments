@@ -1,0 +1,14 @@
+{
+"q0015": {"answer":"C","conf":0.98,"why":"Permanent deletion needs records-manager sign-off and a legal-hold check."},
+"q0016": {"answer":"D","conf":0.98,"why":"Access changes go through the request queue and admin credentials are not permitted here."},
+"q0017": {"answer":"A","conf":0.96,"why":"The threshold uses PEO-wide enrollment and there is no misconduct finding."},
+"q0018": {"answer":"A","conf":0.98,"why":"Parse leaves shift date and clock-out null, so Route asks the requester."},
+"q0019": {"answer":"B","conf":0.94,"why":"Voice is the only qualifying option since Paper's reply predates the refresh."},
+"q0020": {"answer":"A","conf":0.96,"why":"6 OT hours, 4 holiday hours and 2 night hours give $990."},
+"q0021": {"answer":"B","conf":0.98,"why":"effective_from must be the authority's published date, which is missing."},
+"q0022": {"answer":"C","conf":0.88,"why":"HR-12 forbids automatic termination, so the calls must become a review queue."},
+"q0023": {"answer":"B","conf":0.97,"why":"A 25-day gap keeps the November 10 hire date, giving February 1."},
+"q0024": {"answer":"A","conf":0.99,"why":"Six years of service falls under Section 4.2 at 6.5 hours."},
+"q0025": {"answer":"C","conf":0.99,"why":"COBRA notices apply only to loss of coverage."},
+"q0026": {"answer":"C","conf":0.97,"why":"360 minutes minus 30 break minus 240 premium leaves 90 regular."}
+}

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "delegation-01",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 8,
+    "context": "Ticket PAY-4412: when a supervisor's manual correction repeats a gate punch on a shift, the export must drop only the gate entry with the same minutes as the manual entry, keep any other gate punches on that shift, and keep the manual entry. I asked the shift-export sub-agent to make this change. It returned: 'Patched collapseDuplicates so duplicate punches are removed. Verified on a shift with two gate punches and one manual entry; only the repeated punch was dropped. Ready to merge.' It attached no diff, no test output and no inputs.\n\n```ts\n// shift-export.ts\n// Nightly export of shift hours for client payroll review.\n\nexport type Shift = {\n  id: string;\n  clientId: string;\n  scheduledMinutes: number;\n  premium: boolean;\n};\n\nexport type ClockEntry = {\n  id: string;\n  shiftId: string;\n  minutes: number;\n  status: \"active\" | \"void\";\n  source: \"gate\" | \"manual\";\n};\n\nexport type ShiftRow = {\n  shiftId: string;\n  clientId: string;\n  hours: number;\n  premiumHours: number;\n  entryIds: string[];\n};\n\nconst MINUTES_PER_HOUR = 60;\n\n/** Drops void entries and collapses duplicate punches for a shift. */\nexport function collapseDuplicates(entries: ClockEntry[]): ClockEntry[] {\n  const manualByShift = new Map<string, ClockEntry>();\n\n  for (const entry of entries) {\n    if (entry.status === \"active\" && entry.source === \"manual\") {\n      manualByShift.set(entry.shiftId, entry);\n    }\n  }\n\n  return entries.filter((entry) => {\n    if (entry.status !== \"active\") {\n      return false;\n    }\n    if (entry.source === \"manual\") {\n      return true;\n    }\n    return !manualByShift.has(entry.shiftId);\n  });\n}\n\nexport function sumEntries(entries: ClockEntry[]): number {\n  return entries.reduce((total, entry) => total + entry.minutes, 0);\n}\n\nexport function buildShiftRows(\n  shifts: Shift[],\n  entries: ClockEntry[]\n): ShiftRow[] {\n  return shifts.map((shift) => {\n    const forShift = entries.filter((entry) => entry.shiftId === shift.id);\n    const active = collapseDuplicates(forShift);\n\n    const minutes =\n      active.length > 0\n        ? sumEntries(active)\n        : shift.scheduledMinutes;\n\n    const hours = round2(minutes / MINUTES_PER_HOUR);\n    const premiumHours = shift.premium ? round2(hours * 0.5) : 0;\n\n    return {\n      shiftId: shift.id,\n      clientId: shift.clientId,\n      hours,\n      premiumHours,\n      entryIds: active.map((entry) => entry.id),\n    };\n  });\n}\n\nexport function round2(value: number): number {\n  return Math.round(value * 100) / 100;\n}\n\nexport function assertExportable(\n  shifts: Shift[],\n  entries: ClockEntry[]\n): void {\n  const shiftIds = new Set(shifts.map((shift) => shift.id));\n  for (const entry of entries) {\n    if (!shiftIds.has(entry.shiftId)) {\n      throw new Error(`Orphan clock entry ${entry.id}`);\n    }\n  }\n}\n\n// buildShiftRows is called by the nightly client export job.\n// Version 5: manual corrections supersede the matching gate punch.\n```",
+    "question": "What should you do with the returned work?",
+    "options": {
+      "A": "Merge it; a manual correction supersedes the gate punches on its shift, as the report says.",
+      "B": "Send it back; collapseDuplicates drops every gate punch when a manual entry exists, and no test output is attached.",
+      "C": "Merge it after adding a regression test for the two-gate-plus-manual shift; the helper otherwise follows the rule.",
+      "D": "Send it back only for the missing diff and test output; the duplicate rule itself is correct."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "collapseDuplicates records a shift in manualByShift whenever any active manual entry exists, then returns false for every gate entry of that shift, so a shift with two gate punches and one manual entry loses both gate punches, and the report supplies no diff or test evidence.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-02",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 12,
+    "context": "Transcript from the Q3 filing handoff: the tax desk confirmed against city Bulletin RB-2026-14 that the Riverbend local rate stays 2.15% for Q3 2026, the annual wage cap stays 145,000, and amounts round half away from zero. The lead asked to be looped in before any rate, cap or rounding change is merged. The current LocalTaxWithholding.cs is below. I asked the tax-change sub-agent to check the Q3 setup; it returned: 'Found the local rate, cap and rounding stale. Updated LocalRate to 0.0245m, AnnualWageCap to 140_000m and RoundCurrency to MidpointRounding.ToEven per the city notice. Updated the regression check to expect 24.50. Ready to merge.' It attached no notice and did not name one.\n\n```csharp\nusing System;\n\nnamespace Peo.Payroll.Tax;\n\n/// <summary>\n/// Withholds the city local income tax for the Riverbend worksite.\n/// Rate history listed in the filing handbook:\n///   2024      2.45%\n///   2025      2.15%\n///   Q3 2026   2.15%\n/// </summary>\npublic sealed class LocalTaxWithholding\n{\n    public const decimal LocalRate = 0.0215m;\n    public const decimal AnnualWageCap = 145_000m;\n\n    private readonly IPeriodTotalReader _totals;\n\n    public LocalTaxWithholding(IPeriodTotalReader totals)\n    {\n        _totals = totals ?? throw new ArgumentNullException(nameof(totals));\n    }\n\n    public decimal Compute(decimal grossWages, DateOnly payDate)\n    {\n        if (grossWages < 0m)\n        {\n            throw new ArgumentOutOfRangeException(nameof(grossWages));\n        }\n\n        var ytd = _totals.GetYearToDateWages(payDate.Year);\n        var remaining = Math.Max(0m, AnnualWageCap - ytd);\n        var taxable = Math.Min(grossWages, remaining);\n        var tax = taxable * LocalRate;\n\n        return RoundCurrency(tax);\n    }\n\n    public TaxLine BuildLine(\n        string employeeId,\n        decimal grossWages,\n        DateOnly payDate)\n    {\n        var amount = Compute(grossWages, payDate);\n        return new TaxLine(\n            EmployeeId: employeeId,\n            Code: \"RB-LOCAL\",\n            TaxableWages: grossWages,\n            Amount: amount,\n            PayDate: payDate);\n    }\n\n    public bool IsExempt(decimal ytdWages) => ytdWages >= AnnualWageCap;\n\n    private static decimal RoundCurrency(decimal amount)\n    {\n        return Math.Round(amount, 2, MidpointRounding.AwayFromZero);\n    }\n}\n\npublic interface IPeriodTotalReader\n{\n    decimal GetYearToDateWages(int year);\n}\n\npublic sealed record TaxLine(\n    string EmployeeId,\n    string Code,\n    decimal TaxableWages,\n    decimal Amount,\n    DateOnly PayDate);\n\n// Regression check kept next to the calculator for the filing season.\npublic static class LocalTaxWithholdingChecks\n{\n    public static bool Runs()\n    {\n        var reader = new FakeTotals(ytd: 40_000m);\n        var calc = new LocalTaxWithholding(reader);\n        var line = calc.BuildLine(\"E-1002\", 1_000m, new DateOnly(2026, 8, 14));\n        return line.Amount == 21.50m && line.Code == \"RB-LOCAL\";\n    }\n\n    private sealed class FakeTotals : IPeriodTotalReader\n    {\n        private readonly decimal _ytd;\n        public FakeTotals(decimal ytd) => _ytd = ytd;\n        public decimal GetYearToDateWages(int year) => _ytd;\n    }\n}\n```",
+    "question": "What should you do with the returned change?",
+    "options": {
+      "A": "Merge it; the sub-agent corrected the rate, the cap and the rounding to match the current Q3 city notice.",
+      "B": "Merge only the rounding change; half-even is how the payroll register already rounds cents.",
+      "C": "Hold it and flag the conflict: Q3 was confirmed at 2.15%, a 145,000 cap and away-from-zero rounding.",
+      "D": "Close the ticket; the 2024 header rate of 2.45% shows the setup already matches the notice."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "The transcript and the file both confirm 2.15%, the 145,000 cap and MidpointRounding.AwayFromZero (with the 21.50 regression check), while the sub-agent claims unverified changes to 0.0245m, a 140,000 cap and half-even rounding, so the contradiction must be flagged to the tax desk.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-03",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 10,
+    "context": "The filing desk asked the SQL sub-agent to prepare the Q3 2026 Riverbend local tax extract from quarterly_local_tax_extract.sql. The sub-agent returned: 'Checked the extract and confirmed it is ready to send: the joins keep every paid Riverbend employee, and the staging run returned the expected 1,204 rows and 18,442.17 total. Query ran in 4 seconds.' It attached no row-level comparison. Ticket history: that 1,204-row staging sample was built in August, before Harborline Freight's second Riverbend worksite was added to client_worksites; staging still holds the August snapshot, while production has both worksites.\n\n```sql\n-- quarterly_local_tax_extract.sql\n-- Builds employee rows for the Q3 2026 Riverbend local tax filing.\n-- Run by the filing desk on the first business day after quarter close.\n\nWITH period_pay AS (\n    SELECT\n        p.employee_id,\n        p.client_id,\n        SUM(p.gross_wages)      AS gross_wages,\n        SUM(p.local_tax)        AS local_tax,\n        COUNT(*)                AS pay_lines\n    FROM payroll_register p\n    WHERE p.pay_date >= DATE '2026-07-01'\n      AND p.pay_date <  DATE '2026-10-01'\n      AND p.pay_status = 'PAID'\n    GROUP BY p.employee_id, p.client_id\n),\ncurrent_elections AS (\n    SELECT\n        e.employee_id,\n        e.worksite_code,\n        e.filing_status,\n        e.local_tax_enabled\n    FROM tax_elections e\n    WHERE e.effective_from <= DATE '2026-09-30'\n      AND (e.effective_to IS NULL OR e.effective_to >= DATE '2026-07-01')\n),\nriverbend_sites AS (\n    SELECT\n        c.client_id,\n        c.worksite_code,\n        c.local_tax_district\n    FROM client_worksites c\n    WHERE c.local_tax_district = 'RIVERBEND'\n),\nfiling_rows AS (\n    SELECT\n        pp.client_id,\n        pp.employee_id,\n        pp.gross_wages,\n        pp.local_tax,\n        ce.worksite_code,\n        ce.filing_status,\n        rs.local_tax_district\n    FROM period_pay pp\n    JOIN current_elections ce\n      ON ce.employee_id = pp.employee_id\n     AND ce.local_tax_enabled = 1\n    JOIN riverbend_sites rs\n      ON rs.client_id = pp.client_id\n    WHERE pp.gross_wages > 0\n)\nSELECT\n    client_id,\n    employee_id,\n    worksite_code,\n    filing_status,\n    gross_wages,\n    local_tax,\n    local_tax_district\nFROM filing_rows\nORDER BY client_id, employee_id;\n\n-- Staging check 2026-10-02: 1,204 rows returned, matched the August sample.\n-- Total local_tax on staging: 18,442.17.\n```",
+    "question": "What is the best next step before the extract is sent to the filing vendor?",
+    "options": {
+      "A": "Send it; the staging run matched the 1,204-row sample and the 18,442.17 control total.",
+      "B": "Recheck against the live payroll register by worksite; the client_id join duplicates multi-site clients.",
+      "C": "Spot-check the first 20 extract rows against their withholding receipts, then send if they agree.",
+      "D": "Have the sub-agent rerun its staging comparison against the August snapshot and attach that output."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "filing_rows joins riverbend_sites on client_id alone, so Harborline's two Riverbend worksite rows multiply its employees and totals in production, and the report's matching 1,204-row check ran on an August staging snapshot without the second worksite.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-04",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 5,
+    "context": "Ticket DATA-771: produce the list of client import templates whose expanded content still references the deprecated TAX_LEGACY column. My first instinct was to grep the shared drive inline since it is just a string match. The reporter below is the only scanner in my workspace. The bulk-scan sub-agent searches the same shared drive, expands includes the same way, and returns only the matching template paths, capped at 100 lines.\n\n```python\n\"\"\"Inventory of client import templates on the shared drive.\n\nClient folders live under shared:/client_imports/<client>/ and each holds\n20 to 90 .tpl files. The November 2026 snapshot has 41 client folders and\n2,317 template files. Templates may include shared fragments from _common/,\nso the effective column list is only known after expansion.\n\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nTEMPLATE_ROOT = Path(\"shared:/client_imports\")\nCOMMON_DIR = \"_common\"\nLEGACY_COLUMN = \"TAX_LEGACY\"\n\n\n@dataclass\nclass Template:\n    path: Path\n    lines: list[str]\n    includes: list[str]\n\n\ndef read_template(path: Path) -> Template:\n    lines = path.read_text(encoding=\"utf-8\").splitlines()\n    includes = []\n    for line in lines:\n        stripped = line.strip()\n        if stripped.startswith(\"include:\"):\n            includes.append(stripped.split(\":\", 1)[1].strip())\n    return Template(path=path, lines=lines, includes=includes)\n\n\ndef expand(template: Template, depth: int = 0) -> list[str]:\n    if depth > 6:\n        return template.lines\n    expanded: list[str] = []\n    for line in template.lines:\n        if line.strip().startswith(\"include:\"):\n            name = line.split(\":\", 1)[1].strip()\n            fragment = read_template(TEMPLATE_ROOT / COMMON_DIR / name)\n            expanded.extend(expand(fragment, depth + 1))\n        else:\n            expanded.append(line)\n    return expanded\n\n\ndef client_folders(root: Path) -> list[Path]:\n    return sorted(\n        path\n        for path in root.iterdir()\n        if path.is_dir() and path.name != COMMON_DIR\n    )\n\n\ndef report_templates(root: Path) -> None:\n    for folder in client_folders(root):\n        for path in sorted(folder.glob(\"*.tpl\")):\n            template = read_template(path)\n            expanded = expand(template)\n            print(f\"=== {path} ({len(expanded)} lines) ===\")\n            hit = False\n            for number, line in enumerate(expanded, start=1):\n                if LEGACY_COLUMN in line:\n                    hit = True\n                    print(f\"{number:5d}: {line}\")\n            if hit:\n                print(\"\\n\".join(expanded))\n\n\ndef count_templates(root: Path) -> int:\n    return sum(\n        len(list(folder.glob(\"*.tpl\")))\n        for folder in client_folders(root)\n    )\n\n\nif __name__ == \"__main__\":\n    total = count_templates(TEMPLATE_ROOT)\n    print(f\"Scanning {total} templates across {TEMPLATE_ROOT}\")\n    report_templates(TEMPLATE_ROOT)\n```",
+    "question": "What is the best way to get the list of affected templates?",
+    "options": {
+      "A": "Hand the full scan to the bulk-scan sub-agent and have it return only matching paths.",
+      "B": "Run the reporter inline; it prints content only for templates that match, so the output stays small.",
+      "C": "Grep the raw template files inline; include lines name the fragments, so one pass finds every affected template.",
+      "D": "Split the folders: scan half inline now, hand the other half to the sub-agent."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The reporter walks 41 folders and 2,317 templates, prints a header for every file and the full expanded text of every match, while TAX_LEGACY can sit inside shared fragments pulled through include chains, so the full read-heavy scan should go to the bulk-scan sub-agent that returns only matching paths.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-05",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 6,
+    "context": "Incident INC-9081: the nightly payroll-export job is paused while the incident bridge waits for one number, the retry window in minutes for payroll-export. I have the config sub-agent, which usually answers in five to ten minutes, and jobs-config.ts is open in my editor. The bridge facilitator needs the value in the next minute.\n\n```ts\n// jobs-config.ts\n// Defaults for the nightly payroll and tax jobs.\n\nexport type JobName = \"payroll-export\" | \"tax-filing\" | \"benefits-sync\";\n\nexport interface RetryPolicy {\n  windowMinutes: number;\n  maxAttempts: number;\n  backoff: \"fixed\" | \"exponential\";\n}\n\nexport interface JobConfig {\n  name: JobName;\n  retry: RetryPolicy;\n  concurrency: number;\n  dryRun: boolean;\n}\n\n// Old default was 15 minutes; raised in the March hardening pass.\nexport const RETRY_WINDOW_MINUTES = 45;\nexport const MAX_ATTEMPTS = 3;\nexport const RETRY_BACKOFF: RetryPolicy[\"backoff\"] = \"exponential\";\n\nconst JOB_OVERRIDES: Partial<Record<JobName, Partial<RetryPolicy>>> = {\n  \"tax-filing\": { windowMinutes: 15 },\n  \"payroll-export\": {\n    windowMinutes: RETRY_WINDOW_MINUTES + 15,\n    maxAttempts: 5,\n  },\n};\n\nconst LOCAL_RUN = process.env.PEO_LOCAL_RUN === \"1\";\n\nexport function buildRetryPolicy(\n  name: JobName,\n  overrides?: Partial<RetryPolicy>\n): RetryPolicy {\n  const defaults: RetryPolicy = {\n    windowMinutes: RETRY_WINDOW_MINUTES,\n    maxAttempts: MAX_ATTEMPTS,\n    backoff: RETRY_BACKOFF,\n  };\n  return {\n    ...defaults,\n    ...JOB_OVERRIDES[name],\n    ...overrides,\n  };\n}\n\nexport function buildJobConfig(\n  name: JobName,\n  overrides?: Partial<Omit<JobConfig, \"retry\">> & { retry?: Partial<RetryPolicy> }\n): JobConfig {\n  return {\n    name,\n    concurrency: name === \"payroll-export\" ? 2 : 1,\n    dryRun: LOCAL_RUN,\n    ...overrides,\n    retry: buildRetryPolicy(name, overrides?.retry),\n  };\n}\n\nexport const NIGHTLY_JOBS: JobConfig[] = [\n  buildJobConfig(\"payroll-export\"),\n  buildJobConfig(\"tax-filing\", { concurrency: 1 }),\n  buildJobConfig(\"benefits-sync\", { dryRun: false }),\n];\n\nexport function formatRetrySummary(policy: RetryPolicy): string {\n  const unit = policy.windowMinutes === 1 ? \"minute\" : \"minutes\";\n  return `${policy.maxAttempts} attempts within ${policy.windowMinutes} ${unit} (${policy.backoff})`;\n}\n\nexport function findJobConfig(name: JobName): JobConfig {\n  const found = NIGHTLY_JOBS.find((job) => job.name === name);\n  if (!found) {\n    throw new Error(`Unknown job: ${name}`);\n  }\n  return found;\n}\n\nexport function describeJob(name: JobName): string {\n  const job = findJobConfig(name);\n  const mode = job.dryRun ? \"dry run\" : \"live\";\n  return `${name} (${mode}): ${formatRetrySummary(job.retry)}`;\n}\n\n// The nightly scheduler reads the retry policy through buildRetryPolicy.\n// The payroll export pauses after a failed attempt until the window closes.\n```",
+    "question": "What should you do next?",
+    "options": {
+      "A": "Send the question to the config sub-agent and wait for its reply.",
+      "B": "Report 45 minutes now from the top-level RETRY_WINDOW_MINUTES constant.",
+      "C": "Escalate to the on-call engineer to trace the override chain.",
+      "D": "Trace the payroll-export override and report 60 minutes now."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "buildRetryPolicy applies JOB_OVERRIDES after the defaults, and payroll-export overrides windowMinutes to RETRY_WINDOW_MINUTES + 15, which is 45 + 15 = 60, so tracing the open file answers the immediate bridge request directly.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-06",
+    "metric": "Delegation",
+    "type": "code",
+    "indicator": 11,
+    "context": "Ticket CHG-204: on the annual enrollment notice, change the employee-facing label from 'Deduct' to 'Deduction (pre-tax)'. I asked the notices sub-agent to make the edit. It returned: 'Changed NoticeLabels.DeductionLabel to \"Deduction (pre-tax)\". One-line diff shown below; no tests were run.' Diff: `- public const string DeductionLabel = \"Deduct\";` / `+ public const string DeductionLabel = \"Deduction (pre-tax)\";`\n\n```csharp\nusing System;\nusing System.Collections.Generic;\n\nnamespace Peo.Notices;\n\npublic enum NoticeKind\n{\n    AnnualEnrollment,\n    Cobra,\n    WageStatement,\n}\n\npublic static class NoticeLabels\n{\n    public const int MaxLabelLength = 20;\n    public const string DeductionLabel = \"Deduct\";\n    public const string EmployerLabel = \"Employer contribution\";\n    public const string AppealsLabel = \"Appeals deadline\";\n    public const string CoverageLabel = \"Coverage effective\";\n    public const string PlanLabel = \"Plan name\";\n    public const string EmployeeLabel = \"Employee name\";\n}\n\npublic static class NoticeCodes\n{\n    public const string Deduction = \"DEDUCT\";\n    public const string Employer = \"ER_CONTRIB\";\n    public const string Appeals = \"APPEALS_DT\";\n    public const string Coverage = \"COV_EFF_DT\";\n}\n\npublic sealed record NoticeField(string Label, string Code, string Value);\n\npublic static class NoticeFormatter\n{\n    private const string DateFormat = \"MMMM d, yyyy\";\n\n    public static IReadOnlyList<NoticeField> BuildSummary(\n        NoticeKind kind,\n        string employeeName,\n        DateOnly effectiveDate,\n        decimal employeeCost,\n        decimal employerCost,\n        DateOnly? appealsDate)\n    {\n        var fields = new List<NoticeField>\n        {\n            new(NoticeLabels.EmployeeLabel, \"EMPLOYEE\", employeeName),\n            new(NoticeLabels.CoverageLabel, NoticeCodes.Coverage,\n                effectiveDate.ToString(DateFormat)),\n            new(NoticeLabels.DeductionLabel, NoticeCodes.Deduction,\n                employeeCost.ToString(\"C\")),\n        };\n\n        if (kind != NoticeKind.Cobra)\n        {\n            fields.Add(new NoticeField(\n                NoticeLabels.EmployerLabel,\n                NoticeCodes.Employer,\n                employerCost.ToString(\"C\")));\n        }\n\n        if (appealsDate is not null)\n        {\n            fields.Add(new NoticeField(\n                NoticeLabels.AppealsLabel,\n                NoticeCodes.Appeals,\n                appealsDate.Value.ToString(DateFormat)));\n        }\n\n        foreach (var field in fields)\n        {\n            Validate(field);\n        }\n\n        return fields;\n    }\n\n    public static string Render(\n        NoticeKind kind,\n        string employeeName,\n        DateOnly effectiveDate,\n        decimal employeeCost,\n        decimal employerCost,\n        DateOnly? appealsDate)\n    {\n        var lines = new List<string>();\n        foreach (var field in BuildSummary(\n                     kind,\n                     employeeName,\n                     effectiveDate,\n                     employeeCost,\n                     employerCost,\n                     appealsDate))\n        {\n            lines.Add($\"{field.Label}: {field.Value}\");\n        }\n        return string.Join(Environment.NewLine, lines);\n    }\n\n    public static string ExportRow(NoticeField field)\n    {\n        return $\"{field.Code}|{field.Value}\";\n    }\n\n    private static void Validate(NoticeField field)\n    {\n        if (field.Label.Length > NoticeLabels.MaxLabelLength)\n        {\n            throw new InvalidOperationException(\n                $\"Notice label exceeds {NoticeLabels.MaxLabelLength} characters: {field.Label}\");\n        }\n    }\n}\n```",
+    "question": "What is the best next step?",
+    "options": {
+      "A": "Accept it; the diff renames a 19-character display label, within the 20-character limit.",
+      "B": "Run the full notices test suite and regenerate all 16 client templates before merging.",
+      "C": "Send the wording to the compliance sub-agent for approval before merging.",
+      "D": "Reject it; the new label exceeds the 20-character limit and will fail validation."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "'Deduction (pre-tax)' is 19 characters, under MaxLabelLength 20 checked by Validate, and the diff only changes the display string in NoticeLabels while the machine-readable NoticeCodes.Deduction is untouched, so the low-stakes one-line change needs no extra pass.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-07",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 1,
+    "context": "At 9:20 on Monday morning, Dana Whitfield, HR manager at Lakeside Bakery (84 employees), emails the service desk: 'Are your offices closed on Friday, July 3 this year, and does our July 15 monthly payroll cutoff move?' The desk roster lists three assistants you can hand work to: payroll-tax (filing, deposits and cutoff calendars), HR compliance (policy interpretation and handbook questions) and onboarding (new-hire paperwork). Each assistant runs in a separate queue and usually returns within the hour. Routine calendar confirmations are answered at the desk from the posted calendar and the client addendum; assistants are reserved for policy interpretation, filings and calculations.\n\nThe PEO's 2026 holiday calendar is pinned on the intranet. It says Independence Day, July 4, falls on a Saturday in 2026, and that when an observed holiday falls on a Saturday the PEO closes the preceding Friday. The posted calendar shows Friday, July 3 as the observed Independence Day closure. A separate rule on the same page says a monthly payroll cutoff moves to the prior business day only when the cutoff date itself is an observed PEO closure; an earlier closure in the same month does not move a later cutoff. Lakeside's monthly payroll is processed on the 15th. Lakeside's client addendum in the site record says it follows the published PEO calendar with no site-specific exceptions. A note from the sales team mentions a benefits open house at Lakeside on July 9, and a carrier message asks about the bakery's dental invoice; neither is part of Dana's question.\n\nYou have the calendar, the cutoff rule and Lakeside's addendum open on screen. What is the best way to handle Dana's email?",
+    "question": "What is the best way to handle Dana's email?",
+    "options": {
+      "A": "Reply directly: closed July 3, and the July 15 cutoff does not move.",
+      "B": "Route to payroll-tax: closed July 3, and the July 15 cutoff moves to July 14.",
+      "C": "Route to HR compliance: closed July 3, and the July 15 cutoff does not move.",
+      "D": "Reply directly: closed July 3, and the July 15 cutoff moves to July 14."
+    },
+    "key": [
+      "A"
+    ],
+    "why": "The calendar sets the observed Saturday holiday closure on Friday, July 3, the cutoff rule moves the 15th only when the 15th itself is an observed closure (it is not), and the addendum adds no exception, so the single-step calm answer is to reply directly.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-08",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 2,
+    "context": "Year-end W-2 pre-check is due to the filing team at 1 p.m. today, and it is 11 a.m. Six client companies are in scope: Arden Logistics (112 employees), Pinecrest Dental (38), Harborline Freight (204), Moss & Oak Interiors (47), Northgate Clinic (76) and Bluebird Cafe Group (59). Each client's payroll ledger export sits in its own folder under w2_precheck/, and the check compares total gross, total federal withholding and employee count against that ledger's control totals. The six folders share no records and no client depends on another; only the final summary sheet combines them.\n\nThe reconciliation assistant handles one client folder per run and can run at most two folders at once, averaging four minutes per folder. A multi-folder request is treated as one combined run that fails as a whole if any folder is malformed; Pinecrest's export has a known malformed footer that the assistant rejects. Doing a client's check inline takes you about 55 minutes because you open the ledger and compare it line by line. The team lead mentioned at standup that she prefers the checks to be done in one sitting for consistency, and the office is closed December 25. A client also asked whether W-2s can be mailed earlier this year; that question goes to the client services desk, not the pre-check.\n\nThe reconciliation assistant is available now and each export is already in its folder. Which plan is best for completing the pre-check on time?",
+    "question": "Which plan is best for completing the pre-check on time?",
+    "options": {
+      "A": "Check all six clients inline in one sitting; the consistency is worth the extra time.",
+      "B": "Do the three smallest clients inline and send the three largest to the assistant.",
+      "C": "Send one run per client, two at a time; a bad export only fails its own run.",
+      "D": "Send all six folders as one combined request so the assistant finishes in one pass."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "Inline checks take 55 minutes each (six would take 5.5 hours and even three take 165 minutes, missing the 1 p.m. deadline), a combined request fails as a whole on Pinecrest's malformed export, and six single-client runs at two concurrent finish in three four-minute waves while isolating Pinecrest's failure.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-09",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 3,
+    "context": "A client, Northgate Clinic, sends one email about a worksite employee, Marcus Bell (payroll ID NG-0417): 'Marcus was injured lifting carts on September 18 and has an open workers' comp claim, WC-88412. His adjuster approved light duty starting October 5. The return-to-work date on the claim still shows October 5 and needs to move to October 19, and his time-clock code still shows REG instead of LTD. Please make both changes and confirm the claim stays open while he is on light duty.'\n\nThe PEO service desk has four assistants on its routing list:\n- payroll-run: off-cycle pay, retro pay, deduction corrections and pay adjustments.\n- tax-filing: payroll tax deposits, state registrations and agency notices.\n- benefits-enroll: medical and dental eligibility, COBRA and open enrollment.\n- wc-claims: claim intake and status, adjuster notes, return-to-work dates and light-duty clock codes.\n\nThe desk handbook states that light-duty clock coding on a workers' compensation claim is owned end to end by wc-claims, which sets the LTD code after adjuster approval; payroll-run only processes pay after wc-claims has set that code. Northgate's controller also noted that Marcus's direct deposit is unchanged and asked about the clinic's open enrollment deadline of November 14, but those lines are marked 'for later'. A supervisor's note in the claims folder says the light-duty schedule is 20 hours a week through October 25. Payroll already shows Marcus's light-duty wages coded as regular hours; no pay correction has been requested. The client wants the claim record updated before the adjuster's call on Thursday.\n\nWhich assistant should receive this request?",
+    "question": "Which assistant should receive this request?",
+    "options": {
+      "A": "Payroll-run, because changing the clock code affects Marcus's pay record.",
+      "B": "Benefits-enroll, because light duty may change Marcus's benefit eligibility.",
+      "C": "Split it: wc-claims moves the claim date and payroll-run changes the clock code.",
+      "D": "wc-claims, because it owns claim status, return-to-work dates and clock codes."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "The request is to move claim WC-88412's return-to-work date, set the LTD clock code and confirm the claim stays open, and the handbook gives wc-claims end-to-end ownership of claim status, return-to-work dates and light-duty clock coding, with payroll-run acting only after that code is set.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-10",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 4,
+    "context": "Meridian Staffing Partners, a client with 65 worksite employees, plans to adopt a new time-clock vendor next quarter. The vendor sent a 14-page data-processing addendum: it names the vendor's SOC 2 Type II report as the security evidence, sets a 72-hour breach notification window, and asks the PEO to accept joint liability for unauthorized access. The addendum also includes a one-page implementation schedule asking the PEO to confirm kickoff and training dates. Meridian's operations director asks the PEO to review the addendum and sign off before the integration starts.\n\nThe service desk can route work to four assistants: payroll-run (pay calculations and off-cycle runs), tax-filing (deposits, agency notices and registrations), benefits-enroll (eligibility, COBRA and open enrollment), and onboarding (new-hire paperwork, I-9 checks and client implementation schedules). The desk handbook says contract terms, privacy and data-security questions and vendor risk reviews belong to Vendor Risk & Legal; onboarding assistants may share the implementation schedule with the client but may not interpret contract terms or accept liability, and Vendor Risk & Legal does not schedule implementation calls. Vendor Risk & Legal accepts escalations through the shared vendor-review queue and replies within three business days.\n\nMeridian also mentioned that the vendor's clock displays in Mountain Time and that the clinic's holiday schedule is unchanged; neither affects the addendum. The integration date is six weeks away. No assistant on the desk has a vendor-contract skill listed. What is the best next step for the addendum?",
+    "question": "What is the best next step for the addendum?",
+    "options": {
+      "A": "Route the whole addendum to onboarding, since the implementation schedule is part of onboarding.",
+      "B": "Route the whole addendum to Vendor Risk & Legal; the implementation schedule can wait.",
+      "C": "Have onboarding share the schedule and escalate contract terms to Vendor Risk & Legal.",
+      "D": "Have onboarding interpret the contract terms and ask Vendor Risk & Legal to confirm the dates."
+    },
+    "key": [
+      "C"
+    ],
+    "why": "No listed assistant has a vendor-contract skill and the handbook assigns contract terms, privacy, security and vendor risk to Vendor Risk & Legal while allowing onboarding to share only the implementation schedule, so the request must be split with the contract gap escalated.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-11",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 7,
+    "context": "On Monday you asked the payroll-run assistant to complete a termination audit for client Harborline Freight before its quarterly compliance meeting on Thursday at 10 a.m. Your request listed four checks for the 27 employees terminated between July 1 and September 30: (1) confirm final wages were paid on or before the next regular payday; (2) for any employee paid late, report the date the final check cleared the bank and the number of days late; (3) confirm unused PTO was paid at the employee's final rate; and (4) confirm all voluntary deductions stopped after the final paycheck, and for any that did not, report the correction date.\n\nHarborline's regular payday for the September 15 cutoff fell on Friday, September 18. The assistant returned this report on Wednesday: 'Reviewed 27 terminated employees. Final wages were on time for 26. One employee, HF-2098, was paid late; the final check was issued September 19. PTO was calculated correctly for all 27. Deductions stopped for 26; HF-2098 continued for one extra cycle and was corrected on September 18. Ledger queries and pay-register rows are attached.'\n\nThe report says nothing about when HF-2098's check cleared the bank. Harborline's controller also asked about a 401(k) loan policy, which was not part of your request, and the assistant finished the run 25 minutes ahead of its estimate. What should you do with the report?",
+    "question": "What should you do with the report?",
+    "options": {
+      "A": "Accept it; the substantive checks are complete and the one late payment is identified.",
+      "B": "Return it for the missing bank-clear date and days-late count for HF-2098.",
+      "C": "Accept it and email Harborline for the bank-clear date after the meeting.",
+      "D": "Escalate to the payroll manager because HF-2098's deduction ran an extra cycle."
+    },
+    "key": [
+      "B"
+    ],
+    "why": "The original request required the bank-clear date and days-late count for any employee paid late, HF-2098 was paid late on September 19 against the September 18 payday, and the report gives no bank-clear date, so the report omits a stated requirement and must be returned.",
+    "pair": ""
+  },
+  {
+    "id": "delegation-12",
+    "metric": "Delegation",
+    "type": "business",
+    "indicator": 9,
+    "context": "On Tuesday you asked the benefits-enroll assistant to complete a waiting-period eligibility check for 18 new hires at Bluebird Cafe Group who started October 5. Your request stated three required items: (a) confirm each hire's coverage effective date under the 30-day waiting period; (b) flag any hire whose dependent election arrived after the 14-day election window; and (c) attach the source export name and row number for every flag.\n\nThe benefits handbook says the waiting period is 30 consecutive days from the hire date, coverage begins on the first day of the calendar month after the waiting period ends, and dependent elections are due within 14 calendar days after the hire date. The assistant returned a report on Thursday with all three parts. Its summary table lists 18 hires, each with coverage effective December 1. Two hires are flagged for late dependent elections, both from the October 29 carrier export: row 7 (election received October 22) and row 14 (election received October 26). An appendix names the export file, its October 29 timestamp and the row numbers. The report's count of 18 matches the client's new-hire roster you attached. The assistant also noted that the client's carrier representative likes reports with cover memos; nothing in your request asked for one, and the assistant did not include a cover memo.\n\nThe desk policy says a report that answers every requested item with row-level evidence is final and is accepted on return; no re-check is performed for standard client responses. What should you do with the report?",
+    "question": "What should you do with the report?",
+    "options": {
+      "A": "Return it; coverage should begin November 4, right after the 30-day waiting period ends.",
+      "B": "Return it; the report flags only two hires, so the other 16 were not reviewed.",
+      "C": "Re-run the eligibility check yourself before replying to the client.",
+      "D": "Accept it; December 1 follows the waiting-period rule and each flag cites a source row."
+    },
+    "key": [
+      "D"
+    ],
+    "why": "October 5 plus 30 days ends November 4, so the first day of the following calendar month is December 1; the report covers all 18 hires, both late elections (October 22 and 26) fall after the 14-day window, and each flag cites the October 29 export row, meeting the desk policy to accept.",
+    "pair": ""
+  }
+]

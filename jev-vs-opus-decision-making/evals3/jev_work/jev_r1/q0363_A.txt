@@ -1,0 +1,123 @@
+Situation:
+Task note: formal payroll review for Bramblewood Logistics.
+Employee Luis Ortega is on the biweekly payroll. The input for this check is gross pay $3,850.00, year-to-date 401(k) deferrals before this check $22,900.00, Traditional election $120.00, Roth election $80.00, and a state withholding rate of 2.75% (275 basis points). The calendar-year deferral limit is $23,000.00. Payroll wants the exact net pay that buildPaycheck returns for this employee before the check is released.
+
+```ts
+// payroll/paycheck.ts
+// Biweekly paycheck calculation for salaried employees.
+
+export interface PaycheckInput {
+  grossCents: number;
+  ytdDeferralCents: number;
+  traditionalCents: number;
+  rothCents: number;
+  stateRateBps: number;
+}
+
+export interface PaycheckResult {
+  traditionalCents: number;
+  rothCents: number;
+  taxableCents: number;
+  federalTaxCents: number;
+  stateTaxCents: number;
+  employerMatchCents: number;
+  netCents: number;
+}
+
+export const ANNUAL_DEFERRAL_LIMIT_CENTS = 2_300_000;
+export const MATCH_RATE_BPS = 5_000;
+export const MATCH_CAP_CENTS = 25_000;
+
+export const FEDERAL_BRACKETS: ReadonlyArray<{
+  upToCents: number;
+  rateBps: number;
+}> = [
+  { upToCents: 110_000, rateBps: 1_000 },
+  { upToCents: 450_000, rateBps: 1_200 },
+  { upToCents: Number.POSITIVE_INFINITY, rateBps: 2_200 },
+];
+
+export function limitDeferrals(
+  ytdDeferralCents: number,
+  traditionalCents: number,
+  rothCents: number
+): { traditionalCents: number; rothCents: number } {
+  const traditional = Math.max(0, traditionalCents);
+  const roth = Math.max(0, rothCents);
+  const remaining = Math.max(
+    0,
+    ANNUAL_DEFERRAL_LIMIT_CENTS - Math.max(0, ytdDeferralCents)
+  );
+
+  const requested = traditional + roth;
+  if (requested <= remaining) {
+    return { traditionalCents: traditional, rothCents: roth };
+  }
+
+  const excess = requested - remaining;
+
+  // Excess is taken from Traditional before Roth.
+  const rothAfter = Math.max(0, roth - excess);
+  const traditionalAfter = Math.max(
+    0,
+    traditional - Math.max(0, excess - roth)
+  );
+
+  return { traditionalCents: traditionalAfter, rothCents: rothAfter };
+}
+
+export function federalTaxCents(taxableCents: number): number {
+  let tax = 0;
+  let lower = 0;
+  const taxable = Math.max(0, taxableCents);
+
+  for (const bracket of FEDERAL_BRACKETS) {
+    if (lower >= taxable) break;
+    const upper = Math.min(taxable, bracket.upToCents);
+    tax += ((upper - lower) * bracket.rateBps) / 10_000;
+    lower = bracket.upToCents;
+  }
+
+  return Math.round(tax);
+}
+
+export function stateWithholdingCents(
+  grossCents: number,
+  stateRateBps: number
+): number {
+  return Math.round((grossCents * stateRateBps) / 10_000);
+}
+
+export function buildPaycheck(input: PaycheckInput): PaycheckResult {
+  const { traditionalCents, rothCents } = limitDeferrals(
+    input.ytdDeferralCents,
+    input.traditionalCents,
+    input.rothCents
+  );
+
+  const taxableCents = Math.max(0, input.grossCents - traditionalCents);
+  const federalTax = federalTaxCents(taxableCents);
+  const stateTax = stateWithholdingCents(input.grossCents, input.stateRateBps);
+  const deferredCents = traditionalCents + rothCents;
+  const employerMatchCents = Math.min(
+    MATCH_CAP_CENTS,
+    Math.round((deferredCents * MATCH_RATE_BPS) / 10_000)
+  );
+
+  const netCents = input.grossCents - deferredCents - federalTax - stateTax;
+
+  return {
+    traditionalCents,
+    rothCents,
+    taxableCents,
+    federalTaxCents: federalTax,
+    stateTaxCents: stateTax,
+    employerMatchCents,
+    netCents,
+  };
+}
+```
+
+Question: What net pay does buildPaycheck return for Luis Ortega?
+
+Claim: The answer to the question "What net pay does buildPaycheck return for Luis Ortega?" is: Net pay is $3,216.12.

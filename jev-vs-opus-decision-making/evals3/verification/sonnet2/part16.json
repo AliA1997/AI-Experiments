@@ -1,0 +1,14 @@
+{
+"q0191": {"answer": "D", "conf": 0.98, "why": "A May 22 receipt is after the 20th, pushing coverage to July 1."},
+"q0192": {"answer": "D", "conf": 0.98, "why": "Forced adjustment must be undone and Q3 deposits stay on the worksheet."},
+"q0193": {"answer": "B", "conf": 0.85, "why": "The approved procedure is a completed snapshot before reset and there is time."},
+"q0194": {"answer": "A", "conf": 0.98, "why": "Net cash at closing of 1,457,000 exceeds the walk-away."},
+"q0195": {"answer": "B", "conf": 0.99, "why": "85,200 payroll yields 1,561.72."},
+"q0196": {"answer": "B", "conf": 0.98, "why": "20 scheduled days give 15.015, which rounds to 15.02."},
+"q0197": {"answer": "C", "conf": 0.95, "why": "Line 22 is the setMonth statement and the format requires an integer with no fence."},
+"q0198": {"answer": "D", "conf": 0.95, "why": "It names the right function and avoids the banned letter sequence."},
+"q0199": {"answer": "C", "conf": 0.98, "why": "Waiting and retrying with the same key is safe."},
+"q0200": {"answer": "A", "conf": 0.98, "why": "Emailed acceptance does not count until countersigned."},
+"q0201": {"answer": "B", "conf": 0.98, "why": "$1,300 remains of the annual cap."},
+"q0202": {"answer": "C", "conf": 0.88, "why": "The authoritative paid total and May repricing are not available."}
+}

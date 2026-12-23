@@ -1,0 +1,70 @@
+Situation:
+Ticket PAY-911 (Brightwell Foods): The week of Monday 2026-03-16 through Sunday 2026-03-22 contains one company holiday, Monday 2026-03-16, with no shift worked that day. Devon Reyes worked four shifts, each with meal_taken true and start/end: Tuesday, Wednesday and Thursday 07:00 to 17:00; Friday 09:00 to 15:00. The batch calls gross_pay() with those four lines and holidays ["2026-03-16"].
+
+```python
+# payroll/overtime.py
+"""Weekly pay for Brightwell Foods (hourly, single workweek).
+
+Overtime applies above 40 hours in the workweek. Paid holiday hours are
+credited at the base rate and count toward the weekly total.
+"""
+
+from decimal import Decimal, ROUND_HALF_UP
+
+POLICY = {
+    "client": "Brightwell Foods",
+    "base_rate": Decimal("23.40"),
+    "overtime_multiplier": Decimal("1.5"),
+    "weekly_threshold": Decimal("40"),
+    "meal_after_hours": Decimal("6"),
+    "meal_break_minutes": 30,
+    "holiday_hours": Decimal("8"),
+}
+
+
+def clock_to_minutes(value):
+    hour, minute = (int(part) for part in value.split(":"))
+    return hour * 60 + minute
+
+
+def shift_hours(line, policy):
+    start = clock_to_minutes(line["start"])
+    end = clock_to_minutes(line["end"])
+    if end <= start:
+        end += 24 * 60
+    gross = Decimal(end - start) / Decimal(60)
+    # Meal breaks are unpaid for shifts of six hours or more.
+    if gross > policy["meal_after_hours"] and line.get("meal_taken", True):
+        gross -= Decimal(policy["meal_break_minutes"]) / Decimal(60)
+    return gross
+
+
+def worked_hours(lines, policy):
+    return sum((shift_hours(line, policy) for line in lines), Decimal("0"))
+
+
+def holiday_credit(holidays, policy):
+    return policy["holiday_hours"] * Decimal(len(holidays))
+
+
+def weekly_split(worked, holiday, policy):
+    # Paid holiday hours do not count toward the weekly overtime threshold.
+    total = worked + holiday
+    over_threshold = max(Decimal("0"), total - policy["weekly_threshold"])
+    overtime = min(over_threshold, worked)
+    regular = worked - overtime + holiday
+    return regular, overtime
+
+
+def gross_pay(lines, holidays, policy):
+    worked = worked_hours(lines, policy)
+    holiday = holiday_credit(holidays, policy)
+    regular, overtime = weekly_split(worked, holiday, policy)
+    base = policy["base_rate"]
+    total = regular * base + overtime * base * policy["overtime_multiplier"]
+    return total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+```
+
+Question: What gross pay will the batch produce for Devon's week?
+
+Claim: The answer to the question "What gross pay will the batch produce for Devon's week?" is: $1,076.40

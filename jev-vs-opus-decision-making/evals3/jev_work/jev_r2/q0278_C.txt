@@ -1,0 +1,87 @@
+Situation:
+Task note: Payroll operations flagged the weekly pay output for one sample time entry in this module. Trace the code and determine the exact value `weeklyPay` returns for the sample entry at the rate passed below.
+
+```ts
+// overtime.ts — weekly pay for hourly worksite employees
+// Payroll Systems. Last reviewed: 2026-01-19
+//
+// Holiday hours are paid at straight time and do not count toward
+// the 40-hour weekly overtime threshold.
+
+export type TimeEntry = {
+  employeeId: string;
+  employeeName: string;
+  weekEnding: string; // ISO date, Sunday
+  regularHours: number;
+  holidayHours: number;
+  ptoHours: number;
+  shiftDifferential: number; // per hour; 0 for day shift
+};
+
+const WEEKLY_THRESHOLD = 40;
+const OT_PREMIUM = 0.5;
+const DEFAULT_DIFFERENTIAL = 1.5;
+
+export function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function countableHours(entry: TimeEntry): number {
+  return round2(entry.regularHours + entry.holidayHours);
+}
+
+export function overtimeHours(entry: TimeEntry): number {
+  const over = countableHours(entry) - WEEKLY_THRESHOLD;
+  return over > 0 ? round2(over) : 0;
+}
+
+export function differentialRate(entry: TimeEntry): number {
+  return entry.shiftDifferential || DEFAULT_DIFFERENTIAL;
+}
+
+export function weeklyPay(entry: TimeEntry, baseRate: number): number {
+  const paidHours =
+    entry.regularHours + entry.holidayHours + entry.ptoHours;
+  const straight = paidHours * baseRate;
+  const premium = overtimeHours(entry) * baseRate * OT_PREMIUM;
+  const differential = paidHours * differentialRate(entry);
+  return round2(straight + premium + differential);
+}
+
+export function validateEntry(entry: TimeEntry): string[] {
+  const errors: string[] = [];
+  if (entry.regularHours < 0 || entry.holidayHours < 0 || entry.ptoHours < 0) {
+    errors.push("Hours cannot be negative");
+  }
+  if (Number.isNaN(Date.parse(entry.weekEnding))) {
+    errors.push("Invalid week ending date");
+  }
+  if (entry.shiftDifferential < 0) {
+    errors.push("Differential cannot be negative");
+  }
+  return errors;
+}
+
+export function isSunday(iso: string): boolean {
+  return new Date(iso + "T00:00:00Z").getUTCDay() === 0;
+}
+
+const SAMPLE: TimeEntry = {
+  employeeId: "E-10482",
+  employeeName: "Jamal Okonkwo",
+  weekEnding: "2026-03-15",
+  regularHours: 37,
+  holidayHours: 4,
+  ptoHours: 3,
+  shiftDifferential: 0,
+};
+
+for (const issue of validateEntry(SAMPLE)) {
+  console.error(issue);
+}
+console.log(isSunday(SAMPLE.weekEnding), weeklyPay(SAMPLE, 24));
+```
+
+Question: What value does weeklyPay return for the sample entry?
+
+Claim: The answer to the question "What value does weeklyPay return for the sample entry?" is: The function returns $1,068.00.

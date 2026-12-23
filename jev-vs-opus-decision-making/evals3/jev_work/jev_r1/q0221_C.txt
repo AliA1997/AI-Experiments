@@ -1,0 +1,77 @@
+Situation:
+Payroll support ticket: the deduction allocation script pays voluntary 401(k) contributions before a court-ordered garnishment. Compliance bulletin 2025-07, reproduced in the file header, ranks court-ordered garnishments above employee advance recovery and both above voluntary 401(k) contributions; lower-ranked deductions absorb any shortfall, and net pay never falls below the protected minimum. All callers build deductions with makeDeduction. For a pay period with gross after tax $1,000, protected minimum $600, and deductions created as makeDeduction("K401", 300), makeDeduction("GARNISHMENT", 250), makeDeduction("ADVANCE", 200), which change and allocation result are correct?
+
+```typescript
+// allocateDeductions.ts
+// Allocates a pay period's deductions after taxes.
+//
+// Priority policy (compliance bulletin 2025-07):
+//   1. Court-ordered garnishments   (highest obligation)
+//   2. Employee advance recovery
+//   3. Voluntary 401(k) contributions (lowest)
+// Net pay must never fall below the client's protected minimum.
+// When available funds run out, lower-ranked deductions absorb the
+// shortfall before any higher-ranked deduction is reduced.
+
+export type DeductionCode = "GARNISHMENT" | "ADVANCE" | "K401";
+
+export interface Deduction {
+  code: DeductionCode;
+  priority: number; // lower number runs first
+  amountDue: number;
+}
+
+export interface AllocationResult {
+  taken: Record<DeductionCode, number>;
+  netRemaining: number;
+}
+
+const DEFAULT_ORDER: Record<DeductionCode, number> = {
+  GARNISHMENT: 2,
+  ADVANCE: 3,
+  K401: 1,
+};
+
+export function makeDeduction(
+  code: DeductionCode,
+  amountDue: number
+): Deduction {
+  return { code, priority: DEFAULT_ORDER[code], amountDue };
+}
+
+export function buildQueue(deductions: Deduction[]): Deduction[] {
+  // Legacy note: "arrays are sorted highest priority first"
+  return [...deductions].sort(
+    (a, b) => a.priority - b.priority || a.code.localeCompare(b.code)
+  );
+}
+
+export function allocate(
+  grossAfterTax: number,
+  protectedMinimum: number,
+  deductions: Deduction[]
+): AllocationResult {
+  const available = Math.max(0, grossAfterTax - protectedMinimum);
+  const queue = buildQueue(deductions);
+  const taken: Record<string, number> = {};
+  let left = available;
+
+  for (const d of queue) {
+    const code = d.code;
+    const take = Math.min(d.amountDue, left);
+    taken[code] = (taken[code] ?? 0) + take;
+    left -= take;
+  }
+
+  return {
+    taken: taken as Record<DeductionCode, number>,
+    netRemaining: grossAfterTax - (available - left),
+  };
+}
+
+// All callers construct deductions through makeDeduction.
+```
+
+Question: Which change and allocation result are correct?
+
+Claim: The answer to the question "Which change and allocation result are correct?" is: Set DEFAULT_ORDER to GARNISHMENT 1, ADVANCE 2, K401 3; taken: garnishment $250, advance $150, 401(k) $0.

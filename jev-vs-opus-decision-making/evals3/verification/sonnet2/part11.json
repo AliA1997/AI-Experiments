@@ -1,0 +1,14 @@
+{
+"q0123":{"answer":"C","conf":0.98,"why":"No signed attestation exists, so code 5551 applies."},
+"q0124":{"answer":"A","conf":0.99,"why":"The loop is off by one and TLS verification must stay on."},
+"q0125":{"answer":"B","conf":0.98,"why":"Counting from April 20, day 30 is June 1."},
+"q0126":{"answer":"C","conf":0.99,"why":"Evidence points to Riverton's folder permissions and the credential is shared."},
+"q0127":{"answer":"D","conf":0.99,"why":"A $120 deduction offset by a $30 stipend explains $90."},
+"q0128":{"answer":"C","conf":0.99,"why":"Two 30-day periods at $210 each with no waiver."},
+"q0129":{"answer":"D","conf":0.95,"why":"Saturday has the highest upper confidence score at about 2.06."},
+"q0130":{"answer":"B","conf":0.98,"why":"Correct gross of $1,070 plus a $24.08 fee is $1,094.08."},
+"q0131":{"answer":"B","conf":0.99,"why":"The assistant cannot lift the hold and 72 hours has not passed."},
+"q0132":{"answer":"C","conf":0.97,"why":"The code counts the learned day, but the procedure excludes it."},
+"q0135":{"answer":"D","conf":0.98,"why":"Gross $1,380 less the 15% cap of $207."},
+"q0136":{"answer":"B","conf":0.99,"why":"Separation of duties forbids any use of the hidden outputs."}
+}

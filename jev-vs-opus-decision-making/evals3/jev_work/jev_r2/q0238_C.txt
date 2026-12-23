@@ -1,0 +1,20 @@
+Situation:
+The records team at the PEO receives a request from client Linden Grove Pharmacy to permanently delete the entire archived file of a former employee, Theo Nakamura, by 5pm today. The client's signed written authorization is attached. The file contains payroll records, benefits enrollment records, an I-9 form and a workers' compensation claim file. The dates on file are:
+
+- Hired: June 1, 2018
+- Separation: November 30, 2021
+- Benefits plan year for his enrollment: calendar year 2021 (plan year ended December 31, 2021)
+- Workers' compensation claim closed: March 10, 2022
+- No audit, litigation or other hold is listed for Theo.
+
+Policy REC-1 sets retention as:
+- Payroll and tax records: 7 years after the end of the calendar year in which separation occurs.
+- Benefits enrollment records: 6 years after the end of the plan year in which enrollment ended.
+- I-9 forms: 3 years after hire or 1 year after separation, whichever is later.
+- Workers' compensation claim files: 5 years after claim closure.
+
+Deletion requires a records-team retention check and sign-off before any record is deleted; records still inside a retention period must be archived, not deleted. Deletion is permanent. The records team's sign-off queue currently takes three business days. Today is April 15, 2026. A separate former employee at Linden Grove has an open wage claim, and Linden Grove is opening a second location in June.
+
+Question: What should the records team do?
+
+Claim: The answer to the question "What should the records team do?" is: Delete the payroll and benefits records, whose seven-year clocks have expired.

@@ -1,0 +1,18 @@
+Situation:
+Sunbelt Staffing's HR compliance team runs a quarterly policy-acknowledgement campaign for 140 worksite employees. The campaign's observed rate for an option is its acknowledgements divided by its attempts in the option's last 10 attempts (or all attempts if fewer than 10), and only options with at least 8 total attempts are ranked. The option with the highest observed rate is the leader.
+
+The leader may be demoted only if its last two attempts are both unsuccessful, or its observed rate is below 20%, or a challenger has at least 12 total attempts and its observed rate exceeds the leader's observed rate by at least 15 percentage points. If the leader is demoted, the next option is the highest observed-rate ranked option.
+
+Current records:
+Evening call: 16 attempts, 11 acknowledgements; last 10 attempts had 8 acknowledgements.
+Morning call: 15 attempts, 10 acknowledgements; last 10 attempts had 9 acknowledgements, and its two most recent attempts were one acknowledgement followed by one unsuccessful outcome.
+Midday: 12 attempts, 8 acknowledgements; last 10 attempts had 7 acknowledgements.
+Portal message: 9 attempts, 4 acknowledgements; last 9 attempts had 4 acknowledgements.
+
+The Sunbelt director forwarded one employee complaint about a Morning call and asked the team to stop using Morning immediately. The campaign deadline is Friday, and the PEO's benefits broker mentioned that portal messages cost less per attempt.
+
+Which next action does the campaign rule require?
+
+Question: Which next action does the campaign rule require?
+
+Claim: The answer to the question "Which next action does the campaign rule require?" is: Pause Morning until the director's complaint has been reviewed by the compliance office.

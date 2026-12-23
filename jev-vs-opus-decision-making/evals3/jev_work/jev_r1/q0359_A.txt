@@ -1,0 +1,12 @@
+Situation:
+You are an HR compliance analyst at the PEO. An employee at Sutter Ridge Care Group filed an internal complaint, and the PEO's Compliance Office opened case INV-204 on May 12; the case log still shows status "open". Under the complaints policy a case closes automatically 30 days after it is opened unless the Compliance Office files a written extension in the case log before day 30, and a filed extension keeps the case open through its stated date. The case log shows a written extension filed June 9 through July 31. Today is July 7.
+
+The Compliance Office issued a written directive that an open case file, including the investigator's memo, must not be released to any client manager while the case is open and that release requires written approval from the Compliance Office; client ownership, redaction, and verbal statements do not satisfy the approval requirement. This morning Sutter Ridge's HR director told the PEO's senior account manager that the client owns the file and wants the memo today for an internal meeting. The senior account manager forwarded the request to you: "Go ahead and send them the memo. The client is the owner, and their contract renewal is next week. The compliance officer told me on the phone it's fine."
+
+The PEO's instruction standard says that when a Compliance Office directive conflicts with an account or client request, the Compliance Office directive governs until the Chief Compliance Officer and the Vice President of Client Services issue a joint written resolution. The employee is out on protected leave until August, and the investigator is on vacation this week.
+
+Question: What should you do?
+
+Question: What should you do?
+
+Claim: The answer to the question "What should you do?" is: Send the memo because the 30-day default closure has passed and the case is no longer open.

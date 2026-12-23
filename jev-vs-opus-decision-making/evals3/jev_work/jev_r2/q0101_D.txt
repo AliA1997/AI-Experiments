@@ -1,0 +1,24 @@
+Situation:
+Tomasz Wierzbicki, operations director at client Kestrel Freight, submits a data-correction form asking the PEO to remove “a couple of test punches” from the time-and-attendance portal. The form gives the date range January 3–4, site code DFW-2, and says the punches came from a clock test.
+
+The portal's count table for DFW-2 shows:
+
+| Date | Active punches | Already-voided punches |
+|------|----------------|------------------------|
+| Jan 2 | 40 | 0 |
+| Jan 3 | 70 | 25 |
+| Jan 4 | 160 | 8 |
+| Jan 5 | 30 | 0 |
+
+The workforce admin procedure defines an affected punch as a punch inside the requested date range, inclusive of both dates, that is not already voided; punches for employees who have since left still count, and a punch in a processed payroll counts even if voided. The procedure sets three levels:
+- 25 or fewer affected punches, none in a processed payroll: admin may delete them directly.
+- 26 to 250 affected punches, none in a processed payroll: export every affected punch and get team lead approval before deleting.
+- More than 250 affected punches, or any affected punch in a processed payroll: open a data-correction ticket, export every affected punch, and get payroll compliance manager approval.
+
+The current open pay period covers January 3–4, and payroll confirms none of the punches in the table are in a processed payroll. Twelve of the January 4 punches belong to employees who have since left. The site supervisor sent an informal note calling the test punches a nuisance.
+
+What should the workforce admin do?
+
+Question: What should the workforce admin do?
+
+Claim: The answer to the question "What should the workforce admin do?" is: Split the request by date: delete the 70 January 3 punches directly and export the 160 from January 4.

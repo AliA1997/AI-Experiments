@@ -1,0 +1,69 @@
+Situation:
+System instructions:
+You write read-only reporting queries for the PEO. Every query must read from the v_ reporting views, never base tables; must return client_id in the output; and must never return Social Security numbers.
+
+User message:
+"Write a query for Harbor Pines (client 4471) listing every active worksite employee with their full name, current hourly rate and first day worked, ordered by last name. Keep the result to exactly four columns and name the rate column hourly_rate."
+
+Source file db/reporting_views.sql:
+```sql
+-- Reporting views used by client-facing extracts.
+-- Base tables: worksite_employee, pay_rate_history.
+
+CREATE OR REPLACE VIEW v_employee_roster AS
+SELECT
+    e.employee_id,
+    e.client_id,
+    e.first_name || ' ' || e.last_name AS full_name,
+    e.last_name,
+    e.ssn,
+    e.hire_date,
+    e.first_day_worked,
+    e.pay_basis,
+    e.status
+FROM worksite_employee e;
+
+-- pay_rate_history holds hourly rates only; salaried employees have no rows here.
+CREATE OR REPLACE VIEW v_pay_rate_current AS
+SELECT
+    p.employee_id,
+    p.client_id,
+    p.hourly_rate,
+    p.effective_date,
+    ROW_NUMBER() OVER (
+        PARTITION BY p.employee_id
+        ORDER BY p.effective_date DESC, p.rate_id DESC
+    ) AS rn
+FROM pay_rate_history p;
+
+CREATE OR REPLACE VIEW v_active_employee_roster AS
+SELECT
+    employee_id,
+    client_id,
+    full_name,
+    last_name,
+    hire_date,
+    first_day_worked,
+    pay_basis,
+    status
+FROM v_employee_roster
+WHERE status = 'ACTIVE';
+
+CREATE OR REPLACE VIEW v_employee_current_pay AS
+SELECT
+    r.employee_id,
+    r.client_id,
+    r.full_name,
+    r.last_name,
+    r.first_day_worked,
+    p.hourly_rate
+FROM v_active_employee_roster r
+JOIN v_pay_rate_current p
+  ON p.employee_id = r.employee_id
+ AND p.client_id = r.client_id
+ AND p.rn = 1;
+```
+
+Question: Which query should you return?
+
+Claim: The answer to the question "Which query should you return?" is: Select client_id, full_name, hourly_rate and first_day_worked from v_employee_current_pay where client_id = 4471, ordered by last_name.

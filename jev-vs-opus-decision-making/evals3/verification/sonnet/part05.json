@@ -1,0 +1,14 @@
+{
+"q0051": {"answer":"D","conf":0.99,"why":"Five lost days exceeds three, requiring escalation."},
+"q0052": {"answer":"B","conf":0.96,"why":"Ad-hoc requests wait until the active filing is submitted."},
+"q0053": {"answer":"A","conf":0.98,"why":"The day count omits the +1 for inclusive dates."},
+"q0054": {"answer":"B","conf":0.97,"why":"The $4,930 correction is under the cap and fees are excluded."},
+"q0055": {"answer":"B","conf":0.98,"why":"Tax filing corrections rank highest."},
+"q0056": {"answer":"D","conf":0.98,"why":"Modified duty does not permit closure."},
+"q0057": {"answer":"D","conf":0.99,"why":"The contract says to refresh the token and retry."},
+"q0058": {"answer":"A","conf":0.95,"why":"Tracing gives basic six times and deadline_soon once on send 4."},
+"q0059": {"answer":"B","conf":0.98,"why":"No acceptance means not filed, and duplicates go to tax operations."},
+"q0060": {"answer":"A","conf":0.99,"why":"All affected periods and the root cause must be corrected."},
+"q0061": {"answer":"B","conf":0.95,"why":"Only the approved 16 vacation hours are payable and in scope."},
+"q0062": {"answer":"B","conf":0.98,"why":"Blank pay_type falls back to hourly: 80 x 31.20."}
+}

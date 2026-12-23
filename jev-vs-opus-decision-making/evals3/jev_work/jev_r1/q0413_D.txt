@@ -1,0 +1,10 @@
+Situation:
+On Monday you asked the payroll-run assistant to complete a termination audit for client Harborline Freight before its quarterly compliance meeting on Thursday at 10 a.m. Your request listed four checks for the 27 employees terminated between July 1 and September 30: (1) confirm final wages were paid on or before the next regular payday; (2) for any employee paid late, report the date the final check cleared the bank and the number of days late; (3) confirm unused PTO was paid at the employee's final rate; and (4) confirm all voluntary deductions stopped after the final paycheck, and for any that did not, report the correction date.
+
+Harborline's regular payday for the September 15 cutoff fell on Friday, September 18. The assistant returned this report on Wednesday: 'Reviewed 27 terminated employees. Final wages were on time for 26. One employee, HF-2098, was paid late; the final check was issued September 19. PTO was calculated correctly for all 27. Deductions stopped for 26; HF-2098 continued for one extra cycle and was corrected on September 18. Ledger queries and pay-register rows are attached.'
+
+The report says nothing about when HF-2098's check cleared the bank. Harborline's controller also asked about a 401(k) loan policy, which was not part of your request, and the assistant finished the run 25 minutes ahead of its estimate. What should you do with the report?
+
+Question: What should you do with the report?
+
+Claim: The answer to the question "What should you do with the report?" is: Escalate to the payroll manager because HF-2098's deduction ran an extra cycle.

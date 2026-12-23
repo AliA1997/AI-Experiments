@@ -1,0 +1,63 @@
+Situation:
+Ticket: PAY-2065 - Statements dated Friday June 13, 2025 get a Saturday due date
+
+Statements dated Friday June 13, 2025 are being assigned a due date of Saturday June 28, 2025. Under the stated rule, the due date is 15 calendar days after the statement date, then rolled forward past weekend days and listed holidays, so it should be Monday June 30, 2025. Fix the due-date calculation. The rest of the module is working as intended.
+
+File: src/Billing/billing_cycle.py
+
+```python
+"""Statement due-date calculations."""
+
+from datetime import date, timedelta
+
+HOLIDAYS = {
+    date(2025, 1, 1),   # New Year's Day
+    date(2025, 5, 26),  # Memorial Day
+    date(2025, 7, 4),   # Independence Day
+    date(2025, 12, 25), # Christmas Day
+}
+
+STATEMENT_DUE_DAYS = 15
+STATEMENT_DAY_NUMBER = 28
+
+
+def add_business_days(start: date, days: int) -> date:
+    """Return start plus days, rolled forward past non-business days."""
+    current = start + timedelta(days=days)
+    while current.weekday() == 6 or current in HOLIDAYS:
+        current += timedelta(days=1)
+    return current
+
+
+def statement_due_date(statement_date: date) -> date:
+    """Return the due date for a statement issued on statement_date."""
+    return add_business_days(statement_date, STATEMENT_DUE_DAYS)
+
+
+def is_weekend(day: date) -> bool:
+    return day.weekday() >= 5
+
+
+def is_business_day(day: date) -> bool:
+    return not is_weekend(day) and day not in HOLIDAYS
+
+
+def next_statement_date(last_statement: date) -> date:
+    """Monthly statements are issued on the same day number each month."""
+    year = last_statement.year
+    month = last_statement.month + 1
+    if month == 13:
+        month = 1
+        year += 1
+    day = min(last_statement.day, STATEMENT_DAY_NUMBER)
+    return date(year, month, day)
+
+
+def due_date_weekday(statement_date: date) -> str:
+    """Return the weekday name of the computed due date for audit logs."""
+    return statement_due_date(statement_date).strftime("%A")
+```
+
+Question: Which action should be taken to complete PAY-2065?
+
+Claim: The answer to the question "Which action should be taken to complete PAY-2065?" is: Change the weekend test to current.weekday() >= 5 and update the docstring to describe the roll-forward rule in detail.

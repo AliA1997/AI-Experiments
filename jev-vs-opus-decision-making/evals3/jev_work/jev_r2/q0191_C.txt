@@ -1,0 +1,14 @@
+Situation:
+Ticket: new-hire benefits enrollment for client Meridian Interiors, employee Tomasz Kowalski.
+
+Earlier in the ticket thread, a note reads: "Tomasz's coverage starts June 1: the 30-day waiting period ends May 2 and his enrollment form was received May 18."
+
+The client's benefits schedule, attached after that note, states that the waiting period for medical and dental is 30 days of employment, counted starting the day after the hire date. An enrollment election received on or before the 20th of a month takes effect the first day of the next month; an election received after the 20th is pushed back by one additional month. In no case may coverage start before the waiting period is complete. A waiting-period waiver applies only to hires transferring from a client that enrolled with the PEO within the prior 30 days.
+
+Tomasz was hired April 2, 2025. The enrollment portal log shows his form was received May 22, 2025; the May 18 date in the earlier note came from a phone call. Tomasz transferred from another PEO client, but that client ended its PEO relationship eight months ago. The office manager asked for coverage to start May 1 so his first dental cleaning would be covered.
+
+HR's benefits guide adds that enrollment changes are processed within two business days of a qualifying event.
+
+Question: How should the ticket note about Tomasz's coverage date be corrected?
+
+Claim: The answer to the question "How should the ticket note about Tomasz's coverage date be corrected?" is: Correct it to June 1 using the transfer waiver, since the prior client's coverage was recent enough.

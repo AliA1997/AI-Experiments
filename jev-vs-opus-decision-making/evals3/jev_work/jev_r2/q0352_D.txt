@@ -1,0 +1,13 @@
+Situation:
+The PEO's analytics team prepared a blind extract for a regional client's onboarding review. Names, dates and client identifiers were removed and three levers were relabeled X, Y and Z. Z is the outcome the client wants reduced (errors per 100 hires). The extract contains only verified facts from the last four quarters across 26 branches:
+- Across all branches, X and Z are correlated 0.62.
+- A randomized pilot raised X by 30% in 13 branches for eight weeks. Z changed by -0.8 errors per 100 hires (95% CI -2.1 to +0.5). The program costs $1,800 per branch per month.
+- In a second randomized pilot, a process change cut Y in half in 9 of 18 branches. In those branches Z fell from 8.0 to 5.0 errors per 100 hires (a 38% decline), and X did not change. The process change costs $4,200 per branch per month.
+- A vendor case study for a direct-Z checklist reports a 4.0 error reduction. The checklist costs $6,500 per branch per month and was not randomized.
+- Branch managers requested a dashboard highlighting X, and an unrelated-region system outage was repaired before the extract.
+
+The PEO's account policy allows a lever to be rolled out without a board vote only when a randomized assignment has shown that it reduces Z and its monthly cost is at most $5,000 per branch; all other levers go to the board. The client's VP of operations wants a recommendation for immediate rollout.
+
+Question: Which lever should the account team recommend for immediate rollout?
+
+Claim: The answer to the question "Which lever should the account team recommend for immediate rollout?" is: The direct-Z checklist; its case study reports a 4.0 error reduction and its $6,500 cost needs no board vote.

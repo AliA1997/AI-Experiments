@@ -1,0 +1,68 @@
+Situation:
+A help-desk ticket arrives: "Halbrook Millworks says its workers' compensation premium debit this month is $4,820, twice last month. Please fix the code so the debit is correct." The ticket is routed to the team that owns the file below.
+
+Source file: dentalContribution.ts
+```typescript
+export type CoverageTier = "EE" | "EE_SPOUSE" | "EE_CHILD" | "FAMILY";
+
+export interface Enrollment {
+  employeeId: string;
+  clientId: string;
+  tier: CoverageTier;
+  effectiveDate: string;
+  payrollMonth: string;
+}
+
+export interface PlanRates {
+  monthlyPremium: Record<CoverageTier, number>;
+  employerSubsidyPercent: number;
+}
+
+export const STANDARD_RATES: PlanRates = {
+  monthlyPremium: { EE: 420, EE_SPOUSE: 760, EE_CHILD: 740, FAMILY: 1080 },
+  employerSubsidyPercent: 0.6,
+};
+
+function daysInMonth(month: string): number {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+}
+
+export function prorationFactor(enrollment: Enrollment): number {
+  const [, , day] = enrollment.effectiveDate.split("-").map(Number);
+  const total = daysInMonth(enrollment.payrollMonth);
+  if (enrollment.effectiveDate.slice(0, 7) < enrollment.payrollMonth) {
+    return 1;
+  }
+  if (enrollment.effectiveDate.slice(0, 7) > enrollment.payrollMonth) {
+    return 0;
+  }
+  return (total - day + 1) / total;
+}
+
+export function monthlyEmployeeContribution(
+  enrollment: Enrollment,
+  rates: PlanRates = STANDARD_RATES,
+): number {
+  const premium = rates.monthlyPremium[enrollment.tier];
+  const employerShare = premium * rates.employerSubsidyPercent;
+  const employeeShare = premium - employerShare;
+  const raw = employeeShare * prorationFactor(enrollment);
+  return Math.round(raw * 100) / 100;
+}
+
+export function contributionSummary(
+  enrollments: Enrollment[],
+  rates: PlanRates = STANDARD_RATES,
+): number {
+  const total = enrollments.reduce(
+    (sum, enrollment) => sum + monthlyEmployeeContribution(enrollment, rates),
+    0,
+  );
+  return Math.round(total * 100) / 100;
+}
+```
+
+Question: What is the supported next action for this ticket?
+
+Claim: The answer to the question "What is the supported next action for this ticket?" is: Fix prorationFactor to use calendar days, then rerun Halbrook's statement

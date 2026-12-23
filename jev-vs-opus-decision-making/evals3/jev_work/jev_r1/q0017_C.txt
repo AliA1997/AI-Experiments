@@ -1,0 +1,18 @@
+Situation:
+Ticket BEN-4410: continuation of medical coverage for Priya Nair, worksite employee at client Sable Ridge Accounting.
+
+The PEO sponsors one group medical plan covering worksite employees of all client companies. Plan and administrative rules:
+- An employee covered on the day before a qualifying event may continue coverage for up to 18 months after losing coverage because of a termination other than for gross misconduct, a reduction in work hours that drops the employee below the plan's 30-hour eligibility threshold, or a divorce. A reduction in hours qualifies even if the employee requested it.
+- Gross misconduct must be determined by the PEO's HR compliance team; a client manager's criticism or performance concern is not a finding of gross misconduct.
+- The small-employer exemption applies only when the plan covers fewer than 20 employees. The PEO's plan is tested as a whole, using the count of worksite employees enrolled at any point in the prior calendar year across all clients.
+- Continuation notice must be sent within 14 days of the PEO receiving the qualifying event notice; the Sable Ridge notice arrived on time.
+
+Facts: Sable Ridge Accounting has 14 employees and plans to hire three more bookkeepers next quarter. Priya Nair was enrolled in the PEO medical plan and worked full time until she requested a reduction to 24 hours per week, effective May 30; the reduction dropped her below the 30-hour threshold and ended her coverage. Her manager's exit note mentions missed deadlines and a rough final quarter but alleges no theft, violence or policy violation, and the PEO HR compliance team has made no finding. The PEO's plan covered 1,240 enrolled worksite employees across all clients during the prior calendar year.
+
+A benefits analyst drafted this answer for Priya's inquiry: "Continuation coverage does not apply. Sable Ridge Accounting has only 14 employees, well below the 20-employee threshold, and Priya requested the reduction herself."
+
+Which verdict on the analyst's answer is correct?
+
+Question: Which verdict on the analyst's answer is correct?
+
+Claim: The answer to the question "Which verdict on the analyst's answer is correct?" is: Incorrect: continuation applies, but only because the manager's exit note amounts to a gross-misconduct finding.

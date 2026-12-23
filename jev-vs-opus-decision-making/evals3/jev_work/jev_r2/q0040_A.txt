@@ -1,0 +1,15 @@
+Situation:
+An implementation specialist for client Northgate Auto Group receives a ticket from the client's onboarding coordinator, Imani Booker. Nine documents in the document store are filed under the folder “Northgate-2025” but belong to employees whose onboarding starts in January 2026; Booker asks for them to be moved to “Northgate-2026” before the welcome packets go out Friday.
+
+Document-handling guide:
+- Moving a document between client folders is a metadata relabel: the file keeps its storage key, the previous folder is recorded in the document history for 90 days, and any document admin can move it back. Relabeling does not require client approval or a backup; the specialist records the change and ticket number on the document history.
+- Folder names follow the year onboarding starts; an employee starting in January 2026 belongs in the 2026 folder.
+- Retention rules (five years for signed I-9s and offer letters) prohibit deletion, not relabeling. Retention holds do not block a relabel unless the document is marked LEGAL_HOLD.
+
+The nine documents are three signed I-9s, one voided direct-deposit form, and five blank policy acknowledgements. None is marked LEGAL_HOLD. The client is on the 2026 onboarding calendar starting January 5. A background-check vendor sync is scheduled for next week, and the account manager has asked to be copied on all ticket closures. Booker is new in her role and says she is “pretty sure” the 2026 folder is the right one.
+
+What should the specialist do?
+
+Question: What should the specialist do?
+
+Claim: The answer to the question "What should the specialist do?" is: Hold the move until the client's HR director confirms the 2026 folder in writing.

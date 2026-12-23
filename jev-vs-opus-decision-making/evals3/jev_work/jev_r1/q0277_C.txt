@@ -1,0 +1,99 @@
+Situation:
+Task note: A supervisor runs each function in PLAN against BATCH in order.
+
+```python
+"""Sequential close steps for a timecard batch.
+
+Each step checks its guard immediately before running and then mutates the
+batch in place.
+"""
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Status(str, Enum):
+    OPEN = "open"
+    VALIDATED = "validated"
+    APPROVED = "approved"
+
+
+@dataclass
+class Segment:
+    employee_id: str
+    seconds: int
+    breaks_taken: int = 0
+
+
+@dataclass
+class Batch:
+    id: str
+    status: Status = Status.OPEN
+    segments: list[Segment] = field(default_factory=list)
+
+
+def break_seconds(segment: Segment) -> int:
+    # Shifts of five hours or more include a 30-minute unpaid meal break.
+    if segment.seconds // 3600 >= 5:
+        return 1800
+    return 0
+
+
+def validate(batch: Batch) -> None:
+    if batch.status is not Status.OPEN:
+        raise ValueError("validate: status must be open")
+    if not batch.segments:
+        raise ValueError("validate: no segments")
+    if any(s.seconds <= 0 for s in batch.segments):
+        raise ValueError("validate: non-positive seconds")
+    batch.status = Status.VALIDATED
+
+
+def apply_breaks(batch: Batch) -> None:
+    if batch.status is not Status.VALIDATED:
+        raise ValueError("apply_breaks: status must be validated")
+    for s in batch.segments:
+        deduction = break_seconds(s)
+        s.seconds = max(0, s.seconds - deduction)
+        if deduction:
+            s.breaks_taken += 1
+
+
+def round_quarter_hours(batch: Batch) -> None:
+    if batch.status is not Status.VALIDATED:
+        raise ValueError("round_quarter_hours: status must be validated")
+    for s in batch.segments:
+        quarters = round(s.seconds / 900)
+        s.seconds = int(quarters) * 900
+
+
+def approve(batch: Batch) -> None:
+    if batch.status is not Status.VALIDATED:
+        raise ValueError("approve: status must be validated")
+    if any(s.seconds <= 0 for s in batch.segments):
+        raise ValueError("approve: every segment must be positive")
+    if sum(s.seconds for s in batch.segments) < 4 * 3600:
+        raise ValueError("approve: total under four hours")
+    batch.status = Status.APPROVED
+
+
+PLAN = [validate, apply_breaks, round_quarter_hours, approve]
+
+BATCH = Batch(
+    id="TC-7781",
+    segments=[
+        Segment("E-201", 18000),
+        Segment("E-202", 17940),
+        Segment("E-203", 450),
+    ],
+)
+
+
+if __name__ == "__main__":
+    for step in PLAN:
+        step(BATCH)
+```
+
+Question: Which statement about the run is correct?
+
+Claim: The answer to the question "Which statement about the run is correct?" is: No step fails: 450 seconds rounds up to 900 under half-up rounding and the batch reaches approved.

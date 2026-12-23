@@ -1,0 +1,64 @@
+Situation:
+Pay policy for this calculation: the regular rate is straight-time earnings divided by total hours worked (all hours, including overtime hours), kept at full precision; the overtime premium is regular rate x 0.5 x overtime hours, rounded once at the end to the nearest cent, with an exact half cent resolved to the even cent. For straightTimeEarnings = 100.01, totalHours = 2, and overtimeHours = 2, the premium must be 50.00.
+
+The current output is wrong. Recommend the change that makes ComputePremium match policy while obeying these rules for the file: do not change any public method signature, do not add a constructor or fields, and do not add any using directive.
+
+```csharp
+using System;
+
+namespace Peo.Payroll.Overtime
+{
+    public sealed class OvertimeCalculator
+    {
+        private const decimal PremiumFactor = 0.5m;
+
+        /// <summary>
+        /// Computes the overtime premium for a weekly pay period.
+        /// Regular rate = straight-time earnings / total hours worked (all hours).
+        /// Premium = regular rate * 0.5 * overtime hours.
+        /// </summary>
+        public decimal ComputePremium(decimal straightTimeEarnings,
+            decimal totalHours, decimal overtimeHours)
+        {
+            if (totalHours <= 0m || overtimeHours <= 0m)
+            {
+                return 0m;
+            }
+
+            // Spread straight-time earnings over all hours worked.
+            decimal regularRate = RoundPay(straightTimeEarnings / totalHours);
+            decimal premium = regularRate * PremiumFactor * overtimeHours;
+            return RoundPay(premium);
+        }
+
+        public decimal ComputeGross(decimal straightTimeEarnings,
+            decimal straightHours, decimal overtimeHours)
+        {
+            decimal totalHours = straightHours + overtimeHours;
+            return straightTimeEarnings
+                + ComputePremium(straightTimeEarnings, totalHours, overtimeHours);
+        }
+
+        public decimal ComputeBlendedRate(decimal straightTimeEarnings,
+            decimal straightHours, decimal overtimeHours)
+        {
+            decimal totalHours = straightHours + overtimeHours;
+            if (totalHours <= 0m)
+            {
+                return 0m;
+            }
+            return RoundPay(straightTimeEarnings / totalHours);
+        }
+
+        private static decimal RoundPay(decimal value)
+        {
+            // Two decimal places, midpoint away from zero.
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }
+    }
+}
+```
+
+Question: Which change should the engineer make?
+
+Claim: The answer to the question "Which change should the engineer make?" is: Compute regularRate as straightTimeEarnings / totalHours and change RoundPay to MidpointRounding.ToEven; the stated input then returns 50.00.

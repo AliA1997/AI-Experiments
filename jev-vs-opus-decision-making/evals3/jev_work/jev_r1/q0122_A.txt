@@ -1,0 +1,23 @@
+Situation:
+Time-clock rollout for Cedar & Finch Accounting.
+Client: Cedar & Finch Accounting has 42 employees: 33 across two in-state offices and 9 remote. The client currently exports a CSV from its scheduling tool and wants a clock-in method before the April 6 payroll start.
+
+Requirements from the operations lead:
+- Every one of the 42 employees must have a clock-in method.
+- Remote employees must clock in from their own devices.
+- The solution must export CSV to the current payroll system with no custom API integration.
+- One-time setup must stay within the client's $5,000 budget.
+
+Vendor quotes (one-time):
+- Web and mobile clock-in: $95 per seat, CSV export included, no integration fee.
+- Biometric kiosk: $2,400 each, covers one office; CSV export requires a $900 integration.
+- Badge reader: $1,900 each, covers one office; CSV export requires a $1,200 integration; no remote clock-in.
+- Paper timesheets: $0; no remote clock-in.
+
+An earlier answer chose kiosks at both offices plus web/mobile seats for the 9 remote employees. The operations lead replied: "That is over budget: two kiosks are $4,800, the $900 integration brings it to $5,700, and the 9 remote seats add $855. We cannot fund it." The client's marketing manager prefers a green interface, and both office leases renew in the fall.
+
+The operations lead asks which option to select now.
+
+Question: Which time-clock option should be selected now?
+
+Claim: The answer to the question "Which time-clock option should be selected now?" is: Web and mobile for all 42 employees at $3,990 one-time, with CSV export and remote access.

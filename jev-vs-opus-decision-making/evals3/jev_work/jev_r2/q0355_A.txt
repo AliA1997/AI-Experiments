@@ -1,0 +1,18 @@
+Situation:
+Ticket BEN-3390: Harborview Physical Therapy, worksite employee Nora Castellanos.
+
+Plan rules for qualifying life events:
+- A request must be submitted within 30 calendar days after the event date, with the event date as day 0; if day 30 falls on a Saturday, Sunday or PEO-recognized holiday, the deadline moves to the next business day.
+- If a benefits-portal outage of more than 24 continuous hours overlaps the deadline day, as confirmed by an IT incident report, the deadline moves to the second business day after service is restored.
+- For a birth or adoption, coverage is effective on the event date when the request is submitted by the applicable deadline; otherwise coverage is effective on the first day of the month after approval.
+- Requests must be submitted through the portal by 5:00 p.m. local time on the deadline.
+
+Nora gave birth to a daughter on Friday, April 10, 2026. The 30th day after the event was Sunday, May 10. The portal was unavailable from Friday, May 8 at 8:00 p.m. until Monday, May 11 at 10:00 a.m.; IT posted incident ticket INC-5521 confirming the outage. Nora submitted her request to add her daughter on Wednesday, May 13 at 3:00 p.m. The only PEO holiday in the period is Monday, May 25. The child's father has medical coverage through his own employer and sent a copy of that card with the request, and Nora updated her address in the HR system the same week.
+
+Earlier in this ticket you recorded: "Denied - the request was received May 13, two days past the May 11 deadline."
+
+Which verdict on the earlier determination is correct?
+
+Question: Which verdict on the earlier determination is correct?
+
+Claim: The answer to the question "Which verdict on the earlier determination is correct?" is: Correct: the rolled deadline was Monday May 11, and the portal outage adds nothing after service is restored.

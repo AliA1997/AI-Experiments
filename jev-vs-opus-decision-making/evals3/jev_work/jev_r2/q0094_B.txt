@@ -1,0 +1,14 @@
+Situation:
+Cedar Point Dental’s benefits mailbox received a message from Kenji Watanabe on May 20, 2026. His child was born on March 24, 2026, and he wants to add the baby to his plan. He also mentioned that he moved to a new apartment in April and that a coworker told him the enrollment window is 30 days.
+
+The plan rules for this client: a birth is a qualifying life event, and the employee must submit the change within 30 calendar days after the event date (the event date is day 0). For a birth, adoption, or placement of a child, the window is 60 calendar days instead of 30. If the final day of the window falls on a Saturday, Sunday, or company holiday, the window extends to the next business day. Enrollment changes use Form BEN-12. A dependent may not be shown as covered on the PEO record until the form is processed, and the PEO must not confirm coverage to the employee before that point.
+
+Effective-date rules: normally, if the change is received on or before the 15th of a month, coverage starts on the first day of the following month; if it is received after the 15th, coverage starts on the first day of the second month after the month of receipt. Exception: for a birth, coverage is effective retroactively to the date of birth once the change is received within the window.
+
+Company holidays this year include May 25, 2026. The May 23, 2026 Saturday is a normal weekend day. A Tuesday team meeting will cover the new billing dashboard.
+
+The benefits supervisor asks you to choose the reply to send to Kenji. The reply must state the final submission date and the coverage effective date, and must not tell him that his child is already covered.
+
+Question: Which reply should be sent?
+
+Claim: The answer to the question "Which reply should be sent?" is: Please submit Form BEN-12 by May 26, 2026. For a birth, coverage is effective March 24, 2026; your child will be added once the form is processed, and coverage cannot be confirmed before then.

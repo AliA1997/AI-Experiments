@@ -1,0 +1,21 @@
+Situation:
+HR compliance queue, block 2 (same analyst session)
+On the previous ticket, CMP-5501, analyst Priya Raman confirmed an employee's work-authorization document expiration and re-verification due date by calling `i9_reverify_check`; she closed that ticket at 09:50.
+Ticket CMP-5502 is next in her queue. Client: Bluebill Logistics. E-Verify returned a tentative nonconfirmation notice for new hire Tomas Ibarra on Monday, 2026-03-16. It is now Thursday, 2026-03-19 at 09:10. The case number is EV-7731204. The hiring manager left a voicemail asking whether Tomas should be pulled off the dock schedule while the case is open. Bluebill's payroll closes Thursday. Tomas's first day was 2026-03-09, and his Section 2 was completed on 2026-03-10. A colleague mentioned that the Riverside site's last tentative nonconfirmation took two weeks to resolve.
+
+Available tools:
+- `i9_reverify_check`: Returns I-9 re-verification due dates and stored document expiration dates for one employee.
+- `everify_case_lookup`: Returns the E-Verify case status and mismatch notice details for one case number.
+- `everify_tnc_notice_prepare`: Prepares a tentative nonconfirmation notice for in-person delivery to one employee.
+- `everify_tnc_delivery_log`: Records that a tentative nonconfirmation notice was delivered to one employee.
+- `compliance_referral_create`: Opens a compliance referral to the compliance manager for a case whose employee-notice window has closed.
+- `i9_section2_reminder`: Sends the Section 2 completion reminder to the hiring manager for one employee.
+- `job_posting_audit_get`: Returns the most recent job-posting audit results for one client.
+
+Compliance SOP: When a tentative nonconfirmation is returned, the analyst pulls the case status record with `everify_case_lookup` before any contact with the employee. The employee must be given the tentative nonconfirmation notice within the two business days following the notice date; business days exclude weekends. If that delivery window has closed, the analyst opens a compliance referral instead and does not call `everify_case_lookup` first. Employees are not removed from schedules while a case is open. I-9 re-verification applies only to expiring authorization documents.
+
+Which tool should Priya call for CMP-5502?
+
+Question: Which tool should Priya call for CMP-5502?
+
+Claim: The answer to the question "Which tool should Priya call for CMP-5502?" is: `everify_case_lookup`

@@ -1,0 +1,101 @@
+Situation:
+Task note - Tax Filing service, change request CR-4471.
+
+Reviewer D. Okafor approved CR-4471 for the tax export worker: "Cut the tax export job down to two retries. Make only that change; leave the archive job and the rest of the retry setup alone." You are implementing CR-4471 in the file below. The tax export job is constructed through RetrySetup.ForTaxExport() in this assembly. The archive job is not part of this change and its retry behavior must stay as it is.
+
+File: Billing/RetrySetup.cs
+
+```csharp
+using System;
+
+namespace Peo.TaxFiling.Billing
+{
+    public sealed class RetryOptions
+    {
+        public RetryOptions(int maxAttempts, int backoffSeconds)
+        {
+            if (maxAttempts < 1) throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+            MaxAttempts = maxAttempts;
+            BackoffSeconds = backoffSeconds;
+        }
+
+        public int MaxAttempts { get; }
+        public int BackoffSeconds { get; }
+    }
+
+    public static class RetrySetup
+    {
+        // The tax export reads the legacy archive settings until the Q3 migration.
+        public const int ArchiveMaxAttempts = 5;
+
+        public const int TaxExportMaxAttempts = 4;
+        public const int BackoffSeconds = 30;
+
+        public static RetryOptions ForTaxExport()
+        {
+            return new RetryOptions(TaxExportMaxAttempts, BackoffSeconds);
+        }
+
+        public static RetryOptions ForArchive()
+        {
+            return new RetryOptions(ArchiveMaxAttempts, BackoffSeconds);
+        }
+    }
+
+    public sealed class TaxExportJob
+    {
+        private readonly RetryOptions _retry;
+        private readonly Func<int> _exportStep;
+
+        public TaxExportJob(Func<int> exportStep)
+            : this(RetrySetup.ForTaxExport(), exportStep)
+        {
+        }
+
+        public TaxExportJob(RetryOptions retry, Func<int> exportStep)
+        {
+            _retry = retry ?? throw new ArgumentNullException(nameof(retry));
+            _exportStep = exportStep ?? throw new ArgumentNullException(nameof(exportStep));
+        }
+
+        public int Run()
+        {
+            for (var attempt = 1; attempt <= _retry.MaxAttempts; attempt++)
+            {
+                try
+                {
+                    return _exportStep();
+                }
+                catch (TransientFilingException ex) when (attempt < _retry.MaxAttempts)
+                {
+                    Console.WriteLine($"attempt {attempt} failed: {ex.Message}");
+                    System.Threading.Thread.Sleep(_retry.BackoffSeconds * 1000);
+                }
+            }
+
+            throw new InvalidOperationException("tax export did not complete");
+        }
+    }
+
+    public sealed class ArchiveJob
+    {
+        private readonly RetryOptions _retry;
+
+        public ArchiveJob()
+        {
+            _retry = RetrySetup.ForArchive();
+        }
+
+        public int MaxAttempts => _retry.MaxAttempts;
+    }
+
+    public class TransientFilingException : Exception
+    {
+        public TransientFilingException(string message) : base(message) { }
+    }
+}
+```
+
+Question: Which single edit carries out CR-4471?
+
+Claim: The answer to the question "Which single edit carries out CR-4471?" is: Change TaxExportMaxAttempts from 4 to 2 so the tax export performs two retries.

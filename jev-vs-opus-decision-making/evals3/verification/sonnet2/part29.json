@@ -1,0 +1,14 @@
+{
+"q0357": {"answer": "D", "conf": 0.97, "why": "At 11:40 the batch was queued, and the retry succeeded at 14:25."},
+"q0358": {"answer": "D", "conf": 0.99, "why": "The current-year agency notice is the system of record."},
+"q0359": {"answer": "D", "conf": 0.99, "why": "The case is open under the extension and the directive governs."},
+"q0360": {"answer": "A", "conf": 0.96, "why": "103 and 105 lack active notes, and policy requires determination AND closed window for denial."},
+"q0361": {"answer": "D", "conf": 0.98, "why": "E3, E6 and E7 are active with no MEDICAL row."},
+"q0362": {"answer": "B", "conf": 0.99, "why": "Both changes violate the overriding PTO and access policies."},
+"q0363": {"answer": "A", "conf": 0.97, "why": "The code trims Roth first, yielding net 321,612 cents."},
+"q0364": {"answer": "D", "conf": 0.99, "why": "184.80 is 2% of the late 9,240 deposit."},
+"q0365": {"answer": "A", "conf": 0.99, "why": "The SOP says to ask for the ID without calling tools."},
+"q0366": {"answer": "D", "conf": 0.99, "why": "Formula gives 130 but only 85 remains under the cap."},
+"q0367": {"answer": "C", "conf": 0.97, "why": "560 child support plus 100 creditor is 660."},
+"q0368": {"answer": "C", "conf": 0.99, "why": "The code skips only weekends, leaving four chargeable days."}
+}

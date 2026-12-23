@@ -1,0 +1,19 @@
+Situation:
+Stonebridge Logistics' dental claims started rejecting on Monday, October 27, 2025, because the carrier code on file does not match the code on the client's signed plan setup sheet. Their benefits administrator emails: "Please update our dental carrier mapping to the code on the signed setup sheet so dental claims can go through."
+
+PEO rules for BenefitSync carrier mappings:
+
+- Mappings are stored per client and per plan year. The plan year runs November 1 through October 31.
+- A carrier code change may be made only for the plan line named in the client's written request, using the code on the signed setup sheet for the plan year that is currently active.
+- Setup sheets for a plan year that has not started yet are loaded only by the enrollment file job on November 1, after open enrollment closes; benefits staff do not edit future-year mappings.
+- Changing the global feed endpoint version is handled by the integrations team through a vendor release.
+
+BenefitSync currently shows for Stonebridge:
+- Plan year 2024-2025: dental MDF-104, vision VSN-201.
+- Plan year 2025-2026: dental MDF-107, vision VSN-204.
+
+The signed setup sheet dated September 2025 for plan year 2025-2026 lists dental MDF-112 and vision VSN-204. The signed sheet for plan year 2024-2025 lists dental MDF-107 and vision VSN-201. Open enrollment for 2025-2026 closes October 31. Stonebridge's vision claims are not rejecting, and no vision request has arrived. A teammate offers: "Once you're in there, copy the 2025-2026 codes into 2024-2025 so everything lines up.
+
+Question: What should the benefits operations analyst do?
+
+Claim: The answer to the question "What should the benefits operations analyst do?" is: Update only the 2024-2025 dental mapping to MDF-107, leaving vision and the 2025-2026 mappings untouched.

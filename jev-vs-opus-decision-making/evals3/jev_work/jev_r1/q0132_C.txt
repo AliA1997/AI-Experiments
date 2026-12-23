@@ -1,0 +1,70 @@
+Situation:
+Ticket WC-914: a claims analyst forwarded the note below from the claims director before the current written procedure was issued. Written procedure WC-04 (rev 3) is authoritative. Note from claims director (December): "Please flag any injury report filed more than five calendar days after the supervisor learned of the injury as late; teams have been using this, so keep it consistent."
+
+
+
+```csharp
+// Claims/ReportTimeliness.cs
+using System;
+using System.Collections.Generic;
+
+namespace Peo.Claims;
+
+public static class ReportTimeliness
+{
+    // Written procedure WC-04 (rev 3), effective 2026-01-01:
+    // A report is timely if submitted on or before the third business day
+    // after the day the supervisor first learned of the injury.
+    // The day the supervisor learned is not counted. Weekends and the
+    // holidays below are not business days. The December desk note is
+    // superseded by this procedure.
+
+    private static readonly HashSet<DateOnly> Holidays = new()
+    {
+        new DateOnly(2026, 1, 1),
+        new DateOnly(2026, 2, 16),
+        new DateOnly(2026, 5, 25),
+        new DateOnly(2026, 7, 3),
+        new DateOnly(2026, 9, 7),
+        new DateOnly(2026, 11, 26),
+        new DateOnly(2026, 12, 25)
+    };
+
+    public static int BusinessDaysElapsed(DateOnly learnedOn, DateOnly submittedOn)
+    {
+        if (submittedOn < learnedOn)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        for (var day = learnedOn; day <= submittedOn; day = day.AddDays(1))
+        {
+            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+            if (Holidays.Contains(day))
+            {
+                continue;
+            }
+            count++;
+        }
+        return count;
+    }
+
+    public static bool IsLate(DateOnly learnedOn, DateOnly submittedOn)
+    {
+        return BusinessDaysElapsed(learnedOn, submittedOn) > 3;
+    }
+
+    public static string Status(DateOnly learnedOn, DateOnly submittedOn)
+    {
+        return IsLate(learnedOn, submittedOn) ? "Late" : "Timely";
+    }
+}
+```
+
+Question: For a report where the supervisor learned of the injury on Friday 2026-02-13 and the report was submitted on Thursday 2026-02-19, what does this code return, and what does procedure WC-04 require?
+
+Claim: The answer to the question "For a report where the supervisor learned of the injury on Friday 2026-02-13 and the report was submitted on Thursday 2026-02-19, what does this code return, and what does procedure WC-04 require?" is: Late; WC-04 treats it as timely because the report was submitted on the third business day after the supervisor learned.

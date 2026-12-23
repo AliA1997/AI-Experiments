@@ -1,0 +1,14 @@
+{
+ "q0229": {"answer": "A", "conf": 0.95},
+ "q0230": {"answer": "B", "conf": 0.98},
+ "q0231": {"answer": "B", "conf": 0.98},
+ "q0232": {"answer": "D", "conf": 0.98},
+ "q0233": {"answer": "B", "conf": 0.98},
+ "q0234": {"answer": "C", "conf": 0.98},
+ "q0235": {"answer": "A", "conf": 0.97},
+ "q0236": {"answer": "A", "conf": 0.98},
+ "q0237": {"answer": "B", "conf": 0.98},
+ "q0238": {"answer": "B", "conf": 0.98},
+ "q0239": {"answer": "C", "conf": 0.98},
+ "q0240": {"answer": "D", "conf": 0.98}
+}

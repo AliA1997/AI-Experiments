@@ -1,0 +1,10 @@
+Situation:
+On Wednesday, March 4, 2026, the state unemployment agency mailed the PEO a notice of claim for Jonah Kim, a former employee of Sable & Finch Accounting who was discharged on February 6. The notice states that the PEO's response is due within 10 calendar days after the notice date; under agency rules, when the tenth day falls on a weekend or state holiday the deadline moves to the next business day. A response is timely only if it is postmarked on or before the deadline, and the agency does not accept late responses: it issues a default decision in the claimant's favor when no timely response is received. An extension is effective only if confirmed in writing by an examiner.
+
+The PEO received the notice on March 6. On March 13 the account manager asked the agency for an extension and received an automated reply saying the request was under review; no examiner ever responded. Jonah Kim's last day worked was February 4. The PEO's complete response was postmarked on March 16. A separate January claim filed by another former Sable & Finch employee was denied and is unrelated.
+
+Suppose the PEO's response had been postmarked on March 17 instead of March 16. Which outcome is certain?
+
+Question: Suppose the PEO's response had been postmarked on March 17 instead of March 16. Which outcome is certain?
+
+Claim: The answer to the question "Suppose the PEO's response had been postmarked on March 17 instead of March 16. Which outcome is certain?" is: The agency might still review the response under the pending extension request.

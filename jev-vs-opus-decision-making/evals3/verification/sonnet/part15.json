@@ -1,0 +1,14 @@
+{
+"q0179": {"answer": "C", "conf": 0.98, "why": "Only a List B document is on file, so a List C or List A document is needed."},
+"q0180": {"answer": "D", "conf": 0.97, "why": "Unapproved entries are summed and date_trunc weeks start on Monday."},
+"q0181": {"answer": "D", "conf": 0.97, "why": "The standard window has passed and the $45 wire fits the $50 cap."},
+"q0182": {"answer": "A", "conf": 0.75, "why": "RegularHours already includes all worked hours, and paid time off is not worked."},
+"q0183": {"answer": "C", "conf": 0.97, "why": "Write, retired and disabled tools are filtered out, leaving paystub_status first."},
+"q0184": {"answer": "B", "conf": 0.98, "why": "Deleted rows must be archived before an irreversible delete."},
+"q0185": {"answer": "C", "conf": 0.97, "why": "68.5 plus 8.0 hours is 76.5, sent with only the reference."},
+"q0186": {"answer": "A", "conf": 0.99, "why": "TEST_INBOX is never used and the recipient list is unconfirmed."},
+"q0187": {"answer": "D", "conf": 0.98, "why": "Repeated blind fixes failed, so the raw rows need inspection."},
+"q0188": {"answer": "D", "conf": 0.98, "why": "The latest move is Open and there is no compliance hold."},
+"q0189": {"answer": "D", "conf": 0.95, "why": "Version 4 is current and a 38-employee client is waived."},
+"q0190": {"answer": "B", "conf": 0.97, "why": "The WHERE comparison removes rows where the completion date is NULL."}
+}
