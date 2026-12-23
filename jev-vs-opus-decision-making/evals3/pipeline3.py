@@ -495,7 +495,10 @@ def sign_test_means(diffs):
     return pos, neg, exact_sign_two_sided(pos, neg)
 
 
-def score():
+def score(choice=False):
+    """choice=True scores Jev's native Choice runs instead of the yes/no claim runs."""
+    suffix = "_choice" if choice else ""
+    CASE_LABEL = dict(globals()["CASE_LABEL"], **({"jev": "Jev (native Choice)"} if choice else {}))
     km = load(os.path.join(HERE, "keymap.json"))
     excluded = set()
     ex_path = os.path.join(HERE, "flagged.json")
@@ -505,11 +508,13 @@ def score():
     runs = defaultdict(dict)
     for c in CASES:
         for r in RUNS:
-            p = os.path.join(HERE, "answers", "%s_r%s.json" % (c, r))
+            p = os.path.join(HERE, "answers", "%s_r%s.json" % ("jevchoice" if choice and c == "jev" else c, r))
             if os.path.exists(p):
                 runs[c][r] = load(p)
     active = [c for c in CASES if runs.get(c)]
     cost = load(os.path.join(HERE, "cost.json")) if os.path.exists(os.path.join(HERE, "cost.json")) else {}
+    if choice:
+        cost["jev"] = cost["jev_choice"]
 
     def rec(c, r, q):
         return runs[c].get(r, {}).get(q)
@@ -794,7 +799,7 @@ def score():
            "calibration": calib, "efficiency": eff, "stability": stability, "by_type": bytype,
            "excluded": sorted(excluded), "runs": {c: sorted(runs[c]) for c in active}, "detail": detail,
            "cost": cost}
-    dump(out, os.path.join(HERE, "results3.json"))
+    dump(out, os.path.join(HERE, "results3%s.json" % suffix))
 
     # Markdown report
     L = []
@@ -826,7 +831,7 @@ def score():
         L.append("- %s: " % CASE_LABEL[c] + ", ".join("%s %.1f%% (%d/%d)" % (
             t, 100 * v["acc"], v["correct"], v["attempts"]) for t, v in bytype[c].items()))
     L.append("\n## Per metric\n")
-    L.append("| Metric | n | Opus alone | Jev (template claims) | Opus-only / Jev-only | p | p (Holm) | Predicted | Observed | Verdict |")
+    L.append("| Metric | n | Opus alone | %s | Opus-only / Jev-only | p | p (Holm) | Predicted | Observed | Verdict |" % CASE_LABEL["jev"])
     L.append("|---|---:|---:|---:|---:|---:|---:|---|---|---|")
     for r in rows:
         m = r["metric"]
@@ -868,7 +873,7 @@ def score():
     L.append(", ".join("%s: %d" % (k, v) for k, v in sorted(summary.items())))
     if excluded:
         L.append("\nExcluded (flagged ambiguous/wrong_key): " + ", ".join(sorted(excluded)))
-    with open(os.path.join(HERE, "results3.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(HERE, "results3%s.md" % suffix), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
     print("\nSUMMARY", dict(summary))
@@ -890,5 +895,7 @@ if __name__ == "__main__":
         compare(sys.argv[2])
     elif cmd == "score":
         score()
+    elif cmd == "score-choice":
+        score(choice=True)
     else:
         print("unknown command", cmd)

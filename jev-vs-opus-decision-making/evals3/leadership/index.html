@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should Jev make our decisions?</title>
+<meta name="claude:search" content="A three-minute proof-of-concept summary for engineering leaders comparing two AI models, Opus and Jev, on 432 workplace decisions. It shows accuracy, cost per 1,000 decisions, the cost of mistakes, whether Jev could screen work for Opus, and the limits of the test. A plain-English executive brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171a);--ink:light-dark(#1a1817,#f1eeec);--mute:light-dark(#5b5653,#b5aeaa);--line:light-dark(#dcd7d4,#383c40);--soft:light-dark(#f3f1f0,#1e2226);--teal:light-dark(#0d7680,#4fb9c3);--red:light-dark(#990f3d,#f07a9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,5vw,60px) max(20px,calc((100vw - 1080px)/2))}
+section:nth-of-type(odd){background:var(--soft)}
+h1,h2{font-weight:800;line-height:1.08;margin:0 0 16px;text-wrap:balance}
+h1{font-size:clamp(33px,5vw,50px);max-width:19ch}h2{font-size:clamp(25px,3.2vw,34px);max-width:26ch}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}.by{color:var(--mute);font-size:15px;margin-bottom:24px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,52px);align-items:start}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:8px 0 6px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--teal)}.dots i.x{background:var(--red)}
+.model{margin-bottom:22px}.model b{font-size:19px}.t{color:var(--teal)}.r{color:var(--red)}
+.note{color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-size:14px;color:var(--mute);font-weight:600}tbody th{font-weight:600}
+.big{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.1;display:block}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:2px 12px;margin:0 0 14px}
+.bar u{grid-column:1/-1;text-decoration:none}.bar s{display:block;height:14px;background:var(--line);align-self:center}.bar s i{display:block;height:100%;background:var(--red)}.bar.g s i{background:var(--teal)}
+.bar em{font-style:normal;font-weight:600;text-align:right}
+ul{padding-left:20px;margin:0;max-width:72ch}li{margin:0 0 10px}a{color:var(--teal)}
+.end{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:10px 5px}}
+</style>
+</head>
+<body>
+<header>
+ <p class="by">Ali Alhaddad - Senior Software Engineer - Mars Team<br>December 22, 2026. For the Development Manager and CTO.</p>
+ <div class="two">
+  <div>
+   <h1>Keep Opus for decisions. Jev gets about 1 in 5 wrong.</h1>
+   <p>We tested whether Jev, a low-cost AI model built to make decisions, could replace Opus, the Claude model we compared it with.</p>
+   <p><b>It shouldn't.</b> Jev is far cheaper to run, but fixing its mistakes would cost much more than it saves. No action is needed from you.</p>
+  </div>
+  <div>
+   <div class="model"><b>Opus: <span class="t">100% right</span></b><div class="dots" id="d0" role="img" aria-label="100 of 100 decisions right"></div><span class="note">864 of 864 answers</span></div>
+   <div class="model"><b>Jev: <span class="r">81% right</span></b><div class="dots" id="d1" role="img" aria-label="81 of 100 decisions right, 19 wrong"></div><span class="note">702 of 864 answers. Each dot is 1 in 100 decisions; red is wrong.</span></div>
+  </div>
+ </div>
+</header>
+
+<section>
+ <h2>Jev saves about $11 and creates about 188 mistakes</h2>
+ <table>
+  <thead><tr><th>Per 1,000 decisions</th><th>Opus</th><th>Jev</th></tr></thead>
+  <tbody>
+   <tr><th>Cost to run</th><td>$10.66</td><td>$0.07</td></tr>
+   <tr><th>Wrong decisions in our test</th><td>0</td><td class="r"><b>188</b></td></tr>
+   <tr><th>Cost to redo the work*</th><td>$0</td><td class="r"><b>about $14,000</b></td></tr>
+  </tbody>
+ </table>
+ <p>Jev only comes out ahead if fixing a mistake costs less than <b>6 cents</b>.</p>
+ <p class="note">*Assumption, not a measurement: each wrong decision takes a developer 1 hour to redo, at $75 an hour. Even at 5 minutes each, the rework would cost about $1,200.</p>
+</section>
+
+<section>
+ <h2>Using Jev as a first filter helps, but still doesn't pay off</h2>
+ <div class="two">
+  <div>
+   <p>Jev says how sure it is of each answer. So we asked: what if Jev kept only the answers it was more than 80% sure of, and passed the rest to Opus? This is called screening.</p>
+   <p>It works far better than Jev alone. The catch is that Opus never sees the mistakes Jev is confident about.</p>
+   <p class="note">This is an estimate from our test answers, not a separate trial. It uses the same rework assumption as above.</p>
+  </div>
+  <div>
+   <table>
+    <thead><tr><th>Per 1,000 decisions</th><th>Screening</th></tr></thead>
+    <tbody>
+     <tr><th>Decided by Jev</th><td>609</td></tr>
+     <tr><th>Passed to Opus</th><td>391</td></tr>
+     <tr><th>Saved on running costs</th><td class="t"><b>about $6</b></td></tr>
+     <tr><th>Mistakes that get through</th><td class="r"><b>about 15</b></td></tr>
+     <tr><th>Cost to redo the work</th><td class="r"><b>about $1,100</b></td></tr>
+    </tbody>
+   </table>
+   <p>It pays off only if a mistake costs less than about <b>43 cents</b>.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Jev follows clear rules well, but wording can mislead it</h2>
+ <div class="two">
+  <div><h3>Where Jev struggled</h3><div id="weak"></div></div>
+  <div><h3>Where Jev did well</h3><div id="strong"></div></div>
+ </div>
+ <p>Jev was right on 85% of business questions and 78% of code questions. Opus was right on all of them.</p>
+ <p class="note">Each bar is based on only 24 answers (12 questions, asked twice), so treat it as a pointer rather than a precise score.</p>
+</section>
+
+<section>
+ <h2>How we tested</h2>
+ <ul>
+  <li><b>Same questions for both.</b> 432 multiple-choice decisions, half about code and half about payroll, benefits and HR rules. Each model answered every question twice.</li>
+  <li><b>Independent questions.</b> A third AI model wrote them, and a fourth checked the answers without seeing the answer key.</li>
+  <li><b>Corrected along the way.</b> An earlier version favoured Opus, so we rebuilt it. We also first asked Jev only yes/no questions, where it scored 74%. This page uses its built-in multiple-choice mode, which is fairer and scored 81%.</li>
+  <li><b>No client data.</b> Every question was made up. Jev is an outside service, so real client or employee data shouldn't go to it without a vendor review.</li>
+ </ul>
+</section>
+
+<section>
+ <h2>What this test can't tell you</h2>
+ <ul>
+  <li><b>Opus isn't perfect.</b> It made no mistakes here, but it can on harder or messier real work.</li>
+  <li><b>These weren't real tickets.</b> They were single, made-up questions with one right answer, not long projects.</li>
+  <li><b>The checker wasn't fully independent.</b> The model that checked the answers, Sonnet, is made by Anthropic, which also makes Opus.</li>
+  <li><b>Costs are estimates.</b> They use list prices and measured usage, and the Opus figure is approximate.</li>
+ </ul>
+</section>
+
+<section class="end">
+ <h2>Conclusion: Jev isn't the best choice for our decisions</h2>
+ <p>Opus costs about one cent per decision. That is a small price next to redoing the work when a decision is wrong.</p>
+ <p class="note">Tested: Claude Opus 5.6 and Jev 1.14.0. Full method and results: <a href="https://claude.ai/artifact/6aumj17wn5UZ6JYaHYFVpi">technical report</a> (ask Ali for access).</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+[0,19].forEach((w,k)=>$('d'+k).innerHTML=Array.from({length:100},(_,i)=>`<i${i>=100-w?' class="x"':''}></i>`).join(''));
+const bars=(id,c,a)=>$(id).innerHTML=a.map(([n,v])=>`<div class="bar ${c}"><u>${n}</u><s><i style="width:${v}%"></i></s><em>${v}%</em></div>`).join('');
+bars('weak','',[['Not being swayed by how a question is framed',21],['Answering reworded questions correctly',46],['Holding firm when someone pushes back',50],['Working out "what if" scenarios',58]]);
+bars('strong','g',[['Being careful with risky actions',100],['Staying on goal',100],['Staying within the task it was given',100],['Changing approach when a plan fails',100]]);
+}
+</script>
+</body>
+</html>

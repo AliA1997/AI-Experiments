@@ -1,0 +1,10 @@
+{
+ "questions": 432,
+ "input_tokens": 689195,
+ "output_tokens": 19440,
+ "usd_at_0.042_per_M_input": 0.028946190000000004,
+ "seconds": 33.5,
+ "models": [
+  "jev-1.14.0"
+ ]
+}

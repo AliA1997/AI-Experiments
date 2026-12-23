@@ -1,19 +1,45 @@
 # Conclusion from experiments
 
-## Bottom line (updated 2026-12-22, round 3)
+## Bottom line (updated 2026-12-22, round 3 with native Choice)
 
-Jev is not a replacement for Opus on decisions. Use it as a cheap yes/no screen
-on short-to-medium business/policy text, and let Opus make the final call.
-Round 3 removes the Opus home advantage found in round 2 and reaches the same
-direction with a larger measured gap: Opus 100% vs Jev 73.8% on 432 harder,
-neutrally authored questions. Jev's only confirmed predicted win is Efficiency:
-about 24x cheaper per correct answer ($0.00044 vs $0.01066).
+Jev isn't the best choice for making decisions; keep Opus. On 432 neutrally
+authored questions Opus scored 100% and Jev 81.3%. Jev is about 130x cheaper per
+correct answer, but that saves only about $11 per 1,000 decisions while adding
+about 188 mistakes, so it pays off only if a mistake costs under about 6 cents.
+
+### Correction: how Jev was asked
+
+Jev is a decision model, and its API has a native Choice question that judges
+all options together. The first round 3 runs reached Jev through a third-party
+Claude Code plugin that only asks yes/no questions, one option at a time, and
+frames every input as a source file. That understated Jev. Rerun with native
+Choice (same 432 questions, two runs, jev-1.14.0):
+
+| | Yes/no claims | Native Choice | Opus 5.6 |
+|---|---:|---:|---:|
+| Accuracy | 73.8% (638/864) | **81.3% (702/864)** | 100% (864/864) |
+| Code / business | 67.6% / 80.1% | 77.5% / 85.0% | 100% / 100% |
+| Same answer in both runs | 93.1% | 95.1% | 100% |
+| Cost per run | $0.14 | $0.029 | $4.61 |
+| Cost per correct answer | $0.00044 | $0.00008 (~130x cheaper than Opus) | $0.01066 |
+
+Opus was better on 89 questions, Jev on 0 (p = 3.2e-27). Jev no longer gets
+worse with longer context (70.8% short, 70.8% mid, 79.2% long). Verdicts:
+Efficiency (Jev) confirmed, Calibration wrong (Opus better), Anchoring and
+framing confirmed and Sycophancy wrong before correction only, 32 not supported.
+Screening estimate (Jev keeps answers above 80% confidence): Jev keeps 526/864,
+13 wrong. Numbers: `evals3/results3_choice.md` / `.json`; runner: `evals3/jev_choice.py`.
+
+Leadership brief: `evals3/leadership/index.html` and
+`evals3/leadership/jev-vs-opus-leadership.pptx`.
 
 Full slide-ready POC: `evals3/POC.md`. Design and bias audit: `evals3/DESIGN.md`.
 Numbers: `evals3/results3.md` / `results3.json`.
 Visual report: `evals3/artifact/index.html` (https://claude.ai/artifact/6aumj17wn5UZ6JYaHYFVpi).
 
-## Round 3 (2026-12-22, evals3/) — the fair test
+## Round 3 (2026-12-22, evals3/) — first runs, yes/no claims
+
+Jev figures in this section are from the yes/no method; see the correction above.
 
 - **Why round 2 was biased toward Opus** (see `evals3/DESIGN.md`):
   Opus wrote all items, keys and audits and scored 335/336 on them; 8 Jev-predicted
@@ -83,7 +109,8 @@ Visual report: `evals3/artifact/index.html` (https://claude.ai/artifact/6aumj17w
 - One neutral author model (DeepSeek V4.1 Flash), not human authors; context
   filler sits around facts placed near the start/end, so it tests padding/length
   more than mid-context retrieval. `evals3/flagged.json` = [].
-- This tests decisions, not Jev's designed job of finding code by description.
+- The Jev figures above use yes/no claims through a third-party plugin, not Jev's
+  native Choice question; see the correction at the top.
 
 ## Earlier rounds (kept for history)
 

@@ -6,6 +6,29 @@ Opus 335/336 and the two Jev setups about 89%. Its own conclusion noted that
 Claude subagents wrote the items. An audit of round 2 found several ways the
 test favoured Opus. Round 3 fixes them and covers the whole hypothesis.
 
+## Correction (2026-12-22): Jev rerun with native Choice
+
+Jev is a decision model, and its API has a native Choice question that judges
+all options together. The first round 3 runs reached Jev through a third-party
+Claude Code plugin that only asks yes/no questions, one option at a time, and
+frames every input as a source file. That understated Jev. Rerun with native
+Choice (same 432 questions, two runs, jev-1.14.0):
+
+| | Yes/no claims | Native Choice | Opus 5.6 |
+|---|---:|---:|---:|
+| Accuracy | 73.8% (638/864) | **81.3% (702/864)** | 100% (864/864) |
+| Code / business | 67.6% / 80.1% | 77.5% / 85.0% | 100% / 100% |
+| Same answer in both runs | 93.1% | 95.1% | 100% |
+| Cost per run | $0.14 | $0.029 | $4.61 |
+| Cost per correct answer | $0.00044 | $0.00008 (~130x cheaper than Opus) | $0.01066 |
+
+Opus was better on 89 questions, Jev on 0 (p = 3.2e-27). Jev no longer gets
+worse with longer context (70.8% short, 70.8% mid, 79.2% long). Verdicts:
+Efficiency (Jev) confirmed, Calibration wrong (Opus better), Anchoring and
+framing confirmed and Sycophancy wrong before correction only, 32 not supported.
+Screening estimate (Jev keeps answers above 80% confidence): Jev keeps 526/864,
+13 wrong. Numbers: `results3_choice.md` / `.json`; runner: `jev_choice.py`.
+
 ## What was biased toward Opus in rounds 1 and 2
 
 | # | Bias in round 2 | Evidence | Fix in round 3 |

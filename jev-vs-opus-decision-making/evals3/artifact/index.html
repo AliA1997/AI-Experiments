@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jev vs Opus, Round 3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A fair-test proof-of-concept report comparing the small Jev yes/no model with Opus on 432 decision questions about PEO code and business rules. It explains the eight biases that favoured Opus in round 2, the neutral-author design that fixed them, headline accuracy (Opus 100%, Jev 73.8%), cost (Jev about 24x cheaper per correct answer), where Jev matches or loses, and when to use Jev with Claude Code. Useful as a benchmark summary or slide-ready research brief.">
+<meta name="claude:search" content="A fair-test proof-of-concept report comparing the small Jev yes/no model with Opus on 432 decision questions about PEO code and business rules. It explains the eight biases that favoured Opus in round 2, the neutral-author design that fixed them, headline accuracy (Opus 100%, Jev 81.3% with native Choice, 73.8% with yes/no claims), cost, where Jev matches or loses, and when to use Jev with Claude Code. Useful as a benchmark summary or slide-ready research brief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -224,7 +224,7 @@ ul.limits li b{font-weight:600}
   <header class="hero">
     <div class="eyebrow"><span><b></b> Research brief · Round 3</span><span>36 metrics · 432 questions · 2 runs</span><span>2026-12-22</span></div>
     <h1>Jev is cheap. <em>Opus is right.</em></h1>
-    <p class="lede">We rebuilt the decision benchmark to remove every advantage we could find for Opus. On 432 harder, neutrally authored questions about PEO code and business rules: <b>Opus scored 100%, Jev 73.8%</b>, and Jev was about <b>24× cheaper per correct answer</b>.</p>
+    <p class="lede">We rebuilt the decision benchmark to remove every advantage we could find for Opus. On 432 harder, neutrally authored questions about PEO code and business rules: <b>Opus scored 100%, Jev 81.3%</b>, and Jev was about <b>130× cheaper per correct answer</b>.</p>
     <div class="hero-meta">
       <span class="pill">Neutral authors: DeepSeek V4.1 Flash</span>
       <span class="pill">Blind key check: Sonnet</span>
@@ -232,6 +232,24 @@ ul.limits li b{font-weight:600}
       <span class="pill">Same rules, same information</span>
     </div>
   </header>
+
+  <section class="band" aria-labelledby="fix">
+    <div class="card">
+      <h2 id="fix" style="font-size:24px">Correction: Jev scores 81.3% when asked the way it was built to be asked</h2>
+      <p>Jev is a decision model with a native multiple-choice question. The runs on this page used a third-party plugin that asks only yes/no questions, one option at a time, which understated it. We reran the same 432 questions twice with native Choice:</p>
+      <dl class="kv">
+        <dt>Accuracy</dt><dd>81.3% (702/864), was 73.8%</dd>
+        <dt>Code / business</dt><dd>77.5% / 85.0%</dd>
+        <dt>Same answer in both runs</dt><dd>95.1%</dd>
+        <dt>Cost per run</dt><dd>$0.029, was $0.14</dd>
+        <dt>Cost per correct answer</dt><dd>about 130× cheaper than Opus</dd>
+        <dt>Long context (~16k tokens)</dt><dd>79.2%, no longer worse than short</dd>
+        <dt>Opus better / Jev better</dt><dd>89 / 0 questions</dd>
+      </dl>
+      <p style="margin-top:14px">The conclusion holds: Opus is better for decisions. <b>All Jev figures below are from the original yes/no runs.</b></p>
+    </div>
+  </section>
+
 
   <section class="kpis" aria-label="Key numbers">
     <div class="kpi"><strong class="op">100%</strong><small>Opus alone, 864/864 attempts across two runs</small></div>
@@ -451,7 +469,7 @@ ul.limits li b{font-weight:600}
         <ol class="steps">
           <li><b>Keep Opus for decisions.</b> Round 3 removes the round-2 advantages and the gap grows on harder items.</li>
           <li><b>Pilot Jev as a verified pre-filter</b> on high-volume, low-stakes PEO business/policy tickets; Opus reviews anything touching payment, filing or a client commitment.</li>
-          <li><b>Benchmark Jev's native job next:</b> yes/no screening over many files, comparing Opus reading everything with Jev shortlist + Opus verify, on accuracy, tokens and dollars.</li>
+          <li><b>Benchmark Jev as a file screener next:</b> yes/no screening over many files, comparing Opus reading everything with Jev shortlist + Opus verify, on accuracy, tokens and dollars.</li>
           <li><b>Strengthen the instrument:</b> human-authored hard items, a second non-tested author model, and more than 12 items per metric.</li>
         </ol>
       </div>

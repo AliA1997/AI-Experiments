@@ -5,6 +5,11 @@ Neutral-author, all-36-metric rerun of the Jev vs Opus decision benchmark. See
 concept, `results3.md` / `results3.json` for numbers, and `artifact/index.html`
 for the visual report.
 
+**Read `results3_choice.md` for the current Jev numbers.** The first Jev runs used
+yes/no claims; the rerun uses Jev's native Choice question (`python jev_choice.py 1`,
+`python jev_choice.py 2`, `python pipeline3.py score-choice`). `leadership/` holds
+the brief and slides for company leaders.
+
 ## Layout
 
 - `items/<slug>.json` — 34 files × 12 items (6 code + 6 business), validated by

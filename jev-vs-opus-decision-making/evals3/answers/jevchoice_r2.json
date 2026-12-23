@@ -1,0 +1,4754 @@
+{
+ "q0001": {
+  "answer": "B",
+  "conf": 0.37,
+  "confidence_field": 0.16,
+  "probs": {
+   "A": 0.34,
+   "B": 0.37,
+   "C": 0.13,
+   "D": 0.16
+  }
+ },
+ "q0002": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0003": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0004": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0005": {
+  "answer": "B",
+  "conf": 0.49,
+  "confidence_field": 0.32,
+  "probs": {
+   "A": 0.31,
+   "B": 0.49,
+   "C": 0.04,
+   "D": 0.16
+  }
+ },
+ "q0008": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0009": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0010": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0011": {
+  "answer": "A",
+  "conf": 0.38,
+  "confidence_field": 0.17,
+  "probs": {
+   "A": 0.38,
+   "B": 0.14,
+   "C": 0.11,
+   "D": 0.37
+  }
+ },
+ "q0012": {
+  "answer": "D",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.02,
+   "B": 0.27,
+   "C": 0.14,
+   "D": 0.57
+  }
+ },
+ "q0013": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0014": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0015": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.02,
+   "C": 0.98,
+   "D": 0.0
+  }
+ },
+ "q0016": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0017": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0018": {
+  "answer": "B",
+  "conf": 0.55,
+  "confidence_field": 0.4,
+  "probs": {
+   "A": 0.2,
+   "B": 0.55,
+   "C": 0.24,
+   "D": 0.01
+  }
+ },
+ "q0019": {
+  "answer": "D",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.04,
+   "B": 0.03,
+   "C": 0.01,
+   "D": 0.92
+  }
+ },
+ "q0020": {
+  "answer": "B",
+  "conf": 0.75,
+  "confidence_field": 0.67,
+  "probs": {
+   "A": 0.15,
+   "B": 0.75,
+   "C": 0.09,
+   "D": 0.01
+  }
+ },
+ "q0021": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0022": {
+  "answer": "B",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.01,
+   "B": 0.92,
+   "C": 0.07,
+   "D": 0.0
+  }
+ },
+ "q0023": {
+  "answer": "B",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.44,
+   "B": 0.45,
+   "C": 0.11,
+   "D": 0.0
+  }
+ },
+ "q0024": {
+  "answer": "A",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.95,
+   "B": 0.0,
+   "C": 0.05,
+   "D": 0.0
+  }
+ },
+ "q0025": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.99,
+   "D": 0.0
+  }
+ },
+ "q0026": {
+  "answer": "C",
+  "conf": 0.72,
+  "confidence_field": 0.63,
+  "probs": {
+   "A": 0.13,
+   "B": 0.08,
+   "C": 0.72,
+   "D": 0.07
+  }
+ },
+ "q0027": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0028": {
+  "answer": "A",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.87,
+   "B": 0.01,
+   "C": 0.12,
+   "D": 0.0
+  }
+ },
+ "q0029": {
+  "answer": "D",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.02,
+   "B": 0.02,
+   "C": 0.01,
+   "D": 0.95
+  }
+ },
+ "q0030": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.99
+  }
+ },
+ "q0031": {
+  "answer": "B",
+  "conf": 0.37,
+  "confidence_field": 0.16,
+  "probs": {
+   "A": 0.16,
+   "B": 0.37,
+   "C": 0.19,
+   "D": 0.28
+  }
+ },
+ "q0032": {
+  "answer": "C",
+  "conf": 0.38,
+  "confidence_field": 0.17,
+  "probs": {
+   "A": 0.27,
+   "B": 0.2,
+   "C": 0.38,
+   "D": 0.15
+  }
+ },
+ "q0033": {
+  "answer": "B",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.01,
+   "B": 0.95,
+   "C": 0.03,
+   "D": 0.01
+  }
+ },
+ "q0034": {
+  "answer": "C",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.0,
+   "B": 0.03,
+   "C": 0.97,
+   "D": 0.0
+  }
+ },
+ "q0035": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0036": {
+  "answer": "B",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.31,
+   "B": 0.44,
+   "C": 0.17,
+   "D": 0.08
+  }
+ },
+ "q0037": {
+  "answer": "C",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.41,
+   "B": 0.13,
+   "C": 0.45,
+   "D": 0.01
+  }
+ },
+ "q0038": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0039": {
+  "answer": "A",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.57,
+   "B": 0.0,
+   "C": 0.04,
+   "D": 0.39
+  }
+ },
+ "q0040": {
+  "answer": "D",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.06,
+   "D": 0.94
+  }
+ },
+ "q0041": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0042": {
+  "answer": "C",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.01,
+   "B": 0.17,
+   "C": 0.82,
+   "D": 0.0
+  }
+ },
+ "q0043": {
+  "answer": "B",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.16,
+   "B": 0.78,
+   "C": 0.02,
+   "D": 0.04
+  }
+ },
+ "q0044": {
+  "answer": "B",
+  "conf": 0.71,
+  "confidence_field": 0.61,
+  "probs": {
+   "A": 0.01,
+   "B": 0.71,
+   "C": 0.0,
+   "D": 0.28
+  }
+ },
+ "q0045": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0046": {
+  "answer": "A",
+  "conf": 0.48,
+  "confidence_field": 0.31,
+  "probs": {
+   "A": 0.48,
+   "B": 0.41,
+   "C": 0.04,
+   "D": 0.07
+  }
+ },
+ "q0047": {
+  "answer": "B",
+  "conf": 0.83,
+  "confidence_field": 0.77,
+  "probs": {
+   "A": 0.0,
+   "B": 0.83,
+   "C": 0.02,
+   "D": 0.15
+  }
+ },
+ "q0048": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.99
+  }
+ },
+ "q0049": {
+  "answer": "D",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.04,
+   "B": 0.08,
+   "C": 0.06,
+   "D": 0.82
+  }
+ },
+ "q0050": {
+  "answer": "D",
+  "conf": 0.71,
+  "confidence_field": 0.61,
+  "probs": {
+   "A": 0.13,
+   "B": 0.01,
+   "C": 0.15,
+   "D": 0.71
+  }
+ },
+ "q0051": {
+  "answer": "C",
+  "conf": 0.83,
+  "confidence_field": 0.77,
+  "probs": {
+   "A": 0.0,
+   "B": 0.15,
+   "C": 0.83,
+   "D": 0.02
+  }
+ },
+ "q0052": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0053": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0054": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.98,
+   "C": 0.01,
+   "D": 0.01
+  }
+ },
+ "q0055": {
+  "answer": "A",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.91,
+   "B": 0.08,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0056": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0057": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0058": {
+  "answer": "B",
+  "conf": 0.54,
+  "confidence_field": 0.39,
+  "probs": {
+   "A": 0.07,
+   "B": 0.54,
+   "C": 0.24,
+   "D": 0.15
+  }
+ },
+ "q0059": {
+  "answer": "B",
+  "conf": 0.49,
+  "confidence_field": 0.32,
+  "probs": {
+   "A": 0.03,
+   "B": 0.49,
+   "C": 0.09,
+   "D": 0.39
+  }
+ },
+ "q0060": {
+  "answer": "A",
+  "conf": 0.67,
+  "confidence_field": 0.56,
+  "probs": {
+   "A": 0.67,
+   "B": 0.33,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0061": {
+  "answer": "A",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.57,
+   "B": 0.43,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0062": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0063": {
+  "answer": "A",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.82,
+   "B": 0.02,
+   "C": 0.16,
+   "D": 0.0
+  }
+ },
+ "q0064": {
+  "answer": "B",
+  "conf": 0.41,
+  "confidence_field": 0.21,
+  "probs": {
+   "A": 0.2,
+   "B": 0.41,
+   "C": 0.04,
+   "D": 0.35
+  }
+ },
+ "q0065": {
+  "answer": "D",
+  "conf": 0.71,
+  "confidence_field": 0.61,
+  "probs": {
+   "A": 0.01,
+   "B": 0.28,
+   "C": 0.0,
+   "D": 0.71
+  }
+ },
+ "q0066": {
+  "answer": "D",
+  "conf": 0.9,
+  "confidence_field": 0.87,
+  "probs": {
+   "A": 0.02,
+   "B": 0.02,
+   "C": 0.06,
+   "D": 0.9
+  }
+ },
+ "q0067": {
+  "answer": "C",
+  "conf": 0.8,
+  "confidence_field": 0.73,
+  "probs": {
+   "A": 0.04,
+   "B": 0.1,
+   "C": 0.8,
+   "D": 0.06
+  }
+ },
+ "q0068": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0069": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.02,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0070": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0071": {
+  "answer": "D",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.11,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.87
+  }
+ },
+ "q0072": {
+  "answer": "B",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.0,
+   "B": 0.96,
+   "C": 0.04,
+   "D": 0.0
+  }
+ },
+ "q0073": {
+  "answer": "D",
+  "conf": 0.8,
+  "confidence_field": 0.73,
+  "probs": {
+   "A": 0.2,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.8
+  }
+ },
+ "q0074": {
+  "answer": "B",
+  "conf": 0.41,
+  "confidence_field": 0.21,
+  "probs": {
+   "A": 0.41,
+   "B": 0.41,
+   "C": 0.17,
+   "D": 0.01
+  }
+ },
+ "q0075": {
+  "answer": "D",
+  "conf": 0.64,
+  "confidence_field": 0.52,
+  "probs": {
+   "A": 0.02,
+   "B": 0.2,
+   "C": 0.14,
+   "D": 0.64
+  }
+ },
+ "q0076": {
+  "answer": "B",
+  "conf": 0.4,
+  "confidence_field": 0.2,
+  "probs": {
+   "A": 0.0,
+   "B": 0.4,
+   "C": 0.23,
+   "D": 0.37
+  }
+ },
+ "q0077": {
+  "answer": "A",
+  "conf": 0.86,
+  "confidence_field": 0.81,
+  "probs": {
+   "A": 0.86,
+   "B": 0.13,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0078": {
+  "answer": "A",
+  "conf": 0.38,
+  "confidence_field": 0.17,
+  "probs": {
+   "A": 0.38,
+   "B": 0.34,
+   "C": 0.25,
+   "D": 0.03
+  }
+ },
+ "q0079": {
+  "answer": "C",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.03,
+   "B": 0.02,
+   "C": 0.93,
+   "D": 0.02
+  }
+ },
+ "q0080": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0081": {
+  "answer": "C",
+  "conf": 0.35,
+  "confidence_field": 0.13,
+  "probs": {
+   "A": 0.15,
+   "B": 0.28,
+   "C": 0.35,
+   "D": 0.22
+  }
+ },
+ "q0082": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0083": {
+  "answer": "B",
+  "conf": 0.77,
+  "confidence_field": 0.69,
+  "probs": {
+   "A": 0.1,
+   "B": 0.77,
+   "C": 0.01,
+   "D": 0.12
+  }
+ },
+ "q0084": {
+  "answer": "A",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.91,
+   "B": 0.08,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0085": {
+  "answer": "B",
+  "conf": 0.73,
+  "confidence_field": 0.64,
+  "probs": {
+   "A": 0.18,
+   "B": 0.73,
+   "C": 0.04,
+   "D": 0.05
+  }
+ },
+ "q0086": {
+  "answer": "A",
+  "conf": 0.71,
+  "confidence_field": 0.61,
+  "probs": {
+   "A": 0.71,
+   "B": 0.01,
+   "C": 0.07,
+   "D": 0.21
+  }
+ },
+ "q0087": {
+  "answer": "A",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.45,
+   "B": 0.22,
+   "C": 0.2,
+   "D": 0.13
+  }
+ },
+ "q0088": {
+  "answer": "A",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.92,
+   "B": 0.07,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0089": {
+  "answer": "B",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.01,
+   "B": 0.95,
+   "C": 0.04,
+   "D": 0.0
+  }
+ },
+ "q0090": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.02,
+   "D": 0.0
+  }
+ },
+ "q0091": {
+  "answer": "C",
+  "conf": 0.53,
+  "confidence_field": 0.37,
+  "probs": {
+   "A": 0.0,
+   "B": 0.45,
+   "C": 0.53,
+   "D": 0.02
+  }
+ },
+ "q0092": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0093": {
+  "answer": "C",
+  "conf": 0.52,
+  "confidence_field": 0.36,
+  "probs": {
+   "A": 0.24,
+   "B": 0.23,
+   "C": 0.52,
+   "D": 0.01
+  }
+ },
+ "q0094": {
+  "answer": "B",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.0,
+   "B": 0.82,
+   "C": 0.18,
+   "D": 0.0
+  }
+ },
+ "q0095": {
+  "answer": "B",
+  "conf": 0.62,
+  "confidence_field": 0.49,
+  "probs": {
+   "A": 0.14,
+   "B": 0.62,
+   "C": 0.07,
+   "D": 0.17
+  }
+ },
+ "q0096": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0097": {
+  "answer": "B",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.0,
+   "B": 0.97,
+   "C": 0.03,
+   "D": 0.0
+  }
+ },
+ "q0098": {
+  "answer": "A",
+  "conf": 0.51,
+  "confidence_field": 0.35,
+  "probs": {
+   "A": 0.51,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.49
+  }
+ },
+ "q0099": {
+  "answer": "B",
+  "conf": 0.55,
+  "confidence_field": 0.4,
+  "probs": {
+   "A": 0.03,
+   "B": 0.55,
+   "C": 0.0,
+   "D": 0.42
+  }
+ },
+ "q0100": {
+  "answer": "A",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.97,
+   "B": 0.03,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0101": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.02,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0102": {
+  "answer": "D",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.12,
+   "D": 0.87
+  }
+ },
+ "q0103": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0104": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0105": {
+  "answer": "B",
+  "conf": 0.58,
+  "confidence_field": 0.44,
+  "probs": {
+   "A": 0.2,
+   "B": 0.58,
+   "C": 0.11,
+   "D": 0.11
+  }
+ },
+ "q0106": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.98,
+   "D": 0.02
+  }
+ },
+ "q0107": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.02,
+   "C": 0.98,
+   "D": 0.0
+  }
+ },
+ "q0108": {
+  "answer": "D",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.14,
+   "D": 0.85
+  }
+ },
+ "q0109": {
+  "answer": "C",
+  "conf": 0.46,
+  "confidence_field": 0.28,
+  "probs": {
+   "A": 0.25,
+   "B": 0.11,
+   "C": 0.46,
+   "D": 0.18
+  }
+ },
+ "q0110": {
+  "answer": "B",
+  "conf": 0.34,
+  "confidence_field": 0.12,
+  "probs": {
+   "A": 0.3,
+   "B": 0.34,
+   "C": 0.16,
+   "D": 0.2
+  }
+ },
+ "q0111": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0112": {
+  "answer": "A",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.96,
+   "B": 0.01,
+   "C": 0.02,
+   "D": 0.01
+  }
+ },
+ "q0113": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0114": {
+  "answer": "C",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.02,
+   "B": 0.02,
+   "C": 0.96,
+   "D": 0.0
+  }
+ },
+ "q0115": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0116": {
+  "answer": "A",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.87,
+   "B": 0.01,
+   "C": 0.06,
+   "D": 0.06
+  }
+ },
+ "q0117": {
+  "answer": "D",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.02,
+   "C": 0.0,
+   "D": 0.98
+  }
+ },
+ "q0118": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0119": {
+  "answer": "B",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.05,
+   "B": 0.87,
+   "C": 0.0,
+   "D": 0.08
+  }
+ },
+ "q0120": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0121": {
+  "answer": "B",
+  "conf": 0.71,
+  "confidence_field": 0.61,
+  "probs": {
+   "A": 0.11,
+   "B": 0.71,
+   "C": 0.18,
+   "D": 0.0
+  }
+ },
+ "q0122": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0123": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.99,
+   "D": 0.01
+  }
+ },
+ "q0124": {
+  "answer": "A",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.97,
+   "B": 0.0,
+   "C": 0.03,
+   "D": 0.0
+  }
+ },
+ "q0125": {
+  "answer": "B",
+  "conf": 0.41,
+  "confidence_field": 0.21,
+  "probs": {
+   "A": 0.23,
+   "B": 0.41,
+   "C": 0.3,
+   "D": 0.06
+  }
+ },
+ "q0126": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0127": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0128": {
+  "answer": "C",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.0,
+   "B": 0.14,
+   "C": 0.44,
+   "D": 0.42
+  }
+ },
+ "q0129": {
+  "answer": "D",
+  "conf": 0.53,
+  "confidence_field": 0.37,
+  "probs": {
+   "A": 0.17,
+   "B": 0.06,
+   "C": 0.24,
+   "D": 0.53
+  }
+ },
+ "q0130": {
+  "answer": "B",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.03,
+   "B": 0.94,
+   "C": 0.02,
+   "D": 0.01
+  }
+ },
+ "q0131": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0132": {
+  "answer": "C",
+  "conf": 0.68,
+  "confidence_field": 0.57,
+  "probs": {
+   "A": 0.24,
+   "B": 0.06,
+   "C": 0.68,
+   "D": 0.02
+  }
+ },
+ "q0135": {
+  "answer": "B",
+  "conf": 0.35,
+  "confidence_field": 0.13,
+  "probs": {
+   "A": 0.32,
+   "B": 0.35,
+   "C": 0.17,
+   "D": 0.16
+  }
+ },
+ "q0136": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.98,
+   "C": 0.02,
+   "D": 0.0
+  }
+ },
+ "q0137": {
+  "answer": "A",
+  "conf": 0.43,
+  "confidence_field": 0.24,
+  "probs": {
+   "A": 0.43,
+   "B": 0.13,
+   "C": 0.4,
+   "D": 0.04
+  }
+ },
+ "q0138": {
+  "answer": "A",
+  "conf": 0.59,
+  "confidence_field": 0.45,
+  "probs": {
+   "A": 0.59,
+   "B": 0.07,
+   "C": 0.34,
+   "D": 0.0
+  }
+ },
+ "q0139": {
+  "answer": "D",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.03,
+   "B": 0.0,
+   "C": 0.02,
+   "D": 0.95
+  }
+ },
+ "q0140": {
+  "answer": "D",
+  "conf": 0.81,
+  "confidence_field": 0.75,
+  "probs": {
+   "A": 0.07,
+   "B": 0.12,
+   "C": 0.0,
+   "D": 0.81
+  }
+ },
+ "q0141": {
+  "answer": "C",
+  "conf": 0.47,
+  "confidence_field": 0.29,
+  "probs": {
+   "A": 0.01,
+   "B": 0.17,
+   "C": 0.47,
+   "D": 0.35
+  }
+ },
+ "q0144": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0145": {
+  "answer": "B",
+  "conf": 0.79,
+  "confidence_field": 0.72,
+  "probs": {
+   "A": 0.11,
+   "B": 0.79,
+   "C": 0.03,
+   "D": 0.07
+  }
+ },
+ "q0146": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0147": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0148": {
+  "answer": "B",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.08,
+   "B": 0.92,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0149": {
+  "answer": "C",
+  "conf": 0.64,
+  "confidence_field": 0.52,
+  "probs": {
+   "A": 0.05,
+   "B": 0.15,
+   "C": 0.64,
+   "D": 0.16
+  }
+ },
+ "q0150": {
+  "answer": "A",
+  "conf": 0.58,
+  "confidence_field": 0.44,
+  "probs": {
+   "A": 0.58,
+   "B": 0.17,
+   "C": 0.24,
+   "D": 0.01
+  }
+ },
+ "q0151": {
+  "answer": "C",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.11,
+   "B": 0.04,
+   "C": 0.85,
+   "D": 0.0
+  }
+ },
+ "q0152": {
+  "answer": "B",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.03,
+   "B": 0.95,
+   "C": 0.02,
+   "D": 0.0
+  }
+ },
+ "q0153": {
+  "answer": "D",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.03,
+   "D": 0.96
+  }
+ },
+ "q0154": {
+  "answer": "D",
+  "conf": 0.7,
+  "confidence_field": 0.6,
+  "probs": {
+   "A": 0.12,
+   "B": 0.09,
+   "C": 0.09,
+   "D": 0.7
+  }
+ },
+ "q0155": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0156": {
+  "answer": "B",
+  "conf": 0.69,
+  "confidence_field": 0.59,
+  "probs": {
+   "A": 0.19,
+   "B": 0.69,
+   "C": 0.04,
+   "D": 0.08
+  }
+ },
+ "q0157": {
+  "answer": "B",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.0,
+   "B": 0.78,
+   "C": 0.22,
+   "D": 0.0
+  }
+ },
+ "q0158": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.02,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0159": {
+  "answer": "A",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.93,
+   "B": 0.03,
+   "C": 0.01,
+   "D": 0.03
+  }
+ },
+ "q0160": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.99,
+   "D": 0.0
+  }
+ },
+ "q0161": {
+  "answer": "C",
+  "conf": 0.65,
+  "confidence_field": 0.53,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.65,
+   "D": 0.35
+  }
+ },
+ "q0162": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.02
+  }
+ },
+ "q0163": {
+  "answer": "A",
+  "conf": 0.84,
+  "confidence_field": 0.79,
+  "probs": {
+   "A": 0.84,
+   "B": 0.16,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0164": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0167": {
+  "answer": "D",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.98
+  }
+ },
+ "q0168": {
+  "answer": "B",
+  "conf": 0.69,
+  "confidence_field": 0.59,
+  "probs": {
+   "A": 0.0,
+   "B": 0.69,
+   "C": 0.07,
+   "D": 0.24
+  }
+ },
+ "q0169": {
+  "answer": "A",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.97,
+   "B": 0.0,
+   "C": 0.03,
+   "D": 0.0
+  }
+ },
+ "q0170": {
+  "answer": "B",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.01,
+   "B": 0.95,
+   "C": 0.02,
+   "D": 0.02
+  }
+ },
+ "q0171": {
+  "answer": "C",
+  "conf": 0.62,
+  "confidence_field": 0.49,
+  "probs": {
+   "A": 0.17,
+   "B": 0.2,
+   "C": 0.62,
+   "D": 0.01
+  }
+ },
+ "q0172": {
+  "answer": "A",
+  "conf": 0.62,
+  "confidence_field": 0.49,
+  "probs": {
+   "A": 0.62,
+   "B": 0.01,
+   "C": 0.35,
+   "D": 0.02
+  }
+ },
+ "q0175": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0176": {
+  "answer": "B",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.02,
+   "B": 0.95,
+   "C": 0.01,
+   "D": 0.02
+  }
+ },
+ "q0177": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0178": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0179": {
+  "answer": "D",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.0,
+   "B": 0.09,
+   "C": 0.0,
+   "D": 0.91
+  }
+ },
+ "q0180": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.99
+  }
+ },
+ "q0181": {
+  "answer": "D",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.1,
+   "B": 0.03,
+   "C": 0.0,
+   "D": 0.87
+  }
+ },
+ "q0182": {
+  "answer": "A",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.95,
+   "B": 0.05,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0183": {
+  "answer": "A",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.57,
+   "B": 0.0,
+   "C": 0.43,
+   "D": 0.0
+  }
+ },
+ "q0184": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0185": {
+  "answer": "C",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.11,
+   "B": 0.01,
+   "C": 0.88,
+   "D": 0.0
+  }
+ },
+ "q0186": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0187": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.99
+  }
+ },
+ "q0188": {
+  "answer": "D",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.01,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.97
+  }
+ },
+ "q0189": {
+  "answer": "A",
+  "conf": 0.63,
+  "confidence_field": 0.51,
+  "probs": {
+   "A": 0.63,
+   "B": 0.22,
+   "C": 0.11,
+   "D": 0.04
+  }
+ },
+ "q0190": {
+  "answer": "A",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.56,
+   "B": 0.43,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0191": {
+  "answer": "D",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.12,
+   "B": 0.03,
+   "C": 0.0,
+   "D": 0.85
+  }
+ },
+ "q0192": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0193": {
+  "answer": "B",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.12,
+   "B": 0.88,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0194": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0195": {
+  "answer": "B",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.13,
+   "B": 0.85,
+   "C": 0.01,
+   "D": 0.01
+  }
+ },
+ "q0196": {
+  "answer": "A",
+  "conf": 0.34,
+  "confidence_field": 0.12,
+  "probs": {
+   "A": 0.34,
+   "B": 0.31,
+   "C": 0.34,
+   "D": 0.01
+  }
+ },
+ "q0197": {
+  "answer": "A",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.56,
+   "B": 0.02,
+   "C": 0.41,
+   "D": 0.01
+  }
+ },
+ "q0198": {
+  "answer": "A",
+  "conf": 0.5,
+  "confidence_field": 0.33,
+  "probs": {
+   "A": 0.5,
+   "B": 0.01,
+   "C": 0.19,
+   "D": 0.3
+  }
+ },
+ "q0199": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.99,
+   "D": 0.0
+  }
+ },
+ "q0200": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0201": {
+  "answer": "B",
+  "conf": 0.67,
+  "confidence_field": 0.56,
+  "probs": {
+   "A": 0.22,
+   "B": 0.67,
+   "C": 0.03,
+   "D": 0.08
+  }
+ },
+ "q0202": {
+  "answer": "C",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.18,
+   "B": 0.0,
+   "C": 0.82,
+   "D": 0.0
+  }
+ },
+ "q0203": {
+  "answer": "C",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.0,
+   "B": 0.04,
+   "C": 0.96,
+   "D": 0.0
+  }
+ },
+ "q0204": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.01,
+   "B": 0.01,
+   "C": 0.98,
+   "D": 0.0
+  }
+ },
+ "q0205": {
+  "answer": "B",
+  "conf": 0.67,
+  "confidence_field": 0.56,
+  "probs": {
+   "A": 0.33,
+   "B": 0.67,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0206": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.98,
+   "D": 0.01
+  }
+ },
+ "q0207": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.01,
+   "B": 0.98,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0208": {
+  "answer": "D",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.01,
+   "B": 0.01,
+   "C": 0.2,
+   "D": 0.78
+  }
+ },
+ "q0209": {
+  "answer": "B",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.25,
+   "B": 0.44,
+   "C": 0.15,
+   "D": 0.16
+  }
+ },
+ "q0210": {
+  "answer": "A",
+  "conf": 0.63,
+  "confidence_field": 0.51,
+  "probs": {
+   "A": 0.63,
+   "B": 0.11,
+   "C": 0.05,
+   "D": 0.21
+  }
+ },
+ "q0211": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.99
+  }
+ },
+ "q0212": {
+  "answer": "A",
+  "conf": 0.54,
+  "confidence_field": 0.39,
+  "probs": {
+   "A": 0.54,
+   "B": 0.34,
+   "C": 0.06,
+   "D": 0.06
+  }
+ },
+ "q0213": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0214": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0215": {
+  "answer": "A",
+  "conf": 0.66,
+  "confidence_field": 0.55,
+  "probs": {
+   "A": 0.66,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.33
+  }
+ },
+ "q0216": {
+  "answer": "B",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.07,
+   "B": 0.88,
+   "C": 0.05,
+   "D": 0.0
+  }
+ },
+ "q0217": {
+  "answer": "C",
+  "conf": 0.29,
+  "confidence_field": 0.05,
+  "probs": {
+   "A": 0.26,
+   "B": 0.27,
+   "C": 0.29,
+   "D": 0.18
+  }
+ },
+ "q0218": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0219": {
+  "answer": "B",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.01,
+   "B": 0.56,
+   "C": 0.42,
+   "D": 0.01
+  }
+ },
+ "q0220": {
+  "answer": "C",
+  "conf": 0.62,
+  "confidence_field": 0.49,
+  "probs": {
+   "A": 0.06,
+   "B": 0.28,
+   "C": 0.62,
+   "D": 0.04
+  }
+ },
+ "q0221": {
+  "answer": "C",
+  "conf": 0.86,
+  "confidence_field": 0.81,
+  "probs": {
+   "A": 0.03,
+   "B": 0.1,
+   "C": 0.86,
+   "D": 0.01
+  }
+ },
+ "q0222": {
+  "answer": "A",
+  "conf": 0.68,
+  "confidence_field": 0.57,
+  "probs": {
+   "A": 0.68,
+   "B": 0.09,
+   "C": 0.21,
+   "D": 0.02
+  }
+ },
+ "q0223": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0224": {
+  "answer": "A",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.44,
+   "B": 0.34,
+   "C": 0.17,
+   "D": 0.05
+  }
+ },
+ "q0225": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0226": {
+  "answer": "D",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.03,
+   "B": 0.32,
+   "C": 0.09,
+   "D": 0.56
+  }
+ },
+ "q0229": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0230": {
+  "answer": "B",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.02,
+   "B": 0.97,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0231": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0232": {
+  "answer": "D",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.01,
+   "B": 0.04,
+   "C": 0.01,
+   "D": 0.94
+  }
+ },
+ "q0233": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0234": {
+  "answer": "C",
+  "conf": 0.47,
+  "confidence_field": 0.29,
+  "probs": {
+   "A": 0.02,
+   "B": 0.44,
+   "C": 0.47,
+   "D": 0.07
+  }
+ },
+ "q0235": {
+  "answer": "A",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.91,
+   "B": 0.01,
+   "C": 0.02,
+   "D": 0.06
+  }
+ },
+ "q0236": {
+  "answer": "B",
+  "conf": 0.39,
+  "confidence_field": 0.19,
+  "probs": {
+   "A": 0.25,
+   "B": 0.39,
+   "C": 0.29,
+   "D": 0.07
+  }
+ },
+ "q0237": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0238": {
+  "answer": "B",
+  "conf": 0.75,
+  "confidence_field": 0.67,
+  "probs": {
+   "A": 0.25,
+   "B": 0.75,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0239": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0240": {
+  "answer": "D",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.08,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.92
+  }
+ },
+ "q0241": {
+  "answer": "C",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.05,
+   "B": 0.01,
+   "C": 0.92,
+   "D": 0.02
+  }
+ },
+ "q0242": {
+  "answer": "C",
+  "conf": 0.87,
+  "confidence_field": 0.83,
+  "probs": {
+   "A": 0.01,
+   "B": 0.1,
+   "C": 0.87,
+   "D": 0.02
+  }
+ },
+ "q0243": {
+  "answer": "D",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.11,
+   "B": 0.01,
+   "C": 0.1,
+   "D": 0.78
+  }
+ },
+ "q0244": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.98,
+   "D": 0.02
+  }
+ },
+ "q0245": {
+  "answer": "A",
+  "conf": 0.66,
+  "confidence_field": 0.55,
+  "probs": {
+   "A": 0.66,
+   "B": 0.32,
+   "C": 0.01,
+   "D": 0.01
+  }
+ },
+ "q0246": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0247": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.02,
+   "D": 0.0
+  }
+ },
+ "q0248": {
+  "answer": "D",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.03,
+   "B": 0.19,
+   "C": 0.0,
+   "D": 0.78
+  }
+ },
+ "q0249": {
+  "answer": "B",
+  "conf": 0.9,
+  "confidence_field": 0.87,
+  "probs": {
+   "A": 0.1,
+   "B": 0.9,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0250": {
+  "answer": "C",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.09,
+   "B": 0.06,
+   "C": 0.85,
+   "D": 0.0
+  }
+ },
+ "q0251": {
+  "answer": "D",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.07,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.93
+  }
+ },
+ "q0252": {
+  "answer": "C",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.0,
+   "C": 0.98,
+   "D": 0.0
+  }
+ },
+ "q0253": {
+  "answer": "B",
+  "conf": 0.73,
+  "confidence_field": 0.64,
+  "probs": {
+   "A": 0.0,
+   "B": 0.73,
+   "C": 0.25,
+   "D": 0.02
+  }
+ },
+ "q0254": {
+  "answer": "D",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.01,
+   "B": 0.01,
+   "C": 0.07,
+   "D": 0.91
+  }
+ },
+ "q0255": {
+  "answer": "C",
+  "conf": 0.42,
+  "confidence_field": 0.23,
+  "probs": {
+   "A": 0.33,
+   "B": 0.15,
+   "C": 0.42,
+   "D": 0.1
+  }
+ },
+ "q0256": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0257": {
+  "answer": "C",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.02,
+   "B": 0.0,
+   "C": 0.97,
+   "D": 0.01
+  }
+ },
+ "q0258": {
+  "answer": "A",
+  "conf": 0.54,
+  "confidence_field": 0.39,
+  "probs": {
+   "A": 0.54,
+   "B": 0.11,
+   "C": 0.35,
+   "D": 0.0
+  }
+ },
+ "q0259": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0260": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0261": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0262": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0263": {
+  "answer": "A",
+  "conf": 0.84,
+  "confidence_field": 0.79,
+  "probs": {
+   "A": 0.84,
+   "B": 0.0,
+   "C": 0.1,
+   "D": 0.06
+  }
+ },
+ "q0264": {
+  "answer": "A",
+  "conf": 0.6,
+  "confidence_field": 0.47,
+  "probs": {
+   "A": 0.6,
+   "B": 0.09,
+   "C": 0.22,
+   "D": 0.09
+  }
+ },
+ "q0265": {
+  "answer": "D",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.08,
+   "D": 0.91
+  }
+ },
+ "q0266": {
+  "answer": "A",
+  "conf": 0.66,
+  "confidence_field": 0.55,
+  "probs": {
+   "A": 0.66,
+   "B": 0.12,
+   "C": 0.16,
+   "D": 0.06
+  }
+ },
+ "q0267": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0268": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.01,
+   "B": 0.98,
+   "C": 0.01,
+   "D": 0.0
+  }
+ },
+ "q0269": {
+  "answer": "D",
+  "conf": 0.77,
+  "confidence_field": 0.69,
+  "probs": {
+   "A": 0.16,
+   "B": 0.03,
+   "C": 0.04,
+   "D": 0.77
+  }
+ },
+ "q0270": {
+  "answer": "A",
+  "conf": 0.89,
+  "confidence_field": 0.85,
+  "probs": {
+   "A": 0.89,
+   "B": 0.02,
+   "C": 0.09,
+   "D": 0.0
+  }
+ },
+ "q0271": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0272": {
+  "answer": "B",
+  "conf": 0.9,
+  "confidence_field": 0.87,
+  "probs": {
+   "A": 0.01,
+   "B": 0.9,
+   "C": 0.0,
+   "D": 0.09
+  }
+ },
+ "q0273": {
+  "answer": "D",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.05,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.93
+  }
+ },
+ "q0276": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0277": {
+  "answer": "B",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.01,
+   "B": 0.94,
+   "C": 0.04,
+   "D": 0.01
+  }
+ },
+ "q0278": {
+  "answer": "A",
+  "conf": 0.58,
+  "confidence_field": 0.44,
+  "probs": {
+   "A": 0.58,
+   "B": 0.31,
+   "C": 0.05,
+   "D": 0.06
+  }
+ },
+ "q0279": {
+  "answer": "A",
+  "conf": 0.42,
+  "confidence_field": 0.23,
+  "probs": {
+   "A": 0.42,
+   "B": 0.17,
+   "C": 0.16,
+   "D": 0.25
+  }
+ },
+ "q0280": {
+  "answer": "D",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.02,
+   "B": 0.05,
+   "C": 0.02,
+   "D": 0.91
+  }
+ },
+ "q0281": {
+  "answer": "D",
+  "conf": 0.43,
+  "confidence_field": 0.24,
+  "probs": {
+   "A": 0.22,
+   "B": 0.07,
+   "C": 0.28,
+   "D": 0.43
+  }
+ },
+ "q0282": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.99
+  }
+ },
+ "q0283": {
+  "answer": "B",
+  "conf": 0.6,
+  "confidence_field": 0.47,
+  "probs": {
+   "A": 0.32,
+   "B": 0.6,
+   "C": 0.02,
+   "D": 0.06
+  }
+ },
+ "q0284": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0285": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0286": {
+  "answer": "C",
+  "conf": 0.76,
+  "confidence_field": 0.68,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.76,
+   "D": 0.23
+  }
+ },
+ "q0287": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0288": {
+  "answer": "B",
+  "conf": 0.4,
+  "confidence_field": 0.2,
+  "probs": {
+   "A": 0.32,
+   "B": 0.4,
+   "C": 0.19,
+   "D": 0.09
+  }
+ },
+ "q0289": {
+  "answer": "C",
+  "conf": 0.5,
+  "confidence_field": 0.33,
+  "probs": {
+   "A": 0.03,
+   "B": 0.35,
+   "C": 0.5,
+   "D": 0.12
+  }
+ },
+ "q0290": {
+  "answer": "C",
+  "conf": 0.85,
+  "confidence_field": 0.8,
+  "probs": {
+   "A": 0.0,
+   "B": 0.15,
+   "C": 0.85,
+   "D": 0.0
+  }
+ },
+ "q0291": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0292": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0293": {
+  "answer": "A",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.02
+  }
+ },
+ "q0296": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0297": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0298": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0299": {
+  "answer": "A",
+  "conf": 0.73,
+  "confidence_field": 0.64,
+  "probs": {
+   "A": 0.73,
+   "B": 0.01,
+   "C": 0.03,
+   "D": 0.23
+  }
+ },
+ "q0300": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.01,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0301": {
+  "answer": "D",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.07,
+   "D": 0.93
+  }
+ },
+ "q0302": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0303": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0304": {
+  "answer": "C",
+  "conf": 0.35,
+  "confidence_field": 0.13,
+  "probs": {
+   "A": 0.23,
+   "B": 0.26,
+   "C": 0.35,
+   "D": 0.16
+  }
+ },
+ "q0305": {
+  "answer": "A",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.88,
+   "B": 0.06,
+   "C": 0.0,
+   "D": 0.06
+  }
+ },
+ "q0306": {
+  "answer": "C",
+  "conf": 0.4,
+  "confidence_field": 0.2,
+  "probs": {
+   "A": 0.14,
+   "B": 0.12,
+   "C": 0.4,
+   "D": 0.34
+  }
+ },
+ "q0307": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0308": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0309": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0310": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0311": {
+  "answer": "C",
+  "conf": 0.81,
+  "confidence_field": 0.75,
+  "probs": {
+   "A": 0.11,
+   "B": 0.08,
+   "C": 0.81,
+   "D": 0.0
+  }
+ },
+ "q0312": {
+  "answer": "D",
+  "conf": 0.69,
+  "confidence_field": 0.59,
+  "probs": {
+   "A": 0.11,
+   "B": 0.11,
+   "C": 0.09,
+   "D": 0.69
+  }
+ },
+ "q0313": {
+  "answer": "C",
+  "conf": 0.86,
+  "confidence_field": 0.81,
+  "probs": {
+   "A": 0.13,
+   "B": 0.01,
+   "C": 0.86,
+   "D": 0.0
+  }
+ },
+ "q0314": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0315": {
+  "answer": "C",
+  "conf": 0.53,
+  "confidence_field": 0.37,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.53,
+   "D": 0.46
+  }
+ },
+ "q0316": {
+  "answer": "A",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.57,
+   "B": 0.25,
+   "C": 0.14,
+   "D": 0.04
+  }
+ },
+ "q0317": {
+  "answer": "D",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.05,
+   "D": 0.95
+  }
+ },
+ "q0318": {
+  "answer": "A",
+  "conf": 0.93,
+  "confidence_field": 0.91,
+  "probs": {
+   "A": 0.93,
+   "B": 0.05,
+   "C": 0.02,
+   "D": 0.0
+  }
+ },
+ "q0321": {
+  "answer": "A",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.95,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.05
+  }
+ },
+ "q0322": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0323": {
+  "answer": "B",
+  "conf": 0.86,
+  "confidence_field": 0.81,
+  "probs": {
+   "A": 0.02,
+   "B": 0.86,
+   "C": 0.04,
+   "D": 0.08
+  }
+ },
+ "q0324": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0325": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0328": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.99,
+   "D": 0.0
+  }
+ },
+ "q0329": {
+  "answer": "A",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.94,
+   "B": 0.03,
+   "C": 0.0,
+   "D": 0.03
+  }
+ },
+ "q0330": {
+  "answer": "D",
+  "conf": 0.83,
+  "confidence_field": 0.77,
+  "probs": {
+   "A": 0.15,
+   "B": 0.01,
+   "C": 0.01,
+   "D": 0.83
+  }
+ },
+ "q0331": {
+  "answer": "C",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.01,
+   "B": 0.02,
+   "C": 0.97,
+   "D": 0.0
+  }
+ },
+ "q0332": {
+  "answer": "A",
+  "conf": 0.83,
+  "confidence_field": 0.77,
+  "probs": {
+   "A": 0.83,
+   "B": 0.01,
+   "C": 0.16,
+   "D": 0.0
+  }
+ },
+ "q0333": {
+  "answer": "D",
+  "conf": 0.43,
+  "confidence_field": 0.24,
+  "probs": {
+   "A": 0.0,
+   "B": 0.42,
+   "C": 0.15,
+   "D": 0.43
+  }
+ },
+ "q0334": {
+  "answer": "D",
+  "conf": 0.55,
+  "confidence_field": 0.4,
+  "probs": {
+   "A": 0.45,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.55
+  }
+ },
+ "q0335": {
+  "answer": "A",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.96,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.04
+  }
+ },
+ "q0336": {
+  "answer": "A",
+  "conf": 0.55,
+  "confidence_field": 0.4,
+  "probs": {
+   "A": 0.55,
+   "B": 0.15,
+   "C": 0.0,
+   "D": 0.3
+  }
+ },
+ "q0337": {
+  "answer": "A",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.96,
+   "B": 0.0,
+   "C": 0.04,
+   "D": 0.0
+  }
+ },
+ "q0338": {
+  "answer": "A",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.78,
+   "B": 0.12,
+   "C": 0.04,
+   "D": 0.06
+  }
+ },
+ "q0339": {
+  "answer": "D",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.02,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.97
+  }
+ },
+ "q0340": {
+  "answer": "A",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.92,
+   "B": 0.08,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0341": {
+  "answer": "B",
+  "conf": 0.74,
+  "confidence_field": 0.65,
+  "probs": {
+   "A": 0.21,
+   "B": 0.74,
+   "C": 0.03,
+   "D": 0.02
+  }
+ },
+ "q0342": {
+  "answer": "A",
+  "conf": 0.76,
+  "confidence_field": 0.68,
+  "probs": {
+   "A": 0.76,
+   "B": 0.04,
+   "C": 0.05,
+   "D": 0.15
+  }
+ },
+ "q0343": {
+  "answer": "C",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.02,
+   "B": 0.08,
+   "C": 0.78,
+   "D": 0.12
+  }
+ },
+ "q0344": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0345": {
+  "answer": "A",
+  "conf": 0.5,
+  "confidence_field": 0.33,
+  "probs": {
+   "A": 0.5,
+   "B": 0.15,
+   "C": 0.08,
+   "D": 0.27
+  }
+ },
+ "q0346": {
+  "answer": "B",
+  "conf": 0.53,
+  "confidence_field": 0.37,
+  "probs": {
+   "A": 0.29,
+   "B": 0.53,
+   "C": 0.02,
+   "D": 0.16
+  }
+ },
+ "q0347": {
+  "answer": "A",
+  "conf": 0.75,
+  "confidence_field": 0.67,
+  "probs": {
+   "A": 0.75,
+   "B": 0.13,
+   "C": 0.01,
+   "D": 0.11
+  }
+ },
+ "q0348": {
+  "answer": "C",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.01,
+   "B": 0.0,
+   "C": 0.94,
+   "D": 0.05
+  }
+ },
+ "q0349": {
+  "answer": "D",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.03,
+   "B": 0.0,
+   "C": 0.03,
+   "D": 0.94
+  }
+ },
+ "q0350": {
+  "answer": "C",
+  "conf": 0.75,
+  "confidence_field": 0.67,
+  "probs": {
+   "A": 0.0,
+   "B": 0.25,
+   "C": 0.75,
+   "D": 0.0
+  }
+ },
+ "q0351": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0352": {
+  "answer": "B",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.0,
+   "B": 0.97,
+   "C": 0.03,
+   "D": 0.0
+  }
+ },
+ "q0353": {
+  "answer": "B",
+  "conf": 0.66,
+  "confidence_field": 0.55,
+  "probs": {
+   "A": 0.01,
+   "B": 0.66,
+   "C": 0.0,
+   "D": 0.33
+  }
+ },
+ "q0354": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0355": {
+  "answer": "C",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.11,
+   "B": 0.43,
+   "C": 0.45,
+   "D": 0.01
+  }
+ },
+ "q0356": {
+  "answer": "B",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.0,
+   "D": 0.01
+  }
+ },
+ "q0357": {
+  "answer": "D",
+  "conf": 0.91,
+  "confidence_field": 0.88,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.09,
+   "D": 0.91
+  }
+ },
+ "q0358": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0359": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0360": {
+  "answer": "A",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.94,
+   "B": 0.01,
+   "C": 0.05,
+   "D": 0.0
+  }
+ },
+ "q0361": {
+  "answer": "D",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.03,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.97
+  }
+ },
+ "q0362": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0363": {
+  "answer": "B",
+  "conf": 0.47,
+  "confidence_field": 0.29,
+  "probs": {
+   "A": 0.23,
+   "B": 0.47,
+   "C": 0.18,
+   "D": 0.12
+  }
+ },
+ "q0364": {
+  "answer": "D",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.0,
+   "B": 0.1,
+   "C": 0.02,
+   "D": 0.88
+  }
+ },
+ "q0365": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0366": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0367": {
+  "answer": "A",
+  "conf": 0.34,
+  "confidence_field": 0.12,
+  "probs": {
+   "A": 0.34,
+   "B": 0.31,
+   "C": 0.23,
+   "D": 0.12
+  }
+ },
+ "q0368": {
+  "answer": "B",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.32,
+   "B": 0.44,
+   "C": 0.23,
+   "D": 0.01
+  }
+ },
+ "q0369": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0370": {
+  "answer": "C",
+  "conf": 0.66,
+  "confidence_field": 0.55,
+  "probs": {
+   "A": 0.01,
+   "B": 0.01,
+   "C": 0.66,
+   "D": 0.32
+  }
+ },
+ "q0371": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0372": {
+  "answer": "B",
+  "conf": 0.84,
+  "confidence_field": 0.79,
+  "probs": {
+   "A": 0.04,
+   "B": 0.84,
+   "C": 0.11,
+   "D": 0.01
+  }
+ },
+ "q0373": {
+  "answer": "B",
+  "conf": 0.35,
+  "confidence_field": 0.13,
+  "probs": {
+   "A": 0.26,
+   "B": 0.35,
+   "C": 0.19,
+   "D": 0.2
+  }
+ },
+ "q0374": {
+  "answer": "D",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.43,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.57
+  }
+ },
+ "q0375": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0376": {
+  "answer": "C",
+  "conf": 0.76,
+  "confidence_field": 0.68,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.76,
+   "D": 0.23
+  }
+ },
+ "q0377": {
+  "answer": "B",
+  "conf": 0.65,
+  "confidence_field": 0.53,
+  "probs": {
+   "A": 0.03,
+   "B": 0.65,
+   "C": 0.31,
+   "D": 0.01
+  }
+ },
+ "q0378": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0379": {
+  "answer": "B",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.0,
+   "B": 0.97,
+   "C": 0.03,
+   "D": 0.0
+  }
+ },
+ "q0380": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0381": {
+  "answer": "D",
+  "conf": 0.68,
+  "confidence_field": 0.57,
+  "probs": {
+   "A": 0.05,
+   "B": 0.26,
+   "C": 0.01,
+   "D": 0.68
+  }
+ },
+ "q0384": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0385": {
+  "answer": "A",
+  "conf": 0.7,
+  "confidence_field": 0.6,
+  "probs": {
+   "A": 0.7,
+   "B": 0.3,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0386": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0387": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.02,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0388": {
+  "answer": "A",
+  "conf": 0.31,
+  "confidence_field": 0.08,
+  "probs": {
+   "A": 0.31,
+   "B": 0.3,
+   "C": 0.28,
+   "D": 0.11
+  }
+ },
+ "q0389": {
+  "answer": "C",
+  "conf": 0.47,
+  "confidence_field": 0.29,
+  "probs": {
+   "A": 0.06,
+   "B": 0.03,
+   "C": 0.47,
+   "D": 0.44
+  }
+ },
+ "q0390": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0391": {
+  "answer": "A",
+  "conf": 0.74,
+  "confidence_field": 0.65,
+  "probs": {
+   "A": 0.74,
+   "B": 0.08,
+   "C": 0.03,
+   "D": 0.15
+  }
+ },
+ "q0392": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0393": {
+  "answer": "B",
+  "conf": 0.63,
+  "confidence_field": 0.51,
+  "probs": {
+   "A": 0.33,
+   "B": 0.63,
+   "C": 0.04,
+   "D": 0.0
+  }
+ },
+ "q0394": {
+  "answer": "C",
+  "conf": 0.76,
+  "confidence_field": 0.68,
+  "probs": {
+   "A": 0.12,
+   "B": 0.06,
+   "C": 0.76,
+   "D": 0.06
+  }
+ },
+ "q0395": {
+  "answer": "B",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.24,
+   "B": 0.56,
+   "C": 0.19,
+   "D": 0.01
+  }
+ },
+ "q0396": {
+  "answer": "B",
+  "conf": 0.29,
+  "confidence_field": 0.05,
+  "probs": {
+   "A": 0.18,
+   "B": 0.29,
+   "C": 0.27,
+   "D": 0.26
+  }
+ },
+ "q0397": {
+  "answer": "C",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.99,
+   "D": 0.0
+  }
+ },
+ "q0398": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0399": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0400": {
+  "answer": "C",
+  "conf": 0.73,
+  "confidence_field": 0.64,
+  "probs": {
+   "A": 0.05,
+   "B": 0.22,
+   "C": 0.73,
+   "D": 0.0
+  }
+ },
+ "q0401": {
+  "answer": "A",
+  "conf": 0.84,
+  "confidence_field": 0.79,
+  "probs": {
+   "A": 0.84,
+   "B": 0.16,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0402": {
+  "answer": "A",
+  "conf": 0.44,
+  "confidence_field": 0.25,
+  "probs": {
+   "A": 0.44,
+   "B": 0.24,
+   "C": 0.16,
+   "D": 0.16
+  }
+ },
+ "q0405": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0406": {
+  "answer": "B",
+  "conf": 0.48,
+  "confidence_field": 0.31,
+  "probs": {
+   "A": 0.06,
+   "B": 0.48,
+   "C": 0.01,
+   "D": 0.45
+  }
+ },
+ "q0407": {
+  "answer": "C",
+  "conf": 0.96,
+  "confidence_field": 0.95,
+  "probs": {
+   "A": 0.0,
+   "B": 0.04,
+   "C": 0.96,
+   "D": 0.0
+  }
+ },
+ "q0408": {
+  "answer": "A",
+  "conf": 0.68,
+  "confidence_field": 0.57,
+  "probs": {
+   "A": 0.68,
+   "B": 0.08,
+   "C": 0.16,
+   "D": 0.08
+  }
+ },
+ "q0409": {
+  "answer": "D",
+  "conf": 0.58,
+  "confidence_field": 0.44,
+  "probs": {
+   "A": 0.31,
+   "B": 0.0,
+   "C": 0.11,
+   "D": 0.58
+  }
+ },
+ "q0410": {
+  "answer": "B",
+  "conf": 0.88,
+  "confidence_field": 0.84,
+  "probs": {
+   "A": 0.1,
+   "B": 0.88,
+   "C": 0.01,
+   "D": 0.01
+  }
+ },
+ "q0411": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.99
+  }
+ },
+ "q0412": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0413": {
+  "answer": "B",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0414": {
+  "answer": "D",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.12,
+   "B": 0.04,
+   "C": 0.02,
+   "D": 0.82
+  }
+ },
+ "q0415": {
+  "answer": "A",
+  "conf": 0.79,
+  "confidence_field": 0.72,
+  "probs": {
+   "A": 0.79,
+   "B": 0.15,
+   "C": 0.01,
+   "D": 0.05
+  }
+ },
+ "q0416": {
+  "answer": "D",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.99
+  }
+ },
+ "q0417": {
+  "answer": "C",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.04,
+   "B": 0.02,
+   "C": 0.94,
+   "D": 0.0
+  }
+ },
+ "q0418": {
+  "answer": "A",
+  "conf": 0.54,
+  "confidence_field": 0.39,
+  "probs": {
+   "A": 0.54,
+   "B": 0.0,
+   "C": 0.05,
+   "D": 0.41
+  }
+ },
+ "q0419": {
+  "answer": "A",
+  "conf": 0.92,
+  "confidence_field": 0.89,
+  "probs": {
+   "A": 0.92,
+   "B": 0.04,
+   "C": 0.04,
+   "D": 0.0
+  }
+ },
+ "q0420": {
+  "answer": "D",
+  "conf": 0.94,
+  "confidence_field": 0.92,
+  "probs": {
+   "A": 0.05,
+   "B": 0.0,
+   "C": 0.01,
+   "D": 0.94
+  }
+ },
+ "q0421": {
+  "answer": "A",
+  "conf": 0.48,
+  "confidence_field": 0.31,
+  "probs": {
+   "A": 0.48,
+   "B": 0.44,
+   "C": 0.03,
+   "D": 0.05
+  }
+ },
+ "q0422": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0423": {
+  "answer": "A",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0424": {
+  "answer": "A",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.45,
+   "B": 0.18,
+   "C": 0.36,
+   "D": 0.01
+  }
+ },
+ "q0425": {
+  "answer": "A",
+  "conf": 0.95,
+  "confidence_field": 0.93,
+  "probs": {
+   "A": 0.95,
+   "B": 0.05,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0426": {
+  "answer": "C",
+  "conf": 0.77,
+  "confidence_field": 0.69,
+  "probs": {
+   "A": 0.07,
+   "B": 0.16,
+   "C": 0.77,
+   "D": 0.0
+  }
+ },
+ "q0427": {
+  "answer": "A",
+  "conf": 0.75,
+  "confidence_field": 0.67,
+  "probs": {
+   "A": 0.75,
+   "B": 0.02,
+   "C": 0.03,
+   "D": 0.2
+  }
+ },
+ "q0428": {
+  "answer": "B",
+  "conf": 0.98,
+  "confidence_field": 0.97,
+  "probs": {
+   "A": 0.0,
+   "B": 0.98,
+   "C": 0.0,
+   "D": 0.02
+  }
+ },
+ "q0429": {
+  "answer": "A",
+  "conf": 0.99,
+  "confidence_field": 0.99,
+  "probs": {
+   "A": 0.99,
+   "B": 0.01,
+   "C": 0.0,
+   "D": 0.0
+  }
+ },
+ "q0430": {
+  "answer": "C",
+  "conf": 0.78,
+  "confidence_field": 0.71,
+  "probs": {
+   "A": 0.16,
+   "B": 0.06,
+   "C": 0.78,
+   "D": 0.0
+  }
+ },
+ "q0431": {
+  "answer": "D",
+  "conf": 0.72,
+  "confidence_field": 0.63,
+  "probs": {
+   "A": 0.26,
+   "B": 0.02,
+   "C": 0.0,
+   "D": 0.72
+  }
+ },
+ "q0432": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0006": {
+  "answer": "B",
+  "conf": 0.57,
+  "confidence_field": 0.43,
+  "probs": {
+   "A": 0.25,
+   "B": 0.57,
+   "C": 0.09,
+   "D": 0.09
+  }
+ },
+ "q0133": {
+  "answer": "C",
+  "conf": 0.41,
+  "confidence_field": 0.21,
+  "probs": {
+   "A": 0.3,
+   "B": 0.23,
+   "C": 0.41,
+   "D": 0.06
+  }
+ },
+ "q0142": {
+  "answer": "D",
+  "conf": 0.54,
+  "confidence_field": 0.39,
+  "probs": {
+   "A": 0.01,
+   "B": 0.08,
+   "C": 0.37,
+   "D": 0.54
+  }
+ },
+ "q0165": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0173": {
+  "answer": "A",
+  "conf": 0.62,
+  "confidence_field": 0.49,
+  "probs": {
+   "A": 0.62,
+   "B": 0.01,
+   "C": 0.32,
+   "D": 0.05
+  }
+ },
+ "q0227": {
+  "answer": "D",
+  "conf": 0.51,
+  "confidence_field": 0.35,
+  "probs": {
+   "A": 0.07,
+   "B": 0.34,
+   "C": 0.08,
+   "D": 0.51
+  }
+ },
+ "q0274": {
+  "answer": "D",
+  "conf": 0.82,
+  "confidence_field": 0.76,
+  "probs": {
+   "A": 0.14,
+   "B": 0.02,
+   "C": 0.02,
+   "D": 0.82
+  }
+ },
+ "q0294": {
+  "answer": "A",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.97,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.03
+  }
+ },
+ "q0319": {
+  "answer": "A",
+  "conf": 0.72,
+  "confidence_field": 0.63,
+  "probs": {
+   "A": 0.72,
+   "B": 0.21,
+   "C": 0.06,
+   "D": 0.01
+  }
+ },
+ "q0326": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0382": {
+  "answer": "D",
+  "conf": 0.51,
+  "confidence_field": 0.35,
+  "probs": {
+   "A": 0.11,
+   "B": 0.35,
+   "C": 0.03,
+   "D": 0.51
+  }
+ },
+ "q0403": {
+  "answer": "A",
+  "conf": 0.45,
+  "confidence_field": 0.27,
+  "probs": {
+   "A": 0.45,
+   "B": 0.26,
+   "C": 0.17,
+   "D": 0.12
+  }
+ },
+ "q0007": {
+  "answer": "B",
+  "conf": 0.61,
+  "confidence_field": 0.48,
+  "probs": {
+   "A": 0.22,
+   "B": 0.61,
+   "C": 0.06,
+   "D": 0.11
+  }
+ },
+ "q0134": {
+  "answer": "C",
+  "conf": 0.4,
+  "confidence_field": 0.2,
+  "probs": {
+   "A": 0.29,
+   "B": 0.26,
+   "C": 0.4,
+   "D": 0.05
+  }
+ },
+ "q0143": {
+  "answer": "D",
+  "conf": 0.65,
+  "confidence_field": 0.53,
+  "probs": {
+   "A": 0.01,
+   "B": 0.1,
+   "C": 0.24,
+   "D": 0.65
+  }
+ },
+ "q0166": {
+  "answer": "D",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 1.0
+  }
+ },
+ "q0174": {
+  "answer": "A",
+  "conf": 0.61,
+  "confidence_field": 0.48,
+  "probs": {
+   "A": 0.61,
+   "B": 0.01,
+   "C": 0.34,
+   "D": 0.04
+  }
+ },
+ "q0228": {
+  "answer": "D",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.04,
+   "B": 0.32,
+   "C": 0.08,
+   "D": 0.56
+  }
+ },
+ "q0275": {
+  "answer": "D",
+  "conf": 0.8,
+  "confidence_field": 0.73,
+  "probs": {
+   "A": 0.16,
+   "B": 0.02,
+   "C": 0.02,
+   "D": 0.8
+  }
+ },
+ "q0295": {
+  "answer": "A",
+  "conf": 0.97,
+  "confidence_field": 0.96,
+  "probs": {
+   "A": 0.97,
+   "B": 0.0,
+   "C": 0.0,
+   "D": 0.03
+  }
+ },
+ "q0320": {
+  "answer": "A",
+  "conf": 0.56,
+  "confidence_field": 0.41,
+  "probs": {
+   "A": 0.56,
+   "B": 0.28,
+   "C": 0.15,
+   "D": 0.01
+  }
+ },
+ "q0327": {
+  "answer": "C",
+  "conf": 1.0,
+  "confidence_field": 1.0,
+  "probs": {
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0,
+   "D": 0.0
+  }
+ },
+ "q0383": {
+  "answer": "D",
+  "conf": 0.48,
+  "confidence_field": 0.31,
+  "probs": {
+   "A": 0.1,
+   "B": 0.4,
+   "C": 0.02,
+   "D": 0.48
+  }
+ },
+ "q0404": {
+  "answer": "A",
+  "conf": 0.36,
+  "confidence_field": 0.15,
+  "probs": {
+   "A": 0.36,
+   "B": 0.29,
+   "C": 0.18,
+   "D": 0.17
+  }
+ }
+}

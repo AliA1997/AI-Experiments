@@ -5,6 +5,29 @@ Prepared as a slide-ready document. Each `## Slide N` section is one 16:9 slide:
 a headline, 3–5 bullets, a suggested visual, and a speaker note. The appendix
 has the full per-metric table and reproduction details.
 
+> **Correction (2026-12-22).** Jev is a decision model, and its API has a native Choice question that judges
+> all options together. The first round 3 runs reached Jev through a third-party
+> Claude Code plugin that only asks yes/no questions, one option at a time, and
+> frames every input as a source file. That understated Jev. Rerun with native
+> Choice (same 432 questions, two runs, jev-1.14.0):
+> 
+> | | Yes/no claims | Native Choice | Opus 5.6 |
+> |---|---:|---:|---:|
+> | Accuracy | 73.8% (638/864) | **81.3% (702/864)** | 100% (864/864) |
+> | Code / business | 67.6% / 80.1% | 77.5% / 85.0% | 100% / 100% |
+> | Same answer in both runs | 93.1% | 95.1% | 100% |
+> | Cost per run | $0.14 | $0.029 | $4.61 |
+> | Cost per correct answer | $0.00044 | $0.00008 (~130x cheaper than Opus) | $0.01066 |
+> 
+> Opus was better on 89 questions, Jev on 0 (p = 3.2e-27). Jev no longer gets
+> worse with longer context (70.8% short, 70.8% mid, 79.2% long). Verdicts:
+> Efficiency (Jev) confirmed, Calibration wrong (Opus better), Anchoring and
+> framing confirmed and Sycophancy wrong before correction only, 32 not supported.
+> Screening estimate (Jev keeps answers above 80% confidence): Jev keeps 526/864,
+> 13 wrong. Numbers: `results3_choice.md` / `.json`; runner: `jev_choice.py`.
+>
+> The Jev figures below are from the yes/no method.
+
 ---
 
 ## Slide 1 — Title
@@ -372,8 +395,8 @@ where a yes/no system-one model is reliable.
 **Speaker note:** The most defensible deployment is a cheap Jev pre-filter over
 many candidates, with Opus reviewing the positive cases. Do not deploy Jev as
 the only decision-maker on any high-stakes workflow. Also note this test measures
-multiple-choice decision claims, not Jev's designed job of finding code by
-description — that needs its own benchmark.
+multiple-choice decision claims, and Jev was asked through yes/no claims here; see the
+correction at the top for its native Choice results.
 
 ---
 
@@ -422,8 +445,8 @@ transparent about the split second run and the single author model.
    commitment.
 3. **Avoid Jev for code review, long contexts, wording-sensitive checks, and
    anything requiring identical repeat answers.**
-4. **Run a native Jev benchmark next:** yes/no questions over many files (Jev's
-   designed job), comparing Opus reading everything vs Jev shortlist + Opus
+4. **Run a native Jev benchmark next:** yes/no questions over many files (how the
+   Claude Code plugin uses Jev), comparing Opus reading everything vs Jev shortlist + Opus
    verify, on accuracy, tokens and dollars. This is where Jev may have a real
    product edge.
 5. **If we keep using this benchmark, add human-authored hard items and a second
