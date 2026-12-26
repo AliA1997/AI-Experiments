@@ -16,6 +16,18 @@ There were three passes on the same day: the scheduled run, a second pass in the
 | Yandex could not be searched | Partly fixed on the third pass | One search worked. The next one asked for proof of being human, which the AI does not complete |
 | Temperature could not be set | Replaced | Every idea is now scored with the same written rule, shown in IDEAS.md |
 
+## What changes for future runs
+
+The scheduled task's instructions were updated on December 26, 2026. Future runs should:
+
+- read SkillBench and the existing ideas first, and not repeat any
+- try Yandex and Baidu once each, and move on if asked for proof of being human
+- score every idea with the same written rule
+- keep private SkillBench details out of this public repo
+- build on an open ideas pull request instead of opening a second one
+
+**Still to do by the owner:** give the scheduled task access to both repos. Until then, runs may not be able to read SkillBench or open a pull request.
+
 ## What reading SkillBench changed
 
 | First version | Second version | Reason |
@@ -27,7 +39,7 @@ There were three passes on the same day: the scheduled run, a second pass in the
 | Living Score Badge | Now includes a public report link | Report cards are private today |
 | None | Added Cheaper Model Finder, Assessment Invite Link and Mastery Path | They build on the security lab and coding assessments, which the first pass did not know about |
 
-**A correction:** the first pass dropped a score history idea because "history already exists". It was only in a pull request that was closed without being merged. Grade comparison is in open pull request #28, so it is not repeated here.
+**A correction:** the first pass dropped a score history idea because "history already exists". That was wrong: it is not in the app. Grade comparison is already being worked on, so it is not repeated here.
 
 ## What Yandex and Baidu changed
 
