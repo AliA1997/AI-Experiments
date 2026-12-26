@@ -1,21 +1,38 @@
 # Log: SkillBench ideas, December 26, 2026
 
-**Result:** 24 ideas, saved in [IDEAS.md](../IDEAS.md). Unfamiliar words are in the [legend](../legend.md).
+**Result:** 25 ideas, saved in [IDEAS.md](../IDEAS.md). Unfamiliar words are in the [legend](../legend.md).
 
-## What went wrong
+There were two passes. The first was the scheduled run. The second came later the same day, using the owner's Brave browser at the owner's request.
 
-| Problem | What it means | What was done instead |
+## Problems and how they were resolved
+
+| Problem | Status | What was done |
 |---|---|---|
-| The SkillBench repo could not be opened | The task was not given access to it | Used the SkillBench notes already in this repo |
-| This repo could be read but not changed | The scheduled run could not open a pull request | It was opened afterwards through the owner's signed-in browser, at the owner's request |
-| DuckDuckGo, Yandex and Baidu could not be searched | Their robots rules do not allow automated reading, and this was respected | Searched in Chinese, Japanese and Russian with the built-in search tool |
-| Japan Search returned no results | The page loaded without results, and its data service does not allow automated reading. It is also a catalogue of museums and archives, not a general search engine | Read Japanese developer sites instead |
-| Temperature could not be set | This run has no control for it | Steadiness came from fixed rules and five review rounds |
+| The SkillBench repo could not be opened | Fixed for this run | Read in Brave, where the owner is signed in. Future runs still need the repo added to the scheduled task |
+| A pull request could not be opened | Fixed for this run | Opened in Brave. Future runs still need write access to this repo |
+| DuckDuckGo could not be searched | Fixed for this run | Four searches worked in Brave |
+| Japan Search returned no results | Fixed for this run | It worked in Brave: 392 items for one phrase. It lists museum, library and archive items, so it suits inspiration, not market research |
+| Yandex and Baidu could not be searched | Not fixed | Both asked for proof of being human. The AI does not complete those checks. Russian and Chinese pages were found another way |
+| Temperature could not be set | Replaced | Every idea is now scored with the same written rule, shown in IDEAS.md |
+
+## What reading SkillBench changed
+
+| First version | Second version | Reason |
+|---|---|---|
+| Private Mode | Removed | The extension already grades offline |
+| Skill Diet | Removed | The rubric already limits length and counts size |
+| Skill Duel | Now Skill Lab for Any Job | The security lab already compares with and without a skill |
+| The Skill That Grades Skills | Now Grade Inside Claude | A Claude connection exists, but only reads saved cards |
+| Living Score Badge | Now includes a public report link | Report cards are private today |
+| None | Added Cheaper Model Finder, Assessment Invite Link and Mastery Path | They build on the security lab and coding assessments, which the first pass did not know about |
+
+**A correction:** the first pass dropped a score history idea because "history already exists". It was only in a pull request that was closed without being merged. Grade comparison is in open pull request #28, so it is not repeated here.
 
 ## Tools used
 
 | Tool | Used for | Times |
 |---|---|---|
+| Brave browser | Reading SkillBench; DuckDuckGo (4 searches), Japan Search (1), Yandex and Baidu (1 try each) | Second pass |
 | Built-in web search | Finding sources | 17 |
 | Web page reader | Opening pages, including the failed attempts above | 34 |
 | Command line | Reading this repo, checking access, writing these files | Several |
@@ -45,6 +62,10 @@ The built-in search tool does not say which search company it uses, so its resul
 
 Hacker News was also searched directly, through its public search service.
 
+**DuckDuckGo searches (second pass):** sharing skills in a team; AI coding assessments and hiring; whether a skill makes AI code more secure; skills whose descriptions clash.
+
+**Japan Search:** the phrase 免許皆伝 (*menkyo kaiden*, a licence for full mastery).
+
 ## Pages that shaped the ideas
 
 | Source | Language | Main lesson |
@@ -61,7 +82,7 @@ Hacker News was also searched directly, through its public search service.
 
 One Chinese page (Alibaba Cloud) failed to open. The two long studies were read only in part. Most pages were read as summaries, so check a figure at its source before quoting it publicly.
 
-## The five review rounds
+## The five review rounds (first pass)
 
 The first list had 33 ideas. The same AI did every round, so this was a self-check, not an outside opinion.
 
@@ -73,8 +94,10 @@ The first list had 33 ideas. The same AI did every round, so this was a self-che
 | 4 | Can one person afford it? | Dropped paid expert reviews, because reviewers cost money up front. Moved AI costs to the user's own key where possible. | 24 |
 | 5 | Is each claim supported? | Marked two ideas as having no direct evidence. Softened claims about the puzzle and the classroom. | 24 |
 
+**Second pass:** 24 ideas, minus 2 removed, plus 3 added, makes 25. All were checked again for overlap with each other and with the app.
+
 ## Similar tools found
 
-These were seen in search results; only skill-insp was read in detail.
+These were seen in search results; only skill-insp was read in detail. [Skill Doctor](https://skill-signal.org/tools/doctor) was found in the second pass.
 
 [skillmark](https://github.com/myhubstat/skillmark) · [skill-tools](https://github.com/skill-tools/skill-tools) · [skillscore](https://github.com/sayed3li97/skillscore) · [skilllint](https://github.com/Zoybzo/skilllint) · [skill-validator (skillland)](https://github.com/skillland-io/skill-validator) · [skill-check](https://github.com/thedaviddias/skill-check) · [agent-skills-lint](https://github.com/shriramkv/agent-skills-lint) · [skilldoctor](https://github.com/studiomeyer-io/skilldoctor) · [skill-validator (agent-ecosystem)](https://raw.githubusercontent.com/agent-ecosystem/skill-validator/main/README.md) · [skill-insp](https://dev.to/conanttu/skill-insp-a-skill-that-scores-other-skills-3gga)
