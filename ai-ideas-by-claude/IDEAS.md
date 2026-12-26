@@ -4,7 +4,7 @@
 
 **About SkillBench:** a website and VS Code extension that grades AI skills. It also has a security lab, a code editor, coding assessments and a Claude connection.
 
-This version was checked against the SkillBench guide, rubric, roadmap, extension notes and its two open pull requests (#27 and #28). Each idea says what the app does **today**, so the new part is clear. The code itself was not read line by line.
+This version was checked against the SkillBench guide, rubric, roadmap, extension notes and open pull requests. Each idea says what the app does **today**, so the new part is clear. The code itself was not read line by line.
 
 Words such as *skill*, *rubric* and *trigger* are explained in [legend.md](legend.md). How the ideas were found is in the [log](logs/2026-12-26-skillbench-ideas.md).
 
@@ -66,7 +66,7 @@ Paste a conversation where the AI went wrong. Get one new rule for the skill and
 
 - **Today:** Self improvement starts from a typed goal, not from a real failure.
 - **Why more people would use it:** People return each time something goes wrong, not only when writing a new skill.
-- **What we found:** A Russian tester's guide advises turning every missed check into a rule. ([Habr: a tester's skill pack (Russian)](https://habr.com/ru/articles/1058134/) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** A Russian tester's guide advises turning every missed check into a rule. ([Habr: a tester's skill pack (Russian)](https://habr.com/ru/articles/1058134/) · SkillBench guide, private)
 - **First version:** Add a "Start from a failure" button to Self improvement. Warn users to remove private details.
 - **Effort:** Small · **Running cost:** Low; uses existing AI credits, so set a daily limit · **Score:** 7/9
 
@@ -131,7 +131,7 @@ A food-style label in plain words: reads your files, runs programs, goes online.
 
 - **Today:** The Security tab covers this in expert language.
 - **Why more people would use it:** People who cannot read code can still decide whether to trust a skill.
-- **What we found:** 26.1% of the skills studied had at least one security weakness. ([Security study of 31,132 skills](https://arxiv.org/html/2601.10338v1) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** 26.1% of the skills studied had at least one security weakness. ([Security study of 31,132 skills](https://arxiv.org/html/2601.10338v1) · SkillBench guide, private)
 - **First version:** Rewrite the existing security results as a one-screen label. Never print "safe".
 - **Effort:** Small · **Running cost:** $0 · **Score:** 8/9
 
@@ -156,7 +156,7 @@ Let owners make one report card public, and give them a small grade image for th
 
 - **Today:** Report cards are private. They can be downloaded, but not shared by link.
 - **Why more people would use it:** Every shared report is a free advert.
-- **What we found:** In a survey, 88% agreed that badges signal project quality. ([Carnegie Mellon: study of project badges](https://www.cs.cmu.edu/~ckaestne/pdf/srcicse18.pdf) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** In a survey, 88% agreed that badges signal project quality. ([Carnegie Mellon: study of project badges](https://www.cs.cmu.edu/~ckaestne/pdf/srcicse18.pdf) · SkillBench guide, private)
 - **First version:** An off-by-default "Make public" switch. Turn the badge grey when the skill changes.
 - **Effort:** Medium · **Running cost:** Near zero · **Score:** 8/9
 
@@ -166,7 +166,7 @@ One puzzle a day: find the hidden flaw in a short skill, keep a streak and share
 
 - **Today:** Not available, but the 60 rubric rules are ready-made puzzle material.
 - **Why more people would use it:** It is fun without needing a skill of your own.
-- **What we found:** A teaching skill was the biggest hit in our Hacker News search. That hints at interest in learning, not proof a puzzle will work. ([Hacker News: "Socratic Tutor" skill](https://news.ycombinator.com/item?id=50438261) · [SkillBench rubric](https://github.com/AliA1997/skillbench/blob/main/docs/skill-quality-rubric.md))
+- **What we found:** A teaching skill was the biggest hit in our Hacker News search. That hints at interest in learning, not proof a puzzle will work. ([Hacker News: "Socratic Tutor" skill](https://news.ycombinator.com/item?id=50438261) · SkillBench rubric, private)
 - **First version:** Write 30 puzzles, one for each of 30 rules. No accounts.
 - **Effort:** Small · **Running cost:** $0 · **Score:** 6/9
 
@@ -196,7 +196,7 @@ Ask six everyday questions, then write the skill and grade it.
 
 - **Today:** "Draft from description" makes a starter from a name and description, without AI.
 - **Why more people would use it:** It opens SkillBench to teachers, shop owners and office staff.
-- **What we found:** A guide for non-technical teams says the file format itself is an obstacle. ([Skills for non-technical teams](https://systemprompt.io/guides/claude-skills-non-technical-teams) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** A guide for non-technical teams says the file format itself is an obstacle. ([Skills for non-technical teams](https://systemprompt.io/guides/claude-skills-non-technical-teams) · SkillBench guide, private)
 - **First version:** Put a friendly question form in front of the existing draft feature, with three job templates.
 - **Effort:** Small · **Running cost:** $0 · **Score:** 8/9
 
@@ -221,7 +221,7 @@ Let people type "grade this skill" in Claude and get the result there.
 
 - **Today:** The Claude connection can only list and read saved report cards.
 - **Why more people would use it:** People get value without leaving the tool they already use.
-- **What we found:** Another developer already ships a scoring skill. SkillBench could add saved history. ([SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md) · [DEV: skill-insp](https://dev.to/conanttu/skill-insp-a-skill-that-scores-other-skills-3gga))
+- **What we found:** Another developer already ships a scoring skill. SkillBench could add saved history. (SkillBench guide, private · [DEV: skill-insp](https://dev.to/conanttu/skill-insp-a-skill-that-scores-other-skills-3gga))
 - **First version:** Add one read-only grading action that uses the existing automatic grader.
 - **Effort:** Small · **Running cost:** Near zero; no AI call needed · **Score:** 8/9
 
@@ -231,7 +231,7 @@ When someone changes a skill on GitHub, post one comment: "C to B, trigger wordi
 
 - **Today:** The extension grades on the user's computer. Nothing runs on GitHub for other people's projects.
 - **Why more people would use it:** A whole team sees SkillBench without signing up.
-- **What we found:** GitHub's standard machines are free for public projects. Rival checkers exist, so the before-and-after story matters. ([GitHub: what Actions cost](https://docs.github.com/en/billing/concepts/product-billing/github-actions) · [SkillBench extension](https://github.com/AliA1997/skillbench/blob/main/vscode-extension/README.md))
+- **What we found:** GitHub's standard machines are free for public projects. Rival checkers exist, so the before-and-after story matters. ([GitHub: what Actions cost](https://docs.github.com/en/billing/concepts/product-billing/github-actions) · SkillBench extension, private)
 - **First version:** Reuse the offline grader, and update one comment rather than adding more.
 - **Effort:** Medium · **Running cost:** $0; runs on the user's GitHub · **Score:** 7/9
 
@@ -246,7 +246,7 @@ Let anyone publish, copy and adapt a set of grading rules, such as "for lawyers"
 
 - **Today:** Custom rubrics exist, but each is private to its owner.
 - **Why more people would use it:** Each author brings their own audience.
-- **What we found:** Skills helped very unevenly by field: 51.9 points in healthcare, but 4.5 in software. ([SkillsBench study](https://arxiv.org/html/2602.12670v1) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** Skills helped very unevenly by field: 51.9 points in healthcare, but 4.5 in software. ([SkillsBench study](https://arxiv.org/html/2602.12670v1) · SkillBench guide, private)
 - **First version:** Five hand-picked rubrics with a copy button, before allowing public uploads.
 - **Effort:** Small · **Running cost:** $0 · **Score:** 7/9
 
@@ -256,7 +256,7 @@ Send someone a coding assessment by link and get back a readable summary.
 
 - **Today:** The app has C# and Python assessments, but no way to invite someone.
 - **Why more people would use it:** One employer or bootcamp brings many people. It could become a paid feature.
-- **What we found:** CodeSignal already sells AI skills assessments, which suggests demand. ([CodeSignal: AI skills assessments](https://codesignal.com/agentic-assessments/) · [SkillBench guide](https://github.com/AliA1997/skillbench/blob/main/docs/GUIDE.md))
+- **What we found:** CodeSignal already sells AI skills assessments, which suggests demand. ([CodeSignal: AI skills assessments](https://codesignal.com/agentic-assessments/) · SkillBench guide, private)
 - **First version:** One link and one downloadable summary. Call it practice, because results made in a browser can be faked.
 - **Effort:** Medium · **Running cost:** Near zero · **Score:** 7/9
 
