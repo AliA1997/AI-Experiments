@@ -1,6 +1,6 @@
 # Ideas Generative by Claude
 
-## SkillBench: 25 ideas (December 26, 2026, second version)
+## SkillBench: 25 ideas (December 26, 2026, third version)
 
 **About SkillBench:** a website and VS Code extension that grades AI skills. It also has a security lab, a code editor, coding assessments and a Claude connection.
 
@@ -8,20 +8,20 @@ This version was checked against the SkillBench guide, rubric, roadmap, extensio
 
 Words such as *skill*, *rubric* and *trigger* are explained in [legend.md](legend.md). How the ideas were found is in the [log](logs/2026-12-26-skillbench-ideas.md).
 
-**The main finding:** many tools check a skill file for mistakes. SkillBench's security lab does something rarer: it tests whether a skill *helps*. Build on that, and make results easy to share.
+**The main finding:** many tools check a skill file for mistakes. SkillBench's security lab does something rarer: it tests whether a skill *helps*. Trust is also a growing worry, with thousands of fake skills reported this month. Build on that, and make results easy to share.
 
 ### Start with these
 
 | Idea | Reach | Ease | Proof | Total |
 |---|---|---|---|---|
-| 2. Cheaper Model Finder | 3 | 3 | 3 | 9 |
 | 7. Skill Passport | 3 | 2 | 3 | 8 |
-| 11. Public Report Link and Badge | 3 | 2 | 3 | 8 |
+| 11. Real or Fake Check | 3 | 2 | 3 | 8 |
+| 12. Public Report Link and Badge | 3 | 2 | 3 | 8 |
+| 17. Speak My Language | 3 | 2 | 3 | 8 |
+| 2. Cheaper Model Finder | 3 | 3 | 2 | 8 |
 | 6. Why Won't It Load? Page | 3 | 3 | 2 | 8 |
-| 10. Ingredients Label | 3 | 3 | 2 | 8 |
-| 16. Interview Mode | 3 | 3 | 2 | 8 |
 
-**How scores work:** each idea gets 1 to 3 for *reach* (how many new people it could bring), *ease* (3 is small, 1 is large) and *proof* (how strong the evidence is). Ties go to stronger proof, then wider reach. The scores are judgements, but the same rule was used for every idea.
+**How scores work:** each idea gets 1 to 3 for *reach* (how many new people it could bring), *ease* (3 is small, 1 is large) and *proof* (how strong the evidence is). Ties go to stronger proof, then wider reach, then list order. The scores are judgements, but the same rule was used for every idea.
 
 **Effort** is a guess for one developer: *Small* is up to a week, *Medium* is one to three weeks, *Large* is a month or more. Running costs are estimates too.
 
@@ -36,7 +36,7 @@ Let people test a skill on their own kind of task, with and without the skill, a
 
 - **Today:** The security lab does this for three small Python apps, judging security only.
 - **Why more people would use it:** A grade says a skill is well written. This shows it is worth installing.
-- **What we found:** In one study, 16 of 84 tasks got worse when a skill was added. ([SkillsBench study](https://arxiv.org/html/2602.12670v1))
+- **What we found:** In one study, 16 of 84 tasks got worse when a skill was added. In another, 39 of 49 public skills made no difference to coding results. ([SkillsBench study](https://arxiv.org/html/2602.12670v1) · [Shvedkov: checking a skill (Russian)](https://shvedkov.pro/post/neyroseti/stati/navyk-ii-agenta))
 - **First version:** Add one non-security task, such as cleaning up a spreadsheet file, using the same page and report.
 - **Effort:** Medium · **Running cost:** $0; users run their own AI · **Score:** 7/9
 
@@ -46,9 +46,9 @@ Show whether a skill lets a small, cheap AI model do a job that normally needs a
 
 - **Today:** The security lab already has the parts, but does not present results as savings.
 - **Why more people would use it:** "This skill cuts your AI bill" is a message managers and solo builders both understand.
-- **What we found:** In one study, a small model with skills passed 27.7% of tasks, while a larger one without skills passed 22.0%. ([SkillsBench study](https://arxiv.org/html/2602.12670v1))
+- **What we found:** In one study, a small model with skills passed 27.7% of tasks, while a larger one without skills passed 22.0%. The evidence is mixed: a separate coding study of a small model found a gain of only 1.2 points. ([SkillsBench study](https://arxiv.org/html/2602.12670v1) · [Shvedkov: checking a skill (Russian)](https://shvedkov.pro/post/neyroseti/stati/navyk-ii-agenta))
 - **First version:** Run one lab app with a small and a large model, with and without a skill, then publish one honest before-and-after page.
-- **Effort:** Small · **Running cost:** Low; a few AI runs · **Score:** 9/9
+- **Effort:** Small · **Running cost:** Low; a few AI runs · **Score:** 8/9
 
 ### 3. Fire Drill
 
@@ -135,12 +135,22 @@ A food-style label in plain words: reads your files, runs programs, goes online.
 - **First version:** Rewrite the existing security results as a one-screen label. Never print "safe".
 - **Effort:** Small · **Running cost:** $0 · **Score:** 8/9
 
+### 11. Real or Fake Check
+
+Paste a link to a skill and see warning signs before installing: a copied name, a brand-new owner, or a hidden download.
+
+- **Today:** SkillBench reads the text of a skill. It does not look at who published it or whether it is a copy.
+- **Why more people would use it:** Everyone who installs skills needs this, not only people who write them.
+- **What we found:** In December 2026, researchers reported about 10,000 fake skills on one popular site. One fake showed 216,379 installs, so popularity is not proof of safety. ([Tproger: fake skills top a ranking (Russian)](https://tproger.ru/news/vredonosnye-skilly-dlya-ii-agentov-zanyali-verh-rejtinga-skills-sh))
+- **First version:** Check the owner's account age, look-alike names and download commands. Say "warning signs found" or "none found", never "safe".
+- **Effort:** Medium · **Running cost:** $0; uses public GitHub information · **Score:** 8/9
+
 
 ---
 
 ## Bring new people in
 
-### 11. Public Report Link and Badge
+### 12. Public Report Link and Badge
 
 Let owners make one report card public, and give them a small grade image for their project page.
 
@@ -150,7 +160,7 @@ Let owners make one report card public, and give them a small grade image for th
 - **First version:** An off-by-default "Make public" switch. Turn the badge grey when the skill changes.
 - **Effort:** Medium · **Running cost:** Near zero · **Score:** 8/9
 
-### 12. Spot the Broken Skill
+### 13. Spot the Broken Skill
 
 One puzzle a day: find the hidden flaw in a short skill, keep a streak and share a spoiler-free result.
 
@@ -158,16 +168,6 @@ One puzzle a day: find the hidden flaw in a short skill, keep a streak and share
 - **Why more people would use it:** It is fun without needing a skill of your own.
 - **What we found:** A teaching skill was the biggest hit in our Hacker News search. That hints at interest in learning, not proof a puzzle will work. ([Hacker News: "Socratic Tutor" skill](https://news.ycombinator.com/item?id=50438261) · [SkillBench rubric](https://github.com/AliA1997/skillbench/blob/main/docs/skill-quality-rubric.md))
 - **First version:** Write 30 puzzles, one for each of 30 rules. No accounts.
-- **Effort:** Small · **Running cost:** $0 · **Score:** 6/9
-
-### 13. Roast My Skill
-
-An optional funny review on a card made for sharing, with the serious fixes underneath.
-
-- **Today:** Not available.
-- **Why more people would use it:** Humour gets shared where a normal report does not.
-- **What we found:** No direct evidence found. This is a creative bet.
-- **First version:** Pre-written jokes for each failed rule. Only for skills the user submits.
 - **Effort:** Small · **Running cost:** $0 · **Score:** 6/9
 
 ### 14. State of Skills Report
@@ -205,10 +205,10 @@ Ask six everyday questions, then write the skill and grade it.
 Show grades and fixes in Arabic, Spanish, Chinese, Japanese and Russian, including right-to-left layout.
 
 - **Today:** The guide and rubric are in English.
-- **Why more people would use it:** People already write about skill quality in other languages.
-- **What we found:** This run found active articles in Chinese, Japanese and Russian. ([Juejin: trigger words that fight (Chinese)](https://juejin.cn/post/7720484966560186377) · [Zenn: benchmarking a skill (Japanese)](https://zenn.dev/redamoon/articles/article45-claude-code-skill-creator-benchmark) · [Habr: a tester's skill pack (Russian)](https://habr.com/ru/articles/1058134/))
-- **First version:** One language, results page only, checked by a native speaker.
-- **Effort:** Medium · **Running cost:** $0 with volunteers · **Score:** 7/9
+- **Why more people would use it:** Large groups of skill users work in other languages.
+- **What we found:** Tencent's SkillHub reports over 100,000 skills and 10 million downloads a month, and scores skills with its own five-part system called TRACE. Active articles also exist in Japanese and Russian. ([Pandaily: Tencent SkillHub](https://pandaily.com/tencent-skillhub-trace-evaluation-100k-skills-20-percent-good-aug2026) · [Tencent Cloud: how TRACE scores skills (Chinese)](https://cloud.tencent.com/developer/article/2697930) · [Zenn: benchmarking a skill (Japanese)](https://zenn.dev/redamoon/articles/article45-claude-code-skill-creator-benchmark) · [Habr: a tester's skill pack (Russian)](https://habr.com/ru/articles/1058134/))
+- **First version:** One language, results page only, checked by a native speaker. For Chinese, show how each SkillBench section matches a TRACE part.
+- **Effort:** Medium · **Running cost:** $0 with volunteers · **Score:** 8/9
 
 
 ---
