@@ -2,7 +2,7 @@
 
 **Result:** 25 ideas, saved in [IDEAS.md](../IDEAS.md). Unfamiliar words are in the [legend](../legend.md).
 
-There were two passes. The first was the scheduled run. The second came later the same day, using the owner's Brave browser at the owner's request.
+There were three passes on the same day: the scheduled run, a second pass in the owner's Brave browser, and a third to retry Yandex and Baidu. The owner asked for the last two.
 
 ## Problems and how they were resolved
 
@@ -12,7 +12,8 @@ There were two passes. The first was the scheduled run. The second came later th
 | A pull request could not be opened | Fixed for this run | Opened in Brave. Future runs still need write access to this repo |
 | DuckDuckGo could not be searched | Fixed for this run | Four searches worked in Brave |
 | Japan Search returned no results | Fixed for this run | It worked in Brave: 392 items for one phrase. It lists museum, library and archive items, so it suits inspiration, not market research |
-| Yandex and Baidu could not be searched | Not fixed | Both asked for proof of being human. The AI does not complete those checks. Russian and Chinese pages were found another way |
+| Baidu could not be searched | Fixed on the third pass | Two searches worked in Brave |
+| Yandex could not be searched | Partly fixed on the third pass | One search worked. The next one asked for proof of being human, which the AI does not complete |
 | Temperature could not be set | Replaced | Every idea is now scored with the same written rule, shown in IDEAS.md |
 
 ## What reading SkillBench changed
@@ -28,13 +29,24 @@ There were two passes. The first was the scheduled run. The second came later th
 
 **A correction:** the first pass dropped a score history idea because "history already exists". It was only in a pull request that was closed without being merged. Grade comparison is in open pull request #28, so it is not repeated here.
 
+## What Yandex and Baidu changed
+
+| Found | Effect on the ideas |
+|---|---|
+| About 10,000 fake skills reported on a popular site | Added Real or Fake Check |
+| Tencent's SkillHub scores skills with a system called TRACE | Speak My Language now includes matching TRACE, and its proof score rose |
+| A study where 39 of 49 skills made no difference | Supports Skill Lab for Any Job. Lowered the proof score of Cheaper Model Finder, which lost its perfect score |
+| None | Removed Roast My Skill, which had no evidence, to stay within 25 ideas |
+
+The Yandex and Baidu results gave the leads. Some of the pages were then found with the built-in search and opened with the page reader. One Russian page would not open.
+
 ## Tools used
 
 | Tool | Used for | Times |
 |---|---|---|
-| Brave browser | Reading SkillBench; DuckDuckGo (4 searches), Japan Search (1), Yandex and Baidu (1 try each) | Second pass |
-| Built-in web search | Finding sources | 17 |
-| Web page reader | Opening pages, including the failed attempts above | 34 |
+| Brave browser | Reading SkillBench; DuckDuckGo (4 searches), Japan Search (1), Yandex (3 tries, 1 worked), Baidu (3 tries, 2 worked) | Second and third pass |
+| Built-in web search | Finding sources | 19 |
+| Web page reader | Opening pages, including failed attempts | 40 |
 | Command line | Reading this repo, checking access, writing these files | Several |
 | Saved notes about the owner's projects | Looking for a description of SkillBench; none was found | 1 |
 
@@ -66,6 +78,10 @@ Hacker News was also searched directly, through its public search service.
 
 **Japan Search:** the phrase 免許皆伝 (*menkyo kaiden*, a licence for full mastery).
 
+**Yandex search (third pass, in Russian):** checking the quality of agent skills.
+
+**Baidu searches (third pass, in Chinese):** platforms that test skills; how SkillHub's TRACE scores work.
+
 ## Pages that shaped the ideas
 
 | Source | Language | Main lesson |
@@ -77,6 +93,9 @@ Hacker News was also searched directly, through its public search service.
 | [SkillsBench study](https://arxiv.org/html/2602.12670v1) | English | Skills help on average, but can also hurt |
 | [Security study](https://arxiv.org/html/2601.10338v1) | English | About one skill in four has a weakness |
 | [Copying study](https://www.alphaxiv.org/abs/2607.00911) | English | Most copied skills are never updated |
+| [Tproger](https://tproger.ru/news/vredonosnye-skilly-dlya-ii-agentov-zanyali-verh-rejtinga-skills-sh) | Russian | Popular does not mean safe |
+| [Tencent Cloud](https://cloud.tencent.com/developer/article/2697930) | Chinese | A large rival scoring system exists |
+| [Shvedkov](https://shvedkov.pro/post/neyroseti/stati/navyk-ii-agenta) | Russian | Many skills make no measurable difference |
 | [Badge study](https://www.cs.cmu.edu/~ckaestne/pdf/srcicse18.pdf) | English | Badges are seen as a sign of quality |
 | [Hacker News search](https://hn.algolia.com/api/v1/search?query=agent%20skills%20SKILL.md&tags=story&hitsPerPage=30) | English | Many checker launches get little attention |
 
@@ -94,7 +113,7 @@ The first list had 33 ideas. The same AI did every round, so this was a self-che
 | 4 | Can one person afford it? | Dropped paid expert reviews, because reviewers cost money up front. Moved AI costs to the user's own key where possible. | 24 |
 | 5 | Is each claim supported? | Marked two ideas as having no direct evidence. Softened claims about the puzzle and the classroom. | 24 |
 
-**Second pass:** 24 ideas, minus 2 removed, plus 3 added, makes 25. All were checked again for overlap with each other and with the app.
+**Second pass:** 24 ideas, minus 2 removed, plus 3 added, makes 25. The third pass swapped one idea for another. All were checked again for overlap with each other and with the app.
 
 ## Similar tools found
 
