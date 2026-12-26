@@ -1,0 +1,1 @@
+# Ideas Generative by Claude
